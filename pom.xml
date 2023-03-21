@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>0.0.0.3</version>
+	<version>0.0.0.4-SNAPSHOT</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
