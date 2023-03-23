@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>0.0.0.3</version>
+	<version>0.0.0.4</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -38,7 +38,7 @@
 		<maven.compiler.release>17</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2023-03-21T11:41:41+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2023-03-23T09:47:08+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<maven-dependency-check.version>8.1.2</maven-dependency-check.version>
@@ -61,6 +61,7 @@
 		<crypto-primitives.version>1.2.0.0</crypto-primitives.version>
 		<crypto-primitives-domain.version>1.2.0.0</crypto-primitives-domain.version>
 		<guava.version>31.1-jre</guava.version>
+		<jacoco-maven-plugin.version>0.8.8</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.9.2</junit-jupiter.version>
 
 	</properties>
@@ -153,6 +154,25 @@
 					</executions>
 				</plugin>
 				<plugin>
+					<groupId>org.jacoco</groupId>
+					<artifactId>jacoco-maven-plugin</artifactId>
+					<version>${jacoco-maven-plugin.version}</version>
+					<executions>
+						<execution>
+							<id>prepare-unit-test-agent</id>
+							<goals>
+								<goal>prepare-agent</goal>
+							</goals>
+						</execution>
+						<execution>
+							<id>generate-unit-test-report</id>
+							<goals>
+								<goal>report</goal>
+							</goals>
+						</execution>
+					</executions>
+				</plugin>
+				<plugin>
 					<groupId>org.owasp</groupId>
 					<artifactId>dependency-check-maven</artifactId>
 					<version>${maven-dependency-check.version}</version>
@@ -185,6 +205,10 @@
 						</configuration>
 					</execution>
 				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
 			</plugin>
 			<plugin>
 				<groupId>ch.galinet</groupId>

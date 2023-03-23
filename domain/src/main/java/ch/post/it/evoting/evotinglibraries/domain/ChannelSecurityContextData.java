@@ -461,6 +461,20 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
+	 * @param adminBoardId, the admin board id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message ( Hash_1, ..., Hash_k ).
+	 * @throws NullPointerException      if the admin board id is null.
+	 * @throws FailedValidationException if the admin board id is not a valid UUID.
+	 */
+	public static Hashable setupComponentAdminBoardHashes(final String adminBoardId) {
+		validateUUID(adminBoardId);
+
+		return HashableList.of(
+				HashableString.from("admin board hashes"),
+				HashableString.from(adminBoardId));
+	}
+
+	/**
 	 * @return The additional context data for the message evoting print XML.
 	 */
 	public static Hashable setupComponentEvotingPrint() {
