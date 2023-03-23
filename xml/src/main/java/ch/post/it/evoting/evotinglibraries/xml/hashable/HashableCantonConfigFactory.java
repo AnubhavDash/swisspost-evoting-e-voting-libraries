@@ -81,6 +81,9 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
 
 public interface HashableCantonConfigFactory {
+
+	String ANSWER_TYPE = "answerType";
+
 	static Hashable fromConfiguration(final Configuration configuration) {
 		return HashableList.of(
 				fromHeader(configuration.getHeader()),
@@ -488,7 +491,7 @@ public interface HashableCantonConfigFactory {
 	private static Hashable fromStandardBallot(final StandardBallotType standardBallot) {
 		return HashableList.of(
 				HashableString.from(standardBallot.getQuestionIdentification()),
-				HashableUtils.fromNullableBigInteger(standardBallot.getAnswerType(), "answerType"),
+				HashableUtils.fromNullableBigInteger(standardBallot.getAnswerType(), ANSWER_TYPE),
 				fromBallotQuestions(standardBallot.getBallotQuestion()),
 				fromAnswers(standardBallot.getAnswer())
 		);
@@ -548,7 +551,7 @@ public interface HashableCantonConfigFactory {
 				HashableString.from(question.getQuestionIdentification()),
 				HashableBigInteger.from(question.getQuestionPosition()),
 				HashableUtils.fromNullableString(question.getQuestionNumber(), "questionNumber"),
-				HashableUtils.fromNullableBigInteger(question.getAnswerType(), "answerType"),
+				HashableUtils.fromNullableBigInteger(question.getAnswerType(), ANSWER_TYPE),
 				fromBallotQuestions(question.getBallotQuestion()),
 				fromAnswers(question.getAnswer())
 		);
@@ -559,7 +562,7 @@ public interface HashableCantonConfigFactory {
 				HashableString.from(question.getQuestionIdentification()),
 				HashableBigInteger.from(question.getQuestionPosition()),
 				HashableUtils.fromNullableString(question.getQuestionNumber(), "questionNumber"),
-				HashableUtils.fromNullableBigInteger(question.getAnswerType(), "answerType"),
+				HashableUtils.fromNullableBigInteger(question.getAnswerType(), ANSWER_TYPE),
 				fromBallotQuestions(question.getBallotQuestion()),
 				fromTiebreakAnswers(question.getAnswer())
 		);

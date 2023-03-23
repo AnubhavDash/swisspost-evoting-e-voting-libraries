@@ -61,6 +61,7 @@
 		<crypto-primitives.version>1.2.0.0</crypto-primitives.version>
 		<crypto-primitives-domain.version>1.2.0.0</crypto-primitives-domain.version>
 		<guava.version>31.1-jre</guava.version>
+		<jacoco-maven-plugin.version>0.8.8</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.9.2</junit-jupiter.version>
 
 	</properties>
@@ -153,6 +154,25 @@
 					</executions>
 				</plugin>
 				<plugin>
+					<groupId>org.jacoco</groupId>
+					<artifactId>jacoco-maven-plugin</artifactId>
+					<version>${jacoco-maven-plugin.version}</version>
+					<executions>
+						<execution>
+							<id>prepare-unit-test-agent</id>
+							<goals>
+								<goal>prepare-agent</goal>
+							</goals>
+						</execution>
+						<execution>
+							<id>generate-unit-test-report</id>
+							<goals>
+								<goal>report</goal>
+							</goals>
+						</execution>
+					</executions>
+				</plugin>
+				<plugin>
 					<groupId>org.owasp</groupId>
 					<artifactId>dependency-check-maven</artifactId>
 					<version>${maven-dependency-check.version}</version>
@@ -185,6 +205,10 @@
 						</configuration>
 					</execution>
 				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
 			</plugin>
 			<plugin>
 				<groupId>ch.galinet</groupId>

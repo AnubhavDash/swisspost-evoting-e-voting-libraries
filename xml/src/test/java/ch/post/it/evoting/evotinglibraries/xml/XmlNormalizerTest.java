@@ -17,7 +17,12 @@ package ch.post.it.evoting.evotinglibraries.xml;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import ch.ech.xmlns.ech_0110._4.CandidateResultType;
 import ch.ech.xmlns.ech_0110._4.CountingCircleResultsType;
@@ -31,34 +36,14 @@ import ch.ech.xmlns.ech_0222._1.RawDataType;
 
 class XmlNormalizerTest {
 
-	@Test
-	void normalizeOnDeliveryWithMalformedWriteIns() {
-		final String malformedWriteIn = "test  two spaces";
-		final Delivery delivery = createEch0110DeliveryWithWriteIn(malformedWriteIn);
+	@ParameterizedTest
+	@MethodSource("provideStringsForNormalizeOnDeliveryWithWriteIn")
+	void normalizeOnDeliveryWithWriteIn(final String inputWriteIn, final String expectedOutputWriteIn) {
+		final Delivery delivery = createEch0110DeliveryWithWriteIn(inputWriteIn);
 		final Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0110(delivery);
 		assertThat(normalizedDelivery)
 				.usingRecursiveComparison()
-				.isEqualTo(createEch0110DeliveryWithWriteIn("test two spaces"));
-	}
-
-	@Test
-	void normalizeOnDeliveryWithWhitespaceWriteIn() {
-		final String malformedWriteIn = " ";
-		final Delivery delivery = createEch0110DeliveryWithWriteIn(malformedWriteIn);
-		final Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0110(delivery);
-		assertThat(normalizedDelivery)
-				.usingRecursiveComparison()
-				.isEqualTo(createEch0110DeliveryWithWriteIn("-"));
-	}
-
-	@Test
-	void normalizeOnDeliveryWithNormalWriteIns() {
-		final String malformedWriteIn = "test two spaces";
-		final Delivery delivery = createEch0110DeliveryWithWriteIn(malformedWriteIn);
-		final Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0110(delivery);
-		assertThat(normalizedDelivery)
-				.usingRecursiveComparison()
-				.isEqualTo(createEch0110DeliveryWithWriteIn("test two spaces"));
+				.isEqualTo(createEch0110DeliveryWithWriteIn(expectedOutputWriteIn));
 	}
 
 	@Test
@@ -70,43 +55,12 @@ class XmlNormalizerTest {
 				.isEqualTo(new Delivery());
 	}
 
-	@Test
-	void normalizeOnEch0220DeliveryWithMalformedWriteIns() {
-		final String malformedWriteIn = "test  two spaces";
-		final ch.ech.xmlns.ech_0222._1.Delivery delivery = createEch0220DeliveryWithWriteIn(malformedWriteIn);
-		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
-		assertThat(normalizedDelivery)
-				.usingRecursiveComparison()
-				.isEqualTo(createEch0220DeliveryWithWriteIn("test two spaces"));
-	}
-
-	@Test
-	void normalizeOnEch0220DeliveryWithWhitespaceWriteIns() {
-		final String malformedWriteIn = " ";
-		final ch.ech.xmlns.ech_0222._1.Delivery delivery = createEch0220DeliveryWithWriteIn(malformedWriteIn);
-		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
-		assertThat(normalizedDelivery)
-				.usingRecursiveComparison()
-				.isEqualTo(createEch0220DeliveryWithWriteIn("-"));
-	}
-
-	@Test
-	void normalizeOnEch0220DeliveryWithNormalWriteIns() {
-		final String malformedWriteIn = "test two spaces";
-		final ch.ech.xmlns.ech_0222._1.Delivery delivery = createEch0220DeliveryWithWriteIn(malformedWriteIn);
-		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
-		assertThat(normalizedDelivery)
-				.usingRecursiveComparison()
-				.isEqualTo(createEch0220DeliveryWithWriteIn("test two spaces"));
-	}
-
-	@Test
-	void normalizeOnEch0220DeliveryWithNoWriteIns() {
-		final ch.ech.xmlns.ech_0222._1.Delivery delivery = new ch.ech.xmlns.ech_0222._1.Delivery();
-		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
-		assertThat(normalizedDelivery)
-				.usingRecursiveComparison()
-				.isEqualTo(new ch.ech.xmlns.ech_0222._1.Delivery());
+	private static Stream<Arguments> provideStringsForNormalizeOnDeliveryWithWriteIn() {
+		return Stream.of(
+				Arguments.of(" ", "-"),
+				Arguments.of("test  two spaces", "test two spaces"),
+				Arguments.of("test two spaces", "test two spaces")
+		);
 	}
 
 	private Delivery createEch0110DeliveryWithWriteIn(final String writeIn) {
@@ -125,6 +79,25 @@ class XmlNormalizerTest {
 		final Delivery delivery = new Delivery();
 		delivery.withResultDelivery(eventResultDelivery);
 		return delivery;
+	}
+
+	@ParameterizedTest
+	@MethodSource("provideStringsForNormalizeOnEch0220DeliveryWithWriteIn")
+	void normalizeOnEch0220DeliveryWithWriteIn(final String inputWriteIn, final String expectedOutputWriteIn) {
+		final ch.ech.xmlns.ech_0222._1.Delivery delivery = createEch0220DeliveryWithWriteIn(inputWriteIn);
+		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
+		assertThat(normalizedDelivery)
+				.usingRecursiveComparison()
+				.isEqualTo(createEch0220DeliveryWithWriteIn(expectedOutputWriteIn));
+	}
+
+	@Test
+	void normalizeOnEch0220DeliveryWithNoWriteIns() {
+		final ch.ech.xmlns.ech_0222._1.Delivery delivery = new ch.ech.xmlns.ech_0222._1.Delivery();
+		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
+		assertThat(normalizedDelivery)
+				.usingRecursiveComparison()
+				.isEqualTo(new ch.ech.xmlns.ech_0222._1.Delivery());
 	}
 
 	private ch.ech.xmlns.ech_0222._1.Delivery createEch0220DeliveryWithWriteIn(final String writeIn) {
@@ -146,6 +119,14 @@ class XmlNormalizerTest {
 		eventRawDataDelivery.withRawData(rawDataType);
 		final ch.ech.xmlns.ech_0222._1.Delivery delivery = new ch.ech.xmlns.ech_0222._1.Delivery();
 		return delivery.withRawDataDelivery(eventRawDataDelivery);
+	}
+
+	private static Stream<Arguments> provideStringsForNormalizeOnEch0220DeliveryWithWriteIn() {
+		return Stream.of(
+				Arguments.of(" ", "-"),
+				Arguments.of("test  two spaces", "test two spaces"),
+				Arguments.of("test two spaces", "test two spaces")
+		);
 	}
 
 }
