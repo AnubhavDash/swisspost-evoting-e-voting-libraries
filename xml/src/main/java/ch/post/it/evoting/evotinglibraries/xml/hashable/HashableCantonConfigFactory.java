@@ -225,8 +225,17 @@ public interface HashableCantonConfigFactory {
 						HashableCantonConfigFactory::fromCandidates),
 				HashableUtils.fromNullableCollection(electionInformation.getList(), "list", HashableCantonConfigFactory::fromLists),
 				HashableUtils.fromNullableCollection(electionInformation.getListUnion(), "listUnion",
-						HashableCantonConfigFactory::fromListUnions)
+						HashableCantonConfigFactory::fromListUnions),
+				HashableUtils.fromNullableCollection(electionInformation.getWriteInCandidate(), "writeInCandidate",
+						HashableCantonConfigFactory::fromWriteInCandidate)
 		);
+	}
+
+	static Hashable fromWriteInCandidate(final List<ElectionInformationType.WriteInCandidate> writeInCandidates) {
+		return writeInCandidates.stream()
+				.map(ElectionInformationType.WriteInCandidate::getWriteInCandidateIdentification)
+				.map(HashableString::from)
+				.collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromElection(final ElectionType election) {
