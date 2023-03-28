@@ -25,6 +25,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AdminBoardMembersType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AdminBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
@@ -42,10 +44,12 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CountingCircl
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DomainOfInfluenceType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DwellingAddressType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionDescriptionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupDescriptionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralAuthorityMembersType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralAuthorityType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralBoardMembersType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectronicAddressType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeyType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
@@ -63,7 +67,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.OccupationalT
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PartyAffiliationformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PersonType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PhysicalAddressType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PropertyType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ReferencedElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
@@ -71,7 +74,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallo
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.UiPropertiesType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VarListTextInfoType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VarListTextType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
@@ -79,6 +81,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescripti
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType;
 
 public interface HashableCantonConfigFactory {
 
@@ -124,15 +127,44 @@ public interface HashableCantonConfigFactory {
 				fromContestDescriptions(contest.getContestDescription()),
 				HashableUtils.fromDate(contest.getEvotingFromDate()),
 				HashableUtils.fromDate(contest.getEvotingToDate()),
-				HashableUtils.fromNullable(contest.getElectoralAuthority(), "electoralAuthority",
-						HashableCantonConfigFactory::fromElectoralAuthority),
+				fromAdminBoard(contest.getAdminBoard()),
+				fromElectoralBoard(contest.getElectoralBoard()),
 				HashableUtils.fromNullable(contest.getExtendedAuthenticationKeys(), "electoralAuthority",
 						HashableCantonConfigFactory::fromExtendedAuthenticationKeyReferences),
-				HashableUtils.fromNullableCollection(contest.getElectionInformation(), "electionInformation",
-						HashableCantonConfigFactory::fromElectionInformations),
+				HashableUtils.fromNullableCollection(contest.getElectionGroupBallot(), "electionGroupBallot",
+						HashableCantonConfigFactory::fromElectionGroupBallots),
 				HashableUtils.fromNullableCollection(contest.getVoteInformation(), "voteInformation",
-						HashableCantonConfigFactory::fromVoteInformations),
-				HashableUtils.fromNullable(contest.getUiProperties(), "uiProperties", HashableCantonConfigFactory::fromUiProperties)
+						HashableCantonConfigFactory::fromVoteInformations)
+		);
+	}
+
+	private static Hashable fromElectionGroupBallots(List<ElectionGroupBallotType> electionGroupBallots) {
+		return electionGroupBallots.stream()
+				.map(HashableCantonConfigFactory::fromElectionGroupBallot)
+				.collect(HashableList.toHashableList());
+	}
+
+	private static Hashable fromElectionGroupBallot(ElectionGroupBallotType electionGroupBallot) {
+		return HashableList.of(
+				HashableString.from(electionGroupBallot.getElectionGroupIdentification()),
+				HashableString.from(electionGroupBallot.getDomainOfInfluence()),
+				fromElectionGroupDescription(electionGroupBallot.getElectionGroupDescription()),
+				HashableBigInteger.from(electionGroupBallot.getElectionGroupPosition()),
+				fromElectionInformations(electionGroupBallot.getElectionInformation())
+		);
+	}
+
+	private static Hashable fromElectionGroupDescription(ElectionGroupDescriptionInformationType electionGroupDescription) {
+		return electionGroupDescription.getElectionGroupDescriptionInfo().stream()
+				.map(HashableCantonConfigFactory::fromElectionGroupDescriptionInfo)
+				.collect(HashableList.toHashableList());
+	}
+
+	private static Hashable fromElectionGroupDescriptionInfo(
+			ElectionGroupDescriptionInformationType.ElectionGroupDescriptionInfo electionGroupDescriptionInfo) {
+		return HashableList.of(
+				fromLanguage(electionGroupDescriptionInfo.getLanguage()),
+				HashableString.from(electionGroupDescriptionInfo.getElectionGroupDescription())
 		);
 	}
 
@@ -152,18 +184,31 @@ public interface HashableCantonConfigFactory {
 		);
 	}
 
-	private static Hashable fromElectoralAuthority(final ElectoralAuthorityType electoralAuthority) {
+	private static Hashable fromAdminBoard(final AdminBoardType adminBoard) {
 		return HashableList.of(
-				HashableString.from(electoralAuthority.getElectoralAuthorityDescription()),
-				HashableString.from(electoralAuthority.getElectoralAuthorityName()),
-				HashableString.from(electoralAuthority.getElectoralAuthorityDescription()),
-				HashableBigInteger.from(electoralAuthority.getElectoralAuthorityThresholdValue()),
-				fromMembers(electoralAuthority.getElectoralAuthorityMembers())
+				HashableString.from(adminBoard.getAdminBoardIdentification()),
+				HashableString.from(adminBoard.getAdminBoardName()),
+				HashableString.from(adminBoard.getAdminBoardDescription()),
+				HashableBigInteger.from(adminBoard.getAdminBoardThresholdValue()),
+				fromAdminBoardMembers(adminBoard.getAdminBoardMembers())
 		);
 	}
 
-	private static Hashable fromMembers(final ElectoralAuthorityMembersType members) {
-		return members.getElectoralAuthorityMemberName().stream().collect(HashableUtils.stringsToHashableList());
+	private static Hashable fromAdminBoardMembers(final AdminBoardMembersType members) {
+		return members.getAdminBoardMemberName().stream().collect(HashableUtils.stringsToHashableList());
+	}
+
+	private static Hashable fromElectoralBoard(final ElectoralBoardType electoralBoard) {
+		return HashableList.of(
+				HashableString.from(electoralBoard.getElectoralBoardIdentification()),
+				HashableString.from(electoralBoard.getElectoralBoardName()),
+				HashableString.from(electoralBoard.getElectoralBoardDescription()),
+				fromElectoralBoardMembers(electoralBoard.getElectoralBoardMembers())
+		);
+	}
+
+	private static Hashable fromElectoralBoardMembers(final ElectoralBoardMembersType members) {
+		return members.getElectoralBoardMemberName().stream().collect(HashableUtils.stringsToHashableList());
 	}
 
 	private static Hashable fromExtendedAuthenticationKeyReferences(final ExtendedAuthenticationKeysDefinitionType extendedAuthenticationKeys) {
@@ -181,23 +226,31 @@ public interface HashableCantonConfigFactory {
 						HashableCantonConfigFactory::fromCandidates),
 				HashableUtils.fromNullableCollection(electionInformation.getList(), "list", HashableCantonConfigFactory::fromLists),
 				HashableUtils.fromNullableCollection(electionInformation.getListUnion(), "listUnion",
-						HashableCantonConfigFactory::fromListUnions)
+						HashableCantonConfigFactory::fromListUnions),
+				HashableUtils.fromNullableCollection(electionInformation.getWriteInCandidate(), "writeInCandidate",
+						HashableCantonConfigFactory::fromWriteInCandidate)
 		);
+	}
+
+	static Hashable fromWriteInCandidate(final List<WriteInCandidateType> writeInCandidates) {
+		return writeInCandidates.stream()
+				.map(WriteInCandidateType::getWriteInCandidateIdentification)
+				.map(HashableString::from)
+				.collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromElection(final ElectionType election) {
 		return HashableList.of(
 				HashableString.from(election.getElectionIdentification()),
-				HashableString.from(election.getDomainOfInfluence()),
 				HashableBigInteger.from(election.getTypeOfElection()),
 				fromElectionDescriptions(election.getElectionDescription()),
+				HashableBigInteger.from(election.getElectionPosition()),
 				HashableBigInteger.from(election.getNumberOfMandates()),
 				HashableString.from(Boolean.toString(election.isWriteInsAllowed())),
 				HashableBigInteger.from(election.getCandidateAccumulation()),
 				HashableBigInteger.from(election.getMinimalCandidateSelectionInList()),
 				HashableUtils.fromNullableCollection(election.getReferencedElection(), "referencedElection",
-						HashableCantonConfigFactory::fromReferencedElections),
-				HashableUtils.fromNullable(election.getUiProperties(), "uiProperties", HashableCantonConfigFactory::fromUiProperties)
+						HashableCantonConfigFactory::fromReferencedElections)
 		);
 	}
 
@@ -223,18 +276,6 @@ public interface HashableCantonConfigFactory {
 		return HashableList.of(
 				HashableString.from(referencedElection.getReferencedElection()),
 				HashableBigInteger.from(referencedElection.getElectionRelation())
-		);
-	}
-
-	private static Hashable fromUiProperties(final UiPropertiesType uiProperties) {
-		return uiProperties.getProperty().stream().map(HashableCantonConfigFactory::fromUiProperty)
-				.collect(HashableList.toHashableList());
-	}
-
-	private static Hashable fromUiProperty(final PropertyType property) {
-		return HashableList.of(
-				HashableString.from(property.getKey()),
-				HashableString.from(property.getValue())
 		);
 	}
 
@@ -491,6 +532,7 @@ public interface HashableCantonConfigFactory {
 	private static Hashable fromStandardBallot(final StandardBallotType standardBallot) {
 		return HashableList.of(
 				HashableString.from(standardBallot.getQuestionIdentification()),
+				HashableString.from(standardBallot.getQuestionNumber()),
 				HashableUtils.fromNullableBigInteger(standardBallot.getAnswerType(), ANSWER_TYPE),
 				fromBallotQuestions(standardBallot.getBallotQuestion()),
 				fromAnswers(standardBallot.getAnswer())
@@ -613,17 +655,17 @@ public interface HashableCantonConfigFactory {
 
 	private static Hashable fromDomainOfInfluence(final DomainOfInfluenceType domainOfInfluence) {
 		return HashableList.of(
-				HashableString.from(domainOfInfluence.getId()),
-				HashableString.from(domainOfInfluence.getCantonCode()),
-				HashableString.from(domainOfInfluence.getType()),
-				HashableString.from(domainOfInfluence.getLocalId())
+				HashableString.from(domainOfInfluence.getDomainOfInfluenceIdentification()),
+				HashableString.from(domainOfInfluence.getDomainOfInfluenceType()),
+				HashableString.from(domainOfInfluence.getDomainOfInfluenceName()),
+				HashableUtils.fromNullableString(domainOfInfluence.getDomainOfInfluenceShortName(), "domainOfInfluenceShortName")
 		);
 	}
 
 	private static Hashable fromCountingCircle(final CountingCircleType countingCircle) {
 		return HashableList.of(
-				HashableString.from(countingCircle.getId()),
-				HashableString.from(countingCircle.getName())
+				HashableString.from(countingCircle.getCountingCircleIdentification()),
+				HashableString.from(countingCircle.getCountingCircleName())
 		);
 	}
 
