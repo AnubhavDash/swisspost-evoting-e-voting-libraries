@@ -38,7 +38,7 @@
 		<maven.compiler.release>17</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2023-03-28T13:14:54+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2023-03-28T16:09:36+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<maven-dependency-check.version>8.1.2</maven-dependency-check.version>
