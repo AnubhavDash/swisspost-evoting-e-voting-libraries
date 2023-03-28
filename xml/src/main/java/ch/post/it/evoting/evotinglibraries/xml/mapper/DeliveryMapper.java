@@ -80,6 +80,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePosi
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionDescriptionInformationType.ElectionDescriptionInfo;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupDescriptionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
@@ -117,6 +118,15 @@ public interface DeliveryMapper {
 
 	VoteDescriptionInformationType mapToVoteDescription(
 			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescriptionInformationType voteDescriptionInformationType);
+
+
+	@Mapping(target = "electionDescriptionInfo", source = "electionGroupDescriptionInfo")
+	ElectionGroupDescriptionType mapToElectionGroupDescription(final ElectionGroupDescriptionInformationType electionGroupDescriptionInfo);
+
+	@Mapping(target = "electionDescriptionShort", source = "electionGroupDescriptionShort")
+	@Mapping(target = "electionDescription", source = "electionGroupDescription")
+	ElectionDescriptionInformationType.ElectionDescriptionInfo electionGroupDescriptionInfoToElectionDescriptionInfo(ElectionGroupDescriptionInformationType.ElectionGroupDescriptionInfo electionGroupDescriptionInfo);
+
 
 	BallotDescriptionInformationType mapToBallotDescriptionInformation(
 			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotDescriptionInformationType ballotDescriptionInformationType);
@@ -208,7 +218,7 @@ public interface DeliveryMapper {
 				.map(AuthorizationType::getAuthorizationObject)
 				.flatMap(Collection::stream)
 				.map(AuthorizationObjectType::getCountingCircle)
-				.map(countingCircleType -> new CountingCircleTypeRecord(countingCircleType.getId(), countingCircleType.getName()))
+				.map(countingCircleType -> new CountingCircleTypeRecord(countingCircleType.getCountingCircleIdentification(), countingCircleType.getCountingCircleName()))
 				.distinct()
 				.map(countingCircleTypeRecord -> new CountingCircleType()
 						.withCountingCircleId(countingCircleTypeRecord.id())
@@ -280,27 +290,25 @@ public interface DeliveryMapper {
 			final String countingCircleIdentification, final List<AuthorizationType> authorizationTypes) {
 
 		final RegisterType registerType = configuration.getRegister();
-		final List<ElectionInformationType> electionInformationTypes = configuration.getContest().getElectionInformation();
 
-		return configuration.getContest().getElectionInformation().stream().parallel()
-				.map(ElectionInformationType::getElection)
-				.filter(electionType -> isDomainOfInfluenceInCountingCircle(electionType.getDomainOfInfluence(), countingCircleIdentification,
+		return configuration.getContest().getElectionGroupBallot().stream().parallel()
+				.filter(electionGroupBallotType -> isDomainOfInfluenceInCountingCircle(electionGroupBallotType.getDomainOfInfluence(), countingCircleIdentification,
 						authorizationTypes))
-				.map(electionType -> mapToElectionGroupResultsType(results, countingCircleIdentification, electionInformationTypes,
-						authorizationTypes, registerType, electionType))
+				.map(electionGroupBallotType -> mapToElectionGroupResultsType(results, countingCircleIdentification, authorizationTypes, registerType, electionGroupBallotType))
 				.toList();
 	}
 
 	private ElectionGroupResultsType mapToElectionGroupResultsType(final Results results, final String countingCircleIdentification,
-			final List<ElectionInformationType> electionInformationTypes, final List<AuthorizationType> authorizationTypes,
-			final RegisterType registerType, final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType electionType) {
+			final List<AuthorizationType> authorizationTypes,
+			final RegisterType registerType, final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType electionGroupType) {
 
-		final String domainOfInfluenceIdentification = electionType.getDomainOfInfluence();
-		final String electionIdentification = electionType.getElectionIdentification();
+		final String domainOfInfluenceIdentification = electionGroupType.getDomainOfInfluence();
 
-		final ElectionInformationType electionInformationType = electionInformationTypes.stream().parallel()
-				.filter(eit -> eit.getElection().getElectionIdentification().equals(electionIdentification))
+
+		final ElectionInformationType electionInformationType = electionGroupType.getElectionInformation().stream().parallel()
 				.collect(MoreCollectors.onlyElement());
+
+		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
 
 		final List<ListType> listTypes = electionInformationType.getList();
 
@@ -334,7 +342,7 @@ public interface DeliveryMapper {
 		final ElectionGroupResultsType electionGroupResultsType = new ElectionGroupResultsType()
 				.withElectionResults(mapToElectionResultType(electionInformationType, ballotElectionTypesExtended))
 				.withDomainOfInfluenceIdentification(domainOfInfluenceIdentification)
-				.withElectionGroupDescription(mapToElectionGroupDescriptionType(electionInformationType))
+				.withElectionGroupDescription(mapToElectionGroupDescription(electionGroupType.getElectionGroupDescription()))
 				.withCountOfVotersInformation(new CountOfVotersInformationType().withCountOfVotersTotal(
 						getCountOfVotersTotal(registerType, countingCircleIdentification, domainOfInfluenceIdentification,
 								authorizationTypes)))
@@ -349,17 +357,6 @@ public interface DeliveryMapper {
 		return electionGroupResultsType
 				.withCountOfAccountedBallots(new ResultDetailType()
 						.withTotal(countOfReceivedBallotsTotal.subtract(countOfUnaccountedBallots)));
-	}
-
-	private ElectionGroupDescriptionType mapToElectionGroupDescriptionType(final ElectionInformationType electionInformationType) {
-
-		final List<ElectionDescriptionInfo> electionDescriptionInfo = electionInformationType.getElection().getElectionDescription()
-				.getElectionDescriptionInfo();
-
-		return new ElectionGroupDescriptionType()
-				.withElectionDescriptionInfo(electionDescriptionInfo.stream().parallel()
-						.map(this::mapToElectionGroupDescription)
-						.toList());
 	}
 
 	private BigInteger getCountOfUnaccountedBlankBallots(final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
@@ -891,9 +888,9 @@ public interface DeliveryMapper {
 		return authorizationTypes.stream().parallel()
 				.map(AuthorizationType::getAuthorizationObject)
 				.flatMap(Collection::stream)
-				.filter(authorizationObjectType -> authorizationObjectType.getDomainOfInfluence().getId().equals(domainOfInfluenceIdentification))
+				.filter(authorizationObjectType -> authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification().equals(domainOfInfluenceIdentification))
 				.map(AuthorizationObjectType::getCountingCircle)
-				.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CountingCircleType::getId)
+				.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CountingCircleType::getCountingCircleIdentification)
 				.anyMatch(countingCircleId -> countingCircleId.equals(countingCircleIdentification));
 	}
 
@@ -922,8 +919,8 @@ public interface DeliveryMapper {
 		return authorizationTypes.stream().parallel()
 				.filter(authorizationType -> authorizationType.getAuthorizationObject().stream().parallel()
 						.anyMatch(authorizationObjectType ->
-								authorizationObjectType.getDomainOfInfluence().getId().equals(domainOfInfluenceIdentification) &&
-										authorizationObjectType.getCountingCircle().getId().equals(countingCircleIdentification)))
+								authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification().equals(domainOfInfluenceIdentification) &&
+										authorizationObjectType.getCountingCircle().getCountingCircleIdentification().equals(countingCircleIdentification)))
 				.map(AuthorizationType::getAuthorizationIdentification)
 				.toList();
 	}

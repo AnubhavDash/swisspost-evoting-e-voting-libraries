@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>0.0.0.4</version>
+		<version>0.0.1.0-RC1</version>
 	</parent>
 
 	<artifactId>xml</artifactId>
@@ -183,7 +183,7 @@
 						<configuration>
 							<locale>en</locale>
 							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-config-4-4.xsd</schemaIncludes>
+							<schemaIncludes>evoting-config-5-0.xsd</schemaIncludes>
 							<generateDirectory>${jaxb-target-directory}/evotingconfig</generateDirectory>
 							<generatePackage>${jaxb-target-package}.evotingconfig</generatePackage>
 							<episode>false</episode>

@@ -334,7 +334,8 @@ public class RawDataDeliveryMapper {
 		ballotElectionType.getChosenCandidateIdentification().forEach(chosenCandidateIdentification -> {
 			final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition();
 
-			final Optional<CandidateType> candidate = configuration.getContest().getElectionInformation().stream().parallel()
+			final Optional<CandidateType> candidate = configuration.getContest().getElectionGroupBallot().stream().parallel()
+					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
 					.map(ElectionInformationType::getCandidate)
 					.flatMap(Collection::stream)
 					.filter(ca -> ca.getCandidateIdentification().equals(chosenCandidateIdentification))
@@ -352,7 +353,8 @@ public class RawDataDeliveryMapper {
 		ballotElectionType.getChosenCandidateListIdentification().forEach(chosenCandidateListIdentification -> {
 			final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition();
 
-			final Optional<CandidatePositionType> candidatePosition = configuration.getContest().getElectionInformation().stream().parallel()
+			final Optional<CandidatePositionType> candidatePosition = configuration.getContest().getElectionGroupBallot().stream().parallel()
+					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
 					.map(ElectionInformationType::getList)
 					.flatMap(Collection::stream)
 					.map(ListType::getCandidatePosition)
@@ -405,7 +407,8 @@ public class RawDataDeliveryMapper {
 			final BallotElectionType ballotElectionType) {
 
 		if (ballotElectionType.getChosenListIdentification() != null) {
-			final Optional<ListType> list = configuration.getContest().getElectionInformation().stream().parallel()
+			final Optional<ListType> list = configuration.getContest().getElectionGroupBallot().stream().parallel()
+					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
 					.map(ElectionInformationType::getList)
 					.flatMap(Collection::stream)
 					.filter(li -> li.getListIdentification().equals(ballotElectionType.getChosenListIdentification()))
