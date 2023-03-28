@@ -81,6 +81,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescripti
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType;
 
 public interface HashableCantonConfigFactory {
 
@@ -231,9 +232,9 @@ public interface HashableCantonConfigFactory {
 		);
 	}
 
-	static Hashable fromWriteInCandidate(final List<ElectionInformationType.WriteInCandidate> writeInCandidates) {
+	static Hashable fromWriteInCandidate(final List<WriteInCandidateType> writeInCandidates) {
 		return writeInCandidates.stream()
-				.map(ElectionInformationType.WriteInCandidate::getWriteInCandidateIdentification)
+				.map(WriteInCandidateType::getWriteInCandidateIdentification)
 				.map(HashableString::from)
 				.collect(HashableList.toHashableList());
 	}

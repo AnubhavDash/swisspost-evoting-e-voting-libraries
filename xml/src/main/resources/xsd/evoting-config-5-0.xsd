@@ -338,13 +338,7 @@
 			<xs:element name="candidate" type="config:candidateType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="list" type="config:listType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="listUnion" type="config:listUnionType" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="writeInCandidate" minOccurs="0" maxOccurs="unbounded">
-				<xs:complexType>
-					<xs:sequence>
-						<xs:element name="writeInCandidateIdentification" type="config:identifierType"/>
-					</xs:sequence>
-				</xs:complexType>
-			</xs:element>
+			<xs:element name="writeInCandidate" type="config:writeInCandidateType" minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="incumbentTextInfoType">
@@ -1032,6 +1026,11 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="referencedList" type="config:identifierType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="writeInCandidateType">
+		<xs:sequence>
+			<xs:element name="writeInCandidateIdentification" type="config:identifierType"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="listUnionDescriptionType">
