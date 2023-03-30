@@ -82,16 +82,13 @@ public final class ResultDeliveryMapper {
 		checkNotNull(configuration);
 		checkNotNull(authorizationNameToTallyComponentVotesPayloadMap);
 
-		final List<AuthorizationType> authorizations = configuration.getAuthorizations().getAuthorization();
+		final List<String> allAuthorizationNames = configuration.getAuthorizations().getAuthorization().stream().parallel()
+				.map(AuthorizationType::getAuthorizationName)
+				.toList();
 
-		checkArgument(authorizations.size() == authorizationNameToTallyComponentVotesPayloadMap.size(),
-				"There must be exactly the same number of authorizations as tally component votes payload mappings.");
-
-		checkArgument(authorizations.stream()
-						.parallel()
-						.map(AuthorizationType::getAuthorizationName)
-						.allMatch(authorizationNameToTallyComponentVotesPayloadMap::containsKey),
-				"There must be an existing tally component votes payload mapping for each authorization.");
+		checkArgument(authorizationNameToTallyComponentVotesPayloadMap.entrySet().stream().parallel()
+						.allMatch(entry -> allAuthorizationNames.contains(entry.getKey())),
+				"There must be an existing matching authorization in the configuration for each tally component votes payload.");
 
 		final ContestType contest = configuration.getContest();
 		final String contestIdentification = contest.getContestIdentification();
@@ -101,11 +98,19 @@ public final class ResultDeliveryMapper {
 				.mapToInt(List::size)
 				.reduce(0, Math::addExact);
 
-		final List<BallotBoxType> ballotBoxes = authorizations.stream()
-				.parallel()
-				.sorted(Comparator.comparing(AuthorizationType::getAuthorizationName))
-				.map(authorizationType -> toBallotBoxType(authorizationType, contest,
-						authorizationNameToTallyComponentVotesPayloadMap.get(authorizationType.getAuthorizationName())))
+		record AuthorizationToTallyComponentVotesPayloadTuple(AuthorizationType authorizationType,
+															  TallyComponentVotesPayload tallyComponentVotesPayload) {
+		}
+
+		final List<BallotBoxType> ballotBoxes = authorizationNameToTallyComponentVotesPayloadMap.entrySet().stream().parallel()
+				.sorted(Map.Entry.comparingByKey())
+				.map(entry -> new AuthorizationToTallyComponentVotesPayloadTuple(
+						configuration.getAuthorizations().getAuthorization().stream().parallel()
+								.filter(authorizationType -> authorizationType.getAuthorizationName().equals(entry.getKey()))
+								.collect(MoreCollectors.onlyElement()), entry.getValue()))
+				.map(authorizationToTallyComponentVotesPayloadTuple -> toBallotBoxType(
+						authorizationToTallyComponentVotesPayloadTuple.authorizationType(), contest,
+						authorizationToTallyComponentVotesPayloadTuple.tallyComponentVotesPayload()))
 				.toList();
 
 		final Results results = new Results();
@@ -124,7 +129,9 @@ public final class ResultDeliveryMapper {
 		final Map<String, List<String>> countingCircleIdToDomainOfInfluenceIdsMap = authorizationType.getAuthorizationObject().stream()
 				.collect(Collectors.groupingBy(
 						authorizationObjectType -> authorizationObjectType.getCountingCircle().getCountingCircleIdentification(),
-						Collectors.mapping(authorizationObjectType -> authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification(), Collectors.toList())));
+						Collectors.mapping(
+								authorizationObjectType -> authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification(),
+								Collectors.toList())));
 
 		final List<CountingCircleType> countingCircles = countingCircleIdToDomainOfInfluenceIdsMap.entrySet().stream()
 				.map(entry -> {
