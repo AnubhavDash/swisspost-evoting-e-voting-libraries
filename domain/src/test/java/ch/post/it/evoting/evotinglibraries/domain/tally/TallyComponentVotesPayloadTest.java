@@ -15,9 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Locale;
@@ -38,6 +38,7 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -142,15 +143,13 @@ class TallyComponentVotesPayloadTest {
 
 	@ParameterizedTest
 	@MethodSource("invalidActualVotingOptions")
-	@DisplayName("created with invalid actual voting options throws IllegalArgumentException.")
+	@DisplayName("created with invalid actual voting options throws FailedValidationException.")
 	void invalidActualVotingOptionThrows(final List<List<String>> invalidVotingOptions) {
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
 				() -> new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, gqGroup, votes, invalidVotingOptions,
 						decodedWriteInVotes));
 
-		assertEquals(
-				String.format("The actual selected voting options must be non-blank strings, valid XML tokens and their length must not exceed %s.",
-						MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH), Throwables.getRootCause(exception).getMessage());
+		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
 	}
 
 	private static Stream<Arguments> invalidActualVotingOptions() {
