@@ -15,10 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
-import static ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry.VALID_XML_TOKEN_PATTERN;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -35,6 +33,7 @@ import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -100,20 +99,15 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 		this.actualSelectedVotingOptions = actualSelectedVotingOptionsCopy;
 
-		checkArgument(votes.size() == actualSelectedVotingOptions.size(), "There must be as many actual selected voting options as votes.");
-		IntStream.range(0, votes.size()).forEach(i -> checkArgument(votes.getElementSize() == actualSelectedVotingOptions.get(i).size(),
+		checkArgument(votes.size() == this.actualSelectedVotingOptions.size(), "There must be as many actual selected voting options as votes.");
+		IntStream.range(0, votes.size()).forEach(i -> checkArgument(votes.getElementSize() == this.actualSelectedVotingOptions.get(i).size(),
 				"There must be as many actual selected voting options as votes."));
 		checkArgument(votes.isEmpty() || votes.getGroup().equals(encryptionGroup),
 				"The encryption group of the votes is different from the encryption group.");
 
-		final Predicate<String> isNotBlank = element -> !element.isBlank();
-		final Predicate<String> isSmallerThanMaxLength = element -> element.length() <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
-		final Predicate<String> isValidXmlToken = element -> VALID_XML_TOKEN_PATTERN.matcher(element).matches();
-		checkArgument(actualSelectedVotingOptions.stream()
-						.flatMap(Collection::stream)
-						.allMatch(isNotBlank.and(isSmallerThanMaxLength).and(isValidXmlToken)),
-				"The actual selected voting options must be non-blank strings, valid XML tokens and their length must not exceed %s.",
-				MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH);
+		this.actualSelectedVotingOptions.stream()
+				.flatMap(Collection::stream)
+				.forEach(Validations::validateXsToken);
 
 		List<List<String>> decodedWriteInVotesCopy = List.copyOf(checkNotNull(decodedWriteInVotes));
 
@@ -126,13 +120,13 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 		this.decodedWriteInVotes = decodedWriteInVotesCopy;
 
-		checkArgument(votes.size() == decodedWriteInVotes.size(), "There must be as many write-in voting options as votes.");
+		checkArgument(votes.size() == this.decodedWriteInVotes.size(), "There must be as many write-in voting options as votes.");
 
-		checkArgument(decodedWriteInVotes.stream()
+		checkArgument(this.decodedWriteInVotes.stream()
 						.allMatch(decodedWriteInVote -> decodedWriteInVote.size() <= MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS),
 				"The number of write-in voting options must not exceed %s", MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS);
 
-		checkArgument(decodedWriteInVotes.stream()
+		checkArgument(this.decodedWriteInVotes.stream()
 						.flatMap(Collection::stream)
 						.allMatch(decodedWriteIn -> decodedWriteIn.length() <= MAXIMUM_WRITE_IN_OPTION_LENGTH),
 				"The size of any write-in voting option must not exceed %s.", MAXIMUM_WRITE_IN_OPTION_LENGTH);
@@ -141,7 +135,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 				.mapToObj(Character::toString)
 				.allMatch(character -> WriteInAlphabet.WRITE_IN_ALPHABET.stream().anyMatch(el -> el.equals(character)));
 
-		checkArgument(decodedWriteInVotes.stream()
+		checkArgument(this.decodedWriteInVotes.stream()
 						.flatMap(Collection::stream)
 						.allMatch(isInAlphabet),
 				"The write-in voting options characters must be in the defined alphabet.");

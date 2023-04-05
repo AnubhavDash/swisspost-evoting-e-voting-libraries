@@ -20,7 +20,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -342,8 +341,11 @@ public final class ResultDeliveryMapper {
 							new IdentificationIds(domainOfInfluence, electionInformation.getElection().getElectionIdentification()));
 				}
 
+				final boolean writeInsAllowed = electionInformation.getElection().isWriteInsAllowed();
+
 				// Write ins candidate value.
-				if (actualSelectedVotingOption.startsWith("WRITE_IN_") && domainOfInfluencesOfBallotBox.contains(domainOfInfluence)) {
+				if (actualSelectedVotingOption.startsWith("WRITE_IN_") && domainOfInfluencesOfBallotBox.contains(domainOfInfluence)
+						&& writeInsAllowed) {
 					return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.WRITE_INS_CANDIDATE_VALUE,
 							new IdentificationIds(domainOfInfluence, electionInformation.getElection().getElectionIdentification()));
 				}
