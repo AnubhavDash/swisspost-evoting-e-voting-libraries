@@ -228,7 +228,7 @@ public class RawDataDeliveryMapper {
 
 					for (final String answerId : ballotVote.getChosenAnswerIdentification()) {
 						final String questionId = findQuestionIdentification(answerId, voteConfig);
-						final BigInteger answerType = findAnswerType(answerId, voteConfig);
+						final Integer answerType = findAnswerType(answerId, voteConfig);
 						final String ballotIdentification = findBallotIdentificationFromQuestionIdentification(questionId, voteConfig);
 
 						final VoteRawDataType.BallotRawData ballotRawData = ballotRawDataMap.computeIfAbsent(ballotIdentification,
@@ -240,7 +240,7 @@ public class RawDataDeliveryMapper {
 						questionRawData.setQuestionIdentification(questionId);
 
 						final VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData.Casted castedAnswer = new VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData.Casted();
-						castedAnswer.setCastedVote(answerType);
+						castedAnswer.setCastedVote(BigInteger.valueOf(answerType));
 						castedAnswer.setAnswerOptionIdentification(createAnswerOptionIdentification(answerId, answerType, voteConfig));
 						questionRawData.setCasted(castedAnswer);
 
@@ -252,13 +252,13 @@ public class RawDataDeliveryMapper {
 				.toList();
 	}
 
-	private static AnswerOptionIdentificationType createAnswerOptionIdentification(final String answerId, final BigInteger answerType,
+	private static AnswerOptionIdentificationType createAnswerOptionIdentification(final String answerId, final Integer answerType,
 			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
 
 		final AnswerOptionIdentificationType answerOptionIdentificationType = new AnswerOptionIdentificationType();
 
 		answerOptionIdentificationType.setAnswerIdentification(answerId);
-		answerOptionIdentificationType.setAnswerSequenceNumber(answerType);
+		answerOptionIdentificationType.setAnswerSequenceNumber(BigInteger.valueOf(answerType));
 		answerOptionIdentificationType.setAnswerTextInformation(createAnswerTextInformation(answerId, voteConfig));
 
 		return answerOptionIdentificationType;
@@ -472,7 +472,7 @@ public class RawDataDeliveryMapper {
 						}));
 	}
 
-	private static BigInteger findAnswerType(final String answerId, final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
+	private static Integer findAnswerType(final String answerId, final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
 		final Optional<StandardAnswerType> answer = voteConfig.getBallot().stream().parallel()
 				.flatMap(ballotType -> Streams.concat(
 						ballotType.getStandardBallot() != null ? ballotType.getStandardBallot().getAnswer().stream() : Stream.empty(),

@@ -56,6 +56,10 @@ public interface HashableUtils {
 		return value != null ? HashableBigInteger.from(value) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
+	static Hashable fromNullableBigInteger(final Integer value, final String tokenName) {
+		return value != null ? HashableBigInteger.from(value) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
+	}
+
 	static Hashable fromNullableLong(final Long value, final String tokenName) {
 		return value != null ? HashableBigInteger.from(BigInteger.valueOf(value)) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}

@@ -228,14 +228,15 @@ public interface HashableCantonConfigFactory {
 				HashableUtils.fromNullableCollection(electionInformation.getListUnion(), "listUnion",
 						HashableCantonConfigFactory::fromListUnions),
 				HashableUtils.fromNullableCollection(electionInformation.getWriteInCandidate(), "writeInCandidate",
-						HashableCantonConfigFactory::fromWriteInCandidate)
+						HashableCantonConfigFactory::fromWriteInCandidates)
 		);
 	}
 
-	static Hashable fromWriteInCandidate(final List<WriteInCandidateType> writeInCandidates) {
+	private static Hashable fromWriteInCandidates(final List<WriteInCandidateType> writeInCandidates) {
 		return writeInCandidates.stream()
-				.map(WriteInCandidateType::getWriteInCandidateIdentification)
-				.map(HashableString::from)
+				.map(writeInCandidate -> HashableList.of(
+						HashableString.from(writeInCandidate.getWriteInCandidateIdentification()),
+						HashableBigInteger.from(writeInCandidate.getPosition())))
 				.collect(HashableList.toHashableList());
 	}
 
@@ -658,7 +659,7 @@ public interface HashableCantonConfigFactory {
 				HashableString.from(domainOfInfluence.getDomainOfInfluenceIdentification()),
 				HashableString.from(domainOfInfluence.getDomainOfInfluenceType()),
 				HashableString.from(domainOfInfluence.getDomainOfInfluenceName()),
-				HashableUtils.fromNullableString(domainOfInfluence.getDomainOfInfluenceShortName(), "domainOfInfluenceShortName")
+				HashableUtils.fromNullableString(domainOfInfluence.getDomainOfInfluenceShortname(), "domainOfInfluenceShortname")
 		);
 	}
 
@@ -734,6 +735,7 @@ public interface HashableCantonConfigFactory {
 				HashableUtils.fromNullableString(physicalAddress.getZipCode(), "zipCode"),
 				HashableUtils.fromNullableString(physicalAddress.getTown(), "town"),
 				HashableUtils.fromNullableString(physicalAddress.getCountry(), "country"),
+				HashableString.from(physicalAddress.getCountryNameShort()),
 				HashableUtils.fromNullableCollection(physicalAddress.getBelowTitleLine(), "belowTownLine",
 						f -> f.stream().collect(HashableUtils.stringsToHashableList())),
 				HashableUtils.fromNullableCollection(physicalAddress.getBelowNameLine(), "belowNameLine",

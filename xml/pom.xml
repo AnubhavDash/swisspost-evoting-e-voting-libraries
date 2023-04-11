@@ -247,7 +247,7 @@
 						<configuration>
 							<locale>en</locale>
 							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-print-1-2.xsd</schemaIncludes>
+							<schemaIncludes>evoting-print-1-3.xsd</schemaIncludes>
 							<generateDirectory>${jaxb-target-directory}/evotingprint</generateDirectory>
 							<generatePackage>${jaxb-target-package}.evotingprint</generatePackage>
 							<episode>false</episode>
