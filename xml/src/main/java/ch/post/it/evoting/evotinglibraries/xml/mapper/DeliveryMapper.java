@@ -332,7 +332,7 @@ public interface DeliveryMapper {
 						.flatMap(Collection::stream)
 						.toList();
 
-		final BigInteger numberOfMandates = electionInformationType.getElection().getNumberOfMandates();
+		final Integer numberOfMandates = electionInformationType.getElection().getNumberOfMandates();
 		final List<BallotElectionTypeExtended> ballotElectionTypesExtended = toBallotElectionTypeExtendedList(ballotElectionTypes, listTypes,
 				numberOfMandates);
 
@@ -609,9 +609,7 @@ public interface DeliveryMapper {
 	 * {@link BallotElectionTypeExtended}
 	 */
 	private List<BallotElectionTypeExtended> toBallotElectionTypeExtendedList(final List<BallotElectionType> ballotElectionTypes,
-			final List<ListType> listTypes, final BigInteger numberOfMandates) {
-
-		final long numberOfMandatesAsLong = numberOfMandates.longValueExact();
+			final List<ListType> listTypes, final Integer numberOfMandates) {
 
 		final ListType emptyListType = listTypes.stream().parallel()
 				.filter(ListType::isListEmpty)
@@ -632,12 +630,12 @@ public interface DeliveryMapper {
 					final List<String> chosenCandidateListIdentifications = ballotElectionType.getChosenCandidateListIdentification();
 					final List<String> chosenCandidateIdentifications = ballotElectionType.getChosenCandidateIdentification();
 
-					checkState(chosenCandidateListIdentifications.size() <= numberOfMandatesAsLong,
+					checkState(chosenCandidateListIdentifications.size() <= numberOfMandates,
 							"There cannot be more chosenCandidateListIdentifications than numberOfMandates. [size: %s, numberOfMandates: %s]",
-							chosenCandidateListIdentifications.size(), numberOfMandatesAsLong);
-					checkState(chosenCandidateIdentifications.size() <= numberOfMandatesAsLong,
+							chosenCandidateListIdentifications.size(), numberOfMandates);
+					checkState(chosenCandidateIdentifications.size() <= numberOfMandates,
 							"There cannot be more chosenCandidateIdentifications than numberOfMandates. [size: %s, numberOfMandates: %s]",
-							chosenCandidateIdentifications.size(), numberOfMandatesAsLong);
+							chosenCandidateIdentifications.size(), numberOfMandates);
 
 					// Map for listId to # votes for selected candidates.
 					// Ex: (List2 -> 4), (List3 -> 2)
@@ -660,7 +658,7 @@ public interface DeliveryMapper {
 					final String chosenListId = hasNoChosenListButHasChosenCandidates ? emptyListTypeListIdentification : chosenListIdentification;
 
 					final List<String> unchangedBallotChoices = buildUnchangedBallotChoices(chosenListId, listTypes, emptyListTypeListIdentification,
-							emptyListCandidateListIdentifications, numberOfMandatesAsLong);
+							emptyListCandidateListIdentifications, numberOfMandates);
 
 					final List<String> currentBallotChoices = Stream.concat(chosenWriteInsCandidateValues.stream(),
 									Stream.concat(chosenCandidateListIdentifications.stream(), chosenCandidateIdentifications.stream()))
@@ -969,7 +967,7 @@ public interface DeliveryMapper {
 
 		final BallotResultType ballotResultType = new BallotResultType()
 				.withBallotIdentification(ballotType.getBallotIdentification())
-				.withBallotPosition(ballotType.getBallotPosition())
+				.withBallotPosition(BigInteger.valueOf(ballotType.getBallotPosition()))
 				.withBallotDescription(mapToBallotDescriptionInformation(ballotType.getBallotDescription()))
 				.withCountOfReceivedBallotsTotal(new ResultDetailType().withTotal(BigInteger.valueOf(allBallotVoteTypes.size())))
 				.withStandardBallot(mapToStandardBallotResultType(ballotType.getStandardBallot(), allAnswersIdentifications));

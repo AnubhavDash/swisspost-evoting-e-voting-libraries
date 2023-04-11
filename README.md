@@ -1,39 +1,22 @@
-# Prerequisites
+# E-Voting Librairies
 
-## Clone the project
+## What is the content of this repository?
 
-```sh
-git clone https://gitit.post.ch/scm/evotingecosystem/e-voting-libraries.git
-```
+The Swiss Post Voting System is comprised of several interdependent components, including the e-voting system, verifier, and data integration system. As these components perform similar standard operations such as XML parsing, they often require the same functionality.
 
-## Prepare Build Environment
+The e-voting libraries serve as a central repository for implementing the data objects, methods, and algorithms utilized by various components of the Swiss Post Voting System. This centralization effectively minimizes code duplication while enhancing the code's quality, auditability, and maintainability.
 
-In order to build the Voting Card Manager, the following tools must be installed. It is recommended to install them to a dedicated directory (e.g.
-C:\work\jrepo-local\tools).
+## Under which license is this code available?
 
-| Name      | Version                               | Source                    | Install Location                                 |
-|-----------|---------------------------------------|---------------------------|--------------------------------------------------|
-| **Java**  | Eclipse Adoptium Temurin-17.0.5+8 JDK | runTool.cmd install java  | C:\work\jrepo-local\tools\java\java-jdk-17.0.5+8 |
-| **Maven** | 3.8.6                                 | runTool.cmd install maven | C:\work\jrepo-local\tools\maven\maven-3.8.6      |
+The e-voting librairies are released under Apache 2.0.
 
-Tools installation can be done automatically with:
+## Changelog
 
-```sh
-./runTool.cmd install java maven
-```
+An overview of all major changes within the published releases is available [here.](CHANGELOG.md)
 
-Adapt the IntelliJ IDE configuration to use the correct Java, Maven and [settings.xml](.mvn/settings.xml) file.
+## Future work
 
-# Build
+We plan for the following improvements to the e-voting-libraries:
 
-## With Maven
-
-To build the project run the following command from the root folder:
-
-```sh
-mvn -s ./.mvn/settings.xml clean install
-```
-
-## From IDE
-
-Launch the [e-voting-libraries](.idea/runConfigurations/e-voting-libraries__clean_install.xml) run configuration.
+* Incorporate the crypto-primitives-domain library into the e-voting librairies.
+* Centralize the implementation of the algorithms that are used both by the e-voting system and the verifier software.

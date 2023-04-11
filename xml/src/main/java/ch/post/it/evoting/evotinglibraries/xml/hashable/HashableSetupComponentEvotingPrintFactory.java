@@ -30,6 +30,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.QuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.WriteInCandidateType;
 
 public interface HashableSetupComponentEvotingPrintFactory {
 	static Hashable fromVotingCardList(final VotingCardList votingCardList) {
@@ -41,7 +42,8 @@ public interface HashableSetupComponentEvotingPrintFactory {
 	private static Hashable fromContest(final ContestType contest) {
 		return HashableList.of(
 				HashableString.from(contest.getContestIdentification()),
-				HashableSetupComponentEvotingPrintFactory.fromVotingCards(contest.getVotingCard())
+				HashableUtils.fromNullableCollection(contest.getVotingCard(), "votingCard",
+						HashableSetupComponentEvotingPrintFactory::fromVotingCards)
 		);
 	}
 
@@ -56,8 +58,8 @@ public interface HashableSetupComponentEvotingPrintFactory {
 				HashableString.from(votingCard.getStartVotingKey()),
 				HashableString.from(votingCard.getBallotCastingKey()),
 				HashableString.from(votingCard.getVoteCastCode()),
-				HashableSetupComponentEvotingPrintFactory.fromVotes(votingCard.getVote()),
-				HashableSetupComponentEvotingPrintFactory.fromElections(votingCard.getElection())
+				HashableUtils.fromNullableCollection(votingCard.getElection(), "election", HashableSetupComponentEvotingPrintFactory::fromElections),
+				HashableUtils.fromNullableCollection(votingCard.getVote(), "vote", HashableSetupComponentEvotingPrintFactory::fromVotes)
 		);
 	}
 
@@ -101,9 +103,22 @@ public interface HashableSetupComponentEvotingPrintFactory {
 	private static Hashable fromElection(final ElectionType election) {
 		return HashableList.of(
 				HashableString.from(election.getElectionIdentification()),
-				HashableSetupComponentEvotingPrintFactory.fromLists(election.getList()),
-				HashableSetupComponentEvotingPrintFactory.fromCandidates(election.getCandidate()),
-				election.getWriteInsChoiceCode().stream().collect(HashableUtils.stringsToHashableList())
+				HashableUtils.fromNullableCollection(election.getList(), "list", HashableSetupComponentEvotingPrintFactory::fromLists),
+				HashableUtils.fromNullableCollection(election.getCandidate(), "candidate", HashableSetupComponentEvotingPrintFactory::fromCandidates),
+				HashableUtils.fromNullableCollection(election.getWriteInCandidate(), "writeInCandidate",
+						HashableSetupComponentEvotingPrintFactory::fromWriteInCandidates)
+		);
+	}
+
+	private static Hashable fromWriteInCandidates(final List<WriteInCandidateType> writeInCandidates) {
+		return writeInCandidates.stream().map(HashableSetupComponentEvotingPrintFactory::fromWriteInCandidate)
+				.collect(HashableList.toHashableList());
+	}
+
+	private static Hashable fromWriteInCandidate(final WriteInCandidateType writeInCandidateType) {
+		return HashableList.of(
+				HashableString.from(writeInCandidateType.getWriteInCandidateIdentification()),
+				writeInCandidateType.getChoiceCode().stream().collect(HashableUtils.stringsToHashableList())
 		);
 	}
 
@@ -115,7 +130,7 @@ public interface HashableSetupComponentEvotingPrintFactory {
 		return HashableList.of(
 				HashableString.from(list.getListIdentification()),
 				HashableUtils.fromNullableString(list.getChoiceCode(), "choiceCode"),
-				HashableSetupComponentEvotingPrintFactory.fromCandidateLists(list.getCandidate())
+				HashableUtils.fromNullableCollection(list.getCandidate(), "candidate", HashableSetupComponentEvotingPrintFactory::fromCandidateLists)
 		);
 	}
 
