@@ -35,7 +35,7 @@
 			<xs:element name="votingCardId" type="xs:string" minOccurs="1" maxOccurs="1"/>
 			<xs:element name="startVotingKey" type="xs:string" minOccurs="1" maxOccurs="1"/>
 			<xs:element name="ballotCastingKey" type="xs:string" minOccurs="1" maxOccurs="1"/>
-			<xs:element name="voteCastCode" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="voteCastReturnCode" type="xs:string" minOccurs="1" maxOccurs="1"/>
 			<xs:element name="election" type="print:electionType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="vote" type="print:voteType" minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
@@ -51,26 +51,26 @@
 	<xs:complexType name="writeInCandidateType">
 		<xs:sequence>
 			<xs:element name="writeInCandidateIdentification" type="xs:string" minOccurs="1" maxOccurs="1"/>
-			<xs:element name="choiceCode" type="xs:string" minOccurs="1" maxOccurs="unbounded"/>
+			<xs:element name="choiceReturnCode" type="xs:string" minOccurs="1" maxOccurs="1"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="listType">
 		<xs:sequence>
 			<xs:element name="listIdentification" type="xs:string" minOccurs="1" maxOccurs="1"/>
-			<xs:element name="choiceCode" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="choiceReturnCode" type="xs:string" minOccurs="0" maxOccurs="1"/>
 			<xs:element name="candidate" type="print:candidateListType" minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="candidateListType">
 		<xs:sequence>
 			<xs:element name="candidateListIdentification" type="xs:string" minOccurs="1" maxOccurs="1"/>
-			<xs:element name="choiceCode" type="xs:string" minOccurs="1" maxOccurs="unbounded"/>
+			<xs:element name="choiceReturnCode" type="xs:string" minOccurs="1" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="candidateType">
 		<xs:sequence>
 			<xs:element name="candidateIdentification" type="xs:string" minOccurs="1" maxOccurs="1"/>
-			<xs:element name="choiceCode" type="xs:string" minOccurs="1" maxOccurs="unbounded"/>
+			<xs:element name="choiceReturnCode" type="xs:string" minOccurs="1" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="voteType">
@@ -88,7 +88,7 @@
 	<xs:complexType name="answerType">
 		<xs:sequence>
 			<xs:element name="answerIdentification" type="xs:string" minOccurs="1" maxOccurs="1"/>
-			<xs:element name="choiceCode" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="choiceReturnCode" type="xs:string" minOccurs="1" maxOccurs="1"/>
 		</xs:sequence>
 	</xs:complexType>
 </xs:schema>

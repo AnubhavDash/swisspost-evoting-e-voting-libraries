@@ -57,7 +57,7 @@ public interface HashableSetupComponentEvotingPrintFactory {
 				HashableString.from(votingCard.getVotingCardId()),
 				HashableString.from(votingCard.getStartVotingKey()),
 				HashableString.from(votingCard.getBallotCastingKey()),
-				HashableString.from(votingCard.getVoteCastCode()),
+				HashableString.from(votingCard.getVoteCastReturnCode()),
 				HashableUtils.fromNullableCollection(votingCard.getElection(), "election", HashableSetupComponentEvotingPrintFactory::fromElections),
 				HashableUtils.fromNullableCollection(votingCard.getVote(), "vote", HashableSetupComponentEvotingPrintFactory::fromVotes)
 		);
@@ -92,7 +92,7 @@ public interface HashableSetupComponentEvotingPrintFactory {
 	private static Hashable fromAnswer(final AnswerType answer) {
 		return HashableList.of(
 				HashableString.from(answer.getAnswerIdentification()),
-				HashableString.from(answer.getChoiceCode())
+				HashableString.from(answer.getChoiceReturnCode())
 		);
 	}
 
@@ -118,7 +118,7 @@ public interface HashableSetupComponentEvotingPrintFactory {
 	private static Hashable fromWriteInCandidate(final WriteInCandidateType writeInCandidateType) {
 		return HashableList.of(
 				HashableString.from(writeInCandidateType.getWriteInCandidateIdentification()),
-				writeInCandidateType.getChoiceCode().stream().collect(HashableUtils.stringsToHashableList())
+				HashableString.from(writeInCandidateType.getChoiceReturnCode())
 		);
 	}
 
@@ -129,7 +129,7 @@ public interface HashableSetupComponentEvotingPrintFactory {
 	private static Hashable fromList(final ListType list) {
 		return HashableList.of(
 				HashableString.from(list.getListIdentification()),
-				HashableUtils.fromNullableString(list.getChoiceCode(), "choiceCode"),
+				HashableUtils.fromNullableString(list.getChoiceReturnCode(), "choiceReturnCode"),
 				HashableUtils.fromNullableCollection(list.getCandidate(), "candidate", HashableSetupComponentEvotingPrintFactory::fromCandidateLists)
 		);
 	}
@@ -141,7 +141,7 @@ public interface HashableSetupComponentEvotingPrintFactory {
 	private static Hashable fromCandidate(final CandidateType candidate) {
 		return HashableList.of(
 				HashableString.from(candidate.getCandidateIdentification()),
-				candidate.getChoiceCode().stream().collect(HashableUtils.stringsToHashableList())
+				candidate.getChoiceReturnCode().stream().collect(HashableUtils.stringsToHashableList())
 		);
 	}
 
@@ -152,7 +152,7 @@ public interface HashableSetupComponentEvotingPrintFactory {
 	private static Hashable fromCandidateList(final CandidateListType candidateList) {
 		return HashableList.of(
 				HashableString.from(candidateList.getCandidateListIdentification()),
-				candidateList.getChoiceCode().stream().collect(HashableUtils.stringsToHashableList())
+				candidateList.getChoiceReturnCode().stream().collect(HashableUtils.stringsToHashableList())
 		);
 	}
 
