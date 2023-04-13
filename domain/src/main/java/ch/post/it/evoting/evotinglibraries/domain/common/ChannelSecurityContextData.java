@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package ch.post.it.evoting.evotinglibraries.domain;
+package ch.post.it.evoting.evotinglibraries.domain.common;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
@@ -44,6 +44,13 @@ public final class ChannelSecurityContextData {
 	public static Hashable setupComponentEncryptionParameters() {
 
 		return HashableString.from("encryption parameters");
+	}
+
+	/**
+	 * @return The additional context data for the message configuration XML.
+	 */
+	public static Hashable cantonConfig() {
+		return HashableString.from("configuration");
 	}
 
 	/**
@@ -121,6 +128,13 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
+	 * @return The additional context data for the message evoting print XML.
+	 */
+	public static Hashable setupComponentEvotingPrint() {
+		return HashableString.from("evoting print");
+	}
+
+	/**
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message CMtable.
@@ -178,21 +192,6 @@ public final class ChannelSecurityContextData {
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public static Hashable electionEventContext(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return HashableList.of(
-				HashableString.from("election event context"),
-				HashableString.from(electionEventId));
-	}
-
-	/**
-	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( {pk<sub>CCRj</sub>}<sup>4</sup><sub>j=1</sub>, pk<sub>CCR</sub>,
-	 * {ELpk,j}<sup>4</sup><sub>j=1</sub>, EB<sub>pk</sub>, EL<sub>pk</sub> ).
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
-	 */
 	public static Hashable setupComponentPublicKeys(final String electionEventId) {
 		validateUUID(electionEventId);
 
@@ -217,6 +216,35 @@ public final class ChannelSecurityContextData {
 				HashableString.from("tally data"),
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId));
+	}
+
+	/**
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message ( Hash_1, ..., Hash_k ).
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	public static Hashable setupComponentElectoralBoardHashes(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return HashableList.of(
+				HashableString.from("electoral board hashes"),
+				HashableString.from(electionEventId));
+	}
+
+	/**
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message ( {pk<sub>CCRj</sub>}<sup>4</sup><sub>j=1</sub>, pk<sub>CCR</sub>,
+	 * {ELpk,j}<sup>4</sup><sub>j=1</sub>, EB<sub>pk</sub>, EL<sub>pk</sub> ).
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	public static Hashable electionEventContext(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return HashableList.of(
+				HashableString.from("election event context"),
+				HashableString.from(electionEventId));
 	}
 
 	/**
@@ -447,17 +475,24 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( Hash_1, ..., Hash_k ).
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @return The additional context data for the message evoting decrypt XML.
 	 */
-	public static Hashable setupComponentElectoralBoardHashes(final String electionEventId) {
-		validateUUID(electionEventId);
+	public static Hashable tallyComponentDecrypt() {
+		return HashableString.from("evoting decrypt");
+	}
 
-		return HashableList.of(
-				HashableString.from("electoral board hashes"),
-				HashableString.from(electionEventId));
+	/**
+	 * @return The additional context data for the message eCH 0222 XML.
+	 */
+	public static Hashable tallyComponentEch0222() {
+		return HashableString.from("eCH 0222");
+	}
+
+	/**
+	 * @return The additional context data for the message eCH 0110 XML.
+	 */
+	public static Hashable tallyComponentEch0110() {
+		return HashableString.from("eCH 0110");
 	}
 
 	/**
@@ -472,41 +507,6 @@ public final class ChannelSecurityContextData {
 		return HashableList.of(
 				HashableString.from("admin board hashes"),
 				HashableString.from(adminBoardId));
-	}
-
-	/**
-	 * @return The additional context data for the message evoting print XML.
-	 */
-	public static Hashable setupComponentEvotingPrint() {
-		return HashableString.from("evoting print");
-	}
-
-	/**
-	 * @return The additional context data for the message configuration XML.
-	 */
-	public static Hashable cantonConfig() {
-		return HashableString.from("configuration");
-	}
-
-	/**
-	 * @return The additional context data for the message evoting decrypt XML.
-	 */
-	public static Hashable tallyComponentDecrypt() {
-		return HashableString.from("evoting decrypt");
-	}
-
-	/**
-	 * @return The additional context data for the message eCH 0110 XML.
-	 */
-	public static Hashable tallyComponentEch0110() {
-		return HashableString.from("eCH 0110");
-	}
-
-	/**
-	 * @return The additional context data for the message eCH 0222 XML.
-	 */
-	public static Hashable tallyComponentEch0222() {
-		return HashableString.from("eCH 0222");
 	}
 
 }

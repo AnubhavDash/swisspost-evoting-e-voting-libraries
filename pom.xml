@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>0.0.1.5</version>
+	<version>1.3.0.0</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -27,6 +27,7 @@
 
 	<modules>
 		<module>domain</module>
+		<module>protocol-algorithms</module>
 		<module>xml</module>
 	</modules>
 
@@ -38,16 +39,16 @@
 		<maven.compiler.release>17</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2023-04-12T16:07:11+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2023-04-13T15:40:15+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-		<maven-dependency-check.version>8.1.2</maven-dependency-check.version>
-		<maven-deploy-plugin.version>3.1.0</maven-deploy-plugin.version>
+		<maven-dependency-check.version>8.2.1</maven-dependency-check.version>
+		<maven-deploy-plugin.version>3.1.1</maven-deploy-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[17.0.5]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>3.8.6</maven-enforcer-plugin.requiredMavenVersion>
-		<maven-enforcer-plugin.version>3.2.1</maven-enforcer-plugin.version>
+		<maven-enforcer-plugin.version>3.3.0</maven-enforcer-plugin.version>
 		<maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
-		<maven-surefire-plugin.version>3.0.0-M9</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.0.0</maven-surefire-plugin.version>
 
 		<reproducible-build-maven-plugin.version>0.15.1</reproducible-build-maven-plugin.version>
 
@@ -58,11 +59,12 @@
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
 		<sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
 
-		<crypto-primitives.version>1.2.1.3</crypto-primitives.version>
-		<crypto-primitives-domain.version>1.2.1.6</crypto-primitives-domain.version>
+		<crypto-primitives.version>1.3.0.0</crypto-primitives.version>
+		<crypto-primitives-domain.version>1.3.0.0</crypto-primitives-domain.version>
 		<guava.version>31.1-jre</guava.version>
-		<jacoco-maven-plugin.version>0.8.8</jacoco-maven-plugin.version>
+		<jacoco-maven-plugin.version>0.8.9</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.9.2</junit-jupiter.version>
+		<mockito.version>5.2.0</mockito.version>
 
 	</properties>
 
@@ -84,11 +86,18 @@
 				<version>${crypto-primitives-domain.version}</version>
 			</dependency>
 			<dependency>
+				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
+				<artifactId>crypto-primitives</artifactId>
+				<version>${crypto-primitives.version}</version>
+				<classifier>tests</classifier>
+				<type>test-jar</type>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
 				<groupId>com.google.guava</groupId>
 				<artifactId>guava</artifactId>
 				<version>${guava.version}</version>
 			</dependency>
-
 			<dependency>
 				<groupId>org.junit.jupiter</groupId>
 				<artifactId>junit-jupiter-api</artifactId>
@@ -98,6 +107,13 @@
 				<groupId>org.junit.jupiter</groupId>
 				<artifactId>junit-jupiter-params</artifactId>
 				<version>${junit-jupiter.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.mockito</groupId>
+				<artifactId>mockito-bom</artifactId>
+				<version>${mockito.version}</version>
+                <type>pom</type>
+				<scope>import</scope>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
