@@ -27,6 +27,7 @@
 
 	<modules>
 		<module>domain</module>
+		<module>protocol-algorithms</module>
 		<module>xml</module>
 	</modules>
 
@@ -63,6 +64,7 @@
 		<guava.version>31.1-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.9</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.9.2</junit-jupiter.version>
+		<mockito.version>5.2.0</mockito.version>
 
 	</properties>
 
@@ -98,6 +100,12 @@
 				<groupId>org.junit.jupiter</groupId>
 				<artifactId>junit-jupiter-params</artifactId>
 				<version>${junit-jupiter.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.mockito</groupId>
+				<artifactId>mockito-bom</artifactId>
+				<version>${mockito.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
