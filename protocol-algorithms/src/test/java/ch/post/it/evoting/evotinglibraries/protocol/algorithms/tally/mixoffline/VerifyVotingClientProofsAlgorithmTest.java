@@ -50,6 +50,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 
 /**
  * Tests of VerifyVotingClientProofsAlgorithm.
@@ -69,6 +72,9 @@ class VerifyVotingClientProofsAlgorithmTest {
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 	private final ZeroKnowledgeProof mockZeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
+	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
+	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
+	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm = new GetSemanticInformationAlgorithm();
 	private final int desiredNumberOfPrimes = 3;
 	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
 			desiredNumberOfPrimes);
@@ -128,7 +134,8 @@ class VerifyVotingClientProofsAlgorithmTest {
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build();
 
-		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof);
+		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof, getEncodedVotingOptionsAlgorithm,
+				getActualVotingOptionsAlgorithm, getSemanticInformationAlgorithm);
 	}
 
 	@Test
