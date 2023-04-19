@@ -27,16 +27,18 @@ import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
 
 /**
  * Implements the VerifyVotingClientProofs algorithm.
@@ -44,9 +46,18 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 public class VerifyVotingClientProofsAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
+	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
+	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
+	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm;
 
-	public VerifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof) {
+	public VerifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof,
+			final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm,
+			final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm,
+			final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
+		this.getEncodedVotingOptionsAlgorithm = getEncodedVotingOptionsAlgorithm;
+		this.getActualVotingOptionsAlgorithm = getActualVotingOptionsAlgorithm;
+		this.getSemanticInformationAlgorithm = getSemanticInformationAlgorithm;
 	}
 
 	/**
@@ -70,13 +81,7 @@ public class VerifyVotingClientProofsAlgorithm {
 		final GqGroup gqGroup = context.getEncryptionGroup();
 		final GqElement g = gqGroup.getGenerator();
 		final String ee = context.getElectionEventId();
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = context.getPrimesMappingTable();
-		final List<String> v_tilde = pTable.stream()
-				.map(PrimesMappingTableEntry::actualVotingOption)
-				.toList();
-		final GroupVector<PrimeGqElement, GqGroup> p_tilde = pTable.stream()
-				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.collect(GroupVector.toGroupVector());
+		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 
 		final List<String> vc_1 = input.getConfirmedVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E1_1 = input.getEncryptedConfirmedVotes();
@@ -128,9 +133,13 @@ public class VerifyVotingClientProofsAlgorithm {
 							EL_pk.stream().map(EL_pk_i -> integerToString(EL_pk_i.getValue())),
 							E1_1_i.getPhis().stream().map(phi_1_i -> integerToString(phi_1_i.getValue())),
 							Stream.of("EncodedVotingOptions"),
-							p_tilde.stream().map(p_i_tilde -> integerToString(p_i_tilde.getValue())),
-							Stream.of("VotingOptions"),
-							v_tilde.stream()
+							getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(pTable, List.of()).stream()
+									.map(p_i_tilde -> integerToString(p_i_tilde.getValue())),
+							Stream.of("ActualVotingOptions"),
+							getActualVotingOptionsAlgorithm.getActualVotingOptions(pTable, GroupVector.of()).stream(),
+							Stream.of("SemanticInformation"),
+							getSemanticInformationAlgorithm.getSemanticInformation(pTable).stream()
+
 					).toList();
 
 					final GqElement gamma_1 = E1_1_i.getGamma();

@@ -21,10 +21,8 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
 /**
  * Regroups the context values needed by the VerifyVotingClientProofs algorithm.
@@ -42,10 +40,10 @@ public class VerifyVotingClientProofsContext {
 	private final String electionEventId;
 	private final int numberOfSelectableVotingOptions;
 	private final int numberOfAllowedWriteInsPlusOne;
-	private final GroupVector<PrimesMappingTableEntry, GqGroup> primesMappingTable;
+	private final PrimesMappingTable primesMappingTable;
 
 	private VerifyVotingClientProofsContext(final GqGroup encryptionGroup, final String electionEventId, final int numberOfSelectableVotingOptions,
-			final int numberOfAllowedWriteInsPlusOne, final GroupVector<PrimesMappingTableEntry, GqGroup> primesMappingTable) {
+			final int numberOfAllowedWriteInsPlusOne, final PrimesMappingTable primesMappingTable) {
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
 		this.numberOfSelectableVotingOptions = numberOfSelectableVotingOptions;
@@ -69,7 +67,7 @@ public class VerifyVotingClientProofsContext {
 		return numberOfAllowedWriteInsPlusOne;
 	}
 
-	public GroupVector<PrimesMappingTableEntry, GqGroup> getPrimesMappingTable() {
+	public PrimesMappingTable getPrimesMappingTable() {
 		return primesMappingTable;
 	}
 
@@ -134,7 +132,7 @@ public class VerifyVotingClientProofsContext {
 					"The primes mapping table's entries must belong to the encryption group. [encryptionGroup: %s]", encryptionGroup);
 
 			return new VerifyVotingClientProofsContext(encryptionGroup, electionEventId, numberOfSelectableVotingOptions,
-					numberOfAllowedWriteInsPlusOne, primesMappingTable.getPTable());
+					numberOfAllowedWriteInsPlusOne, primesMappingTable);
 		}
 	}
 
