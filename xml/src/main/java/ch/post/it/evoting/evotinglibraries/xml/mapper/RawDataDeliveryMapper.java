@@ -56,7 +56,10 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuest
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotBoxType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotVoteType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.CountingCircleType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.VoteType;
@@ -437,7 +440,7 @@ public class RawDataDeliveryMapper {
 				.collect(Collectors.toMap(
 						AbstractMap.SimpleEntry::getKey,
 						AbstractMap.SimpleEntry::getValue,
-						(List<VoteType> l1, List<VoteType> l2) -> {
+						(final List<VoteType> l1, final List<VoteType> l2) -> {
 							final List<VoteType> merged = new ArrayList<>(l1);
 							merged.addAll(l2);
 							return new ArrayList<>(
@@ -446,9 +449,13 @@ public class RawDataDeliveryMapper {
 											.collect(Collectors.toMap(
 													AbstractMap.SimpleEntry::getKey,
 													AbstractMap.SimpleEntry::getValue,
-													(VoteType v1, VoteType v2) -> {
-														v1.getBallot().addAll(v2.getBallot());
-														return v1;
+													(final VoteType v1, final VoteType v2) -> {
+														final List<BallotVoteType> ballotVoteTypes = new ArrayList<>(v1.getBallot());
+														ballotVoteTypes.addAll(new ArrayList<>(v2.getBallot()));
+														final VoteType voteType = new VoteType();
+														voteType.setVoteIdentification(v1.getVoteIdentification());
+														voteType.setBallot(ballotVoteTypes);
+														return voteType;
 													}))
 											.values());
 						}));
