@@ -27,6 +27,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
@@ -649,11 +650,22 @@ public interface DeliveryMapper {
 							chosenCandidateIdentifications.size(), numberOfMandates);
 
 					// Map for listId to # votes for selected candidates.
-					// Ex: (List2 -> 4), (List3 -> 2)
-					final Map<String, Long> votesPerList = chosenCandidateListIdentifications.stream().parallel()
+					// Ex: (List2 -> 4), (List3 -> 2), (99 -> 1)
+					final Map<String, Long> votesPerList = chosenCandidateIdentifications.stream().parallel()
+							.map(chosenCandidateIdentification -> getOptionalListIdentificationFromCandidateIdentification(listTypes,
+									chosenCandidateIdentification))
+							.filter(Optional::isPresent)
+							.map(Optional::get)
+							.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+
+					for (final Map.Entry<String, Long> entry : chosenCandidateListIdentifications.stream().parallel()
 							.map(chosenCandidateListIdentification -> getListIdentificationFromCandidateListIdentification(listTypes,
 									chosenCandidateListIdentification))
-							.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+							.collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+							.entrySet()) {
+
+						votesPerList.merge(entry.getKey(), entry.getValue(), Long::sum);
+					}
 
 					final long emptyVotes = votesPerList.entrySet().stream().parallel()
 							.filter(entry -> entry.getKey().equals(emptyListTypeListIdentification))
@@ -669,10 +681,15 @@ public interface DeliveryMapper {
 					final String chosenListId = hasNoChosenListButHasChosenCandidates ? emptyListTypeListIdentification : chosenListIdentification;
 
 					final List<String> unchangedBallotChoices = buildUnchangedBallotChoices(chosenListId, listTypes, emptyListTypeListIdentification,
-							emptyListCandidateListIdentifications, numberOfMandates);
+							emptyListCandidateListIdentifications, numberOfMandates).stream()
+							// remove empty positions (we can ignore them for defining the property of changed/unchanged ballot).
+							.filter(entry -> !entry.equals(emptyListCandidateListIdentifications.get(0)))
+							.toList();
 
 					final List<String> currentBallotChoices = Stream.concat(chosenWriteInsCandidateValues.stream(),
 									Stream.concat(chosenCandidateListIdentifications.stream(), chosenCandidateIdentifications.stream()))
+							// remove empty positions (we can ignore them for defining the property of changed/unchanged ballot).
+							.filter(entry -> !entry.equals(emptyListCandidateListIdentifications.get(0)))
 							.toList();
 
 					final boolean areCurrentBallotChoicesUnchanged = new HashSet<>(unchangedBallotChoices).containsAll(currentBallotChoices) &&
@@ -703,19 +720,43 @@ public interface DeliveryMapper {
 					.toList();
 		}
 
-		final List<String> candidateListIdentificationsFromChosenList = Objects.isNull(chosenListIdentification) ?
+		final List<String> candidateIdentificationsFromChosenList = Objects.isNull(chosenListIdentification) ?
 				Collections.emptyList() :
 				listTypes.stream().parallel()
 						.filter(list -> list.getListIdentification().equals(chosenListIdentification))
 						.collect(MoreCollectors.onlyElement())
 						.getCandidatePosition().stream().parallel()
-						.map(CandidatePositionType::getCandidateListIdentification)
+						.map(CandidatePositionType::getCandidateIdentification)
 						.toList();
 
-		return Stream.concat(candidateListIdentificationsFromChosenList.stream(),
-						LongStream.range(0, numberOfMandates - candidateListIdentificationsFromChosenList.size()).parallel()
+		return Stream.concat(candidateIdentificationsFromChosenList.stream(),
+						LongStream.range(0, numberOfMandates - candidateIdentificationsFromChosenList.size()).parallel()
 								.mapToObj(i -> emptyListCandidateListIdentifications.get(0)))
 				.toList();
+	}
+
+	/**
+	 * Given all the lists and a specific candidateIdentification, returns the optional list identification to which this candidate belongs. If there
+	 * are multiple match, the method will trigger an exception.
+	 */
+	private Optional<String> getOptionalListIdentificationFromCandidateIdentification(final List<ListType> lists,
+			final String candidateIdentification) {
+		final List<String> listsIdentifications = lists.stream().parallel()
+				.filter(list -> list.getCandidatePosition().stream().parallel()
+						.anyMatch(
+								candidatePositionType -> candidateIdentification.equals(candidatePositionType.getCandidateIdentification())))
+				.map(ListType::getListIdentification)
+				.distinct()
+				.toList();
+
+		if (listsIdentifications.isEmpty()) {
+			// Case of majoral elections: Candidate is not on any list.
+			return Optional.empty();
+		} else {
+			// Case of proportional elections: Candidate is on a single list.
+			// Case of majoral elections: Candidate can be on multiple lists but counting per list does not apply. We can therefore take the first.
+			return Optional.of(listsIdentifications.get(0));
+		}
 	}
 
 	private String getListIdentificationFromCandidateListIdentification(final List<ListType> lists, final String candidateListIdentification) {
@@ -792,7 +833,7 @@ public interface DeliveryMapper {
 				.toList();
 	}
 
-	private ResultDetailType getCountOfvotesFromChangedBallot(final String candidateIdentification, final ListType listType,
+	private ResultDetailType getCountOfvotesFromChangedBallot(final String candidateIdentification, final ListType currentList,
 			final List<CandidatePositionType> candidatePositionTypes, final List<BallotElectionTypeExtended> ballotElectionTypesExtended,
 			final ListType emptyList) {
 
@@ -801,11 +842,11 @@ public interface DeliveryMapper {
 				.map(ballotElectionTypeExtended -> {
 					final String chosenListIdentification = ballotElectionTypeExtended.chosenListIdentification;
 
-					if (!listType.getListIdentification().equals(chosenListIdentification)) {
+					if (!currentList.getListIdentification().equals(chosenListIdentification)) {
 						return BigInteger.ZERO;
 					}
 
-					if (listType.getListIdentification().equals(emptyList.getListIdentification())) {
+					if (currentList.getListIdentification().equals(emptyList.getListIdentification())) {
 						// Case empty list
 
 						final BallotElectionType ballotElectionType = ballotElectionTypeExtended.ballotElectionType;
@@ -841,15 +882,25 @@ public interface DeliveryMapper {
 					} else {
 						// Case non-empty list
 						final List<String> chosenCandidateListIdentifications = ballotElectionTypeExtended.ballotElectionType.getChosenCandidateListIdentification();
+						final List<String> chosenCandidateIdentifications = ballotElectionTypeExtended.ballotElectionType.getChosenCandidateIdentification();
 
-						return BigInteger.valueOf(chosenCandidateListIdentifications.stream().parallel()
-								.filter(chosenCandidateListIdentification ->
-										candidatePositionTypes.stream().parallel()
-												.anyMatch(candidatePosition ->
-														candidateIdentification.equals(candidatePosition.getCandidateIdentification())
-																&& candidatePosition.getCandidateListIdentification()
-																.equals(chosenCandidateListIdentification)))
-								.count());
+						return BigInteger.valueOf(
+
+								// Count votes given through a list identification choice
+								chosenCandidateListIdentifications.stream().parallel()
+										.filter(chosenCandidateListIdentification ->
+												candidatePositionTypes.stream().parallel()
+														.anyMatch(candidatePosition ->
+																candidateIdentification.equals(candidatePosition.getCandidateIdentification())
+																		&& candidatePosition.getCandidateListIdentification()
+																		.equals(chosenCandidateListIdentification))).count() +
+
+										// Count votes given through a direct candidate identification
+										chosenCandidateIdentifications.stream().parallel()
+												.filter(chosenCandidateIdentification -> chosenCandidateIdentification.equals(
+														candidateIdentification))
+												.count()
+						);
 					}
 				})
 				.reduce(BigInteger.ZERO, BigInteger::add);
@@ -857,7 +908,7 @@ public interface DeliveryMapper {
 		return new ResultDetailType().withTotal(countOfvotesFromChangedBallot);
 	}
 
-	private ResultDetailType getCountOfvotesFromUnchangedBallot(final String candidateIdentification, final ListType listTypes,
+	private ResultDetailType getCountOfvotesFromUnchangedBallot(final String candidateIdentification, final ListType currentList,
 			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
 
 		final BigInteger countOfvotesFromUnchangedBallot = ballotElectionTypesExtended.stream().parallel()
@@ -865,22 +916,31 @@ public interface DeliveryMapper {
 				.map(ballotElectionTypeExtended -> {
 					final String chosenListIdentification = ballotElectionTypeExtended.chosenListIdentification;
 
-					if (!listTypes.getListIdentification().equals(chosenListIdentification) || listTypes.isListEmpty()) {
+					if (!currentList.getListIdentification().equals(chosenListIdentification) || currentList.isListEmpty()) {
 						return BigInteger.ZERO;
 					}
 
 					final List<String> chosenCandidateListIdentifications = ballotElectionTypeExtended.ballotElectionType.getChosenCandidateListIdentification();
+					final List<String> chosenCandidateIdentifications = ballotElectionTypeExtended.ballotElectionType.getChosenCandidateIdentification();
 
-					final List<CandidatePositionType> candidatePositionTypes = listTypes.getCandidatePosition();
+					final List<CandidatePositionType> candidatePositionTypes = currentList.getCandidatePosition();
 
-					return BigInteger.valueOf(chosenCandidateListIdentifications.stream().parallel()
-							.filter(chosenCandidateListIdentification ->
-									candidatePositionTypes.stream().parallel()
-											.anyMatch(candidatePosition ->
-													candidateIdentification.equals(candidatePosition.getCandidateIdentification())
-															&& candidatePosition.getCandidateListIdentification()
-															.equals(chosenCandidateListIdentification)))
-							.count());
+					return BigInteger.valueOf(
+
+							// Count votes given through a list identification choice
+							chosenCandidateListIdentifications.stream().parallel()
+									.filter(chosenCandidateListIdentification ->
+											candidatePositionTypes.stream().parallel()
+													.anyMatch(candidatePosition ->
+															candidateIdentification.equals(candidatePosition.getCandidateIdentification())
+																	&& candidatePosition.getCandidateListIdentification()
+																	.equals(chosenCandidateListIdentification))).count() +
+
+									// Count votes given through a direct candidate identification
+									chosenCandidateIdentifications.stream().parallel()
+											.filter(chosenCandidateIdentification -> chosenCandidateIdentification.equals(candidateIdentification))
+											.count()
+					);
 				})
 				.reduce(BigInteger.ZERO, BigInteger::add);
 
