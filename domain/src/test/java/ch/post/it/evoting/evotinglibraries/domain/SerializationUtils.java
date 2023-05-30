@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.mixnet.ConversionUtils.bigIntegerToHex;
+import static ch.post.it.evoting.cryptoprimitives.domain.ConversionUtils.bigIntegerToHex;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 
 import java.io.UncheckedIOException;
