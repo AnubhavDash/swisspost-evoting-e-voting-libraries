@@ -215,7 +215,7 @@ public class RawDataDeliveryMapper {
 		final ElectionRawDataType election = new ElectionRawDataType();
 
 		election.setElectionIdentification(electionIdentification);
-		election.setBallotRawData(createElectionBallotRawData(ballotElectionType, configuration));
+		election.setBallotRawData(createElectionBallotRawData(ballotElectionType, configuration, electionIdentification));
 
 		return election;
 	}
@@ -314,13 +314,13 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static List<ElectionRawDataType.BallotRawData> createElectionBallotRawData(final BallotElectionType ballot,
-			final Configuration configuration) {
+			final Configuration configuration, final String electionIdentification) {
 
 		final List<ElectionRawDataType.BallotRawData> ballotRawDatas = new ArrayList<>();
 		final ElectionRawDataType.BallotRawData result = new ElectionRawDataType.BallotRawData();
 
-		result.setBallotPosition(createBallotPosition(configuration, ballot));
-		result.setListRawData(createListRawData(configuration, ballot));
+		result.setBallotPosition(createBallotPosition(configuration, ballot, electionIdentification));
+		result.setListRawData(createListRawData(configuration, ballot, electionIdentification));
 
 		ballotRawDatas.add(result);
 
@@ -328,7 +328,7 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static List<ElectionRawDataType.BallotRawData.BallotPosition> createBallotPosition(final Configuration configuration,
-			final BallotElectionType ballotElectionType) {
+			final BallotElectionType ballotElectionType, final String electionIdentification) {
 
 		final List<ElectionRawDataType.BallotRawData.BallotPosition> ballotPositions = new ArrayList<>();
 
@@ -337,6 +337,7 @@ public class RawDataDeliveryMapper {
 
 			final Optional<CandidateType> candidate = configuration.getContest().getElectionGroupBallot().stream().parallel()
 					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
+					.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
 					.map(ElectionInformationType::getCandidate)
 					.flatMap(Collection::stream)
 					.filter(ca -> ca.getCandidateIdentification().equals(chosenCandidateIdentification))
@@ -356,6 +357,7 @@ public class RawDataDeliveryMapper {
 
 			final Optional<CandidatePositionType> candidatePosition = configuration.getContest().getElectionGroupBallot().stream().parallel()
 					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
+					.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
 					.map(ElectionInformationType::getList)
 					.flatMap(Collection::stream)
 					.map(ListType::getCandidatePosition)
@@ -405,11 +407,12 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static ElectionRawDataType.BallotRawData.ListRawData createListRawData(final Configuration configuration,
-			final BallotElectionType ballotElectionType) {
+			final BallotElectionType ballotElectionType, final String electionIdentification) {
 
 		if (ballotElectionType.getChosenListIdentification() != null) {
 			final Optional<ListType> list = configuration.getContest().getElectionGroupBallot().stream().parallel()
 					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
+					.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
 					.map(ElectionInformationType::getList)
 					.flatMap(Collection::stream)
 					.filter(li -> li.getListIdentification().equals(ballotElectionType.getChosenListIdentification()))
