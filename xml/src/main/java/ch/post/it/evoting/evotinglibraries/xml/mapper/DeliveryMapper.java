@@ -849,9 +849,20 @@ public interface DeliveryMapper {
 					if (currentList.getListIdentification().equals(emptyList.getListIdentification())) {
 						// Case empty list
 
+						final CandidatePositionType emptyListFirstCandidatePosition = emptyList.getCandidatePosition().get(0);
+						final String emptyListCandidateListIdentification = emptyListFirstCandidatePosition.getCandidateListIdentification();
+						final String emptyListCandidateIdentification = emptyListFirstCandidatePosition.getCandidateIdentification();
+
 						final BallotElectionType ballotElectionType = ballotElectionTypeExtended.ballotElectionType;
-						final List<String> chosenCandidateIdentifications = ballotElectionType.getChosenCandidateIdentification();
-						final List<String> chosenCandidateListIdentifications = ballotElectionType.getChosenCandidateListIdentification();
+						final List<String> chosenCandidateIdentifications = ballotElectionType.getChosenCandidateIdentification().stream()
+								.parallel()
+								.filter(chosenCandidateIdentification -> !chosenCandidateIdentification.equals(emptyListCandidateIdentification))
+								.toList();
+
+						final List<String> chosenCandidateListIdentifications = ballotElectionType.getChosenCandidateListIdentification().stream()
+								.parallel()
+								.filter(chosenCandidateListIdentification -> !chosenCandidateListIdentification.equals(emptyListCandidateListIdentification))
+								.toList();
 
 						final boolean candidatesChosenWithoutList =
 								!chosenCandidateIdentifications.isEmpty() && chosenCandidateListIdentifications.isEmpty();
