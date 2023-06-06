@@ -29,6 +29,7 @@
 		<module>domain</module>
 		<module>protocol-algorithms</module>
 		<module>xml</module>
+		<module>direct-trust</module>
 	</modules>
 
 	<properties>
@@ -73,6 +74,11 @@
 			<dependency>
 				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 				<artifactId>domain</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
+				<artifactId>direct-trust</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
