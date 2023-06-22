@@ -13,9 +13,3 @@ The e-voting libraries are released under Apache 2.0.
 ## Changelog
 
 An overview of all major changes within the published releases is available [here.](CHANGELOG.md)
-
-## Future work
-
-We plan for the following improvements to the e-voting libraries:
-
-* Incorporate the crypto-primitives-domain library into the e-voting libraries.
