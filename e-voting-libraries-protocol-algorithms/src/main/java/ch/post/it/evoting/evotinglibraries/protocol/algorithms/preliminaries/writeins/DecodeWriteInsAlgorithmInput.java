@@ -77,6 +77,7 @@ public class DecodeWriteInsAlgorithmInput {
 
 		/**
 		 * @param writeInVotingOptions p&#771;<sub>w</sub>, the write-in voting options. Must be non-null.
+		 * @return the Builder that did the method call.
 		 * @throws NullPointerException if the input is null.
 		 */
 		public Builder setWriteInVotingOptions(final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions) {
@@ -86,6 +87,7 @@ public class DecodeWriteInsAlgorithmInput {
 
 		/**
 		 * @param selectedEncodedVotingOptions p&#770;, the selected encoded voting options. Must be non-null.
+		 * @return the Builder that did the method call.
 		 * @throws NullPointerException if the input is null.
 		 */
 		public Builder setSelectedEncodedVotingOptions(
@@ -96,6 +98,7 @@ public class DecodeWriteInsAlgorithmInput {
 
 		/**
 		 * @param encodedWriteIns w, the list of encoded write-ins. Must be non-null.
+		 * @return the Builder that did the method call.
 		 * @throws NullPointerException if the input is null.
 		 */
 		public Builder setEncodedWriteIns(final GroupVector<GqElement, GqGroup> encodedWriteIns) {

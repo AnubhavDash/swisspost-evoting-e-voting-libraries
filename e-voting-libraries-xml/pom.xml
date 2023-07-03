@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.4.0.0</version>
+		<version>1.4.0.1</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-xml</artifactId>
@@ -273,6 +273,21 @@
 						<version>${jaxb2-namespace-prefix.version}</version>
 					</dependency>
 				</dependencies>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<configuration>
+					<excludePackageNames>ch.post.it.evoting.evotinglibraries.xml.xmlns.*;ch.ech.xmlns.*</excludePackageNames>
+				</configuration>
+				<executions>
+					<execution>
+						<id>attach-javadocs</id>
+						<goals>
+							<goal>jar</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

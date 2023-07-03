@@ -33,6 +33,12 @@ public class DecodeWriteInsAlgorithm {
 	private final IsWriteInOptionAlgorithm isWriteInOptionAlgorithm;
 	private final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm;
 
+	/**
+	 * Instantiates a DecodeWriteInsAlgorithm object.
+	 *
+	 * @param isWriteInOptionAlgorithm the algorithm for deciding whether an option is a write-in.
+	 * @param quadraticResidueToWriteInAlgorithm the algorithm for transforming a quadratic residue to a write-in.
+	 */
 	public DecodeWriteInsAlgorithm(final IsWriteInOptionAlgorithm isWriteInOptionAlgorithm,
 			final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm) {
 		this.isWriteInOptionAlgorithm = isWriteInOptionAlgorithm;

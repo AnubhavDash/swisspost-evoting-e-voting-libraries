@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -150,5 +151,19 @@ class ConversionUtilsTest {
 		final BigInteger cyclic = ConversionUtils.base64ToBigInteger(asBase64);
 
 		assertEquals(asBigInt, cyclic);
+	}
+
+	@Test
+	void byteArrayToCharArrayWithNullInputThrows() {
+		assertThrows(NullPointerException.class, () -> ConversionUtils.byteArrayToCharArray(null));
+	}
+
+	@RepeatedTest(100)
+	void byteArrayToCharArrayReturnsExpected() {
+		final String randomBase64String = random.genRandomBase64String(32);
+		final byte[] inputBytes = randomBase64String.getBytes();
+		final char[] output = assertDoesNotThrow(() -> ConversionUtils.byteArrayToCharArray(inputBytes));
+		final String outputAsString = new String(output);
+		assertEquals(randomBase64String, outputAsString);
 	}
 }

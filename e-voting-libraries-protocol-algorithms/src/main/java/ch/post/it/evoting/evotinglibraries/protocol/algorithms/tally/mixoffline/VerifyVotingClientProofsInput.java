@@ -161,7 +161,7 @@ public class VerifyVotingClientProofsInput {
 		 * @throws IllegalArgumentException if
 		 *                                  <ul>
 		 *                                      <li>any of the lists are empty.</li>
-		 *                                      <li>any of the ids are invalid UUIDs.</li></li>
+		 *                                      <li>any of the ids are invalid UUIDs.</li>
 		 *                                      <li>the fields do not have the same group.</li>
 		 *                                      <li>not all the control component's lists have the same size.</li>
 		 *                                      <li>the size of KMap is strictly smaller than the size of the control component's lists.</li>
