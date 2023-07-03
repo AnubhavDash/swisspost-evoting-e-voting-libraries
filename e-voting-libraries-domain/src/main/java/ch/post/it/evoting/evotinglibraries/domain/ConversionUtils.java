@@ -20,6 +20,10 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Locale;
 
@@ -99,6 +103,19 @@ public class ConversionUtils {
 
 		final byte[] decodedBytes = base64.base64Decode(base64String);
 		return new BigInteger(decodedBytes);
+	}
+
+	/**
+	 * Converts the byte array to a char array. The byte array must be non-null.
+	 *
+	 * @param bytes the byte array to convert. Not null.
+	 * @return a char array
+	 */
+	public static char[] byteArrayToCharArray(final byte[] bytes) {
+		checkNotNull(bytes);
+
+		final CharBuffer charBuffer = StandardCharsets.UTF_8.decode(ByteBuffer.wrap(bytes));
+		return Arrays.copyOf(charBuffer.array(), charBuffer.limit());
 	}
 
 }
