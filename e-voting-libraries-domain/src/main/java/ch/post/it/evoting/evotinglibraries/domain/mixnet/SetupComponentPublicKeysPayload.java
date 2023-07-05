@@ -26,6 +26,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -84,34 +85,35 @@ public class SetupComponentPublicKeysPayload implements SignedPayload {
 	}
 
 	@Override
-	public boolean equals(Object o) {
+	public CryptoPrimitivesSignature getSignature() {
+		return this.signature;
+	}
+
+	@Override
+	public void setSignature(final CryptoPrimitivesSignature signature) {
+		this.signature = signature;
+	}
+
+	@Override
+	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
 		}
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		SetupComponentPublicKeysPayload that = (SetupComponentPublicKeysPayload) o;
-		return encryptionGroup.equals(that.encryptionGroup) && setupComponentPublicKeys.equals(that.setupComponentPublicKeys);
+		final SetupComponentPublicKeysPayload that = (SetupComponentPublicKeysPayload) o;
+		return encryptionGroup.equals(that.encryptionGroup) && electionEventId.equals(that.electionEventId) && setupComponentPublicKeys.equals(
+				that.setupComponentPublicKeys) && Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, setupComponentPublicKeys);
-	}
-
-	@Override
-	public CryptoPrimitivesSignature getSignature() {
-		return this.signature;
-	}
-
-	@Override
-	public void setSignature(CryptoPrimitivesSignature signature) {
-		this.signature = signature;
+		return Objects.hash(encryptionGroup, electionEventId, setupComponentPublicKeys, signature);
 	}
 
 	@Override
 	public List<? extends Hashable> toHashableForm() {
-		return List.of(encryptionGroup, setupComponentPublicKeys);
+		return List.of(encryptionGroup, HashableString.from(electionEventId), setupComponentPublicKeys);
 	}
 }
