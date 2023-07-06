@@ -43,8 +43,9 @@ public class PasswordValidation {
 	 *     <li>the password contains at least one digit.</li>
 	 * </ul>
 	 *
-	 * @param password the password. Must be non-null.
-	 * @throws NullPointerException     if the password is null.
+	 * @param password           the password. Must be non-null.
+	 * @param passwordIdentifier a string identifying the password to be validated for log purposes. Must be not null.
+	 * @throws NullPointerException     if the password or the passwordIdentifier is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the size of the password is strictly smaller than {@value MIN_LENGTH}.</li>
@@ -55,16 +56,19 @@ public class PasswordValidation {
 	 *                                      <li>the password does not contain at least one digit.</li>
 	 *                                  </ul>
 	 */
-	public static void validate(final char[] password) {
-		checkNotNull(password);
-		checkArgument(password.length >= MIN_LENGTH, "The password must be at least of size %s.", MIN_LENGTH);
-		checkArgument(password.length <= MAX_LENGTH, "The password must be at most of size %s.", MAX_LENGTH);
+	public static void validate(final char[] password, final String passwordIdentifier) {
+		checkNotNull(password, String.format("The %s password must be not null.", passwordIdentifier));
+		checkNotNull(passwordIdentifier);
+
+		checkArgument(password.length >= MIN_LENGTH, "The %s password must be at least of size %s.", passwordIdentifier, MIN_LENGTH);
+		checkArgument(password.length <= MAX_LENGTH, "The %s password must be at most of size %s.", passwordIdentifier, MAX_LENGTH);
 		checkArgument(CharBuffer.wrap(password).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isUpperCase(c)),
-				"The password must contain at least one upper case letter.");
+				"The %s password must contain at least one upper case letter.", passwordIdentifier);
 		checkArgument(CharBuffer.wrap(password).chars().anyMatch(c -> Character.isAlphabetic(c) && Character.isLowerCase(c)),
-				"The password must contain at least one lower case letter.");
+				"The %s password must contain at least one lower case letter.", passwordIdentifier);
 		checkArgument(CharBuffer.wrap(password).chars().anyMatch(c -> String.valueOf((char) c).matches("[^A-Za-z0-9]")),
-				"The password must contain at least one special character.");
-		checkArgument(CharBuffer.wrap(password).chars().anyMatch(Character::isDigit), "The password must contain at least one digit.");
+				"The %s password must contain at least one special character.", passwordIdentifier);
+		checkArgument(CharBuffer.wrap(password).chars().anyMatch(Character::isDigit), "The %s password must contain at least one digit.",
+				passwordIdentifier);
 	}
 }

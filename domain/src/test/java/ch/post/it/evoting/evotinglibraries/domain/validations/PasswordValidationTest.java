@@ -30,7 +30,7 @@ class PasswordValidationTest {
 	@Test
 	@DisplayName("a null password throws a NullPointerException.")
 	void nullPasswordThrowsNullPointerException() {
-		assertThrows(NullPointerException.class, () -> PasswordValidation.validate(null));
+		assertThrows(NullPointerException.class, () -> PasswordValidation.validate(null, "testPassword"));
 	}
 
 	@Test
@@ -38,8 +38,8 @@ class PasswordValidationTest {
 	void smallSizePasswordThrowsIllegalArgumentException() {
 		final char[] smallSizePW = "Password1_small".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> PasswordValidation.validate(smallSizePW));
-		assertTrue(Throwables.getRootCause(exception).getMessage().contains("The password must be at least of size "));
+				() -> PasswordValidation.validate(smallSizePW, "tooSmallPassword"));
+		assertTrue(Throwables.getRootCause(exception).getMessage().contains("The tooSmallPassword password must be at least of size "));
 	}
 
 	@Test
@@ -47,8 +47,8 @@ class PasswordValidationTest {
 	void noUpperCasePasswordThrowsIllegalArgumentException() {
 		final char[] noUpperCasePW = "password_eb1_nouppercase".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> PasswordValidation.validate(noUpperCasePW));
-		assertEquals("The password must contain at least one upper case letter.", Throwables.getRootCause(exception).getMessage());
+				() -> PasswordValidation.validate(noUpperCasePW, "noUppercasePassword"));
+		assertEquals("The noUppercasePassword password must contain at least one upper case letter.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -56,8 +56,8 @@ class PasswordValidationTest {
 	void noLowerCasePasswordThrowsIllegalArgumentException() {
 		final char[] noLowerCasePW = "PASSWORD_EB1_NOLOWERCASE".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> PasswordValidation.validate(noLowerCasePW));
-		assertEquals("The password must contain at least one lower case letter.", Throwables.getRootCause(exception).getMessage());
+				() -> PasswordValidation.validate(noLowerCasePW, "noLowercasePassword"));
+		assertEquals("The noLowercasePassword password must contain at least one lower case letter.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -65,8 +65,8 @@ class PasswordValidationTest {
 	void noSpecialCharacterPasswordThrowsIllegalArgumentException() {
 		final char[] noSpecialCharPW = "PasswordEB1NoSpecialChar".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> PasswordValidation.validate(noSpecialCharPW));
-		assertEquals("The password must contain at least one special character.", Throwables.getRootCause(exception).getMessage());
+				() -> PasswordValidation.validate(noSpecialCharPW, "noSpecialCharacterPassword"));
+		assertEquals("The noSpecialCharacterPassword password must contain at least one special character.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -74,7 +74,7 @@ class PasswordValidationTest {
 	void noDigitPasswordThrowsIllegalArgumentException() {
 		final char[] noDigitPW = "Password_ElectoralBoard_NoDigit".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> PasswordValidation.validate(noDigitPW));
-		assertEquals("The password must contain at least one digit.", Throwables.getRootCause(exception).getMessage());
+				() -> PasswordValidation.validate(noDigitPW, "noDigitPassword"));
+		assertEquals("The noDigitPassword password must contain at least one digit.", Throwables.getRootCause(exception).getMessage());
 	}
 }
