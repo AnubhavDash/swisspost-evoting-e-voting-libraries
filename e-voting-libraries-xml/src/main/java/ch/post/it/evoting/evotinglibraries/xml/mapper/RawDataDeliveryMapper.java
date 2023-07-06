@@ -32,6 +32,7 @@ import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
 
+import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
 
 import ch.ech.xmlns.ech_0058._5.HeaderType;
@@ -319,8 +320,53 @@ public class RawDataDeliveryMapper {
 		final List<ElectionRawDataType.BallotRawData> ballotRawDatas = new ArrayList<>();
 		final ElectionRawDataType.BallotRawData result = new ElectionRawDataType.BallotRawData();
 
-		result.setBallotPosition(createBallotPosition(configuration, ballot, electionIdentification));
+		final List<ElectionRawDataType.BallotRawData.BallotPosition> ballotPositions = createBallotPosition(configuration, ballot,
+				electionIdentification);
+		result.setBallotPosition(ballotPositions);
 		result.setListRawData(createListRawData(configuration, ballot, electionIdentification));
+
+		final ElectionInformationType electionInformationType = configuration.getContest().getElectionGroupBallot().stream().parallel()
+				.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
+				.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
+				.collect(MoreCollectors.onlyElement());
+
+		final boolean isUnchanged;
+		// If there is no list, the changed/unchanged information is not relevant.
+		if (ballot.getChosenListIdentification() != null) {
+			final ListType listType = electionInformationType.getList().stream()
+					.filter(li -> li.getListIdentification().equals(ballot.getChosenListIdentification()))
+					.collect(MoreCollectors.onlyElement());
+
+			// For the empty list case.
+			if (listType.isListEmpty()) {
+				final int numberOfMandates = electionInformationType.getElection().getNumberOfMandates();
+
+				isUnchanged = ballotPositions.size() == numberOfMandates &&
+						ballotPositions.stream()
+								// If a candidate has been put on the empty list, the isEmpty field is null.
+								.allMatch(ballotPosition -> Optional.ofNullable(ballotPosition.isIsEmpty()).orElse(false));
+			} else {
+				final List<String> configCandidatesIdentifications = listType.getCandidatePosition().stream()
+						.map(CandidatePositionType::getCandidateIdentification)
+						// Ignore empty positions.
+						.filter(Objects::nonNull)
+						// Sort lexicographically for lists comparison, ignoring permutations.
+						.sorted()
+						.toList();
+				final List<String> decryptCandidatesIdentifications = ballotPositions.stream()
+						// Ignore empty positions.
+						.filter(ballotPosition -> !Optional.ofNullable(ballotPosition.isIsEmpty()).orElse(false))
+						.map(ElectionRawDataType.BallotRawData.BallotPosition::getCandidate)
+						.map(ElectionRawDataType.BallotRawData.BallotPosition.Candidate::getCandidateIdentification)
+						// Sort lexicographically for lists comparison, ignoring permutations.
+						.sorted()
+						.toList();
+
+				isUnchanged = configCandidatesIdentifications.equals(decryptCandidatesIdentifications);
+			}
+
+			result.setIsUnchangedBallot(isUnchanged);
+		}
 
 		ballotRawDatas.add(result);
 
@@ -480,7 +526,8 @@ public class RawDataDeliveryMapper {
 						}));
 	}
 
-	private static Integer findAnswerType(final String answerId, final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
+	private static Integer findAnswerType(final String answerId,
+			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
 		final Optional<StandardAnswerType> answer = voteConfig.getBallot().stream().parallel()
 				.flatMap(ballotType -> Streams.concat(
 						ballotType.getStandardBallot() != null ? ballotType.getStandardBallot().getAnswer().stream() : Stream.empty(),
@@ -512,7 +559,8 @@ public class RawDataDeliveryMapper {
 		}
 	}
 
-	private static String findQuestionIdentification(final String answerId, final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
+	private static String findQuestionIdentification(final String answerId,
+			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
 		final Optional<StandardBallotType> question = voteConfig.getBallot().stream().parallel()
 				.map(BallotType::getStandardBallot)
 				.filter(Objects::nonNull)

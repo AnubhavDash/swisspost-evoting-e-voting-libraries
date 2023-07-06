@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -684,17 +683,19 @@ public interface DeliveryMapper {
 							emptyListCandidateListIdentifications, numberOfMandates).stream()
 							// remove empty positions (we can ignore them for defining the property of changed/unchanged ballot).
 							.filter(entry -> !entry.equals(emptyListCandidateListIdentifications.get(0)))
+							// Sort lexicographically for lists comparison, ignoring permutations.
+							.sorted()
 							.toList();
 
 					final List<String> currentBallotChoices = Stream.concat(chosenWriteInsCandidateValues.stream(),
 									Stream.concat(chosenCandidateListIdentifications.stream(), chosenCandidateIdentifications.stream()))
 							// remove empty positions (we can ignore them for defining the property of changed/unchanged ballot).
 							.filter(entry -> !entry.equals(emptyListCandidateListIdentifications.get(0)))
+							// Sort lexicographically for lists comparison, ignoring permutations.
+							.sorted()
 							.toList();
 
-					final boolean areCurrentBallotChoicesUnchanged = new HashSet<>(unchangedBallotChoices).containsAll(currentBallotChoices) &&
-							new HashSet<>(currentBallotChoices).containsAll(unchangedBallotChoices) &&
-							currentBallotChoices.size() == unchangedBallotChoices.size();
+					final boolean areCurrentBallotChoicesUnchanged = unchangedBallotChoices.equals(currentBallotChoices);
 
 					final boolean isChangedBallot = !areCurrentBallotChoicesUnchanged;
 					final boolean isWithPartyAffiliation = !isEmptyListChosen;
@@ -861,7 +862,8 @@ public interface DeliveryMapper {
 
 						final List<String> chosenCandidateListIdentifications = ballotElectionType.getChosenCandidateListIdentification().stream()
 								.parallel()
-								.filter(chosenCandidateListIdentification -> !chosenCandidateListIdentification.equals(emptyListCandidateListIdentification))
+								.filter(chosenCandidateListIdentification -> !chosenCandidateListIdentification.equals(
+										emptyListCandidateListIdentification))
 								.toList();
 
 						final boolean candidatesChosenWithoutList =
