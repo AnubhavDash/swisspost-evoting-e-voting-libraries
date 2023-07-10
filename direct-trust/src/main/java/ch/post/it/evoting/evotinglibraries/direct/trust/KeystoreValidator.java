@@ -76,20 +76,26 @@ public final class KeystoreValidator {
 
 		final Verifiable signingKeyPresent = Verifiable.create(() -> {
 			try {
-				return keyStore.getKey(signingAlias.get(), "".toCharArray()) != null;
+				return signingAlias != null && keyStore.getKey(signingAlias.get(), "".toCharArray()) != null;
 			} catch (final KeyStoreException | NoSuchAlgorithmException | UnrecoverableKeyException e) {
 				return false;
 			}
-		}, String.format("The signing key for the given alias is not present. [signingAlias: %s]", signingAlias.get()));
+		}, String.format("The signing key for the given alias is not present. [signingAlias: %s]",
+				signingAlias != null ? signingAlias.get() : ""));
 
 		final Verifiable startTimesSimilar = validateStartTimes(keyStore, aliases);
 		final Verifiable finishTimesSimilar = validateFinishTimes(keyStore, aliases);
 
-		return expectedNumberOfEntriesPresent
+		Verifiable verification = expectedNumberOfEntriesPresent
 				.and(signerCertificatesPresent)
-				.and(signingKeyPresent)
 				.and(startTimesSimilar)
-				.and(finishTimesSimilar).verify();
+				.and(finishTimesSimilar);
+
+		if (signingAlias != null) {
+			verification = verification.and(signingKeyPresent);
+		}
+
+		return verification.verify();
 	}
 
 	private static Verifiable validateStartTimes(final KeyStore keyStore, final Alias[] aliases) {
