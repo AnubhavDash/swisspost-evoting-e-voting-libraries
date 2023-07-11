@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
@@ -344,20 +345,25 @@ public interface DeliveryMapper {
 						.toList();
 
 		final Integer numberOfMandates = electionInformationType.getElection().getNumberOfMandates();
-		final List<BallotElectionTypeExtended> ballotElectionTypesExtended = toBallotElectionTypeExtendedList(ballotElectionTypes, listTypes,
-				numberOfMandates);
+		final int minimalCandidateSelectionInList = electionInformationType.getElection().getMinimalCandidateSelectionInList();
+		final Map<Boolean, List<BallotElectionTypeExtended>> ballotElectionTypeExtendedListMap = toBallotElectionTypeExtendedListMap(
+				ballotElectionTypes, listTypes, numberOfMandates, minimalCandidateSelectionInList);
 
-		final BigInteger countOfUnaccountedBlankBallots = getCountOfUnaccountedBlankBallots(ballotElectionTypesExtended);
-		final BigInteger countOfUnaccountedInvalidBallots = BigInteger.ZERO;
+		final List<BallotElectionTypeExtended> validBallotElectionTypesExtended = ballotElectionTypeExtendedListMap.get(true);
+		final List<BallotElectionTypeExtended> invalidBallotElectionTypesExtended = ballotElectionTypeExtendedListMap.get(false);
+
+		final BigInteger countOfUnaccountedBlankBallots = getCountOfUnaccountedBlankBallots(validBallotElectionTypesExtended);
+		final BigInteger countOfUnaccountedInvalidBallots = BigInteger.valueOf(invalidBallotElectionTypesExtended.size());
 
 		final ElectionGroupResultsType electionGroupResultsType = new ElectionGroupResultsType()
-				.withElectionResults(mapToElectionResultType(electionInformationType, ballotElectionTypesExtended))
+				.withElectionResults(mapToElectionResultType(electionInformationType, validBallotElectionTypesExtended))
 				.withDomainOfInfluenceIdentification(domainOfInfluenceIdentification)
 				.withElectionGroupDescription(mapToElectionGroupDescription(electionGroupType.getElectionGroupDescription()))
 				.withCountOfVotersInformation(new CountOfVotersInformationType().withCountOfVotersTotal(
 						getCountOfVotersTotal(registerType, countingCircleIdentification, domainOfInfluenceIdentification,
 								authorizationTypes)))
-				.withCountOfReceivedBallotsTotal(new ResultDetailType().withTotal(BigInteger.valueOf(ballotElectionTypesExtended.size())))
+				.withCountOfReceivedBallotsTotal(new ResultDetailType().withTotal(
+						BigInteger.valueOf((long) validBallotElectionTypesExtended.size() + (long) invalidBallotElectionTypesExtended.size())))
 				.withCountOfUnaccountedInvalidBallots(new ResultDetailType().withTotal(countOfUnaccountedInvalidBallots))
 				.withCountOfUnaccountedBlankBallots(new ResultDetailType().withTotal(countOfUnaccountedBlankBallots))
 				.withCountOfUnaccountedBallots(new ResultDetailType()
@@ -616,11 +622,12 @@ public interface DeliveryMapper {
 	}
 
 	/**
-	 * @return a list of extended ballot election types with some properties as, for example, if the ballot is a changed ballot or not. See
-	 * {@link BallotElectionTypeExtended}
+	 * @return a map of extended ballot election types with some properties as, for example, if the ballot is a changed ballot or not. See
+	 * {@link BallotElectionTypeExtended}. The map is partitioned by the ballot validity. The true key maps the valid ballot, while the false key maps
+	 * to the invalid ones.
 	 */
-	private List<BallotElectionTypeExtended> toBallotElectionTypeExtendedList(final List<BallotElectionType> ballotElectionTypes,
-			final List<ListType> listTypes, final Integer numberOfMandates) {
+	private Map<Boolean, List<BallotElectionTypeExtended>> toBallotElectionTypeExtendedListMap(final List<BallotElectionType> ballotElectionTypes,
+			final List<ListType> listTypes, final Integer numberOfMandates, final int minimalCandidateSelectionInList) {
 
 		final ListType emptyListType = listTypes.stream().parallel()
 				.filter(ListType::isListEmpty)
@@ -674,6 +681,22 @@ public interface DeliveryMapper {
 
 					final boolean isEmptyListChosen = emptyListTypeListIdentification.equals(chosenListIdentification);
 
+					// The eCH-0110 standard requires counting ballots that selected a list but no candidates as invalid ballots
+					// (except if the election rules allow that combination).
+					// This should not happen in practice since the system prevents the voter from casting an invalid ballot.
+					//
+					// An invalid ballot that selected a list but no candidate can be identified as follows:
+					// - the minimalCandidateSelectionInList is equal to or larger than 1
+					// - the ballot contains an actual list selection
+					// - the selected list is not the empty list
+					// - the ballot contains only the empty candidates (no actual candidates)
+					final boolean isInvalid =
+							(minimalCandidateSelectionInList >= 1) && Objects.nonNull(chosenListIdentification) && !isEmptyListChosen
+									&& emptyVotes == numberOfMandates;
+					if (isInvalid) {
+						return BallotElectionTypeExtended.newInvalid();
+					}
+
 					final boolean hasNoChosenListButHasChosenCandidates = !hasChosenListIdentification &&
 							(!chosenCandidateIdentifications.isEmpty() || !chosenWriteInsCandidateValues.isEmpty());
 
@@ -704,7 +727,7 @@ public interface DeliveryMapper {
 					return new BallotElectionTypeExtended(ballotElectionType, chosenListId, isBlank, isChangedBallot, isWithPartyAffiliation,
 							emptyVotes, votesPerList);
 				})
-				.toList();
+				.collect(Collectors.partitioningBy(Predicate.not(BallotElectionTypeExtended::isInvalid)));
 	}
 
 	/**
@@ -1324,7 +1347,21 @@ public interface DeliveryMapper {
 	 * @param votesPerList             a {@link Map} giving the number of votes per candidates' original list.
 	 */
 	record BallotElectionTypeExtended(BallotElectionType ballotElectionType, String chosenListIdentification, boolean isBlank,
-									  boolean isChangedBallot, boolean isWithPartyAffiliation, long emptyVotes, Map<String, Long> votesPerList) {
+									  boolean isChangedBallot, boolean isWithPartyAffiliation, long emptyVotes, Map<String, Long> votesPerList,
+									  boolean isInvalid) {
+
+		BallotElectionTypeExtended(final BallotElectionType ballotElectionType, final String chosenListIdentification, final boolean isBlank,
+				final boolean isChangedBallot, final boolean isWithPartyAffiliation, final long emptyVotes, final Map<String, Long> votesPerList) {
+			this(ballotElectionType, chosenListIdentification, isBlank, isChangedBallot, isWithPartyAffiliation, emptyVotes, votesPerList, false);
+		}
+
+		private BallotElectionTypeExtended() {
+			this(null, null, false, false, false, 0, null, true);
+		}
+
+		static BallotElectionTypeExtended newInvalid() {
+			return new BallotElectionTypeExtended();
+		}
 	}
 
 	record Counts(BigInteger countOfAccountedBallotsTotal, BigInteger countOfUnaccountedBlankBallots) {
