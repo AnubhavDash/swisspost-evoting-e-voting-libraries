@@ -7,6 +7,16 @@ The following functionalities and improvements are included in release 1.4.0.
 * Integrate the crypto-primitives-domain library inside the domain module. Prior to this integration, the library existed in its separate repository
   and had an associated CHANGELOG.md file. (See below: "Change log from the previous crypto-primitives-domain repository".)
 
+## Release 1.3.3
+
+Release 1.3.3 is a minor maintenance patch containing the following changes:
+
+* Improved the generation of the eCH-0110 tally file to account for invalid votes in case of votes for lists without candidates.
+* Added the field isUnchangedBallot to the produced eCH-0222.xml representing the raw votes.
+* Added a class for validating passwords to evoting-libraries.
+* Fixed a bug that required all keystores to have a signing alias.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.3.2
 
 The following functionalities and improvements are included in release 1.3.2. Release 1.3.1 was an internal release and hence does not have a separate
