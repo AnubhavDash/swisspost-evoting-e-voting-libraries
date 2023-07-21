@@ -101,9 +101,9 @@ class GetActualVotingOptionsAlgorithmTest {
 						encodedVotingOptions.size(), invalidPrimesMappingTable.size()),
 				Throwables.getRootCause(illegalArgumentException2).getMessage());
 
-		final PrimeGqElement five = PrimeGqElement.PrimeGqElementFactory.fromValue(5, GroupTestData.getLargeGqGroup());
+		final PrimeGqElement seven = PrimeGqElement.PrimeGqElementFactory.fromValue(7, GroupTestData.getLargeGqGroup());
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsFromOtherGroup = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> five)
+				.mapToObj(i -> seven)
 				.collect(GroupVector.toGroupVector());
 
 		final IllegalArgumentException illegalArgumentException3 = assertThrows(IllegalArgumentException.class,

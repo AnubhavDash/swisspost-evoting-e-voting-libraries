@@ -105,7 +105,6 @@ class GetEncodedVotingOptionsAlgorithmTest {
 						encodedVotingOptions.size(), invalidPrimesMappingTable.size()),
 				Throwables.getRootCause(illegalArgumentException2).getMessage());
 
-		final PrimeGqElement five = PrimeGqElement.PrimeGqElementFactory.fromValue(5, GroupTestData.getLargeGqGroup());
 		final List<String> actualVotingOptionsNotValid = List.of(
 				"invalid|xstoken!",
 				"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
