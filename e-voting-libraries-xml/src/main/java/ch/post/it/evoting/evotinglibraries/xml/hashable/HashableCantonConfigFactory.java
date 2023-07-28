@@ -138,13 +138,13 @@ public interface HashableCantonConfigFactory {
 		);
 	}
 
-	private static Hashable fromElectionGroupBallots(List<ElectionGroupBallotType> electionGroupBallots) {
+	private static Hashable fromElectionGroupBallots(final List<ElectionGroupBallotType> electionGroupBallots) {
 		return electionGroupBallots.stream()
 				.map(HashableCantonConfigFactory::fromElectionGroupBallot)
 				.collect(HashableList.toHashableList());
 	}
 
-	private static Hashable fromElectionGroupBallot(ElectionGroupBallotType electionGroupBallot) {
+	private static Hashable fromElectionGroupBallot(final ElectionGroupBallotType electionGroupBallot) {
 		return HashableList.of(
 				HashableString.from(electionGroupBallot.getElectionGroupIdentification()),
 				HashableString.from(electionGroupBallot.getDomainOfInfluence()),
@@ -154,14 +154,14 @@ public interface HashableCantonConfigFactory {
 		);
 	}
 
-	private static Hashable fromElectionGroupDescription(ElectionGroupDescriptionInformationType electionGroupDescription) {
+	private static Hashable fromElectionGroupDescription(final ElectionGroupDescriptionInformationType electionGroupDescription) {
 		return electionGroupDescription.getElectionGroupDescriptionInfo().stream()
 				.map(HashableCantonConfigFactory::fromElectionGroupDescriptionInfo)
 				.collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromElectionGroupDescriptionInfo(
-			ElectionGroupDescriptionInformationType.ElectionGroupDescriptionInfo electionGroupDescriptionInfo) {
+			final ElectionGroupDescriptionInformationType.ElectionGroupDescriptionInfo electionGroupDescriptionInfo) {
 		return HashableList.of(
 				fromLanguage(electionGroupDescriptionInfo.getLanguage()),
 				HashableString.from(electionGroupDescriptionInfo.getElectionGroupDescription())
@@ -301,7 +301,7 @@ public interface HashableCantonConfigFactory {
 		elements.add(fromSwiss(candidate.getSwiss()));
 		elements.add(HashableUtils.fromNullable(candidate.getOccupationalTitle(), "occupationTitle",
 				HashableCantonConfigFactory::fromOccupationalTitle));
-		elements.add(HashableUtils.fromNullableBigInteger(candidate.getPosition(), "position"));
+		elements.add(HashableUtils.fromNullableInteger(candidate.getPosition(), "position"));
 		elements.add(HashableUtils.fromNullableString(candidate.getReferenceOnPosition(), "referenceOnPosition"));
 		elements.add(HashableUtils.fromNullable(candidate.getPartyAffiliation(), "partyAffiliation",
 				HashableCantonConfigFactory::fromPartyAffiliationInformation));

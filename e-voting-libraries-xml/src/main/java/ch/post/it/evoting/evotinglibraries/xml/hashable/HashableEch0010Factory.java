@@ -52,7 +52,7 @@ interface HashableEch0010Factory {
 				HashableUtils.fromNullableString(addressInformation.getStreet(), "street"),
 				HashableUtils.fromNullableString(addressInformation.getHouseNumber(), "houseNumber"),
 				HashableUtils.fromNullableString(addressInformation.getDwellingNumber(), "dwellingNumber"),
-				HashableUtils.fromNullableBigInteger(BigInteger.valueOf(addressInformation.getPostOfficeBoxNumber()), "postOfficeBoxNumber"),
+				HashableUtils.fromNullableLong(addressInformation.getPostOfficeBoxNumber(), "postOfficeBoxNumber"),
 				HashableUtils.fromNullableString(addressInformation.getPostOfficeBoxText(), "postOfficeBoxText"),
 				HashableUtils.fromNullableString(addressInformation.getLocality(), "locality"),
 				HashableString.from(addressInformation.getTown()),
@@ -60,7 +60,7 @@ interface HashableEch0010Factory {
 						HashableList.of(
 								HashableBigInteger.from(BigInteger.valueOf(addressInformation.getSwissZipCode())),
 								HashableUtils.fromNullableString(addressInformation.getSwissZipCodeAddOn(), "swissZipCodeAddOn"),
-								HashableUtils.fromNullableBigInteger(BigInteger.valueOf(addressInformation.getSwissZipCodeId()), "swissZipCodeId")
+								HashableUtils.fromNullableInteger(addressInformation.getSwissZipCodeId(), "swissZipCodeId")
 						) :
 						HashableUtils.fromNullableString(addressInformation.getForeignZipCode(), "foreignZipCode"),
 				fromCountry(addressInformation.getCountry())
@@ -69,7 +69,7 @@ interface HashableEch0010Factory {
 
 	static Hashable fromCountry(final CountryType country) {
 		return HashableList.of(
-				HashableUtils.fromNullableBigInteger(BigInteger.valueOf(country.getCountryId()), "countryId"),
+				HashableUtils.fromNullableInteger(country.getCountryId(), "countryId"),
 				HashableUtils.fromNullableString(country.getCountryIdISO2(), "countryIdISO2"),
 				HashableString.from(country.getCountryNameShort())
 		);
@@ -86,7 +86,7 @@ interface HashableEch0010Factory {
 				HashableString.from(swissAddressInformation.getTown()),
 				HashableBigInteger.from(BigInteger.valueOf(swissAddressInformation.getSwissZipCode())),
 				HashableUtils.fromNullableString(swissAddressInformation.getSwissZipCodeAddOn(), "swissZipCodeAddOn"),
-				HashableUtils.fromNullableBigInteger(BigInteger.valueOf(swissAddressInformation.getSwissZipCodeId()), "swissZipCodeId"),
+				HashableUtils.fromNullableInteger(swissAddressInformation.getSwissZipCodeId(), "swissZipCodeId"),
 				fromCountry(swissAddressInformation.getCountry())
 		);
 	}

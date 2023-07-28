@@ -15,10 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.hashable;
 
-import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.fromNullableBigInteger;
+import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.fromNullableInteger;
 import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.fromNullableString;
-
-import java.math.BigInteger;
 
 import ch.ech.xmlns.ech_0008._3.CountryType;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -28,7 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 interface HashableEch0008Factory {
 	static Hashable fromCountry(final CountryType country) {
 		return HashableList.of(
-				fromNullableBigInteger(BigInteger.valueOf(country.getCountryId()), "countryId"),
+				fromNullableInteger(country.getCountryId(), "countryId"),
 				fromNullableString(country.getCountryIdISO2(), "countryIdISO2"),
 				HashableString.from(country.getCountryNameShort())
 		);

@@ -56,7 +56,7 @@ public interface HashableUtils {
 		return value != null ? HashableBigInteger.from(value) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
-	static Hashable fromNullableBigInteger(final Integer value, final String tokenName) {
+	static Hashable fromNullableInteger(final Integer value, final String tokenName) {
 		return value != null ? HashableBigInteger.from(value) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
@@ -64,11 +64,11 @@ public interface HashableUtils {
 		return value != null ? HashableBigInteger.from(BigInteger.valueOf(value)) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
-	static <T> Hashable fromNullable(final T value, final String tokenName, Function<T, Hashable> function) {
+	static <T> Hashable fromNullable(final T value, final String tokenName, final Function<T, Hashable> function) {
 		return value != null ? function.apply(value) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
-	static <T extends Collection> Hashable fromNullableCollection(final T value, final String tokenName, Function<T, Hashable> function) {
+	static <T extends Collection> Hashable fromNullableCollection(final T value, final String tokenName, final Function<T, Hashable> function) {
 		return value != null && !value.isEmpty() ? function.apply(value) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 }
