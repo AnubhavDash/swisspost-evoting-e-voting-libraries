@@ -17,8 +17,8 @@ public final class Constants {
 
 	public static final int KEY_LENGTH = 3;
 	public static final int BIRTH_YEAR_LENGTH = 4;
-	public static final int SHORT_CHOICE_RETURN_CODE_LENGTH = 4;
 	public static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
+	public static final int SHORT_CHOICE_RETURN_CODE_LENGTH = 4;
 	public static final int BIRTH_DATE_LENGTH = 8;
 	public static final int SHORT_VOTE_CAST_RETURN_CODE_LENGTH = 8;
 	public static final int BCK_LENGTH = 9;
