@@ -110,7 +110,11 @@ public class DecodeWriteInsAlgorithmInput {
 		 * @return a validated DecodedWriteInsAlgorithmInput.
 		 */
 		public DecodeWriteInsAlgorithmInput build() {
+			checkNotNull(writeInVotingOptions);
+			checkNotNull(selectedEncodedVotingOptions);
+			checkNotNull(encodedWriteIns);
 
+			checkArgument(!selectedEncodedVotingOptions.isEmpty(), "The selected encoded voting options must not be empty.");
 			final GqGroup group = selectedEncodedVotingOptions.getGroup();
 
 			checkArgument(encodedWriteIns.isEmpty() || encodedWriteIns.getGroup().equals(group),

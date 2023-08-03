@@ -34,7 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.internal.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 
 class StreamedEncryptionDecryptionServiceTest {
-	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST.getContext());
+	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private final Random random = new RandomService();
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService = new StreamedEncryptionDecryptionService(random, argon2);
 

@@ -80,46 +80,74 @@ class GetActualVotingOptionsAlgorithmTest {
 
 	}
 
-	@DisplayName("with any invalid input throws an IllegalArgumentException.")
+	@DisplayName("with bigger size of encoded voting options throws an IllegalArgumentException.")
 	@Test
-	void invalidInputThrows() {
-		final IllegalArgumentException illegalArgumentException1 = assertThrows(IllegalArgumentException.class,
+	void biggerSizeOfEncodedVotingOptionsThrows() {
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, biggerEncodedVotingOptions));
 
 		assertEquals(String.format(
 						"The size of the encoded voting options must be smaller or equal to the size of the primes mapping table. [m_prime: %s, n: %s]",
 						biggerEncodedVotingOptions.size(), primesMappingTable.size()),
-				Throwables.getRootCause(illegalArgumentException1).getMessage());
+				Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
 
-		final PrimesMappingTable invalidPrimesMappingTable = PrimesMappingTable.from(primesMappingTable.getPTable().subVector(0, 1));
+	@DisplayName("with smaller size of primes mapping table throws an IllegalArgumentException.")
+	@Test
+	void smallerPrimesMappingTableThrows() {
+		final PrimesMappingTable smallerPrimesMappingTable = PrimesMappingTable.from(primesMappingTable.getPTable().subVector(0, 1));
 
-		final IllegalArgumentException illegalArgumentException2 = assertThrows(IllegalArgumentException.class,
-				() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(invalidPrimesMappingTable, encodedVotingOptions));
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
+				() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(smallerPrimesMappingTable, encodedVotingOptions));
 
 		assertEquals(String.format(
 						"The size of the encoded voting options must be smaller or equal to the size of the primes mapping table. [m_prime: %s, n: %s]",
-						encodedVotingOptions.size(), invalidPrimesMappingTable.size()),
-				Throwables.getRootCause(illegalArgumentException2).getMessage());
+						encodedVotingOptions.size(), smallerPrimesMappingTable.size()),
+				Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
 
-		final PrimeGqElement five = PrimeGqElement.PrimeGqElementFactory.fromValue(5, GroupTestData.getLargeGqGroup());
+	@DisplayName("with other group encoded voting options throws an IllegalArgumentException.")
+	@Test
+	void otherGroupEncodedVotingOptionsThrows() {
+		final PrimeGqElement seven = PrimeGqElement.PrimeGqElementFactory.fromValue(7, GroupTestData.getLargeGqGroup());
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsFromOtherGroup = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> five)
+				.mapToObj(i -> seven)
 				.collect(GroupVector.toGroupVector());
 
-		final IllegalArgumentException illegalArgumentException3 = assertThrows(IllegalArgumentException.class,
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, encodedVotingOptionsFromOtherGroup));
 
 		assertEquals("The groups of the primes mapping table and the encoded voting options must be equal.",
-				Throwables.getRootCause(illegalArgumentException3).getMessage());
+				Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
 
+	@DisplayName("with duplicated encoded voting options throws an IllegalArgumentException.")
+	@Test
+	void duplicatedEncodedVotingOptionsThrows() {
 		final GroupVector<PrimeGqElement, GqGroup> smallerEncodedVotingOption = encodedVotingOptions.subVector(1, desiredNumberOfPrimes - 1);
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionWithDuplication = smallerEncodedVotingOption.append(
 				smallerEncodedVotingOption.get(0));
 
-		final IllegalArgumentException illegalArgumentException4 = assertThrows(IllegalArgumentException.class,
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, encodedVotingOptionWithDuplication));
 
-		assertEquals("The encoded voting options must all be distinct.", Throwables.getRootCause(illegalArgumentException4).getMessage());
+		assertEquals("The encoded voting options must all be distinct.", Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
+
+	@DisplayName("with encoded voting options not subset of pTable throws an IllegalArgumentException.")
+	@Test
+	void encodedVotingOptionsNotSubsetOfPTableThrows() {
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsNotSubset = GroupVector.of(
+				encodedVotingOptions.get(0),
+				encodedVotingOptions.get(1),
+				biggerEncodedVotingOptions.get(desiredNumberOfPrimes)
+		);
+
+		final IllegalArgumentException illegalArgumentException1 = assertThrows(IllegalArgumentException.class,
+				() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, encodedVotingOptionsNotSubset));
+
+		assertEquals("The encoded voting options must be a subset of the primes mapping table's encoded voting options.",
+				Throwables.getRootCause(illegalArgumentException1).getMessage());
 	}
 
 	@DisplayName("with empty encoded voting options returns all actual voting options.")
