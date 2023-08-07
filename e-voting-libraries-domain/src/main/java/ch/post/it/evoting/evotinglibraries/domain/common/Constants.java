@@ -28,7 +28,7 @@ public final class Constants {
 	public static final int SVK_LENGTH = 24;
 	public static final int BASE16_ID_LENGTH = 32;
 	public static final int KEY_DERIVATION_BYTES_LENGTH = 32;
-	public static final int RANDOM_ID_LENGTH = 32;
+	public static final int ID_LENGTH = 32;
 	public static final int BASE64_ENCODED_HASH_OUTPUT_LENGTH = 44;
 	public static final int BASE64_ENCODED_CAST_RETURN_CODE_LENGTH = 48;
 	public static final int SIGNING_KEY_LENGTH = 1024;
