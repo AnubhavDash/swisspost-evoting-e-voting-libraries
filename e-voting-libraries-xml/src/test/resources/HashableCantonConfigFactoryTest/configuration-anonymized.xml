@@ -1,19 +1,4 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!--
-  ~ (c) Copyright 2023 Swiss Post Ltd.
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~ You may obtain a copy of the License at
-  ~
-  ~    http://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
-  -->
 <configuration xmlns="http://www.evoting.ch/xmlns/config/5">
 	<header>
 		<fileDate>2023-03-24T11:51:26.186+01:00</fileDate>
@@ -197,6 +182,7 @@
 							<partyAffiliationShort>Rote Partei</partyAffiliationShort>
 						</partyAffiliationInfo>
 					</partyAffiliation>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>b5c605ec-9398-41d9-b934-006c548381c3</candidateIdentification>
@@ -272,6 +258,7 @@
 							<partyAffiliationShort>Gelbe Partei</partyAffiliationShort>
 						</partyAffiliationInfo>
 					</partyAffiliation>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<list>
 					<listIdentification>ca127938-5e2f-372f-8a4e-a0cb1da35b3b</listIdentification>
@@ -378,7 +365,7 @@
 							<electionDescription>Elecziuns d'exempel cun glistas</electionDescription>
 						</electionDescriptionInfo>
 					</electionDescription>
-					<electionPosition>0</electionPosition>
+					<electionPosition>1</electionPosition>
 					<numberOfMandates>6</numberOfMandates>
 					<writeInsAllowed>false</writeInsAllowed>
 					<candidateAccumulation>2</candidateAccumulation>
@@ -439,6 +426,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>01a.01</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>d396ab8f-3c5f-4a88-81bc-494dba014287</candidateIdentification>
@@ -495,6 +483,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>01a.02</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>d113bd2d-10aa-4519-89e9-ad7b49eafa76</candidateIdentification>
@@ -551,6 +540,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>01a.03</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>1da9fbd3-07a5-4d9e-b3c1-2342a07684f2</candidateIdentification>
@@ -607,6 +597,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>01a.04</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>f74aacda-e4f1-493e-95b8-0984f0f18d89</candidateIdentification>
@@ -663,6 +654,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>01a.05</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>ed9f8446-fb14-4927-b5ec-b4db51cb77b1</candidateIdentification>
@@ -701,6 +693,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>01a.06</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>6eb5e01e-755a-4794-9781-b76a32e7175c</candidateIdentification>
@@ -757,6 +750,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>02a.01</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4</candidateIdentification>
@@ -813,6 +807,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>02a.02</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>93d09b22-5b53-46cd-97c3-ae9cb122eab0</candidateIdentification>
@@ -851,6 +846,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>02a.03</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd</candidateIdentification>
@@ -889,6 +885,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>02a.04</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>8c12fee2-619f-47e1-82dd-cd4314c95807</candidateIdentification>
@@ -927,6 +924,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>02a.05</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>f5074d62-71f3-4a0e-9fb5-82cb03d4751e</candidateIdentification>
@@ -965,6 +963,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>02a.06</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>e5b16bd6-815b-4e02-8e9e-04064a19b6d0</candidateIdentification>
@@ -1003,6 +1002,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>10.01</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>3a89019a-87ba-45b6-ac92-501ace75d05f</candidateIdentification>
@@ -1059,6 +1059,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>03a.01</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>cdd0f070-a3a2-4a89-b525-fa19825d1305</candidateIdentification>
@@ -1115,6 +1116,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>03a.02</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870</candidateIdentification>
@@ -1153,6 +1155,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>03a.03</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>9b175406-327d-42a2-9979-fcefb95e7620</candidateIdentification>
@@ -1191,6 +1194,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>03a.04</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>04998ee9-33ce-4aae-beec-5fa4159e1ec0</candidateIdentification>
@@ -1229,6 +1233,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>03a.05</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>25d225ee-2a75-49ac-b8f5-18a1be37f574</candidateIdentification>
@@ -1267,6 +1272,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>03a.06</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<candidate>
 					<candidateIdentification>ff671047-7e0f-4198-974f-0041a55f1c70</candidateIdentification>
@@ -1305,6 +1311,7 @@
 						<origin>?</origin>
 					</swiss>
 					<referenceOnPosition>10.02</referenceOnPosition>
+					<eligibility>explicit</eligibility>
 				</candidate>
 				<list>
 					<listIdentification>244ab111-a5d4-4090-bed3-79f850a27fa1</listIdentification>
