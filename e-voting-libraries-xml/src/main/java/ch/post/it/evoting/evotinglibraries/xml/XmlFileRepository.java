@@ -122,7 +122,7 @@ public class XmlFileRepository<T> {
 
 			return clazz.cast(jaxbUnmarshaller.unmarshal(xmlSource));
 		} catch (final JAXBException | ParserConfigurationException | SAXException e) {
-			throw new IllegalStateException(String.format("Failed to read xml file. [sourceFilePath: %s]", inputStream), e);
+			throw new IllegalStateException("Failed to read xml file from InputStream.", e);
 		}
 	}
 

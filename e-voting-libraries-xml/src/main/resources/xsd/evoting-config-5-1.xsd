@@ -362,14 +362,6 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="round">
-				<xs:simpleType>
-					<xs:restriction base="xs:integer">
-						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="2"/>
-					</xs:restriction>
-				</xs:simpleType>
-			</xs:element>
 			<xs:element name="referencedElection" type="config:referencedElectionInformationType" minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -406,6 +398,12 @@
 			<xs:element name="incumbentText" type="config:incumbentTextType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
+	<xs:simpleType name="eligibilityType">
+		<xs:restriction base="xs:token">
+			<xs:enumeration value="explicit"/>
+			<xs:enumeration value="implicit"/>
+		</xs:restriction>
+	</xs:simpleType>
 	<xs:complexType name="candidateType">
 		<xs:sequence>
 			<xs:element name="candidateIdentification" type="config:identifierType"/>
@@ -487,7 +485,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="partyAffiliation" type="config:partyAffiliationformationType" minOccurs="0"/>
-			<xs:element name="firstRoundElected" type="xs:boolean"/>
+			<xs:element name="eligibility" type="config:eligibilityType"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="varListTextInfoType">

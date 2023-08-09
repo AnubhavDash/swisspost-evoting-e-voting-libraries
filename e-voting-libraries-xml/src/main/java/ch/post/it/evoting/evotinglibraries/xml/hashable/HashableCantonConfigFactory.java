@@ -305,6 +305,7 @@ public interface HashableCantonConfigFactory {
 		elements.add(HashableUtils.fromNullableString(candidate.getReferenceOnPosition(), "referenceOnPosition"));
 		elements.add(HashableUtils.fromNullable(candidate.getPartyAffiliation(), "partyAffiliation",
 				HashableCantonConfigFactory::fromPartyAffiliationInformation));
+		elements.add(HashableString.from(candidate.getEligibility().value()));
 
 		return HashableList.from(elements);
 	}
