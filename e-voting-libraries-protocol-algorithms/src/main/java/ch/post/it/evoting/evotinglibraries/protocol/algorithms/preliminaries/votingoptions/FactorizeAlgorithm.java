@@ -26,6 +26,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
+/**
+ * Implements the Factorize algorithm.
+ */
 public class FactorizeAlgorithm {
 
 	/**
