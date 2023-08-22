@@ -33,7 +33,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 public final class ElectionObjectValidations {
 
-	public static final int MINIMUM_GRACE_PERIOD = 1;
+	public static final int MINIMUM_GRACE_PERIOD = 0;
 	public static final int MAXIMUM_GRACE_PERIOD = 3600;
 	public static final int MINIMUM_NUMBER_OF_BOARD_MEMBERS = 1;
 	public static final int MAXIMUM_NUMBER_OF_BOARD_MEMBERS = 10;
