@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -27,6 +28,8 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
+
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record Question(
 		String id,
@@ -35,15 +38,13 @@ public record Question(
 		Integer accumulation,
 		boolean writeIn,
 		String blankAttribute,
-		String writeInAttribute,
+		List<String> writeInAttributes,
 		String attribute,
 		List<List<String>> fusions,
 		String questionNumber,
 		boolean variantBallot,
 		String ballotIdentification) {
 
-	@JsonIgnore
-	public static final String WRITE_IN_ATTRIBUTE_NO_WRITE_IN = String.valueOf(false);
 	@JsonIgnore
 	public static final int QUESTION_MAX_VALUE_LOWER_BOUND = 1;
 	@JsonIgnore
@@ -52,7 +53,7 @@ public record Question(
 	public static final int QUESTION_NUMBER_MAX_LENGTH = 15;
 
 	public Question(final String id, final Integer max, final Integer min, final Integer accumulation, final boolean writeIn,
-			final String blankAttribute, final String writeInAttribute, final String attribute, final List<List<String>> fusions,
+			final String blankAttribute, final List<String> writeInAttributes, final String attribute, final List<List<String>> fusions,
 			final String questionNumber, final boolean variantBallot, final String ballotIdentification) {
 		this.id = validateUUID(id);
 		this.max = checkNotNull(max);
@@ -60,16 +61,12 @@ public record Question(
 		this.accumulation = checkNotNull(accumulation);
 		this.writeIn = writeIn;
 		this.blankAttribute = validateUUID(blankAttribute);
-		this.writeInAttribute = checkNotNull(writeInAttribute);
+		this.writeInAttributes = checkNotNull(writeInAttributes).stream().map(Validations::validateUUID).toList();
 		this.attribute = validateUUID(attribute);
 		this.fusions = checkNotNull(fusions).stream().map(Preconditions::checkNotNull).map(List::copyOf).toList();
 		this.questionNumber = validateXsToken(questionNumber);
 		this.variantBallot = variantBallot;
 		this.ballotIdentification = validateXsToken(ballotIdentification);
-
-		if (!writeInAttribute.equals(WRITE_IN_ATTRIBUTE_NO_WRITE_IN)) {
-			validateUUID(writeInAttribute);
-		}
 
 		checkArgument(min.compareTo(0) == 0 || min.compareTo(1) == 0, "The min must be either 0 or 1. [min: %s, questionId: %s]", min, id);
 		checkArgument(max.compareTo(QUESTION_MAX_VALUE_LOWER_BOUND) >= 0 && max.compareTo(QUESTION_MAX_VALUE_UPPER_BOUND) <= 0,
@@ -80,6 +77,12 @@ public record Question(
 
 		checkArgument(accumulation.compareTo(0) > 0 && accumulation.compareTo(4) < 0,
 				"The accumulation must be either 1, 2 or 3. [accumulation: %s, questionId: %s]", accumulation, id);
+
+		checkArgument(hasNoDuplicates(writeInAttributes), "The write-in attributes must be unique. [questionId: %s]", id);
+		final boolean atLeastOneWriteInAttribute = !writeInAttributes.isEmpty();
+		checkArgument(writeIn == atLeastOneWriteInAttribute,
+				"If write-ins are allowed there must be at least one write-in attribute, otherwise there must be none. [writeIn: %s, writeInAttributes: %s, questionId: %s]",
+				writeIn, writeInAttributes, id);
 
 		checkArgument(questionNumber.length() <= QUESTION_NUMBER_MAX_LENGTH,
 				"The question number must contain at most %s characters. [questionId: %s]", QUESTION_NUMBER_MAX_LENGTH, id);
@@ -100,18 +103,8 @@ public record Question(
 		return String.valueOf(accumulation);
 	}
 
-	@JsonGetter("writeIn")
-	public String getWriteIn() {
-		return String.valueOf(writeIn);
-	}
-
 	@Override
 	public List<List<String>> fusions() {
 		return fusions.stream().map(List::copyOf).toList();
-	}
-
-	@JsonIgnore
-	public boolean isWriteIn() {
-		return writeIn;
 	}
 }

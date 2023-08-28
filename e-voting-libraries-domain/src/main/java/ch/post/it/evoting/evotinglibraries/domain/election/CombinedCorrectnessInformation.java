@@ -300,14 +300,14 @@ public class CombinedCorrectnessInformation implements HashableList {
 	 * @return the list of prime numbers as {@link BigInteger}s that correspond to write-in options.
 	 */
 	private static List<BigInteger> getListOfWriteInOptions(final Question question, final List<ElectionOption> electionOptions) {
-		if (!question.isWriteIn()) {
+		if (!question.writeIn()) {
 			return Collections.emptyList();
 		}
 
-		final String writeInAttribute = question.writeInAttribute();
+		final List<String> writeInAttributes = question.writeInAttributes();
 
 		return electionOptions.stream()
-				.filter(electionOption -> electionOption.getAttribute().equals(writeInAttribute))
+				.filter(electionOption -> writeInAttributes.contains(electionOption.getAttribute()))
 				.map(ElectionOption::getRepresentation)
 				.map(Conversions::stringToInteger)
 				.toList();

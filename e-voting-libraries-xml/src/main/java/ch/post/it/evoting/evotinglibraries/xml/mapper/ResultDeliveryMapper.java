@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_PREFIX_WRITE_IN;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -30,6 +29,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
@@ -52,6 +54,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswe
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotBoxType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotVoteType;
@@ -63,6 +66,10 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
  * Maps to {@link Results}.
  */
 public final class ResultDeliveryMapper {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(ResultDeliveryMapper.class);
+
+	private static final String UNDECODABLE_WRITE_IN = "UndecodableWriteIn";
 
 	private ResultDeliveryMapper() {
 		// static usage only.
@@ -258,9 +265,17 @@ public final class ResultDeliveryMapper {
 					ballotElectionType = new BallotElectionType();
 					ballotElectionTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionType);
 				}
-				// It is assumed all dummy values across elections are at the end.
-				final String decodedWriteIn = listOfDecodedWriteInsPerVoter.get(currentWriteInIndex++);
-				ballotElectionType.getChosenWriteInsCandidateValue().add(decodedWriteIn.substring(decodedWriteIn.indexOf("#") + 1));
+				final String decodedWriteIn;
+				if (currentWriteInIndex < listOfDecodedWriteInsPerVoter.size()) {
+					// It is assumed all dummy values across elections are at the end.
+					decodedWriteIn = listOfDecodedWriteInsPerVoter.get(currentWriteInIndex++);
+				} else {
+					LOGGER.warn("There is no decoded write-in left while generating results delivery file. [index: {}, size: {}]",
+							currentWriteInIndex, listOfDecodedWriteInsPerVoter.size());
+					decodedWriteIn = UNDECODABLE_WRITE_IN;
+				}
+
+				ballotElectionType.getChosenWriteInsCandidateValue().add(decodedWriteIn);
 			}
 			default ->
 					throw new IllegalStateException(String.format("No matching found for answer. [answerIdentification: %s]", answerIdentification));
@@ -360,11 +375,16 @@ public final class ResultDeliveryMapper {
 							new IdentificationIds(domainOfInfluence, electionIdentification));
 				}
 
+				// Write-in candidate identification.
 				final boolean writeInsAllowed = electionInformation.getElection().isWriteInsAllowed();
+				final Optional<String> optionalWriteInCandidateMatch = writeInsAllowed ?
+						electionInformation.getWriteInCandidate().stream()
+								.map(WriteInCandidateType::getWriteInCandidateIdentification)
+								.filter(answerIdentification::equals)
+								.findAny() :
+						Optional.empty();
 
-				// Write ins candidate value.
-				if (answerIdentification.startsWith(ALIAS_PREFIX_WRITE_IN) && domainOfInfluencesOfBallotBox.contains(domainOfInfluence)
-						&& writeInsAllowed) {
+				if (optionalWriteInCandidateMatch.isPresent() && domainOfInfluencesOfBallotBox.contains(domainOfInfluence)) {
 					return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.WRITE_INS_CANDIDATE_VALUE,
 							new IdentificationIds(domainOfInfluence, electionIdentification));
 				}

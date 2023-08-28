@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -24,7 +23,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
-import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -38,10 +36,10 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.common.WriteInAlphabet;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
+import ch.post.it.evoting.evotinglibraries.domain.validations.WriteInValidation;
 
 @JsonPropertyOrder({ "electionEventId", "ballotId", "ballotBoxId", "encryptionGroup", "votes", "actualSelectedVotingOptions",
 		"decodedWriteInVotes", "signature" })
@@ -116,7 +114,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 				.map(List::copyOf)
 				.toList();
 
-		decodedWriteInVotesCopy.forEach(options -> options.forEach(Preconditions::checkNotNull));
+		decodedWriteInVotesCopy.forEach(options -> options.forEach(WriteInValidation::validate));
 
 		this.decodedWriteInVotes = decodedWriteInVotesCopy;
 
@@ -125,20 +123,6 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		checkArgument(this.decodedWriteInVotes.stream()
 						.allMatch(decodedWriteInVote -> decodedWriteInVote.size() <= MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS),
 				"The number of write-in voting options must not exceed %s", MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS);
-
-		checkArgument(this.decodedWriteInVotes.stream()
-						.flatMap(Collection::stream)
-						.allMatch(decodedWriteIn -> decodedWriteIn.length() <= MAXIMUM_WRITE_IN_OPTION_LENGTH),
-				"The size of any write-in voting option must not exceed %s.", MAXIMUM_WRITE_IN_OPTION_LENGTH);
-
-		final Predicate<String> isInAlphabet = element -> element.chars()
-				.mapToObj(Character::toString)
-				.allMatch(character -> WriteInAlphabet.WRITE_IN_ALPHABET.stream().anyMatch(el -> el.equals(character)));
-
-		checkArgument(this.decodedWriteInVotes.stream()
-						.flatMap(Collection::stream)
-						.allMatch(isInAlphabet),
-				"The write-in voting options characters must be in the defined alphabet.");
 	}
 
 	public String getElectionEventId() {
