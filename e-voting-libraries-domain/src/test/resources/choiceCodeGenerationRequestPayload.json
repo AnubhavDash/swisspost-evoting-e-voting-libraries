@@ -1,0 +1,133 @@
+{
+  "tenantId": "9b1",
+  "electionEventId": "989",
+  "verificationCardSetId": "9a0",
+  "choiceCodeGenerationInputList": [
+	{
+	  "verificationCardId": "0",
+	  "encryptedHashedSquaredConfirmationKey": {
+		"gamma": 1,
+		"phis": [
+		  1,
+		  2
+		],
+		"p": 23,
+		"q": 11
+	  },
+	  "encryptedHashedSquaredPartialChoiceReturnCodes": [
+		{
+		  "gamma": 1,
+		  "phis": [
+			1,
+			2
+		  ],
+		  "p": 23,
+		  "q": 11
+		},
+		{
+		  "gamma": 1,
+		  "phis": [
+			1,
+			2
+		  ],
+		  "p": 23,
+		  "q": 11
+		},
+		{
+		  "gamma": 1,
+		  "phis": [
+			1,
+			2
+		  ],
+		  "p": 23,
+		  "q": 11
+		}
+	  ]
+	},
+	{
+	  "verificationCardId": "1",
+	  "encryptedHashedSquaredConfirmationKey": {
+		"gamma": 1,
+		"phis": [
+		  1,
+		  2
+		],
+		"p": 23,
+		"q": 11
+	  },
+	  "encryptedHashedSquaredPartialChoiceReturnCodes": [
+		{
+		  "gamma": 1,
+		  "phis": [
+			1,
+			2
+		  ],
+		  "p": 23,
+		  "q": 11
+		},
+		{
+		  "gamma": 1,
+		  "phis": [
+			1,
+			2
+		  ],
+		  "p": 23,
+		  "q": 11
+		},
+		{
+		  "gamma": 1,
+		  "phis": [
+			1,
+			2
+		  ],
+		  "p": 23,
+		  "q": 11
+		}
+	  ]
+	},
+	{
+	  "verificationCardId": "2",
+	  "encryptedHashedSquaredConfirmationKey": {
+		"gamma": 1,
+		"phis": [
+		  1,
+		  2
+		],
+		"p": 23,
+		"q": 11
+	  },
+	  "encryptedHashedSquaredPartialChoiceReturnCodes": [
+		{
+		  "gamma": 1,
+		  "phis": [
+			1,
+			2
+		  ],
+		  "p": 23,
+		  "q": 11
+		},
+		{
+		  "gamma": 1,
+		  "phis": [
+			1,
+			2
+		  ],
+		  "p": 23,
+		  "q": 11
+		},
+		{
+		  "gamma": 1,
+		  "phis": [
+			1,
+			2
+		  ],
+		  "p": 23,
+		  "q": 11
+		}
+	  ]
+	}
+  ],
+  "signature": {
+	"signatureContents": "S/bR99XuMEUHYwFyfir7AB6mHqAyGpIfOV7jsAmRxiHqH4IZvsko2df0S95FJ91S+khDBSfbdtuMb8dc8XEGoCtOwzajNGgprU+uhuZhdAy4+LO5+r77SQ94y/t6E3/LEm9pc5bpgtHloYEua4UALJuD9FElQgnYCJkDXA1T0NkqTIg8M+9m1ScLlPdCTVVzyKAZ0/aElQtjP8NXdR8dXhMHc0cqh3FQ5JIbDe4OF7d0xjtKJa+ViE1ksfGX1UREy0gIUW+A/dE5IBCvyp7k3d38VOaYeXe3MFfp5dub7VWi+hQIAFduC/KbaA0BgeAW29cEtMC4RCJytWTGuTrrhw=="
+  }
+}
