@@ -30,7 +30,6 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -45,7 +44,6 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "chunkId", "encryptionGroup", "controlComponentCodeShares", "nodeId",
 		"signature" })
-@JsonSerialize(using = ControlComponentCodeSharesPayloadSerializer.class)
 @JsonDeserialize(using = ControlComponentCodeSharesPayloadDeserializer.class)
 public class ControlComponentCodeSharesPayload implements SignedPayload {
 

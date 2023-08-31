@@ -31,17 +31,17 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 public abstract class GqGroupMixIn {
 
 	@JsonProperty
-	@JsonSerialize(converter = BigIntegerToHexConverter.class)
-	@JsonDeserialize(converter = HexToBigIntegerConverter.class)
+	@JsonSerialize(converter = BigIntegerToBase64Converter.class)
+	@JsonDeserialize(converter = Base64ToBigIntegerConverter.class)
 	BigInteger p;
 
 	@JsonProperty
-	@JsonSerialize(converter = BigIntegerToHexConverter.class)
-	@JsonDeserialize(converter = HexToBigIntegerConverter.class)
+	@JsonSerialize(converter = BigIntegerToBase64Converter.class)
+	@JsonDeserialize(converter = Base64ToBigIntegerConverter.class)
 	BigInteger q;
 
 	@JsonProperty("g")
-	@JsonDeserialize(converter = HexToBigIntegerConverter.class)
+	@JsonDeserialize(converter = Base64ToBigIntegerConverter.class)
 	GqElement generator;
 
 	@JsonIgnore

@@ -22,13 +22,13 @@ import com.fasterxml.jackson.databind.util.StdConverter;
 import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
 
 /**
- * Converts a {@link BigInteger} into its hexadecimal string representation.
+ * Converts a {@link BigInteger} into its base64 string representation.
  */
-class BigIntegerToHexConverter extends StdConverter<BigInteger, String> {
+public class BigIntegerToBase64Converter extends StdConverter<BigInteger, String> {
 
 	@Override
-	public String convert(final BigInteger value) {
-		return ConversionUtils.bigIntegerToHex(value);
+	public String convert(final BigInteger bigInteger) {
+		return ConversionUtils.bigIntegerToBase64(bigInteger);
 	}
 
 }

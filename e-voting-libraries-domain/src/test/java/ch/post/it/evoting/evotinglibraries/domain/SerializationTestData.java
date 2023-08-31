@@ -17,7 +17,6 @@ package ch.post.it.evoting.evotinglibraries.domain;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToHex;
 
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
@@ -197,7 +196,7 @@ public class SerializationTestData {
 		final JsonNode encryptionGroupNode;
 		try {
 			encryptionGroupNode = mapper.readTree(mapper.writeValueAsString(gqGroup));
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new RuntimeException("Failed to create encryptionGroup node.");
 		}
 
@@ -208,7 +207,7 @@ public class SerializationTestData {
 		final ObjectNode rootNode = mapper.createObjectNode();
 
 		final ArrayNode messageArrayNode = rootNode.putArray("message");
-		elGamalMultiRecipientMessage.stream().forEach(element -> messageArrayNode.add(bigIntegerToHex(element.getValue())));
+		elGamalMultiRecipientMessage.stream().forEach(element -> messageArrayNode.add(bigIntegerToBase64(element.getValue())));
 
 		return rootNode;
 	}
@@ -223,22 +222,10 @@ public class SerializationTestData {
 	public static ObjectNode createCiphertextNode(final ElGamalMultiRecipientCiphertext ciphertext) {
 		final GqElement gamma = ciphertext.getGamma();
 		final List<GqElement> phis = ciphertext.getPhis();
-		final ObjectNode ciphertextNode = mapper.createObjectNode().put("gamma", bigIntegerToHex(gamma.getValue()));
-		final ArrayNode phisArrayNode = ciphertextNode.putArray("phis");
-		for (GqElement phi : phis) {
-			phisArrayNode.add(bigIntegerToHex(phi.getValue()));
-		}
-
-		return ciphertextNode;
-	}
-
-	public static ObjectNode createCiphertextNodeBase64(final ElGamalMultiRecipientCiphertext ciphertext) {
-		final GqElement gamma = ciphertext.getGamma();
-		final List<GqElement> phis = ciphertext.getPhis();
 
 		final ObjectNode ciphertextNode = mapper.createObjectNode().put("gamma", bigIntegerToBase64(gamma.getValue()));
 		final ArrayNode phisArrayNode = ciphertextNode.putArray("phis");
-		for (GqElement phi : phis) {
+		for (final GqElement phi : phis) {
 			phisArrayNode.add(bigIntegerToBase64(phi.getValue()));
 		}
 
@@ -247,7 +234,7 @@ public class SerializationTestData {
 
 	public static ArrayNode createCiphertextsNode(final List<ElGamalMultiRecipientCiphertext> ciphertexts) {
 		final ArrayNode ciphertextsArrayNode = mapper.createArrayNode();
-		for (ElGamalMultiRecipientCiphertext ciphertext : ciphertexts) {
+		for (final ElGamalMultiRecipientCiphertext ciphertext : ciphertexts) {
 			ciphertextsArrayNode.add(createCiphertextNode(ciphertext));
 		}
 
@@ -260,12 +247,12 @@ public class SerializationTestData {
 		final List<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> {
 			try {
 				return mapper.readTree(mapper.writeValueAsString(proof));
-			} catch (JsonProcessingException e) {
+			} catch (final JsonProcessingException e) {
 				throw new RuntimeException("Failed to serialize proofs.");
 			}
 		}).toList();
 
-		for (JsonNode jsonNode : proofsNodes) {
+		for (final JsonNode jsonNode : proofsNodes) {
 			decryptionProofsArrayNode.add(jsonNode);
 		}
 
@@ -278,12 +265,12 @@ public class SerializationTestData {
 		final List<JsonNode> proofsNodes = exponentiationProofs.stream().map(proof -> {
 			try {
 				return mapper.readTree(mapper.writeValueAsString(proof));
-			} catch (JsonProcessingException e) {
+			} catch (final JsonProcessingException e) {
 				throw new RuntimeException("Failed to serialize proofs.");
 			}
 		}).toList();
 
-		for (JsonNode jsonNode : proofsNodes) {
+		for (final JsonNode jsonNode : proofsNodes) {
 			exponentiationProofsArrayNode.add(jsonNode);
 		}
 
@@ -291,15 +278,6 @@ public class SerializationTestData {
 	}
 
 	public static ArrayNode createPublicKeyNode(final ElGamalMultiRecipientPublicKey publicKey) {
-		final ArrayNode keyArrayNode = mapper.createArrayNode();
-		for (int i = 0; i < publicKey.size(); i++) {
-			keyArrayNode.add(bigIntegerToHex(publicKey.get(i).getValue()));
-		}
-
-		return keyArrayNode;
-	}
-
-	public static ArrayNode createPublicKeyNodeBase64(final ElGamalMultiRecipientPublicKey publicKey) {
 		final ArrayNode keyArrayNode = mapper.createArrayNode();
 		for (int i = 0; i < publicKey.size(); i++) {
 			keyArrayNode.add(bigIntegerToBase64(publicKey.get(i).getValue()));
@@ -311,7 +289,7 @@ public class SerializationTestData {
 	public static ArrayNode createPrivateKeyNode(final ElGamalMultiRecipientPrivateKey privateKey) {
 		final ArrayNode keyArrayNode = mapper.createArrayNode();
 		for (int i = 0; i < privateKey.size(); i++) {
-			keyArrayNode.add(bigIntegerToHex(privateKey.get(i).getValue()));
+			keyArrayNode.add(bigIntegerToBase64(privateKey.get(i).getValue()));
 		}
 
 		return keyArrayNode;
@@ -323,7 +301,7 @@ public class SerializationTestData {
 		final ArrayNode shuffledCiphertextsNode = SerializationTestData.createCiphertextsNode(verifiableShuffle.shuffledCiphertexts());
 		rootNode.set("shuffledCiphertexts", shuffledCiphertextsNode);
 
-		final JsonNode shuffleArgumentNode = createShuffleArgumentNode();
+		final JsonNode shuffleArgumentNode = SerializationTestData.createShuffleArgumentNode(verifiableShuffle.shuffleArgument());
 		rootNode.set("shuffleArgument", shuffleArgumentNode);
 
 		return rootNode;
@@ -354,7 +332,7 @@ public class SerializationTestData {
 				.with_b_prime(GroupVector.of(zFour, zThree)).with_r_prime(zOne).with_s_prime(zThree).with_t_prime(zOne).build();
 
 		// HadamardArgument.
-		GroupVector<GqElement, GqGroup> commitmentsB = GroupVector.of(gNine, gFive);
+		final GroupVector<GqElement, GqGroup> commitmentsB = GroupVector.of(gNine, gFive);
 		final HadamardArgument hadamardArgument = new HadamardArgument(commitmentsB, zeroArgument);
 
 		// SingleValueProductArgument.
@@ -402,26 +380,22 @@ public class SerializationTestData {
 				.with_multiExponentiationArgument(multiExponentiationArgument).build();
 	}
 
-	static JsonNode createShuffleArgumentNode() {
+	static JsonNode createShuffleArgumentNode(final ShuffleArgument shuffleArgument) {
+
 		final JsonNode jsonNode;
 		try {
-			jsonNode = mapper.readTree(getShuffleArgumentJson());
-		} catch (JsonProcessingException e) {
+			jsonNode = mapper.readTree(mapper.writeValueAsString(shuffleArgument));
+		} catch (final JsonProcessingException e) {
 			throw new RuntimeException("Failed to read ShuffleArgument json.");
 		}
 
 		return jsonNode;
 	}
 
-	public static String getShuffleArgumentJson() {
-		// Return corresponding json to createShuffleArgument.
-		return "{\"c_A\":[\"0x9\",\"0x5\"],\"c_B\":[\"0x9\",\"0x5\"],\"productArgument\":{\"c_b\":\"0x4\",\"hadamardArgument\":{\"c_b\":[\"0x9\",\"0x5\"],\"zeroArgument\":{\"c_A_0\":\"0x9\",\"c_B_m\":\"0x5\",\"c_d\":[\"0x5\",\"0x9\",\"0x4\",\"0x1\",\"0x4\"],\"a_prime\":[\"0x3\",\"0x2\"],\"b_prime\":[\"0x4\",\"0x3\"],\"r_prime\":\"0x1\",\"s_prime\":\"0x3\",\"t_prime\":\"0x1\"}},\"singleValueProductArgument\":{\"c_d\":\"0x4\",\"c_delta\":\"0x4\",\"c_Delta\":\"0x5\",\"a_tilde\":[\"0x2\",\"0x1\"],\"b_tilde\":[\"0x2\",\"0x3\"],\"r_tilde\":\"0x1\",\"s_tilde\":\"0x0\"}},\"multiExponentiationArgument\":{\"c_A_0\":\"0x3\",\"c_B\":[\"0x1\",\"0x9\",\"0x1\",\"0x1\"],\"E\":[{\"gamma\":\"0x5\",\"phis\":[\"0x5\",\"0x1\"]},{\"gamma\":\"0x4\",\"phis\":[\"0x1\",\"0x5\"]},{\"gamma\":\"0x5\",\"phis\":[\"0x5\",\"0x5\"]},{\"gamma\":\"0x5\",\"phis\":[\"0x3\",\"0x9\"]}],\"a\":[\"0x4\",\"0x4\"],\"r\":\"0x0\",\"b\":\"0x4\",\"s\":\"0x4\",\"tau\":\"0x0\"}}";
-	}
-
 	public static JsonNode createSignatureNode(final CryptoPrimitivesSignature signature) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(signature));
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new RuntimeException("Failed to serialize signature.");
 		}
 	}
@@ -455,7 +429,7 @@ public class SerializationTestData {
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 
 		final JsonNode returnCodeGenerationOutputsNode = mapper.readTree(
-				mapper.writer().withAttribute("base64Conversion", true).writeValueAsString(responsePayload.getControlComponentCodeShares()));
+				mapper.writer().writeValueAsString(responsePayload.getControlComponentCodeShares()));
 		rootNode.set("controlComponentCodeShares", returnCodeGenerationOutputsNode);
 
 		rootNode.put("nodeId", 1);
@@ -531,7 +505,7 @@ public class SerializationTestData {
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 
 		final JsonNode returnCodeGenerationInputsNode = mapper.readTree(
-				mapper.writer().withAttribute("base64Conversion", true).writeValueAsString(requestPayload.getSetupComponentVerificationData()));
+				mapper.writer().writeValueAsString(requestPayload.getSetupComponentVerificationData()));
 		rootNode.set("setupComponentVerificationData", returnCodeGenerationInputsNode);
 
 		final JsonNode combinedCorrectnessInformationNode = mapper
@@ -545,14 +519,6 @@ public class SerializationTestData {
 	}
 
 	public static ObjectNode createExponentiationProofNode(final ExponentiationProof exponentiationProof) {
-		final ObjectNode rootNode = mapper.createObjectNode();
-		rootNode.put("e", bigIntegerToHex(exponentiationProof.get_e().getValue()));
-		rootNode.put("z", bigIntegerToHex(exponentiationProof.get_z().getValue()));
-
-		return rootNode;
-	}
-
-	public static ObjectNode createExponentiationProofNodeBase64(final ExponentiationProof exponentiationProof) {
 		final ObjectNode rootNode = mapper.createObjectNode();
 		rootNode.put("e", bigIntegerToBase64(exponentiationProof.get_e().getValue()));
 		rootNode.put("z", bigIntegerToBase64(exponentiationProof.get_z().getValue()));

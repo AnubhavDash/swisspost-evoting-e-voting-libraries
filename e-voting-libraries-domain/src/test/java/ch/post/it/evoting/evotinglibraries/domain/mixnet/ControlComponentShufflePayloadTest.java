@@ -33,7 +33,6 @@ import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
@@ -99,11 +98,7 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 		final JsonNode verifiableDecryptionNode = mapper.readTree(mapper.writeValueAsString(verifiableDecryptions));
 		rootNode.set("verifiableDecryptions", verifiableDecryptionNode);
 
-		final ObjectNode verifiableShuffleNode = mapper.createObjectNode();
-		final ArrayNode shuffledCiphertextsNode = SerializationTestData.createCiphertextsNode(ciphertexts);
-		verifiableShuffleNode.set("shuffledCiphertexts", shuffledCiphertextsNode);
-		final JsonNode jsonNode = mapper.readTree(SerializationTestData.getShuffleArgumentJson());
-		verifiableShuffleNode.set("shuffleArgument", jsonNode);
+		final ObjectNode verifiableShuffleNode = SerializationTestData.createVerifiableShuffleNode(verifiableShuffle);
 		rootNode.set("verifiableShuffle", verifiableShuffleNode);
 
 		final JsonNode signatureNode = SerializationTestData.createSignatureNode(signature);
@@ -208,7 +203,8 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 			final IllegalArgumentException exception1 = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId, nodeId, otherVerifiableDecryptions,
 							verifiableShuffle));
-			assertEquals("The verifiable decryptions' group should be equal to the encryption group.", Throwables.getRootCause(exception1).getMessage());
+			assertEquals("The verifiable decryptions' group should be equal to the encryption group.",
+					Throwables.getRootCause(exception1).getMessage());
 
 			final IllegalArgumentException exception2 = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentShufflePayload(otherEncryptionGroup, electionEventId, ballotBoxId, nodeId, otherVerifiableDecryptions,
@@ -224,7 +220,8 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 			final IllegalArgumentException exception1 = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId, nodeId, otherVerifiableDecryptions,
 							verifiableShuffle));
-			assertEquals("The verifiable decryptions and the verifiable shuffle must have the same number of ciphertexts.", Throwables.getRootCause(exception1).getMessage());
+			assertEquals("The verifiable decryptions and the verifiable shuffle must have the same number of ciphertexts.",
+					Throwables.getRootCause(exception1).getMessage());
 		}
 
 		@Test
@@ -235,7 +232,8 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 			final IllegalArgumentException exception1 = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId, nodeId, otherVerifiableDecryptions,
 							verifiableShuffle));
-			assertEquals("The verifiable decryptions' and the verifiable shuffle's ciphertexts must have the same element size.", Throwables.getRootCause(exception1).getMessage());
+			assertEquals("The verifiable decryptions' and the verifiable shuffle's ciphertexts must have the same element size.",
+					Throwables.getRootCause(exception1).getMessage());
 		}
 	}
 }

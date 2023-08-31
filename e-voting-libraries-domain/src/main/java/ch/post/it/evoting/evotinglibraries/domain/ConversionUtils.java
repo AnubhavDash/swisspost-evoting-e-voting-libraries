@@ -29,6 +29,7 @@ import java.util.Locale;
 
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
+import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 
 /**
  * Conversion methods used during the serialization/deserialization of Mixnet payloads.
@@ -68,7 +69,8 @@ public class ConversionUtils {
 		checkNotNull(value);
 		checkArgument(value.signum() >= 0, "The BigInteger value must be positive. [sign: %s]", value.signum());
 
-		return base64.base64Encode(value.toByteArray());
+		// Use integerToByteArray from Conversions to avoid working with the two's complement representation of the BigInteger.
+		return base64.base64Encode(Conversions.integerToByteArray(value));
 	}
 
 	/**
@@ -102,7 +104,9 @@ public class ConversionUtils {
 		validateBase64Encoded(base64String);
 
 		final byte[] decodedBytes = base64.base64Decode(base64String);
-		return new BigInteger(decodedBytes);
+
+		// Use byteArrayToInteger from Conversions to avoid working with the two's complement representation of the BigInteger.
+		return Conversions.byteArrayToInteger(decodedBytes);
 	}
 
 	/**

@@ -16,10 +16,8 @@
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.base64ToBigInteger;
-import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.hexToBigInteger;
 
 import java.io.IOException;
-import java.math.BigInteger;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -45,19 +43,11 @@ class ZqElementDeserializer extends JsonDeserializer<ZqElement> {
 	@Override
 	public ZqElement deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final GqGroup gqGroup = (GqGroup) context.getAttribute("group");
-		final Boolean base64Conversion = (Boolean) context.getAttribute("base64Conversion");
 
 		final JsonNode node = new ObjectMapper().readTree(parser);
 		final String value = node.asText();
 
-		BigInteger bigIntegerValue;
-		if (base64Conversion != null && base64Conversion) {
-			bigIntegerValue = base64ToBigInteger(value);
-		} else {
-			bigIntegerValue = hexToBigInteger(value);
-		}
-
-		return ZqElement.create(bigIntegerValue, ZqGroup.sameOrderAs(gqGroup));
+		return ZqElement.create(base64ToBigInteger(value), ZqGroup.sameOrderAs(gqGroup));
 	}
 
 }
