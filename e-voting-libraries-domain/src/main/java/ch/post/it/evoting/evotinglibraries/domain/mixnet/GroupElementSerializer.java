@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
-import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToHex;
 
 import java.io.IOException;
 
@@ -34,12 +33,7 @@ class GroupElementSerializer extends JsonSerializer<GroupElement<?>> {
 
 	@Override
 	public void serialize(final GroupElement element, final JsonGenerator gen, final SerializerProvider serializers) throws IOException {
-		final Boolean base64Conversion = (Boolean) serializers.getAttribute("base64Conversion");
-		if (base64Conversion != null && base64Conversion) {
-			gen.writeString(bigIntegerToBase64(element.getValue()));
-		} else {
-			gen.writeString(bigIntegerToHex(element.getValue()));
-		}
+		gen.writeString(bigIntegerToBase64(element.getValue()));
 	}
 
 }

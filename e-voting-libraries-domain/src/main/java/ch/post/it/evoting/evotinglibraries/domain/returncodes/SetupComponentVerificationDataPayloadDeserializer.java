@@ -50,12 +50,10 @@ public class SetupComponentVerificationDataPayloadDeserializer extends JsonDeser
 
 		final List<SetupComponentVerificationData> setupComponentVerificationData = Arrays.asList(mapper.reader()
 				.withAttribute(groupAttribute, encryptionGroup)
-				.withAttribute("base64Conversion", true)
 				.readValue(node.get("setupComponentVerificationData").toString(), SetupComponentVerificationData[].class));
 
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = mapper.reader()
 				.withAttribute(groupAttribute, encryptionGroup)
-				.withAttribute("base64Conversion", true)
 				.readValue(node.get("combinedCorrectnessInformation").toString(), CombinedCorrectnessInformation.class);
 
 		final CryptoPrimitivesSignature signature = mapper.reader()

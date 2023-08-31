@@ -40,7 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -64,7 +63,7 @@ class SetupComponentPublicKeysPayloadTest {
 	private static ObjectNode rootNode;
 
 	@BeforeAll
-	static void setupAll() {
+	static void setupAll() throws JsonProcessingException {
 		final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 
 		// Create payload.
@@ -110,25 +109,14 @@ class SetupComponentPublicKeysPayloadTest {
 			combinedControlComponentPublicKeyNode.put("nodeId", combinedControlComponentPublicKey.nodeId());
 
 			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = combinedControlComponentPublicKey.ccrjChoiceReturnCodesEncryptionPublicKey();
-			final ArrayNode ccrChoiceReturnCodesEncryptionPublicKeyElements = mapper.createArrayNode();
-			for (final GqElement element : ccrChoiceReturnCodesEncryptionPublicKey.getKeyElements()) {
-				ccrChoiceReturnCodesEncryptionPublicKeyElements.add("0x" + element.toHashableForm());
-			}
+			final ArrayNode ccrChoiceReturnCodesEncryptionPublicKeyElements = SerializationTestData.createPublicKeyNode(
+					ccrChoiceReturnCodesEncryptionPublicKey);
 
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = combinedControlComponentPublicKey.ccmjElectionPublicKey();
-			final ArrayNode ccmElectionPublicKeyElements = mapper.createArrayNode();
-			for (final GqElement element : ccmElectionPublicKey.getKeyElements()) {
-				ccmElectionPublicKeyElements.add("0x" + element.toHashableForm());
-			}
+			final ArrayNode ccmElectionPublicKeyElements = SerializationTestData.createPublicKeyNode(ccmElectionPublicKey);
 
 			// schnorrProof
-			final ArrayNode schnorrProofsNodes = mapper.createArrayNode();
-			final ObjectNode schnorrProofNode = mapper.createObjectNode();
-			for (final SchnorrProof schnorrProof : schnorrProofs) {
-				schnorrProofNode.put("_e", "0x" + schnorrProof.get_e().getValue());
-				schnorrProofNode.put("_z", "0x" + schnorrProof.get_z().getValue());
-				schnorrProofsNodes.add(schnorrProofNode);
-			}
+			final JsonNode schnorrProofsNodes = mapper.readTree(mapper.writeValueAsString(schnorrProofs));
 
 			combinedControlComponentPublicKeyNode.set("ccrjChoiceReturnCodesEncryptionPublicKey", ccrChoiceReturnCodesEncryptionPublicKeyElements);
 			combinedControlComponentPublicKeyNode.set("ccrjSchnorrProofs", schnorrProofsNodes);
@@ -139,31 +127,16 @@ class SetupComponentPublicKeysPayloadTest {
 
 		setupComponentPublicKeysNode.set("combinedControlComponentPublicKeys", combinedControlComponentPublicKeysNodes);
 
-		final ArrayNode electoralBoardPublicKeyNodeElements = mapper.createArrayNode();
-		for (final GqElement element : electoralBoardPublicKey.getKeyElements()) {
-			electoralBoardPublicKeyNodeElements.add("0x" + element.toHashableForm());
-		}
+		final ArrayNode electoralBoardPublicKeyNodeElements = SerializationTestData.createPublicKeyNode(electoralBoardPublicKey);
 		setupComponentPublicKeysNode.set("electoralBoardPublicKey", electoralBoardPublicKeyNodeElements);
 
-		final ArrayNode schnorrProofsNodes = mapper.createArrayNode();
-		final ObjectNode schnorrProofNode = mapper.createObjectNode();
-		for (final SchnorrProof schnorrProof : schnorrProofs) {
-			schnorrProofNode.put("_e", "0x" + schnorrProof.get_e().getValue());
-			schnorrProofNode.put("_z", "0x" + schnorrProof.get_z().getValue());
-			schnorrProofsNodes.add(schnorrProofNode);
-		}
+		final JsonNode schnorrProofsNodes = mapper.readTree(mapper.writeValueAsString(schnorrProofs));
 		setupComponentPublicKeysNode.set("electoralBoardSchnorrProofs", schnorrProofsNodes);
 
-		final ArrayNode electionPublicKeyNodeElements = mapper.createArrayNode();
-		for (final GqElement element : electionPublicKey.getKeyElements()) {
-			electionPublicKeyNodeElements.add("0x" + element.toHashableForm());
-		}
+		final ArrayNode electionPublicKeyNodeElements = SerializationTestData.createPublicKeyNode(electionPublicKey);
 		setupComponentPublicKeysNode.set("electionPublicKey", electionPublicKeyNodeElements);
 
-		final ArrayNode choiceReturnCodesPublicKeyNodeElements = mapper.createArrayNode();
-		for (final GqElement element : choiceReturnCodesPublicKey.getKeyElements()) {
-			choiceReturnCodesPublicKeyNodeElements.add("0x" + element.toHashableForm());
-		}
+		final ArrayNode choiceReturnCodesPublicKeyNodeElements = SerializationTestData.createPublicKeyNode(choiceReturnCodesPublicKey);
 		setupComponentPublicKeysNode.set("choiceReturnCodesEncryptionPublicKey", choiceReturnCodesPublicKeyNodeElements);
 
 		rootNode.set("setupComponentPublicKeys", setupComponentPublicKeysNode);

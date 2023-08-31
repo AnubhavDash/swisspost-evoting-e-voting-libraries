@@ -71,23 +71,23 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 		rootNode = mapper.createObjectNode();
 		rootNode.put("verificationCardId", VERIFICATION_CARD_ID);
 
-		final ArrayNode voterChoicePublicKey = SerializationTestData.createPublicKeyNodeBase64(voterChoiceReturnCodeGenerationPublicKey);
+		final ArrayNode voterChoicePublicKey = SerializationTestData.createPublicKeyNode(voterChoiceReturnCodeGenerationPublicKey);
 		rootNode.set("voterChoiceReturnCodeGenerationPublicKey", voterChoicePublicKey);
 
-		final ArrayNode voterVoteCastPublicKey = SerializationTestData.createPublicKeyNodeBase64(voterVoteCastReturnCodeGenerationPublicKey);
+		final ArrayNode voterVoteCastPublicKey = SerializationTestData.createPublicKeyNode(voterVoteCastReturnCodeGenerationPublicKey);
 		rootNode.set("voterVoteCastReturnCodeGenerationPublicKey", voterVoteCastPublicKey);
 
-		final ObjectNode partialChoiceCodeNode = SerializationTestData.createCiphertextNodeBase64(exponentiatedEncryptedPartialChoiceReturnCodes);
+		final ObjectNode partialChoiceCodeNode = SerializationTestData.createCiphertextNode(exponentiatedEncryptedPartialChoiceReturnCodes);
 		rootNode.set("exponentiatedEncryptedPartialChoiceReturnCodes", partialChoiceCodeNode);
 
 		final ObjectNode partialChoiceCodeProofNode = SerializationTestData
-				.createExponentiationProofNodeBase64(encryptedPartialChoiceReturnCodeExponentiationProof);
+				.createExponentiationProofNode(encryptedPartialChoiceReturnCodeExponentiationProof);
 		rootNode.set("encryptedPartialChoiceReturnCodeExponentiationProof", partialChoiceCodeProofNode);
 
-		final ObjectNode confirmationKeyNode = SerializationTestData.createCiphertextNodeBase64(exponentiatedEncryptedConfirmationKey);
+		final ObjectNode confirmationKeyNode = SerializationTestData.createCiphertextNode(exponentiatedEncryptedConfirmationKey);
 		rootNode.set("exponentiatedEncryptedConfirmationKey", confirmationKeyNode);
 
-		final ObjectNode confirmationKeyProofNode = SerializationTestData.createExponentiationProofNodeBase64(
+		final ObjectNode confirmationKeyProofNode = SerializationTestData.createExponentiationProofNode(
 				encryptedConfirmationKeyExponentiationProof);
 		rootNode.set("encryptedConfirmationKeyExponentiationProof", confirmationKeyProofNode);
 	}
@@ -95,9 +95,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 	@Test
 	@DisplayName("serialized gives expected json")
 	void serializeReturnCodeGenerationOutput() throws JsonProcessingException {
-		final String serializedOutput = mapper
-				.writer().withAttribute("base64Conversion", true)
-				.writeValueAsString(controlComponentCodeShare);
+		final String serializedOutput = mapper.writeValueAsString(controlComponentCodeShare);
 
 		assertEquals(rootNode.toString(), serializedOutput);
 	}
@@ -107,7 +105,6 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 	void deserializeReturnCodeGenerationOutput() throws IOException {
 		final ControlComponentCodeShare deserializedOutput = mapper.reader()
 				.withAttribute("group", gqGroup)
-				.withAttribute("base64Conversion", true)
 				.readValue(rootNode.toString(), ControlComponentCodeShare.class);
 
 		assertEquals(controlComponentCodeShare, deserializedOutput);

@@ -64,22 +64,20 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 		rootNode = mapper.createObjectNode();
 		rootNode.put("verificationCardId", VERIFICATION_CARD_ID);
 
-		final ObjectNode confirmationKeyNode = SerializationTestData.createCiphertextNodeBase64(encryptedHashedSquaredConfirmationKey);
+		final ObjectNode confirmationKeyNode = SerializationTestData.createCiphertextNode(encryptedHashedSquaredConfirmationKey);
 		rootNode.set("encryptedHashedSquaredConfirmationKey", confirmationKeyNode);
 
-		final ObjectNode partialChoiceCodesNode = SerializationTestData.createCiphertextNodeBase64(encryptedHashedSquaredPartialChoiceReturnCodes);
+		final ObjectNode partialChoiceCodesNode = SerializationTestData.createCiphertextNode(encryptedHashedSquaredPartialChoiceReturnCodes);
 		rootNode.set("encryptedHashedSquaredPartialChoiceReturnCodes", partialChoiceCodesNode);
 
-		final ArrayNode verificationCardPublicKeyNode = SerializationTestData.createPublicKeyNodeBase64(verificationCardPublicKey);
+		final ArrayNode verificationCardPublicKeyNode = SerializationTestData.createPublicKeyNode(verificationCardPublicKey);
 		rootNode.set("verificationCardPublicKey", verificationCardPublicKeyNode);
 	}
 
 	@Test
 	@DisplayName("serialized gives expected json")
 	void serializeReturnCodeGenerationInput() throws JsonProcessingException {
-		final String serializedInput = mapper
-				.writer().withAttribute("base64Conversion", true)
-				.writeValueAsString(setupComponentVerificationData);
+		final String serializedInput = mapper.writeValueAsString(setupComponentVerificationData);
 
 		assertEquals(rootNode.toString(), serializedInput);
 	}
@@ -89,7 +87,6 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 	void deserializeReturnCodeGenerationInput() throws IOException {
 		final SetupComponentVerificationData deserializedInput = mapper.reader()
 				.withAttribute("group", gqGroup)
-				.withAttribute("base64Conversion", true)
 				.readValue(rootNode.toString(), SetupComponentVerificationData.class);
 
 		assertEquals(setupComponentVerificationData, deserializedInput);
@@ -138,13 +135,16 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 		@Test
 		@DisplayName("confirmation key having different group than partial choice return codes throws IllegalArgumentException")
 		void constructWithConfirmationKeyPartialChoiceReturnCodesDifferentGroup() {
-			final ElGamalMultiRecipientCiphertext otherEncryptedHashedSquaredPartialChoiceReturnCodes = spy(encryptedHashedSquaredPartialChoiceReturnCodes);
+			final ElGamalMultiRecipientCiphertext otherEncryptedHashedSquaredPartialChoiceReturnCodes = spy(
+					encryptedHashedSquaredPartialChoiceReturnCodes);
 			final GqGroup otherEncryptionGroup = GroupTestData.getDifferentGqGroup(SerializationTestData.getGqGroup());
 			doReturn(otherEncryptionGroup).when(otherEncryptedHashedSquaredPartialChoiceReturnCodes).getGroup();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, encryptedHashedSquaredConfirmationKey,
 							otherEncryptedHashedSquaredPartialChoiceReturnCodes, verificationCardPublicKey));
-			assertEquals("The encrypted hashed squared confirmation key and the encrypted hashed squared Partial Choice Return Codes must have the same group.", Throwables.getRootCause(exception).getMessage());
+			assertEquals(
+					"The encrypted hashed squared confirmation key and the encrypted hashed squared Partial Choice Return Codes must have the same group.",
+					Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test
@@ -156,7 +156,8 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, encryptedHashedSquaredConfirmationKey,
 							encryptedHashedSquaredPartialChoiceReturnCodes, otherVerificationCardPublicKey));
-			assertEquals("The encrypted hashed squared confirmation key and the verification card public key must have the same group.", Throwables.getRootCause(exception).getMessage());
+			assertEquals("The encrypted hashed squared confirmation key and the verification card public key must have the same group.",
+					Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test

@@ -16,7 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
-import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToHex;
+import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
 
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
@@ -155,7 +155,7 @@ public class SerializationUtils {
 		final ObjectNode rootNode = mapper.createObjectNode();
 
 		final ArrayNode messageArrayNode = rootNode.putArray("message");
-		elGamalMultiRecipientMessage.stream().forEach(element -> messageArrayNode.add(bigIntegerToHex(element.getValue())));
+		elGamalMultiRecipientMessage.stream().forEach(element -> messageArrayNode.add(bigIntegerToBase64(element.getValue())));
 
 		return rootNode;
 	}
@@ -170,10 +170,10 @@ public class SerializationUtils {
 	public static ObjectNode createCiphertextNode(final ElGamalMultiRecipientCiphertext ciphertext) {
 		final GqElement gamma = ciphertext.getGamma();
 		final List<GqElement> phis = ciphertext.stream().skip(1).toList();
-		final ObjectNode ciphertextNode = mapper.createObjectNode().put("gamma", bigIntegerToHex(gamma.getValue()));
+		final ObjectNode ciphertextNode = mapper.createObjectNode().put("gamma", bigIntegerToBase64(gamma.getValue()));
 		final ArrayNode phisArrayNode = ciphertextNode.putArray("phis");
 		for (final GqElement phi : phis) {
-			phisArrayNode.add(bigIntegerToHex(phi.getValue()));
+			phisArrayNode.add(bigIntegerToBase64(phi.getValue()));
 		}
 
 		return ciphertextNode;
@@ -209,7 +209,7 @@ public class SerializationUtils {
 	public static ArrayNode createPublicKeyNode(final ElGamalMultiRecipientPublicKey publicKey) {
 		final ArrayNode keyArrayNode = mapper.createArrayNode();
 		for (int i = 0; i < publicKey.size(); i++) {
-			keyArrayNode.add(bigIntegerToHex(publicKey.get(i).getValue()));
+			keyArrayNode.add(bigIntegerToBase64(publicKey.get(i).getValue()));
 		}
 
 		return keyArrayNode;
@@ -218,7 +218,7 @@ public class SerializationUtils {
 	static ArrayNode createPrivateKeyNode(final ElGamalMultiRecipientPrivateKey privateKey) {
 		final ArrayNode keyArrayNode = mapper.createArrayNode();
 		for (int i = 0; i < privateKey.size(); i++) {
-			keyArrayNode.add(bigIntegerToHex(privateKey.get(i).getValue()));
+			keyArrayNode.add(bigIntegerToBase64(privateKey.get(i).getValue()));
 		}
 
 		return keyArrayNode;
@@ -250,7 +250,7 @@ public class SerializationUtils {
 
 	public static ArrayNode createGqGroupVectorNode(final GroupVector<GqElement, GqGroup> groupVector) {
 		final ArrayNode arrayNode = mapper.createArrayNode();
-		groupVector.forEach(lcc -> arrayNode.add(bigIntegerToHex(lcc.getValue())));
+		groupVector.forEach(lcc -> arrayNode.add(bigIntegerToBase64(lcc.getValue())));
 
 		return arrayNode;
 	}
@@ -265,8 +265,8 @@ public class SerializationUtils {
 
 	public static ObjectNode createExponentiationProofNode(final ExponentiationProof exponentiationProof) {
 		final ObjectNode rootNode = mapper.createObjectNode();
-		rootNode.put("e", bigIntegerToHex(exponentiationProof.get_e().getValue()));
-		rootNode.put("z", bigIntegerToHex(exponentiationProof.get_z().getValue()));
+		rootNode.put("e", bigIntegerToBase64(exponentiationProof.get_e().getValue()));
+		rootNode.put("z", bigIntegerToBase64(exponentiationProof.get_z().getValue()));
 
 		return rootNode;
 	}
@@ -280,10 +280,10 @@ public class SerializationUtils {
 
 	public static ObjectNode createPlaintextEqualityProofNode(final PlaintextEqualityProof plaintextEqualityProof) {
 		final ObjectNode rootNode = mapper.createObjectNode();
-		rootNode.put("e", bigIntegerToHex(plaintextEqualityProof.get_e().getValue()));
+		rootNode.put("e", bigIntegerToBase64(plaintextEqualityProof.get_e().getValue()));
 
 		final ArrayNode arrayNode = mapper.createArrayNode();
-		plaintextEqualityProof.get_z().forEach(el -> arrayNode.add(bigIntegerToHex(el.getValue())));
+		plaintextEqualityProof.get_z().forEach(el -> arrayNode.add(bigIntegerToBase64(el.getValue())));
 
 		rootNode.set("z", arrayNode);
 
