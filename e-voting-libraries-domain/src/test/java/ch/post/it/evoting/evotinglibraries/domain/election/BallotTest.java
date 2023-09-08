@@ -81,7 +81,7 @@ class BallotTest {
 		final ValueInstantiationException exception = assertThrows(ValueInstantiationException.class,
 				() -> getBallotFromResourceName(BALLOT4_JSON));
 
-		assertEquals("The template must be either options or listsAndCandidates. [template: template, contestId: 690c5dd67c1045a2bdaf1d1104417fb0]",
+		assertEquals("The template must be either options or listsAndCandidates. [template: template, contestId: DB09901E9069AC2EA9D209083107B014]",
 				Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -90,7 +90,7 @@ class BallotTest {
 	void getEncodedVotingOptionsReturnsExpectedTest() throws IOException {
 
 		final Ballot ballot = getBallotFromResourceName(BALLOT_JSON);
-		final List<Integer> expected = Arrays.asList(79, 47, 73, 37, 71, 59);
+		final List<Integer> expected = Arrays.asList(7, 13, 19, 31, 37, 41, 59, 61, 71, 73, 79, 89);
 
 		assertEquals(expected, ballot.getEncodedVotingOptions());
 	}
@@ -101,12 +101,18 @@ class BallotTest {
 
 		final Ballot ballot = getBallotFromResourceName(BALLOT_JSON);
 		final List<String> expected = List.of(
-				"BLANK_f70dab48718545ed87d37dc7fc1590eb",
-				"ce84154f-0a5a-3e93-85a6-92ec1986b6c6",
-				"00af9ff3-ef95-3204-b5fe-137f73858f6b",
-				"BLANK_968a760bc55642cd91805540bfeef161",
-				"a56d1cb2-1578-3636-9537-ded89b4c4715",
-				"3cbabd4b-6ee1-3546-93ce-54a128658d1d");
+				"ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572",
+				"ch_test|16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+				"ch_test|fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
+				"ch_test|d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+				"ch_test|e9da718b-469e-35d4-8d7d-d6329621e755",
+				"ch_test|ecdbcc43-396a-348f-a671-919abfff4e12",
+				"ch_test|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+				"ch_test|562a2034-f9a8-3783-abf5-624ec5ac08be",
+				"ch_test|004e5a94-c242-3ba4-837b-131b5698eaa7",
+				"ch_test|65113930-4472-3aac-9cfd-162f501c78f5",
+				"ch_test|b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+				"ch_test|e6467637-1921-3c4f-b669-88ba2f73a193");
 
 		assertEquals(expected, ballot.getActualVotingOptions());
 	}
@@ -136,12 +142,12 @@ class BallotTest {
 	}
 
 	private static Stream<Arguments> getElectionOptionsTestSource() {
-		return Stream.of(Arguments.of(BALLOT_JSON, electionOptions, 0, "79"), Arguments.of(BALLOT_JSON, electionOptions, 1, "47"),
-				Arguments.of(BALLOT_JSON, electionOptions, 2, "73"), Arguments.of(BALLOT_JSON, electionOptions, 3, "37"),
-				Arguments.of(BALLOT_JSON, electionOptions, 4, "71"), Arguments.of(BALLOT_JSON, electionOptions, 5, "59"),
+		return Stream.of(Arguments.of(BALLOT_JSON, electionOptions, 0, "7"), Arguments.of(BALLOT_JSON, electionOptions, 1, "13"),
+				Arguments.of(BALLOT_JSON, electionOptions, 2, "19"), Arguments.of(BALLOT_JSON, electionOptions, 3, "31"),
+				Arguments.of(BALLOT_JSON, electionOptions, 4, "37"), Arguments.of(BALLOT_JSON, electionOptions, 5, "41"),
 
-				Arguments.of(BALLOT2_JSON, electionOptions2, 0, "10271"), Arguments.of(BALLOT2_JSON, electionOptions2, 1, "188311"),
-				Arguments.of(BALLOT2_JSON, electionOptions2, 24, "187513"), Arguments.of(BALLOT2_JSON, electionOptions2, 25, "187669")
+				Arguments.of(BALLOT2_JSON, electionOptions2, 0, "647"), Arguments.of(BALLOT2_JSON, electionOptions2, 1, "653"),
+				Arguments.of(BALLOT2_JSON, electionOptions2, 24, "419"), Arguments.of(BALLOT2_JSON, electionOptions2, 25, "421")
 
 		);
 	}

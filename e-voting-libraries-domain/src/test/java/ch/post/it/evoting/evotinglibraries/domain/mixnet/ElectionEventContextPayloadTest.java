@@ -101,8 +101,10 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.put("verificationCardSetAlias", verificationCardSetContext.verificationCardSetAlias());
 			verificationCardSetContextNode.put("verificationCardSetDescription", verificationCardSetContext.verificationCardSetDescription());
 			verificationCardSetContextNode.put("ballotBoxId", verificationCardSetContext.ballotBoxId());
-			verificationCardSetContextNode.set("ballotBoxStartTime", mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.ballotBoxStartTime())));
-			verificationCardSetContextNode.set("ballotBoxFinishTime", mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.ballotBoxFinishTime())));
+			verificationCardSetContextNode.set("ballotBoxStartTime",
+					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.ballotBoxStartTime())));
+			verificationCardSetContextNode.set("ballotBoxFinishTime",
+					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.ballotBoxFinishTime())));
 			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.testBallotBox());
 			verificationCardSetContextNode.put("numberOfWriteInFields", verificationCardSetContext.numberOfWriteInFields());
 			verificationCardSetContextNode.put("numberOfVotingCards", verificationCardSetContext.numberOfVotingCards());
@@ -157,7 +159,8 @@ class ElectionEventContextPayloadTest {
 		final int numberOfVotingCards = 10;
 		final int gracePeriod = 900;
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic")));
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semanticInformation",
+						"correctnessInformation")));
 
 		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
 				ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfWriteInFields, numberOfVotingCards,

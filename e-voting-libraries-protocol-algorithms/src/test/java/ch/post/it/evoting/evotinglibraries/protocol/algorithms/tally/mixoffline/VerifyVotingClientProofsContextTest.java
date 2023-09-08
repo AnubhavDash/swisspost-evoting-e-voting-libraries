@@ -56,7 +56,8 @@ class VerifyVotingClientProofsContextTest {
 		electionEventId = rand.genRandomBase16String(32);
 		pTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("57a30570-1722-3a7e-a8f9-7dd643d7f33",
-						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, 1).get(0), "semantics")));
+						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, 1).get(0), "semanticInformation",
+						"correctnessInformation")));
 	}
 
 	@Test

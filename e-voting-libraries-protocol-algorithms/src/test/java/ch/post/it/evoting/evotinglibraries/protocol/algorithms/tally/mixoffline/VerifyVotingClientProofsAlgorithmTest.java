@@ -65,7 +65,10 @@ class VerifyVotingClientProofsAlgorithmTest {
 	private static final int DELTA_HAT = 1;
 	private static final int DELTA = 2;
 	private static final int N_C = 2;
-
+	private static final List<String> correctnessInformation = List.of(
+			"CorrectnessInformation1",
+			"CorrectnessInformation2",
+			"CorrectnessInformation3");
 	private final Random rand = RandomFactory.createRandom();
 	private final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
@@ -82,12 +85,10 @@ class VerifyVotingClientProofsAlgorithmTest {
 			"57a30570-1722-3a7e-a8f9-7dd643d7f33",
 			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 			"1-3");
-
 	private final List<String> semantics = List.of(
 			"Semantics 1",
 			"Semantics 2",
 			"Semantics 3");
-
 	private VerifyVotingClientProofsContext verifyVotingClientProofsContext;
 	private VerifyVotingClientProofsInput verifyVotingClientProofsInput;
 	private VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
@@ -95,7 +96,8 @@ class VerifyVotingClientProofsAlgorithmTest {
 	@BeforeEach
 	void setup() {
 		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semantics.get(i)))
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semantics.get(i),
+						correctnessInformation.get(i)))
 				.toList();
 
 		final ContextIds contextIds1 = new ContextIds(getValidUUID(), getValidUUID(), getValidUUID());

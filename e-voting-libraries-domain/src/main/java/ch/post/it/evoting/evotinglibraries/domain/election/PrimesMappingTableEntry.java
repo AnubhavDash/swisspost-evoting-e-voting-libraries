@@ -17,6 +17,7 @@ package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -34,18 +35,21 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 /**
  * Represents an entry, say the i-th entry, of the primes mapping table - pTable.
  *
- * @param actualVotingOption  v<sub>i</sub>, the actual voting option. Must be non-null. It must not be blank and its length must be at most
- *                            {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}.
- * @param encodedVotingOption p&#771;<sub>i</sub>, the encoded voting option. Must be non-null.
- * @param semanticInformation semanticInformation, the semantic information related to the voting option. Must be non-null. It must not be blank.
+ * @param actualVotingOption     v<sub>i</sub>, the actual voting option. Must be non-null. It must not be blank and its length must be at most
+ *                               {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}.
+ * @param encodedVotingOption    p&#771;<sub>i</sub>, the encoded voting option. Must be non-null.
+ * @param semanticInformation    &#963;<sub>i</sub>, the semantic information related to the voting option. Must be non-null. It must not be blank.
+ * @param correctnessInformation &#964;<sub>i</sub>, the correctness information related to the voting option. Must be non-null and a valid xml
+ *                               xs:token.
  */
-public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement encodedVotingOption, String semanticInformation)
-		implements GroupVectorElement<GqGroup>, HashableList {
+public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement encodedVotingOption, String semanticInformation,
+									  String correctnessInformation) implements GroupVectorElement<GqGroup>, HashableList {
 
 	public PrimesMappingTableEntry {
 		validateActualVotingOption(actualVotingOption);
 		checkNotNull(encodedVotingOption);
 		validateNonBlankUCS(semanticInformation);
+		validateXsToken(correctnessInformation);
 	}
 
 	@JsonIgnore

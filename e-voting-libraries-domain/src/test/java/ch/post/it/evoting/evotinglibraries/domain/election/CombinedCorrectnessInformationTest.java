@@ -73,114 +73,92 @@ class CombinedCorrectnessInformationTest {
 	}
 
 	private static Stream<Arguments> getTotalNumberOfSelectionsTestSource() {
-		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 13),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 3), Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 11),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 6));
+		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 4),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 8),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 11),
+				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 1));
 	}
 
 	private static Stream<Arguments> getTotalNumberOfVotingOptionsTestSource() {
-		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 432),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 10), Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 124),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 25));
+		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 12),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 55),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 63),
+				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 4));
 	}
 
 	private static Stream<Arguments> getCorrectnessIdForSelectionIndexTestSource() {
-		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 0, "e7c8b3ac09f64d95b08a6f451e0608fe"),
-				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 1, "acc6fffa007e413d8c2c51f80039f810"),
-				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 12, "acc6fffa007e413d8c2c51f80039f810"),
+		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 0, "0C3F73757364EEC96162742EB4A2EF52"),
+				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 1, "13FF67B942164535EAB1FB8B9244FA2C"),
 
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 0, "2d22a5bfa0f0406a9812576f925e1cea"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 1, "8522fc66faf2452e8062abe247ef5a24"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 2, "4c432e954efa4d8dbc5c5a8416d2e054"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 0, "25D0AE96715E7AD22DF29C9F517438FB"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 1, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 2, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
 
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 0, "e727a2d916774758bd0c6f256c5ae241"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 1, "e65ce1ebeb9840a79c952a6ceae4c681"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 7, "e65ce1ebeb9840a79c952a6ceae4c681"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 8, "117bad3080214e94afe1abc811ebb2fb"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 9, "afaf857e8612471aa019f4b4ae0c4cd5"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 10, "afaf857e8612471aa019f4b4ae0c4cd5"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 0, "0C3F73757364EEC96162742EB4A2EF52"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 1, "13FF67B942164535EAB1FB8B9244FA2C"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 7, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 8, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 9, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 10, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
 
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 0, "b3053227e0b144b0ae4126f7ce24f4ab"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 1, "7340e7a7697c4223a7aade1a37b1575b"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 2, "65ee9ef89a9d413fa4efd6cfc4e69011"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 3, "235c5ea9ff57489aa193608dcc802328"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 4, "54013b5029d84b0cbb31349d4f68a27a"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 5, "54013b5029d84b0cbb31349d4f68a27a")
+				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 0, "61A1A02280E6353CC1DB08A0F984130B")
 
 		);
 	}
 
 	private static Stream<Arguments> getCorrectnessIdForSelectionIndexOutOfBoundInputTestSource() {
 		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 13),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 3), Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 11),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 40),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 11),
 				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 6));
 	}
 
 	private static Stream<Arguments> getCorrectnessIdForVotingOptionIndexTestSource() {
-		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 0, "e7c8b3ac09f64d95b08a6f451e0608fe"),
-				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 1, "e7c8b3ac09f64d95b08a6f451e0608fe"),
-				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 23, "e7c8b3ac09f64d95b08a6f451e0608fe"),
-				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 24, "acc6fffa007e413d8c2c51f80039f810"),
-				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 55, "acc6fffa007e413d8c2c51f80039f810"),
-				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 282, "acc6fffa007e413d8c2c51f80039f810"),
-				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 430, "acc6fffa007e413d8c2c51f80039f810"),
-				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 431, "acc6fffa007e413d8c2c51f80039f810"),
+		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 0, "0C3F73757364EEC96162742EB4A2EF52"),
+				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 1, "0C3F73757364EEC96162742EB4A2EF52"),
+				Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 10, "DCA6CD90E15DEF7FDCB1C570955EB51F"),
 
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 0, "2d22a5bfa0f0406a9812576f925e1cea"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 1, "2d22a5bfa0f0406a9812576f925e1cea"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 2, "2d22a5bfa0f0406a9812576f925e1cea"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 3, "8522fc66faf2452e8062abe247ef5a24"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 4, "8522fc66faf2452e8062abe247ef5a24"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 5, "8522fc66faf2452e8062abe247ef5a24"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 6, "4c432e954efa4d8dbc5c5a8416d2e054"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 7, "4c432e954efa4d8dbc5c5a8416d2e054"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 8, "4c432e954efa4d8dbc5c5a8416d2e054"),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 9, "4c432e954efa4d8dbc5c5a8416d2e054"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 0, "25D0AE96715E7AD22DF29C9F517438FB"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 1, "25D0AE96715E7AD22DF29C9F517438FB"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 2, "25D0AE96715E7AD22DF29C9F517438FB"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 3, "25D0AE96715E7AD22DF29C9F517438FB"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 4, "25D0AE96715E7AD22DF29C9F517438FB"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 5, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 6, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 7, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 8, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 9, "F3B3619F59C38E00FFEB64F2E9EA1C46"),
 
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 0, "e727a2d916774758bd0c6f256c5ae241"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 1, "e727a2d916774758bd0c6f256c5ae241"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 7, "e727a2d916774758bd0c6f256c5ae241"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 8, "e65ce1ebeb9840a79c952a6ceae4c681"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 9, "e65ce1ebeb9840a79c952a6ceae4c681"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 105, "e65ce1ebeb9840a79c952a6ceae4c681"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 106, "e65ce1ebeb9840a79c952a6ceae4c681"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 107, "117bad3080214e94afe1abc811ebb2fb"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 108, "117bad3080214e94afe1abc811ebb2fb"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 113, "117bad3080214e94afe1abc811ebb2fb"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 114, "afaf857e8612471aa019f4b4ae0c4cd5"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 122, "afaf857e8612471aa019f4b4ae0c4cd5"),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 123, "afaf857e8612471aa019f4b4ae0c4cd5"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 0, "0C3F73757364EEC96162742EB4A2EF52"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 1, "0C3F73757364EEC96162742EB4A2EF52"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 7, "5DECCCF3225819A5BE83634C0D970A4E"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 8, "5DECCCF3225819A5BE83634C0D970A4E"),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 9, "DCA6CD90E15DEF7FDCB1C570955EB51F"),
 
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 0, "b3053227e0b144b0ae4126f7ce24f4ab"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 2, "b3053227e0b144b0ae4126f7ce24f4ab"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 3, "7340e7a7697c4223a7aade1a37b1575b"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 5, "7340e7a7697c4223a7aade1a37b1575b"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 6, "65ee9ef89a9d413fa4efd6cfc4e69011"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 8, "65ee9ef89a9d413fa4efd6cfc4e69011"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 9, "235c5ea9ff57489aa193608dcc802328"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 11, "235c5ea9ff57489aa193608dcc802328"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 12, "54013b5029d84b0cbb31349d4f68a27a"),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 24, "54013b5029d84b0cbb31349d4f68a27a")
+				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 0, "61A1A02280E6353CC1DB08A0F984130B"),
+				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 2, "61A1A02280E6353CC1DB08A0F984130B"),
+				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 3, "61A1A02280E6353CC1DB08A0F984130B")
 
 		);
 	}
 
 	private static Stream<Arguments> getCorrectnessIdForVotingOptionIndexOutOfBoundInputTestSource() {
 		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 432),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 10), Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 124),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 55),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 124),
 				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 25));
 	}
 
 	private static Stream<Arguments> combinedCorrectnessInformationFromJsonTestSource() {
 		return Stream.of(
-				Arguments.of("combinedCorrectnessInformation.json", 0, "e7c8b3ac09f64d95b08a6f451e0608fe", 1, "e7c8b3ac09f64d95b08a6f451e0608fe", 13,
-						432, Collections.emptyList(), 0),
-				Arguments.of("combinedCorrectnessInformation2.json", 0, "2d22a5bfa0f0406a9812576f925e1cea", 1, "2d22a5bfa0f0406a9812576f925e1cea", 3,
-						10, List.of(BigInteger.valueOf(113L)), 1),
-				Arguments.of("combinedCorrectnessInformation3.json", 0, "e727a2d916774758bd0c6f256c5ae241", 1, "e727a2d916774758bd0c6f256c5ae241", 11,
-						124, Collections.emptyList(), 0),
-				Arguments.of("combinedCorrectnessInformation4.json", 0, "b3053227e0b144b0ae4126f7ce24f4ab", 1, "b3053227e0b144b0ae4126f7ce24f4ab", 6,
-						25, List.of(BigInteger.valueOf(167L), BigInteger.valueOf(257L)), 2)
+				Arguments.of("combinedCorrectnessInformation.json", 0, "0C3F73757364EEC96162742EB4A2EF52", 1, "0C3F73757364EEC96162742EB4A2EF52", 4,
+						12, Collections.emptyList(), 0),
+				Arguments.of("combinedCorrectnessInformation2.json", 0, "25D0AE96715E7AD22DF29C9F517438FB", 1, "25D0AE96715E7AD22DF29C9F517438FB", 8,
+						55, List.of(BigInteger.valueOf(683L)), 1),
+				Arguments.of("combinedCorrectnessInformation3.json", 0, "0C3F73757364EEC96162742EB4A2EF52", 1, "0C3F73757364EEC96162742EB4A2EF52", 11,
+						63, Collections.emptyList(), 0),
+				Arguments.of("combinedCorrectnessInformation4.json", 0, "61A1A02280E6353CC1DB08A0F984130B", 1, "61A1A02280E6353CC1DB08A0F984130B", 1,
+						4, List.of(BigInteger.valueOf(683L)), 1)
 
 		);
 	}
@@ -207,16 +185,17 @@ class CombinedCorrectnessInformationTest {
 	}
 
 	private static Stream<Arguments> getCorrectnessInformationSelectionsTestSource() {
-		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 13),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 3), Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 11),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 6));
+		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 4),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 8),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 11),
+				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 1));
 	}
 
 	private static Stream<Arguments> getCorrectnessInformationVotingOptionsTestSource() {
-		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 432),
-				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 10),
-				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 124),
-				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 25));
+		return Stream.of(Arguments.of(BALLOT_JSON, combinedCorrectnessInformation, 12),
+				Arguments.of(BALLOT_2_JSON, combinedCorrectnessInformation2, 55),
+				Arguments.of(BALLOT_3_JSON, combinedCorrectnessInformation3, 63),
+				Arguments.of(BALLOT_4_JSON, combinedCorrectnessInformation4, 4));
 	}
 
 	@ParameterizedTest(name = "built from {0} expected value {2}.")
@@ -320,13 +299,13 @@ class CombinedCorrectnessInformationTest {
 				IllegalArgumentException.class, () -> new CombinedCorrectnessInformation(ballotNoCorrespondingAttributeQuestion));
 
 		assertEquals(
-				"No corresponding question to attribute found in contest. [contestId: f64da23c11e641a1ac1defa897c3d279, attributeId: 2d22a5bfa0f0406a9812576f925e1ceb].",
+				"No corresponding question to attribute found in contest. [contestId: CDDDBD2972361A41E7A1E7D7F575F1A3, attributeId: DCA6CD90E15DEF7FDCB1C570955EB51F].",
 				illegalArgumentException.getMessage());
 	}
 
 	@Test
 	@DisplayName("built from a malformed ballot with no contests, throws an IllegalArgumentException.")
-	void noContestsIllegalArgumentExceptionTest() throws IOException {
+	void noContestsIllegalArgumentExceptionTest() {
 		final ValueInstantiationException exception = assertThrows(ValueInstantiationException.class,
 				() -> getBallotFromResourceName("ballotNoContests.json"));
 
@@ -339,7 +318,7 @@ class CombinedCorrectnessInformationTest {
 		final ValueInstantiationException exception = assertThrows(
 				ValueInstantiationException.class, () -> getBallotFromResourceName("ballotEmptyContests.json"));
 
-		assertEquals("The ballot must contain at least one contest. [ballotId: a5c0305db01142e786533cb48df1c794]",
+		assertEquals("The ballot must contain at least one contest. [ballotId: 54E39D5C5185C4A1D0AD62B09191D27A]",
 				Throwables.getRootCause(exception).getMessage());
 	}
 

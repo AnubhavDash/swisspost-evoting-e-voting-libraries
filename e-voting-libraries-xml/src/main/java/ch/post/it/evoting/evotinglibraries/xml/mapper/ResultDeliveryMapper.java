@@ -217,7 +217,7 @@ public final class ResultDeliveryMapper {
 		int currentWriteInIndex = 0;
 		for (final String actualSelectedVotingOption : listOfActualSelectedVotingOptionsPerVoter) {
 			final String[] identifications = actualSelectedVotingOption.split(ALIAS_SPLIT_REGEX);
-			final boolean isConcatenatedIdentification = identifications.length == 2;
+			final boolean isConcatenatedIdentification = identifications.length == 2 || identifications.length == 3;
 			checkState(identifications.length == 1 || isConcatenatedIdentification,
 					"The actual selected voting option is invalid. [actualSelectedVotingOption: %s]", actualSelectedVotingOption);
 

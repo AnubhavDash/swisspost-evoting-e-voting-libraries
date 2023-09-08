@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -56,6 +55,12 @@ class GetEncodedVotingOptionsAlgorithmTest {
 			"Semantics 1",
 			"Semantics 2",
 			"Semantics 3");
+
+	private static final List<String> correctnessInformation = List.of(
+			"CorrectnessInformation1",
+			"CorrectnessInformation2",
+			"CorrectnessInformation3");
+
 	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private static final int desiredNumberOfPrimes = 3;
 	private static GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
@@ -69,7 +74,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
 
 		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semanticInformation.get(i)))
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semanticInformation.get(i),
+						correctnessInformation.get(i)))
 				.toList();
 
 		primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
@@ -150,23 +156,6 @@ class GetEncodedVotingOptionsAlgorithmTest {
 
 		assertEquals("The actual voting options must be a subset of the primes mapping table's actual voting options.",
 				Throwables.getRootCause(illegalArgumentException2).getMessage());
-	}
-
-	@DisplayName("with duplicated actual voting options in pTable behaves as expected.")
-	@Test
-	void duplicatedActualVotingOptionsInPTable() {
-		final List<String> actualVotingOptionsSubsetOfPTable = List.of(
-				actualVotingOptions.get(0),
-				actualVotingOptions.get(0),
-				actualVotingOptions.get(1)
-		);
-		final List<PrimesMappingTableEntry> pTableEntries = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i % 2), encodedVotingOptions.get(i), semanticInformation.get(i)))
-				.toList();
-		final PrimesMappingTable pTableWithDuplicateActualVotingOptions = PrimesMappingTable.from(pTableEntries);
-
-		assertDoesNotThrow(() -> getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(pTableWithDuplicateActualVotingOptions,
-				actualVotingOptionsSubsetOfPTable));
 	}
 
 	@DisplayName("with empty encoded voting options returns all actual voting options.")
