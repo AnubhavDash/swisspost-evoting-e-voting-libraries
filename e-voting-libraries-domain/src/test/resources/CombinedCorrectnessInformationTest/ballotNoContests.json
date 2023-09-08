@@ -1,14 +1,13 @@
 {
-  "id": "a5c0305db01142e786533cb48df1c794",
-  "defaultTitle": "ballot_xyz",
-  "defaultDescription": "ballot_xyz",
-  "alias": "ballot_2",
-  "electionEvent": {
-	"id": "df004676c0914e1ba69558f466663cec"
-  },
-  "status": "SIGNED",
-  "details": "Synchronized",
-  "synchronized": "true",
-  "ballotBoxes": "CT-CH-1",
-  "signedObject": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+	"id": "54E39D5C5185C4A1D0AD62B09191D27A",
+	"defaultTitle": "ballot_CH_Testurne4",
+	"defaultDescription": "ballot_88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+	"alias": "ballot_4",
+	"status": "UPDATED",
+	"electionEvent": {
+		"id": "2763D2D7E46F17DD00F27E331031F106"
+	},
+	"details": "Pending to synchronize",
+	"synchronized": "false",
+	"ballotBoxes": "88ac0932-b73a-3d2b-b04a-44a16176a5e9"
 }

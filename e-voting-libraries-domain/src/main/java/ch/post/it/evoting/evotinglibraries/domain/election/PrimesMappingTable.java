@@ -73,8 +73,8 @@ public class PrimesMappingTable implements HashableList {
 	 * @param primesMappingTableEntries the list of primes mapping table entries to be built from. Must be non-null, non-empty and its encoded voting
 	 *                                  options must not contain any duplicate.
 	 * @throws NullPointerException     if the primes mapping table entries is null.
-	 * @throws IllegalArgumentException if the encoded voting options of the primes mapping table entries contain duplicates, or if the given list of
-	 *                                  primes mapping table entries is empty or has more than
+	 * @throws IllegalArgumentException if the encoded or actual voting options of the primes mapping table entries contain duplicates, or if the
+	 *                                  given list of primes mapping table entries is empty or has more than
 	 *                                  {@value VotingOptionsConstants#MAXIMUM_NUMBER_OF_VOTING_OPTIONS} elements.
 	 */
 	public static PrimesMappingTable from(final List<PrimesMappingTableEntry> primesMappingTableEntries) {
@@ -83,9 +83,14 @@ public class PrimesMappingTable implements HashableList {
 		final Set<PrimeGqElement> encodedVotingOptions = primesMappingTableEntriesCopy.stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(Collectors.toSet());
-
 		checkArgument(encodedVotingOptions.size() == primesMappingTableEntriesCopy.size(),
 				"The primes mapping table entries contain duplicated encoded voting options.");
+
+		final Set<String> actualVotingOptions = primesMappingTableEntriesCopy.stream()
+				.map(PrimesMappingTableEntry::actualVotingOption)
+				.collect(Collectors.toSet());
+		checkArgument(actualVotingOptions.size() == primesMappingTableEntriesCopy.size(),
+				"The primes mapping table entries contain duplicated actual voting options.");
 
 		return new PrimesMappingTable(GroupVector.from(primesMappingTableEntriesCopy));
 	}

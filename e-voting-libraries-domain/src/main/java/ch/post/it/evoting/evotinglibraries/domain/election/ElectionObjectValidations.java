@@ -76,8 +76,8 @@ public final class ElectionObjectValidations {
 		checkNotNull(actualVotingOption);
 
 		final String[] identifications = actualVotingOption.split(ALIAS_SPLIT_REGEX);
-		checkArgument(identifications.length == 1 || identifications.length == 2,
-				"The actual voting option should be either one identification or two identifications concatenated using %s.", ALIAS_JOIN_DELIMITER);
+		checkArgument(identifications.length == 1 || identifications.length == 2 || identifications.length == 3,
+				"The actual voting option should be either one, two or three identifications concatenated using %s.", ALIAS_JOIN_DELIMITER);
 		Arrays.stream(identifications).forEach(Validations::validateXsToken);
 	}
 

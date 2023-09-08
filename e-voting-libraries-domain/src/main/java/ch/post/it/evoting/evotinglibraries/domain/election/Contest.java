@@ -70,6 +70,8 @@ public record Contest(
 		options.forEach(Preconditions::checkNotNull);
 		checkArgument(hasNoDuplicates(options.stream().map(ElectionOption::getId).toList()),
 				"The contest must not contain any duplicate option id. [contestId: %s]", id);
+		checkArgument(hasNoDuplicates(options.stream().map(ElectionOption::getAttribute).toList()),
+				"The contest must not contain any duplicate attribute id. [contestId: %s]", id);
 		checkArgument(options.size() <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
 				"The options must contain at most %s elements. [numberOfOptions: %s, contestId: %s]", MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
 				options.size(), id);

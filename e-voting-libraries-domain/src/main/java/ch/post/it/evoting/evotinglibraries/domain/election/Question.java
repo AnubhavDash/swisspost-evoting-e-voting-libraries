@@ -37,7 +37,7 @@ public record Question(
 		Integer min,
 		Integer accumulation,
 		boolean writeIn,
-		String blankAttribute,
+		List<String> blankAttributes,
 		List<String> writeInAttributes,
 		String attribute,
 		List<List<String>> fusions,
@@ -53,14 +53,14 @@ public record Question(
 	public static final int QUESTION_NUMBER_MAX_LENGTH = 15;
 
 	public Question(final String id, final Integer max, final Integer min, final Integer accumulation, final boolean writeIn,
-			final String blankAttribute, final List<String> writeInAttributes, final String attribute, final List<List<String>> fusions,
+			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute, final List<List<String>> fusions,
 			final String questionNumber, final boolean variantBallot, final String ballotIdentification) {
 		this.id = validateUUID(id);
 		this.max = checkNotNull(max);
 		this.min = checkNotNull(min);
 		this.accumulation = checkNotNull(accumulation);
 		this.writeIn = writeIn;
-		this.blankAttribute = validateUUID(blankAttribute);
+		this.blankAttributes = checkNotNull(blankAttributes).stream().map(Validations::validateUUID).toList();
 		this.writeInAttributes = checkNotNull(writeInAttributes).stream().map(Validations::validateUUID).toList();
 		this.attribute = validateUUID(attribute);
 		this.fusions = checkNotNull(fusions).stream().map(Preconditions::checkNotNull).map(List::copyOf).toList();
@@ -77,6 +77,9 @@ public record Question(
 
 		checkArgument(accumulation.compareTo(0) > 0 && accumulation.compareTo(4) < 0,
 				"The accumulation must be either 1, 2 or 3. [accumulation: %s, questionId: %s]", accumulation, id);
+
+		checkArgument(hasNoDuplicates(this.blankAttributes), "The blank attributes must be unique. [questionId: %s]", id);
+		checkArgument(!blankAttributes.isEmpty(), "There must be at least one blank attribute. [questionId: %s]", id);
 
 		checkArgument(hasNoDuplicates(writeInAttributes), "The write-in attributes must be unique. [questionId: %s]", id);
 		final boolean atLeastOneWriteInAttribute = !writeInAttributes.isEmpty();
