@@ -37,6 +37,7 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 
 	private static final String actualVotingOption = "b9c57a40-a555-35e1-972c-a1a6b7e03381";
 	private static final String semanticInformation = "semantic";
+	private static final String correctnessInformation = "correctnessInformation";
 	private static PrimeGqElement encodedVotingOption;
 
 	@BeforeAll
@@ -47,26 +48,36 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 	@Test
 	@DisplayName("created with a null actual voting option, throws a NullPointerException.")
 	void nullActualVotingOption() {
-		assertThrows(NullPointerException.class, () -> new PrimesMappingTableEntry(null, encodedVotingOption, semanticInformation));
+		assertThrows(NullPointerException.class,
+				() -> new PrimesMappingTableEntry(null, encodedVotingOption, semanticInformation, correctnessInformation));
 	}
 
 	@Test
 	@DisplayName("created with a null encoded voting option, throws a NullPointerException.")
 	void nullEncodedVotingOption() {
-		assertThrows(NullPointerException.class, () -> new PrimesMappingTableEntry(actualVotingOption, null, semanticInformation));
+		assertThrows(NullPointerException.class,
+				() -> new PrimesMappingTableEntry(actualVotingOption, null, semanticInformation, correctnessInformation));
 	}
 
 	@Test
-	@DisplayName("created with a null semantic, throws a NullPointerException.")
+	@DisplayName("created with a null semantic information, throws a NullPointerException.")
 	void nullSemantic() {
-		assertThrows(NullPointerException.class, () -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, null));
+		assertThrows(NullPointerException.class,
+				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, null, correctnessInformation));
+	}
+
+	@Test
+	@DisplayName("created with a null correctness information, throws a NullPointerException.")
+	void nullCorrectnessInformation() {
+		assertThrows(NullPointerException.class,
+				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, null));
 	}
 
 	@Test
 	@DisplayName("created with an empty actual voting option, throws a FailedValidationException.")
 	void emptyActualVotingOption() {
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-				() -> new PrimesMappingTableEntry("", encodedVotingOption, semanticInformation));
+				() -> new PrimesMappingTableEntry("", encodedVotingOption, semanticInformation, correctnessInformation));
 
 		assertTrue(Throwables.getRootCause(failedValidationException).getMessage()
 				.startsWith("The given string does not comply with the required format."));
@@ -76,7 +87,7 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 	@DisplayName("created with a blank actual voting option, throws a FailedValidationException.")
 	void blankActualVotingOption() {
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-				() -> new PrimesMappingTableEntry(" ", encodedVotingOption, semanticInformation));
+				() -> new PrimesMappingTableEntry(" ", encodedVotingOption, semanticInformation, correctnessInformation));
 
 		assertTrue(Throwables.getRootCause(failedValidationException).getMessage()
 				.startsWith("The given string does not comply with the required format."));
@@ -86,7 +97,7 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 	@DisplayName("created with an empty semantic, throws an IllegalArgumentException.")
 	void emptySemantic() {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, ""));
+				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, "", correctnessInformation));
 
 		assertEquals("String to validate must not be blank.", Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
@@ -95,9 +106,16 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 	@DisplayName("created with a blank semantic, throws an IllegalArgumentException.")
 	void blankSemantic() {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, " "));
+				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, " ", correctnessInformation));
 
 		assertEquals("String to validate must not be blank.", Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
+
+	@Test
+	@DisplayName("created with a non valid xs:token correctness information, throws a FailedValidationException.")
+	void nonXsTokenCorrectnessInformation() {
+		assertThrows(FailedValidationException.class,
+				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, "correctness information"));
 	}
 
 	@Test
@@ -106,7 +124,7 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 		final String largeActualVotingOption = "8KU8zJ0OR0ZDgLTDopHrVRAg4c55w8gqdjHPYWx6kh8CIkRQNbF";
 
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-				() -> new PrimesMappingTableEntry(largeActualVotingOption, encodedVotingOption, semanticInformation));
+				() -> new PrimesMappingTableEntry(largeActualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation));
 
 		assertEquals(
 				"The given string does not comply with the required format. [string: 8KU8zJ0OR0ZDgLTDopHrVRAg4c55w8gqdjHPYWx6kh8CIkRQNbF, format: ^[\\w\\-]{1,50}$].",
@@ -116,16 +134,16 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 	@Test
 	@DisplayName("created with a non-null values does not throw.")
 	void withNonNullValuesDoesNotThrow() {
-		assertDoesNotThrow(() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation));
+		assertDoesNotThrow(() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation));
 	}
 
 	@ParameterizedTest
 	@DisplayName("Using invalid actualVotingOptions, throws a FailedValidationException.")
 	@ValueSource(strings = { " a  b", "abc  ", "apéosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ", "<ycx", " sfasdfa", "pk23]", "asdacà!32", " a p2o3m",
 			"<xyz>" })
-	void invalidXMLTokenForActualVotingOptions(String actualVotingOption) {
+	void invalidXMLTokenForActualVotingOptions(final String actualVotingOption) {
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation));
+				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation));
 
 		assertEquals(String.format("The given string does not comply with the required format. [string: %s, format: ^[\\w\\-]{1,50}$].",
 						actualVotingOption),
@@ -135,15 +153,15 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 	@ParameterizedTest
 	@DisplayName("Using valid actualVotingOptions.")
 	@ValueSource(strings = { "aposidvnbq13458z", "ab", "vaner82", "xyz", "a_token", "another-token" })
-	void validXMLTokenForActualVotingOptions(String actualVotingOption) {
-		assertDoesNotThrow(() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation));
+	void validXMLTokenForActualVotingOptions(final String actualVotingOption) {
+		assertDoesNotThrow(() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation));
 	}
 
 	@Test
 	void invalidXMLTokenLengthForActualVotingOptions() {
-		String fiftyOne = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY";
+		final String fiftyOne = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY";
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-				() -> new PrimesMappingTableEntry(fiftyOne, encodedVotingOption, semanticInformation));
+				() -> new PrimesMappingTableEntry(fiftyOne, encodedVotingOption, semanticInformation, correctnessInformation));
 
 		assertEquals(
 				"The given string does not comply with the required format. [string: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY, format: ^[\\w\\-]{1,50}$].",

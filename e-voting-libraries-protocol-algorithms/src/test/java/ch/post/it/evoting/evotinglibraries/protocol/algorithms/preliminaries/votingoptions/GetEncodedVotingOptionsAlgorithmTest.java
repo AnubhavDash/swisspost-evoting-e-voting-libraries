@@ -55,6 +55,12 @@ class GetEncodedVotingOptionsAlgorithmTest {
 			"Semantics 1",
 			"Semantics 2",
 			"Semantics 3");
+
+	private static final List<String> correctnessInformation = List.of(
+			"CorrectnessInformation1",
+			"CorrectnessInformation2",
+			"CorrectnessInformation3");
+
 	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private static final int desiredNumberOfPrimes = 3;
 	private static GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
@@ -68,7 +74,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
 
 		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semanticInformation.get(i)))
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semanticInformation.get(i),
+						correctnessInformation.get(i)))
 				.toList();
 
 		primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);

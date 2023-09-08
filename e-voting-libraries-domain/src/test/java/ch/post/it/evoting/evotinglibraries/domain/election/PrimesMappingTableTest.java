@@ -42,6 +42,7 @@ class PrimesMappingTableTest {
 	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
 	private static final int DESIRED_NUMBER_OF_PRIMES = 3;
 	private static final String SEMANTIC_INFORMATION = "semantic information";
+	private static final String CORRECTNESS_INFORMATION = "correctnessInformation";
 	private static List<PrimesMappingTableEntry> primesMappingTableEntries;
 	private static GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers;
 	private static List<String> actualVotingOptions;
@@ -53,9 +54,9 @@ class PrimesMappingTableTest {
 				.toList();
 		smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP, DESIRED_NUMBER_OF_PRIMES + 1);
 		primesMappingTableEntries = List.of(
-				new PrimesMappingTableEntry(actualVotingOptions.get(0), smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION),
-				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION),
-				new PrimesMappingTableEntry(actualVotingOptions.get(2), smallPrimeGroupMembers.get(2), SEMANTIC_INFORMATION)
+				new PrimesMappingTableEntry(actualVotingOptions.get(0), smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION),
+				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION),
+				new PrimesMappingTableEntry(actualVotingOptions.get(2), smallPrimeGroupMembers.get(2), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION)
 		);
 	}
 
@@ -93,7 +94,8 @@ class PrimesMappingTableTest {
 	void addAlreadyExistingActualVotingOptionEntryThrows() {
 
 		final List<PrimesMappingTableEntry> duplicatedPrimesMappingTableEntries = List.of(primesMappingTableEntries.get(0),
-				new PrimesMappingTableEntry(actualVotingOptions.get(0), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION));
+				new PrimesMappingTableEntry(actualVotingOptions.get(0), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION,
+						CORRECTNESS_INFORMATION));
 
 		final IllegalArgumentException illegalArgumentException =
 				assertThrows(IllegalArgumentException.class, () -> PrimesMappingTable.from(duplicatedPrimesMappingTableEntries));
@@ -107,7 +109,8 @@ class PrimesMappingTableTest {
 	void addAlreadyExistingEncodedVotingOptionEntryThrows() {
 
 		final List<PrimesMappingTableEntry> duplicatedPrimesMappingTableEntries = List.of(primesMappingTableEntries.get(0),
-				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION));
+				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION,
+						CORRECTNESS_INFORMATION));
 
 		final IllegalArgumentException illegalArgumentException =
 				assertThrows(IllegalArgumentException.class, () -> PrimesMappingTable.from(duplicatedPrimesMappingTableEntries));
@@ -131,7 +134,8 @@ class PrimesMappingTableTest {
 	void fromWithTooManyThrows() {
 
 		final GroupVector<PrimesMappingTableEntry, GqGroup> entries = IntStream.range(0, VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS + 1)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(0) + "i", smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION))
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(0) + "i", smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION,
+						CORRECTNESS_INFORMATION))
 				.collect(GroupVector.toGroupVector());
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () -> new PrimesMappingTable(entries));

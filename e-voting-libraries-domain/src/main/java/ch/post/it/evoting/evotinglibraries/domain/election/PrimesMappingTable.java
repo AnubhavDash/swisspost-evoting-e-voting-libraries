@@ -40,11 +40,13 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 /**
- * Represents the primes mapping table - pTable = ((v<sub>0</sub>, p&#771;<sub>0</sub>),...,(v<sub>n-1</sub>, p&#771;<sub>n-1</sub>)) - an ordered
- * table of {@link PrimesMappingTableEntry} elements with
+ * Represents the primes mapping table - pTable = ((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
+ * p&#771;<sub>n-1</sub>, &#963;<sub>n-1</sub>, &#964;<sub>n-1</sub>)) - an ordered table of {@link PrimesMappingTableEntry} elements with
  * <ul>
  *     <li>Actual voting options v&#771; = (v<sub>0</sub>,...,v<sub>n-1</sub>)</li>
  *     <li>Encoded voting options p&#771; = (p&#771;<sub>0</sub>,...,p&#771;<sub>n-1</sub>)</li>
+ *     <li>Semantic information &#963; = (&#963;<sub>0</sub>,...,&#963;<sub>n-1</sub>)</li>
+ *     <li>Correctness information &#964; = (&#964;<sub>0</sub>,...,&#964;<sub>n-1</sub>)</li>
  * </ul>
  * This class is immutable.
  */
@@ -108,7 +110,7 @@ public class PrimesMappingTable implements HashableList {
 	 * Returns the i-th entry, of the primes mapping table - pTable - corresponding to the given encoded voting option.
 	 *
 	 * @param encodedVotingOption p&#771;<sub>i</sub>, the encoded voting option. Must be non-null.
-	 * @return the i-th entry of the primes mapping table, (v<sub>i</sub>, p&#771; <sub>i</sub>).
+	 * @return the i-th entry of the primes mapping table, (v<sub>i</sub>, p&#771;<sub>i</sub>, &#963;<sub>i</sub>, &#964;<sub>i</sub>).
 	 * @throws NullPointerException   if the encoded voting option is null.
 	 * @throws NoSuchElementException if no primes mapping table entry corresponds to the given encoded voting option.
 	 */
