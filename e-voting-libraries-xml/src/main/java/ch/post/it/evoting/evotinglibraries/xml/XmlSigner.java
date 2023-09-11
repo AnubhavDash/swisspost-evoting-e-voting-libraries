@@ -15,11 +15,16 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml;
 
-import java.io.FileInputStream;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.security.SignatureException;
 import java.util.function.BiConsumer;
@@ -62,18 +67,61 @@ public abstract class XmlSigner<T> {
 			final Alias verifyAlias,
 			final Class<T> clazz,
 			final URL schema) {
-		this.signatureKeystore = signatureKeystore;
-		this.signatureSetter = signatureSetter;
-		this.signatureGetter = signatureGetter;
-		this.hashGetter = hashGetter;
-		this.additionalContextDataHashGetter = additionalContextDataHashGetter;
-		this.clazz = clazz;
-		this.verifyAlias = verifyAlias;
+		this.signatureKeystore = checkNotNull(signatureKeystore);
+		this.signatureSetter = checkNotNull(signatureSetter);
+		this.signatureGetter = checkNotNull(signatureGetter);
+		this.hashGetter = checkNotNull(hashGetter);
+		this.additionalContextDataHashGetter = checkNotNull(additionalContextDataHashGetter);
+		this.clazz = checkNotNull(clazz);
+		this.verifyAlias = checkNotNull(verifyAlias);
 		this.schema = schema;
 	}
 
-	protected T load(final Path path) {
-		try (final FileInputStream fis = new FileInputStream(path.toFile())) {
+	public void sign(final Path path) throws SignatureException {
+		final Path realPath = validatePath(path);
+
+		final T document = load(realPath);
+
+		final Hashable hash = hashGetter.apply(document);
+		final Hashable additionalHash = additionalContextDataHashGetter.apply(document);
+
+		final byte[] signature = signatureKeystore.generateSignature(hash, additionalHash);
+
+		signatureSetter.accept(document, signature);
+
+		save(realPath, document);
+	}
+
+	public boolean verify(final Path path) throws SignatureException {
+		final Path realPath = validatePath(path);
+
+		final T document = load(realPath);
+
+		final Hashable hash = hashGetter.apply(document);
+		final Hashable additionalHash = additionalContextDataHashGetter.apply(document);
+		final byte[] signature = signatureGetter.apply(document);
+
+		return signatureKeystore.verifySignature(verifyAlias, hash, additionalHash, signature);
+	}
+
+	private Path validatePath(final Path path) {
+		checkNotNull(path);
+
+		final Path realPath;
+		try {
+			realPath = path.toRealPath(LinkOption.NOFOLLOW_LINKS);
+		} catch (final IOException e) {
+			throw new IllegalStateException(String.format("The xml file does not exist or an I/O error occurred. [path: %s]", path));
+		}
+
+		final String fileName = realPath.getFileName().toString();
+		checkArgument(fileName.endsWith(".xml"), "The file is not an xml. [path: %s]", realPath);
+
+		return realPath;
+	}
+
+	private T load(final Path path) {
+		try (final InputStream fis = Files.newInputStream(path)) {
 			final JAXBContext jaxbContext = JAXBContext.newInstance(this.clazz);
 			final Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
 			if (this.schema != null) {
@@ -109,7 +157,7 @@ public abstract class XmlSigner<T> {
 
 	}
 
-	protected void save(final Path path, final T document) {
+	private void save(final Path path, final T document) {
 		try {
 			final JAXBContext jaxbContext = JAXBContext.newInstance(this.clazz);
 			jaxbContext.createMarshaller().marshal(document, path.toFile());
@@ -118,27 +166,4 @@ public abstract class XmlSigner<T> {
 		}
 	}
 
-	public void sign(final Path path) throws SignatureException {
-
-		final T document = load(path);
-
-		final Hashable hash = hashGetter.apply(document);
-		final Hashable additionalHash = additionalContextDataHashGetter.apply(document);
-
-		final byte[] signature = signatureKeystore.generateSignature(hash, additionalHash);
-
-		signatureSetter.accept(document, signature);
-
-		save(path, document);
-	}
-
-	public boolean verify(final Path path) throws SignatureException {
-		final T document = load(path);
-
-		final Hashable hash = hashGetter.apply(document);
-		final Hashable additionalHash = additionalContextDataHashGetter.apply(document);
-		final byte[] signature = signatureGetter.apply(document);
-
-		return signatureKeystore.verifySignature(verifyAlias, hash, additionalHash, signature);
-	}
 }
