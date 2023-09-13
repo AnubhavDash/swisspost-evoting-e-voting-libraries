@@ -64,8 +64,12 @@ class PrimesMappingTableTest {
 	@Test
 	@DisplayName("from a null entry, throws a NullPointerException.")
 	void addNullEntryThrows() {
-		assertAll(() -> assertThrows(NullPointerException.class, () -> PrimesMappingTable.from(null)),
-				() -> assertThrows(NullPointerException.class, () -> new PrimesMappingTable(null)));
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = GroupVector.of();
+		assertAll(
+				() -> assertThrows(NullPointerException.class, () -> PrimesMappingTable.from(null)),
+				() -> assertThrows(NullPointerException.class, () -> new PrimesMappingTable(null, pTable)),
+				() -> assertThrows(NullPointerException.class, () -> new PrimesMappingTable(GQ_GROUP, null))
+		);
 	}
 
 	@Test
@@ -75,13 +79,20 @@ class PrimesMappingTableTest {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> PrimesMappingTable.from(emptyList));
 
-		assertEquals("The primes mapping table cannot be empty.", Throwables.getRootCause(illegalArgumentException).getMessage());
+		assertEquals("The vector of primes mapping table entries cannot be empty.", Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
 
-		final GroupVector<PrimesMappingTableEntry, GqGroup> emptyGroupVector = GroupVector.of();
-		final IllegalArgumentException illegalArgumentException2 = assertThrows(IllegalArgumentException.class,
-				() -> new PrimesMappingTable(emptyGroupVector));
+	@Test
+	@DisplayName("with an encryption group different than the one of the entries, throws an IllegalArgumentException.")
+	void newPrimesMappingTableDifferentGroupsThrows() {
+		final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(GQ_GROUP);
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = GroupVector.from(primesMappingTableEntries);
 
-		assertEquals("The primes mapping table cannot be empty.", Throwables.getRootCause(illegalArgumentException2).getMessage());
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
+				() -> new PrimesMappingTable(differentGqGroup, pTable));
+
+		assertEquals("The primes mapping table encryption group must be equal to the group of the primes mapping table entries.",
+				Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
 	@Test
@@ -121,16 +132,6 @@ class PrimesMappingTableTest {
 	}
 
 	@Test
-	@DisplayName("from not enough entries, throws an IllegalArgumentException.")
-	void fromNotEnoughThrows() {
-		final GroupVector<PrimesMappingTableEntry, GqGroup> emptyGroupVector = GroupVector.of();
-		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-				() -> new PrimesMappingTable(emptyGroupVector));
-
-		assertEquals("The primes mapping table cannot be empty.", Throwables.getRootCause(illegalArgumentException).getMessage());
-	}
-
-	@Test
 	@DisplayName("from too many entries, throws an IllegalArgumentException.")
 	void fromWithTooManyThrows() {
 
@@ -139,7 +140,8 @@ class PrimesMappingTableTest {
 						CORRECTNESS_INFORMATION))
 				.collect(GroupVector.toGroupVector());
 
-		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, () -> new PrimesMappingTable(entries));
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
+				() -> new PrimesMappingTable(GQ_GROUP, entries));
 
 		assertEquals(String.format("The primes mapping table cannot have more than omega elements. [omega: %s]",
 				VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS), Throwables.getRootCause(illegalArgumentException).getMessage());

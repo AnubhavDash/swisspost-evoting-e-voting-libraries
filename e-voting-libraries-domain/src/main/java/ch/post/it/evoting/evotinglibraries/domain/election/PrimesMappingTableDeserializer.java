@@ -21,29 +21,30 @@ import java.util.List;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 
-public class PrimesMappingTableEntryGroupVectorDeserializer extends JsonDeserializer<GroupVector<PrimesMappingTableEntry, GqGroup>> {
+public class PrimesMappingTableDeserializer extends JsonDeserializer<PrimesMappingTable> {
 
-	/**
-	 * The {@code context} must provide the {@link GqGroup} that will be used to reconstruct the underlying {@link GqElement}s.
-	 */
 	@Override
-	public GroupVector<PrimesMappingTableEntry, GqGroup> deserialize(final JsonParser parser, final DeserializationContext context)
+	public PrimesMappingTable deserialize(final JsonParser parser, final DeserializationContext context)
 			throws IOException {
 
-		final GqGroup gqGroup = (GqGroup) context.getAttribute("group");
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+		final JsonNode node = mapper.readTree(parser);
 
+		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
+
+		final JsonNode pTableNode = node.get("pTable");
 		final PrimesMappingTableEntry[] primesMappingTableEntries = mapper.reader()
-				.withAttribute("group", gqGroup)
-				.readValue(parser, PrimesMappingTableEntry[].class);
+				.withAttribute("group", encryptionGroup)
+				.readValue(pTableNode, PrimesMappingTableEntry[].class);
 
-		return GroupVector.from(List.of(primesMappingTableEntries));
+		return PrimesMappingTable.from(List.of(primesMappingTableEntries));
 	}
 }

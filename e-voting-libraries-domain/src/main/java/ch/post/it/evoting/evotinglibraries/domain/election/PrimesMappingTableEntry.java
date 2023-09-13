@@ -67,6 +67,8 @@ public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement 
 	public List<Hashable> toHashableForm() {
 		return List.of(
 				HashableString.from(actualVotingOption),
-				HashableBigInteger.from(encodedVotingOption.getValue()));
+				HashableBigInteger.from(encodedVotingOption.getValue()),
+				HashableString.from(semanticInformation),
+				HashableString.from(correctnessInformation));
 	}
 }
