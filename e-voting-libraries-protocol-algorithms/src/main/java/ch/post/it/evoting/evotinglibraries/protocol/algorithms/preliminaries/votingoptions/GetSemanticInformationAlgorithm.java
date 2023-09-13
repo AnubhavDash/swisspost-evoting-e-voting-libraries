@@ -19,6 +19,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 
@@ -28,16 +30,19 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 public class GetSemanticInformationAlgorithm {
 
 	/**
-	 * @param primesMappingTable pTable, the primes mapping table of size n. Must be non-null. {@link PrimesMappingTableEntry} constructor validates
-	 *                           the actual voting option.
-	 * @return (sigma<sub>0</sub>, ..., sigma<sub>m-1</sub>), the list of semantic information.
+	 * @param primesMappingTable pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
+	 *                           p&#771;<sub>n-1</sub>, &#963;<sub>n-1</sub>, &#964;<sub>n-1</sub>)), the primes mapping table. Must be non-null.
+	 * @return &#40;sigma<sub>0</sub>, ..., sigma<sub>m-1</sub>&#41;, the list of semantic information.
 	 * @throws NullPointerException if any input is null.
 	 */
 	public List<String> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
+		// Input
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
+
 		// Operation
-		return primesMappingTable.getPTable().stream()
+		return pTable.stream()
 				.map(PrimesMappingTableEntry::semanticInformation)
 				.toList();
 	}

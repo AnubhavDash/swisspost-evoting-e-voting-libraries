@@ -20,8 +20,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -35,16 +34,19 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 public class GetActualVotingOptionsAlgorithm {
 
 	/**
-	 * @param primesMappingTable   pTable, the primes mapping table of size n. Must be non-null. {@link PrimesMappingTableEntry} constructor validates
-	 *                             the actual voting option.
-	 * @param encodedVotingOptions (p&#771;<sub>0</sub>, ..., p&#771;<sub>m'-1</sub>), the encoded voting options. Must be non-null and a subset of
+	 * @param primesMappingTable   pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
+	 *                             p&#771;<sub>n-1</sub>, &#963;<sub>n-1</sub>, &#964;<sub>n-1</sub>)), the primes mapping table. Must be non-null.
+	 * @param encodedVotingOptions (p&#771;'<sub>0</sub>, ..., p&#771;'<sub>m'-1</sub>), the encoded voting options. Must be non-null and a subset of
 	 *                             the pTable's encoded voting options. All encoded voting options must be distinct.
-	 * @return (v<sub>0</sub>, ..., v<sub>m-1</sub>), the list of actual voting options.
+	 * @return &#40;v'<sub>0</sub>, ..., v'<sub>m-1</sub>&#41;, the list of actual voting options.
 	 * @throws NullPointerException     if any input is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the inputs don't have the same group.</li>
-	 *                                      <li>m_prime is strictly bigger than n.</li>
+	 *                                      <li>m' is negative</li>
+	 *                                      <li>n is strictly smaller than 1</li>
+	 *                                      <li>any v'<sub>i</sub>&notin; pTable</li>
+	 *                                      <li>any v'<sub>i</sub>=v'<sub>k</sub>, i&ne;k</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -52,38 +54,41 @@ public class GetActualVotingOptionsAlgorithm {
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(primesMappingTable);
-		checkArgument(encodedVotingOptions.isEmpty() || primesMappingTable.getPTable().getGroup().equals(encodedVotingOptions.getGroup()),
-				"The groups of the primes mapping table and the encoded voting options must be equal.");
 
 		// Input
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
-		final GroupVector<PrimeGqElement, GqGroup> p_vector = encodedVotingOptions;
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde_prime_vector = encodedVotingOptions;
 
-		final int m_prime = p_vector.size();
-		final int n = primesMappingTable.size(); // Guaranteed to be strictly positive by the Object itself.
+		checkArgument(encodedVotingOptions.isEmpty() || pTable.getGroup().equals(encodedVotingOptions.getGroup()),
+				"The groups of the primes mapping table and the encoded voting options must be equal.");
+
+		final int m_prime = p_tilde_prime_vector.size();
+		final int n = primesMappingTable.size();
 
 		// Require
-		checkArgument(m_prime <= n,
-				"The size of the encoded voting options must be smaller or equal to the size of the primes mapping table. [m_prime: %s, n: %s]",
-				m_prime, n);
-		checkArgument(hasNoDuplicates(p_vector), "The encoded voting options must all be distinct.");
-		final Set<PrimeGqElement> pTable_p_vector = pTable.stream()
-				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.collect(Collectors.toSet());
-		checkArgument(pTable_p_vector.containsAll(p_vector),
-				"The encoded voting options must be a subset of the primes mapping table's encoded voting options.");
+		checkArgument(0 <= m_prime, "m' must be non-negative. [m': %s]",
+				m_prime); // Guaranteed to be true due to the fact a list size cannot be negative.
+		checkArgument(1 <= n, "n must be strictly positive. [n: %s]",
+				n); // Guaranteed to be true due to the fact a PrimesMappingTable object cannot contain an empty pTable.
+		checkArgument(p_tilde_prime_vector.stream()
+				.allMatch(p_tilde_i_prime -> pTable.stream()
+						.map(PrimesMappingTableEntry::encodedVotingOption)
+						.anyMatch(p_tilde_i_prime::equals)), "Each encoded voting option must be part of the pTable.");
+		checkArgument(hasNoDuplicates(p_tilde_prime_vector), "Each encoded voting option must be distinct.");
 
 		// Operation
 		if (m_prime == 0) {
-			// m <- n
+			final int m = n;
+
 			return pTable.stream()
+					.limit(m)
 					.map(PrimesMappingTableEntry::actualVotingOption)
 					.toList();
 		} else {
-			// m <- m'
-			return p_vector.stream()
-					.map(primesMappingTable::getPrimesMappingTableEntry)
-					.map(PrimesMappingTableEntry::actualVotingOption)
+			final int m = m_prime;
+
+			return IntStream.range(0, m)
+					.mapToObj(i -> primesMappingTable.getPrimesMappingTableEntry(p_tilde_prime_vector.get(i)).actualVotingOption())
 					.toList();
 		}
 	}

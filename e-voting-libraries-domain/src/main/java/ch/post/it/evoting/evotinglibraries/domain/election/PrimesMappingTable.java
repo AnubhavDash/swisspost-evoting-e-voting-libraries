@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateActualVotingOption;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -120,6 +121,24 @@ public class PrimesMappingTable implements HashableList {
 
 		return pTable.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.encodedVotingOption().equals(encodedVotingOption))
+				.collect(MoreCollectors.onlyElement());
+	}
+
+	/**
+	 * Returns the i-th entry, of the primes mapping table - pTable - corresponding to the given actual voting option.
+	 *
+	 * @param actualVotingOption v<sub>i</sub>, the actual voting option. Must be non-null.
+	 * @return the i-th entry of the primes mapping table, (v<sub>i</sub>, p&#771;<sub>i</sub>, &#963;<sub>i</sub>, &#964;<sub>i</sub>).
+	 * @throws NullPointerException   if the actual voting option is null.
+	 * @throws IllegalArgumentException if the actual voting option is not in the right format.
+	 * @throws NoSuchElementException if no primes mapping table entry corresponds to the given actual voting option.
+	 */
+	@JsonIgnore
+	public PrimesMappingTableEntry getPrimesMappingTableEntry(final String actualVotingOption) {
+		validateActualVotingOption(actualVotingOption);
+
+		return pTable.stream()
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.actualVotingOption().equals(actualVotingOption))
 				.collect(MoreCollectors.onlyElement());
 	}
 

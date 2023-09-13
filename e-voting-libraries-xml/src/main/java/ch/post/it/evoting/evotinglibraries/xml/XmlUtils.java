@@ -27,7 +27,8 @@ public class XmlUtils {
 	}
 
 	/**
-	 * Normalize a string according to the xs:token specification https://www.w3.org/TR/xmlschema-2/#token
+	 * Normalize a string according to the <a href="https://www.w3.org/TR/xmlschema-2/#token">xs:token specification</a>
+	 *
 	 * @param toNormalize the string to normalize
 	 * @return the normalized String
 	 */

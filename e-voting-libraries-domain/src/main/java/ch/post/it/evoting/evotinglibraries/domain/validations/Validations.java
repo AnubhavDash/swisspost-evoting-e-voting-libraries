@@ -16,6 +16,8 @@
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.EXTENDED_AUTHENTICATION_FACTORS;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -24,6 +26,7 @@ import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CharsetEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.regex.Pattern;
@@ -146,6 +149,32 @@ public final class Validations {
 		} catch (final CharacterCodingException e) {
 			throw new FailedValidationException("The string does not correspond to a valid sequence of UTF-8 encoding.");
 		}
+	}
+
+	/**
+	 * Validates that the input string is a valid actual voting option. A valid actual voting option is a valid xs:token with one of the following
+	 * formats:
+	 * <ul>
+	 *     <li>string</li>
+	 *     <li>string1{@value ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}string2</li>
+	 *     <li>string1{@value ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}string2{@value ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}string3</li>
+	 * </ul>
+	 *
+	 * @param toValidate the actual voting option to validate.
+	 * @return the validated actual voting option.
+	 * @throws NullPointerException      if the input is null.
+	 * @throws IllegalArgumentException  if the input does not respect the expected format.
+	 * @throws FailedValidationException if the input is not a valid xs:token.
+	 */
+	public static String validateActualVotingOption(final String toValidate) {
+		checkNotNull(toValidate);
+
+		final String[] identifications = toValidate.split(ALIAS_SPLIT_REGEX);
+		checkArgument(identifications.length == 1 || identifications.length == 2 || identifications.length == 3,
+				"The actual voting option should be either one, two or three identifications concatenated using %s.", ALIAS_JOIN_DELIMITER);
+		Arrays.stream(identifications).forEach(Validations::validateXsToken);
+
+		return toValidate;
 	}
 
 	/**
