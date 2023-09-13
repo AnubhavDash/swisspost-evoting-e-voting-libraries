@@ -128,7 +128,7 @@ public class VerifyVotingClientProofsContext {
 					"The number of selectable voting options should be smaller or equal to %s. [psi: %s]",
 					MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS, psi);
 			checkArgument(0 < delta_hat, "The number of allowed write ins plus one must be a strictly positive number. [delta_hat: %s]", delta_hat);
-			checkArgument(encryptionGroup.equals(primesMappingTable.getPTable().getGroup()),
+			checkArgument(encryptionGroup.equals(primesMappingTable.getEncryptionGroup()),
 					"The primes mapping table's entries must belong to the encryption group. [encryptionGroup: %s]", encryptionGroup);
 
 			return new VerifyVotingClientProofsContext(encryptionGroup, electionEventId, numberOfSelectableVotingOptions,
