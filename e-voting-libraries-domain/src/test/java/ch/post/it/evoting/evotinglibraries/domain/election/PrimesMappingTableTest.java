@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -150,7 +151,7 @@ class PrimesMappingTableTest {
 
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
 
-		assertThrows(NullPointerException.class, () -> primesMappingTable.getPrimesMappingTableEntry(null));
+		assertThrows(NullPointerException.class, () -> primesMappingTable.getPrimesMappingTableEntry((PrimeGqElement) null));
 	}
 
 	@Test
@@ -175,6 +176,51 @@ class PrimesMappingTableTest {
 				assertDoesNotThrow(() -> primesMappingTable.getPrimesMappingTableEntry(encodedVotingOption));
 
 		assertEquals(encodedVotingOption, primesMappingTableEntry.encodedVotingOption());
+		assertEquals(actualVotingOption, primesMappingTableEntry.actualVotingOption());
+	}
+
+	@Test
+	@DisplayName("from valid entries, calling getPrimesMappingTableEntry with null input throws a NullPointerException.")
+	void getPrimesMappingTableEntryForNullActualVotingOptionInputThrows() {
+
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
+
+		assertThrows(NullPointerException.class, () -> primesMappingTable.getPrimesMappingTableEntry((String) null));
+	}
+
+	@Test
+	@DisplayName("from valid entries, calling getPrimesMappingTableEntry with an invalid input throws a IllegalArgumentException.")
+	void getPrimesMappingTableEntryInvalidActualVotingOptionFormatInputThrows() {
+
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
+
+		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
+				() -> primesMappingTable.getPrimesMappingTableEntry("one|two|three|four"));
+
+		assertEquals(String.format("The actual voting option should be either one, two or three identifications concatenated using %s.",
+				ALIAS_JOIN_DELIMITER), Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
+
+	@Test
+	@DisplayName("from valid entries, calling getPrimesMappingTableEntry with an invalid input throws a NoSuchElementException.")
+	void getPrimesMappingTableEntryInvalidActualVotingOptionInputThrows() {
+
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
+
+		assertThrows(NoSuchElementException.class, () -> primesMappingTable.getPrimesMappingTableEntry("avo"));
+	}
+
+	@Test
+	@DisplayName("from valid entries, calling getPrimesMappingTableEntry with a valid input behaves as expected.")
+	void getPrimesMappingTableEntryForActualVotingOptionHappyPath() {
+
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
+
+		final String actualVotingOption = actualVotingOptions.get(0);
+
+		final PrimesMappingTableEntry primesMappingTableEntry =
+				assertDoesNotThrow(() -> primesMappingTable.getPrimesMappingTableEntry(actualVotingOption));
+
 		assertEquals(actualVotingOption, primesMappingTableEntry.actualVotingOption());
 	}
 }

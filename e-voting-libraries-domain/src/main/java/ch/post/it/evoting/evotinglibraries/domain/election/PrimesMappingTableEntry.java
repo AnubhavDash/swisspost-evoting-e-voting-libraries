@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkNotNull;
