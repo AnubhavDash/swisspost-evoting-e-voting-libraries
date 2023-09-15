@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -57,7 +57,7 @@ public class ElectionAttributes {
 		this.correctness = correctness;
 
 		// the attribute's alias represents the actual voting option.
-		validateActualVotingOption(alias);
+		validate(alias);
 		related.forEach(Validations::validateUUID);
 	}
 

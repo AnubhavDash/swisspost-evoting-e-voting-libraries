@@ -16,8 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.EXTENDED_AUTHENTICATION_FACTORS;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -26,7 +24,7 @@ import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CharsetEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.regex.Pattern;
@@ -152,28 +150,20 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is a valid actual voting option. A valid actual voting option is a valid xs:token with one of the following
-	 * formats:
-	 * <ul>
-	 *     <li>string</li>
-	 *     <li>string1{@value ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}string2</li>
-	 *     <li>string1{@value ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}string2{@value ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants#ALIAS_JOIN_DELIMITER}string3</li>
-	 * </ul>
+	 * Validates that the input string is a valid non blank UTF8 string starting with a given prefix.
 	 *
-	 * @param toValidate the actual voting option to validate.
-	 * @return the validated actual voting option.
-	 * @throws NullPointerException      if the input is null.
-	 * @throws IllegalArgumentException  if the input does not respect the expected format.
-	 * @throws FailedValidationException if the input is not a valid xs:token.
+	 * @param toValidate the string to validate. Must be non-null.
+	 * @param prefix the prefix the string must start with. Must be non-null
+	 * @return the validated input string.
+	 * @throws NullPointerException      if the string or the prefix is null.
+	 * @throws IllegalArgumentException  if the string is blank or does not start with the prefix.
+	 * @throws FailedValidationException if the string validation fails.
 	 */
-	public static String validateActualVotingOption(final String toValidate) {
-		checkNotNull(toValidate);
-
-		final String[] identifications = toValidate.split(ALIAS_SPLIT_REGEX);
-		checkArgument(identifications.length == 1 || identifications.length == 2 || identifications.length == 3,
-				"The actual voting option should be either one, two or three identifications concatenated using %s.", ALIAS_JOIN_DELIMITER);
-		Arrays.stream(identifications).forEach(Validations::validateXsToken);
-
+	public static String validateNonBlankUCSWithPrefix(final String toValidate, final String prefix) {
+		validateNonBlankUCS(toValidate);
+		checkNotNull(prefix);
+		checkArgument(toValidate.startsWith(prefix),
+				"The default title has the wrong prefix. [toValidate: %s, expectedPrefix: %s]", toValidate, prefix);
 		return toValidate;
 	}
 
@@ -225,32 +215,10 @@ public final class Validations {
 		return validateInAlphabet(toValidate, Pattern.compile(regex));
 	}
 
-	/**
-	 * Validates the provided extended authentication factor using the provided extended authentication factor length.
-	 *
-	 * @param extendedAuthenticationFactor       the extended authentication factor. Must be non-null and be a sequence of
-	 *                                           {@code extendedAuthenticationFactorLength} digits.
-	 * @param extendedAuthenticationFactorLength the extended authentication factor length. Must be part of the supported
-	 *                                           {@code EXTENDED_AUTHENTICATION_FACTORS}.
-	 * @return the validated extendedAuthenticationFactor.
-	 * @throws NullPointerException      if the extended authentication factor is null.
-	 * @throws IllegalArgumentException  if the extended authentication factor length is not part of the supported
-	 *                                   {@code EXTENDED_AUTHENTICATION_FACTORS}.
-	 * @throws FailedValidationException if the extended authentication factor is not a sequence of {@code extendedAuthenticationFactorLength}
-	 *                                   digits.
-	 */
-	public static String validateExtendedAuthenticationFactor(final String extendedAuthenticationFactor,
-			final int extendedAuthenticationFactorLength) {
-		checkNotNull(extendedAuthenticationFactor);
-		checkArgument(EXTENDED_AUTHENTICATION_FACTORS.values().stream()
-						.map(ExtendedAuthenticationFactor::length)
-						.anyMatch(length -> length.equals(extendedAuthenticationFactorLength)),
-				"Unsupported extended authentication factor length provided. [length: %s]", extendedAuthenticationFactorLength);
-
-		if (!extendedAuthenticationFactor.matches(String.format("^\\d{%s}$", extendedAuthenticationFactorLength))) {
-			throw new FailedValidationException("The extended authentication factor must be a digit of correct size.");
-		}
-
-		return extendedAuthenticationFactor;
+	public static void validateDateFromDateTo(final LocalDateTime dateFrom, final LocalDateTime dateTo) {
+		checkNotNull(dateFrom);
+		checkNotNull(dateTo);
+		checkArgument(dateFrom.isBefore(dateTo),
+				"The start date must be before the end date. [dateFrom: %s, dateTo:%s]", dateFrom, dateTo);
 	}
 }

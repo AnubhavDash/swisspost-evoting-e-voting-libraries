@@ -15,11 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateAlias;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateDefaultDescriptionWithPrefix;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateDefaultTitleWithPrefix;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateStatus;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCSWithPrefix;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -45,11 +43,11 @@ public record VotingCardSet(String id,
 
 	public VotingCardSet {
 		validateUUID(id);
-		validateDefaultTitleWithPrefix(defaultTitle, PREFIX);
-		validateDefaultDescriptionWithPrefix(defaultDescription, PREFIX);
-		validateAlias(alias);
+		validateNonBlankUCSWithPrefix(defaultTitle, PREFIX);
+		validateNonBlankUCSWithPrefix(defaultDescription, PREFIX);
+		validateXsToken(alias);
 		validateUUID(verificationCardSetId);
-		validateStatus(status);
+		validateXsToken(status);
 		checkNotNull(electionEvent);
 		checkNotNull(ballotBox);
 

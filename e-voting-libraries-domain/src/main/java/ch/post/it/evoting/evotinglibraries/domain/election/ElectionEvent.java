@@ -15,12 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateAlias;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateDateFromDateTo;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateDefaultDescription;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateDefaultTitle;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateGracePeriod;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateDateFromDateTo;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
@@ -43,11 +42,11 @@ public record ElectionEvent(String id,
 
 	public ElectionEvent {
 		validateUUID(id);
-		validateDefaultTitle(defaultTitle);
-		validateDefaultDescription(defaultDescription);
-		validateAlias(alias);
+		validateNonBlankUCS(defaultTitle);
+		validateNonBlankUCS(defaultDescription);
+		validateXsToken(alias);
 		validateDateFromDateTo(dateFrom, dateTo);
-		validateGracePeriod(gracePeriod);
+		validate(gracePeriod);
 		checkNotNull(administrationBoard);
 	}
 

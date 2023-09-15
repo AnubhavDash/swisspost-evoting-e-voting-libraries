@@ -27,8 +27,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
  * Implements the GetEncodedVotingOptions algorithm.
@@ -59,7 +59,8 @@ public class GetEncodedVotingOptionsAlgorithm {
 
 		// Input
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
-		final List<String> v_prime_vector = actualVotingOptions.stream().parallel().map(Validations::validateActualVotingOption).toList();
+		final List<String> v_prime_vector = List.copyOf(actualVotingOptions);
+		v_prime_vector.stream().parallel().forEach(ActualVotingOptionsValidation::validate);
 
 		final int m_prime = v_prime_vector.size();
 		final int n = primesMappingTable.size(); // Guaranteed to be strictly positive by the Object itself.
