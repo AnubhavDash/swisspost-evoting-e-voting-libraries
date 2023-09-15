@@ -15,14 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_DATE;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BIRTH_YEAR;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.EXTENDED_AUTHENTICATION_FACTORS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.UUID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateExtendedAuthenticationFactor;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -193,41 +189,6 @@ class ValidationsTest {
 			final String validString = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()*+,-./:;<=>?@€äöüàéè";
 			final String validatedString = assertDoesNotThrow(() -> validateNonBlankUCS(validString));
 			assertEquals(validString, validatedString);
-		}
-	}
-
-	@DisplayName("Calling validateExtendedAuthenticationFactor with")
-	@Nested
-	class validateExtendedAuthenticationFactorTest {
-		private final String extendedAuthenticationFactor = "1973";
-		private final int extendedAuthenticationFactorLength = EXTENDED_AUTHENTICATION_FACTORS.get(BIRTH_YEAR).length();
-
-		@DisplayName("a null extended authentication factor string throws a NullPointerException.")
-		@Test
-		void nullStringThrows() {
-			assertThrows(NullPointerException.class, () -> validateExtendedAuthenticationFactor(null, extendedAuthenticationFactorLength));
-		}
-
-		@DisplayName("an unsupported extended authentication factor length an IllegalArgumentException.")
-		@Test
-		void unsupportedLengthThrows() {
-			assertThrows(IllegalArgumentException.class, () -> validateExtendedAuthenticationFactor(extendedAuthenticationFactor, 0));
-		}
-
-		@DisplayName("an invalid extended authentication factor throws a FailedValidationException.")
-		@Test
-		void invalidStringThrows() {
-			final Integer length = EXTENDED_AUTHENTICATION_FACTORS.get(BIRTH_DATE).length();
-
-			assertThrows(FailedValidationException.class, () -> validateExtendedAuthenticationFactor(extendedAuthenticationFactor, length));
-		}
-
-		@DisplayName("a valid extended authentication factor does not throw.")
-		@Test
-		void validStringDoesNotThrow() {
-			final String validatedExtendedAuthenticationFactor = assertDoesNotThrow(
-					() -> validateExtendedAuthenticationFactor(extendedAuthenticationFactor, extendedAuthenticationFactorLength));
-			assertEquals(extendedAuthenticationFactor, validatedExtendedAuthenticationFactor);
 		}
 	}
 }

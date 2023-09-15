@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateActualVotingOption;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -146,7 +146,7 @@ public class PrimesMappingTable implements HashableList {
 	 */
 	@JsonIgnore
 	public PrimesMappingTableEntry getPrimesMappingTableEntry(final String actualVotingOption) {
-		validateActualVotingOption(actualVotingOption);
+		validate(actualVotingOption);
 
 		return pTable.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.actualVotingOption().equals(actualVotingOption))

@@ -17,11 +17,10 @@ package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateAlias;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateDefaultDescription;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateDefaultTitle;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -61,9 +60,9 @@ public record Contest(
 
 	public Contest {
 		validateUUID(id);
-		validateDefaultTitle(defaultTitle);
-		validateDefaultDescription(defaultDescription);
-		validateAlias(alias);
+		validateNonBlankUCS(defaultTitle);
+		validateNonBlankUCS(defaultDescription);
+		validateXsToken(alias);
 		checkNotNull(template);
 
 		checkNotNull(options);

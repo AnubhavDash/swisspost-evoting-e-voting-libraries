@@ -38,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.WriteInValidation;
 
 @JsonPropertyOrder({ "electionEventId", "ballotId", "ballotBoxId", "encryptionGroup", "votes", "actualSelectedVotingOptions",
@@ -105,7 +105,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 		this.actualSelectedVotingOptions.stream()
 				.flatMap(Collection::stream)
-				.forEach(Validations::validateActualVotingOption);
+				.forEach(ActualVotingOptionsValidation::validate);
 
 		List<List<String>> decodedWriteInVotesCopy = List.copyOf(checkNotNull(decodedWriteInVotes));
 

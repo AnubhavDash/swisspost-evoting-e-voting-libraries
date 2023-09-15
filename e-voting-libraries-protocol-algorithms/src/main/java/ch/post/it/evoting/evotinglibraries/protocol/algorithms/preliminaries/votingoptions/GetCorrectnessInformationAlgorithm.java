@@ -26,8 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
  * Implements the GetCorrectnessInformation algorithm.
@@ -55,7 +55,7 @@ public class GetCorrectnessInformationAlgorithm {
 		checkNotNull(actualVotingOptions);
 
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
-		final List<String> v_prime_vector = actualVotingOptions.stream().parallel().map(Validations::validateActualVotingOption).toList();
+		final List<String> v_prime_vector = actualVotingOptions.stream().parallel().map(ActualVotingOptionsValidation::validate).toList();
 
 		final int m_prime = v_prime_vector.size();
 		final int n = pTable.size();

@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -46,7 +46,7 @@ public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement 
 									  String correctnessInformation) implements GroupVectorElement<GqGroup>, HashableList {
 
 	public PrimesMappingTableEntry {
-		validateActualVotingOption(actualVotingOption);
+		validate(actualVotingOption);
 		checkNotNull(encodedVotingOption);
 		validateNonBlankUCS(semanticInformation);
 		validateXsToken(correctnessInformation);

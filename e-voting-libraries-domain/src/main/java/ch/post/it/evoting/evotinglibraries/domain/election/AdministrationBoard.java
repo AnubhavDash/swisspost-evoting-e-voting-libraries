@@ -15,14 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.MAXIMUM_NUMBER_OF_BOARD_MEMBERS;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.MINIMUM_NUMBER_OF_BOARD_MEMBERS;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateAlias;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateBoardMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateDefaultDescription;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateDefaultTitle;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionObjectValidations.validateStatus;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.BoardMembersValidation.MAXIMUM_NUMBER_OF_BOARD_MEMBERS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.BoardMembersValidation.MINIMUM_NUMBER_OF_BOARD_MEMBERS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.BoardMembersValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import java.util.List;
@@ -44,11 +42,11 @@ public record AdministrationBoard(String id,
 
 	public AdministrationBoard {
 		validateUUID(id);
-		validateDefaultTitle(defaultTitle);
-		validateDefaultDescription(defaultDescription);
-		validateAlias(alias);
-		validateStatus(status);
-		validateBoardMembers(boardMembers);
+		validateNonBlankUCS(defaultTitle);
+		validateNonBlankUCS(defaultDescription);
+		validateXsToken(alias);
+		validateXsToken(status);
+		validate(boardMembers);
 
 		checkArgument(MINIMUM_NUMBER_OF_BOARD_MEMBERS <= minimumThreshold && minimumThreshold <= MAXIMUM_NUMBER_OF_BOARD_MEMBERS,
 				"The minimum threshold must be in the range [%s, %s]. [minimumThreshold: %s, administrationBoardId: %s]",
