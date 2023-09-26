@@ -31,9 +31,9 @@
 
 	<properties>
 		<assertj.version>3.24.2</assertj.version>
-		<jaxb-api.version>2.4.0-b180830.0359</jaxb-api.version>
+		<jakarta.xml.bind-api.version>4.0.1</jakarta.xml.bind-api.version>
+		<jaxb-runtime.version>4.0.3</jaxb-runtime.version>
 		<jaxb-fluent-api.version>3.0</jaxb-fluent-api.version>
-		<jaxb-impl.version>2.3.8</jaxb-impl.version>
 		<jaxb2-basics.version>1.11.1</jaxb2-basics.version>
 		<jaxb2-namespace-prefix.version>1.3</jaxb2-namespace-prefix.version>
 		<mapstruct.version>1.5.5.Final</mapstruct.version>
@@ -53,14 +53,15 @@
 			</dependency>
 
 			<dependency>
-				<groupId>javax.xml.bind</groupId>
-				<artifactId>jaxb-api</artifactId>
-				<version>${jaxb-api.version}</version>
+				<groupId>jakarta.xml.bind</groupId>
+				<artifactId>jakarta.xml.bind-api</artifactId>
+				<version>${jakarta.xml.bind-api.version}</version>
 			</dependency>
+			<!-- Needed to provide JAXBContext -->
 			<dependency>
-				<groupId>com.sun.xml.bind</groupId>
-				<artifactId>jaxb-impl</artifactId>
-				<version>${jaxb-impl.version}</version>
+				<groupId>org.glassfish.jaxb</groupId>
+				<artifactId>jaxb-runtime</artifactId>
+				<version>${jaxb-runtime.version}</version>
 			</dependency>
 
 			<dependency>
@@ -101,12 +102,12 @@
 			<artifactId>slf4j-api</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>javax.xml.bind</groupId>
-			<artifactId>jaxb-api</artifactId>
+			<groupId>jakarta.xml.bind</groupId>
+			<artifactId>jakarta.xml.bind-api</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>com.sun.xml.bind</groupId>
-			<artifactId>jaxb-impl</artifactId>
+			<groupId>org.glassfish.jaxb</groupId>
+			<artifactId>jaxb-runtime</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.mapstruct</groupId>
@@ -273,6 +274,26 @@
 						<version>${jaxb2-namespace-prefix.version}</version>
 					</dependency>
 				</dependencies>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<executions>
+					<execution>
+						<phase>generate-sources</phase>
+						<configuration>
+							<target>
+								<replace dir="target/generated-sources" value="jakarta.xml.bind">
+									<include name="**/*.java"/>
+									<replacetoken>javax.xml.bind</replacetoken>
+								</replace>
+							</target>
+						</configuration>
+						<goals>
+							<goal>run</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

@@ -19,7 +19,7 @@ import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.xml.bind.Marshaller;
+import jakarta.xml.bind.Marshaller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
