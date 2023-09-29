@@ -15,12 +15,17 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -126,18 +131,38 @@ class ElectionEventContextTest {
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusDays(5);
 		final boolean testBallotBox = Math.random() < 0.5;
-		final int numberOfWriteInFields = 1;
 		final int numberVotingCards = 10;
 		final int gracePeriod = 900;
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				SerializationTestData.getGqGroup(), 1);
+
+		final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = Stream.of(3, 7)
+				.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value, gqGroup))
+				.collect(GroupVector.toGroupVector());
+
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 2);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
-						"correctnessInformation")));
+						"correctnessInformation"),
+						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+								"correctnessInformation2")
+						));
 
-		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, startTime,
-				finishTime, testBallotBox, numberOfWriteInFields, numberVotingCards,
-				gracePeriod, primesMappingTable);
+
+		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
+		return new VerificationCardSetContext.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias(verificationCardSetAlias)
+				.setVerificationCardSetDescription(verificationCardSetDescription)
+				.setBallotBoxId(ballotBoxId)
+				.setBallotBoxStartTime(startTime)
+				.setBallotBoxFinishTime(finishTime)
+				.setTestBallotBox(testBallotBox)
+				.setNumberOfVotingCards(numberVotingCards)
+				.setGracePeriod(gracePeriod)
+				.setPrimesMappingTable(primesMappingTable)
+				.setCiSelections(ciSelections)
+				.setListOfWriteInOptions(listOfWriteInOptions).build();
 	}
 
 	@Nested
@@ -223,19 +248,36 @@ class ElectionEventContextTest {
 			final LocalDateTime ballotBoxStartTime = startTime.minusSeconds(1);
 			final LocalDateTime ballotBoxFinishTime = finishTime.minusSeconds(1);
 			final boolean testBallotBox = Math.random() < 0.5;
-			final int numberOfWriteInFields = 1;
 			final int numberVotingCards = 10;
 			final int gracePeriod = 900;
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					SerializationTestData.getGqGroup(), 1);
+
+			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = verificationCardSetContexts.get(0).listOfWriteInOptions();
+			final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 2);
 			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
-							"correctnessInformation")));
+									"correctnessInformation"),
+							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+									"correctnessInformation2")
+					));
 
-			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId,
-					verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
-					ballotBoxFinishTime, testBallotBox, numberOfWriteInFields, numberVotingCards,
-					gracePeriod, primesMappingTable);
+
+			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
+			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext.Builder()
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardSetAlias(verificationCardSetAlias)
+					.setVerificationCardSetDescription(verificationCardSetDescription)
+					.setBallotBoxId(ballotBoxId)
+					.setBallotBoxStartTime(ballotBoxStartTime)
+					.setBallotBoxFinishTime(ballotBoxFinishTime)
+					.setTestBallotBox(testBallotBox)
+					.setNumberOfVotingCards(numberVotingCards)
+					.setGracePeriod(gracePeriod)
+					.setPrimesMappingTable(primesMappingTable)
+					.setCiSelections(ciSelections)
+					.setListOfWriteInOptions(listOfWriteInOptions).build();
+
 			final List<VerificationCardSetContext> tooEarlyBallotBoxStartTime = List.of(verificationCardSetContext);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, tooEarlyBallotBoxStartTime,
@@ -254,19 +296,36 @@ class ElectionEventContextTest {
 			final LocalDateTime ballotBoxStartTime = startTime.plusSeconds(1);
 			final LocalDateTime ballotBoxFinishTime = finishTime.plusSeconds(1);
 			final boolean testBallotBox = Math.random() < 0.5;
-			final int numberOfWriteInFields = 1;
 			final int numberVotingCards = 10;
 			final int gracePeriod = 900;
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					SerializationTestData.getGqGroup(), 1);
+			final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 2);
 			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
-							"correctnessInformation")));
+									"correctnessInformation"),
+							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+									"correctnessInformation2")
+					));
 
-			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId,
-					verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
-					ballotBoxFinishTime, testBallotBox, numberOfWriteInFields, numberVotingCards,
-					gracePeriod, primesMappingTable);
+
+			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
+			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = verificationCardSetContexts.get(0).listOfWriteInOptions();
+
+			final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext.Builder()
+					.setVerificationCardSetId(verificationCardSetId)
+					.setVerificationCardSetAlias(verificationCardSetAlias)
+					.setVerificationCardSetDescription(verificationCardSetDescription)
+					.setBallotBoxId(ballotBoxId)
+					.setBallotBoxStartTime(ballotBoxStartTime)
+					.setBallotBoxFinishTime(ballotBoxFinishTime)
+					.setTestBallotBox(testBallotBox)
+					.setNumberOfVotingCards(numberVotingCards)
+					.setGracePeriod(gracePeriod)
+					.setPrimesMappingTable(primesMappingTable)
+					.setCiSelections(ciSelections)
+					.setListOfWriteInOptions(listOfWriteInOptions).build();
+
 			final List<VerificationCardSetContext> tooLateBallotBoxFinishTime = List.of(verificationCardSetContext);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, tooLateBallotBoxFinishTime,

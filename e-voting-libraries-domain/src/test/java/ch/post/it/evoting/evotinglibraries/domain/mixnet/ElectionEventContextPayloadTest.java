@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
+import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +54,7 @@ class ElectionEventContextPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Hash hash = HashFactory.createHash();
-	private static final GqGroup encryptionGroup = SerializationTestData.getGqGroup();
+	private static final GqGroup encryptionGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
 	private static final Random random = RandomFactory.createRandom();
 	private static final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
 			encryptionGroup, 1);
@@ -106,11 +107,22 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.set("ballotBoxFinishTime",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.ballotBoxFinishTime())));
 			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.testBallotBox());
-			verificationCardSetContextNode.put("numberOfWriteInFields", verificationCardSetContext.numberOfWriteInFields());
 			verificationCardSetContextNode.put("numberOfVotingCards", verificationCardSetContext.numberOfVotingCards());
 			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.gracePeriod());
 			verificationCardSetContextNode.set("primesMappingTable",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.primesMappingTable())));
+
+			final JsonNode ciSelectionsJson;
+			final JsonNode listOfWriteInOptionsJson;
+
+			ciSelectionsJson = mapper.readTree(
+					mapper.writeValueAsString(verificationCardSetContext.ciSelections()));
+			listOfWriteInOptionsJson = mapper.readTree(
+					mapper.writeValueAsString(verificationCardSetContext.listOfWriteInOptions()));
+
+			verificationCardSetContextNode.set("ciSelections", ciSelectionsJson);
+			verificationCardSetContextNode.set("listOfWriteInOptions", listOfWriteInOptionsJson);
+
 			verificationCardSetContextsNodes.add(verificationCardSetContextNode);
 		}
 		electionEventContextNode.set("verificationCardSetContexts", verificationCardSetContextsNodes);
@@ -155,15 +167,35 @@ class ElectionEventContextPayloadTest {
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 		final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(5);
 		final boolean testBallotBox = Math.random() < 0.5;
-		final int numberOfWriteInFields = 1;
 		final int numberOfVotingCards = 10;
 		final int gracePeriod = 900;
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semanticInformation",
-						"correctnessInformation")));
 
-		return new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
-				ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfWriteInFields, numberOfVotingCards,
-				gracePeriod, primesMappingTable);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup,
+				2);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+								"correctnessInformation"),
+						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+								"correctnessInformation2")
+				));
+
+		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
+
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(smallPrimeGroupMembers.get(0));
+
+		return new VerificationCardSetContext.Builder()
+				.setVerificationCardSetId(verificationCardSetId)
+				.setVerificationCardSetAlias(verificationCardSetAlias)
+				.setVerificationCardSetDescription(verificationCardSetDescription)
+				.setBallotBoxId(ballotBoxId)
+				.setBallotBoxStartTime(ballotBoxStartTime)
+				.setBallotBoxFinishTime(ballotBoxFinishTime)
+				.setTestBallotBox(testBallotBox)
+				.setNumberOfVotingCards(numberOfVotingCards)
+				.setGracePeriod(gracePeriod)
+				.setPrimesMappingTable(primesMappingTable)
+				.setCiSelections(ciSelections)
+				.setListOfWriteInOptions(listOfWriteInOptions).build();
+
 	}
 }

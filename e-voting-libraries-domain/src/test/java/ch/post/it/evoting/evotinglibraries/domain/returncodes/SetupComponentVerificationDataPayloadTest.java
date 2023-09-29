@@ -102,7 +102,6 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 			partialChoiceReturnCodesAllowList = requestPayload.getPartialChoiceReturnCodesAllowList();
 			encryptionGroup = requestPayload.getEncryptionGroup();
 			setupComponentVerificationData = requestPayload.getSetupComponentVerificationData();
-			combinedCorrectnessInformation = requestPayload.getCombinedCorrectnessInformation();
 		}
 
 		@Test
@@ -110,19 +109,19 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 		void constructWithNullParameters() {
 			assertThrows(NullPointerException.class,
 					() -> new SetupComponentVerificationDataPayload(null, VERIFICATION_CARD_SET_ID, partialChoiceReturnCodesAllowList,
-							CHUNK_ID, encryptionGroup, setupComponentVerificationData, combinedCorrectnessInformation));
+							CHUNK_ID, encryptionGroup, setupComponentVerificationData));
 			assertThrows(NullPointerException.class,
 					() -> new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID, null, partialChoiceReturnCodesAllowList, CHUNK_ID,
-							encryptionGroup, setupComponentVerificationData, combinedCorrectnessInformation));
+							encryptionGroup, setupComponentVerificationData));
 			assertThrows(NullPointerException.class,
 					() -> new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, null, CHUNK_ID,
-							encryptionGroup, setupComponentVerificationData, combinedCorrectnessInformation));
+							encryptionGroup, setupComponentVerificationData));
 			assertThrows(NullPointerException.class,
 					() -> new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							partialChoiceReturnCodesAllowList, CHUNK_ID, null, setupComponentVerificationData, combinedCorrectnessInformation));
+							partialChoiceReturnCodesAllowList, CHUNK_ID, null, setupComponentVerificationData));
 			assertThrows(NullPointerException.class,
 					() -> new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							partialChoiceReturnCodesAllowList, CHUNK_ID, encryptionGroup, null, combinedCorrectnessInformation));
+							partialChoiceReturnCodesAllowList, CHUNK_ID, encryptionGroup, null));
 			assertThrows(NullPointerException.class,
 					() -> new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
 							partialChoiceReturnCodesAllowList, CHUNK_ID, encryptionGroup, setupComponentVerificationData, null));
@@ -134,8 +133,7 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 			final List<String> emptyPartialChoiceReturnCodesAllowList = List.of();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							emptyPartialChoiceReturnCodesAllowList, CHUNK_ID, encryptionGroup, setupComponentVerificationData,
-							combinedCorrectnessInformation));
+							emptyPartialChoiceReturnCodesAllowList, CHUNK_ID, encryptionGroup, setupComponentVerificationData));
 			assertEquals("The partial Choice Return Codes Allow List must not be empty.", Throwables.getRootCause(exception).getMessage());
 		}
 
@@ -145,8 +143,7 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 			final List<String> partialChoiceReturnCodesAllowListWithNull = Collections.singletonList(null);
 			assertThrows(NullPointerException.class,
 					() -> new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							partialChoiceReturnCodesAllowListWithNull, CHUNK_ID, encryptionGroup, setupComponentVerificationData,
-							combinedCorrectnessInformation));
+							partialChoiceReturnCodesAllowListWithNull, CHUNK_ID, encryptionGroup, setupComponentVerificationData));
 		}
 	}
 }

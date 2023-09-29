@@ -478,8 +478,7 @@ public class SerializationTestData {
 				.toList();
 
 		final SetupComponentVerificationDataPayload requestPayload = new SetupComponentVerificationDataPayload(electionEventId,
-				verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, gqGroup, setupComponentVerificationData,
-				combinedCorrectnessInformation);
+				verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, gqGroup, setupComponentVerificationData);
 
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
@@ -507,10 +506,6 @@ public class SerializationTestData {
 		final JsonNode returnCodeGenerationInputsNode = mapper.readTree(
 				mapper.writer().writeValueAsString(requestPayload.getSetupComponentVerificationData()));
 		rootNode.set("setupComponentVerificationData", returnCodeGenerationInputsNode);
-
-		final JsonNode combinedCorrectnessInformationNode = mapper
-				.readTree(mapper.writeValueAsString(requestPayload.getCombinedCorrectnessInformation()));
-		rootNode.set("combinedCorrectnessInformation", combinedCorrectnessInformationNode);
 
 		final JsonNode signatureNode = SerializationTestData.createSignatureNode(requestPayload.getSignature());
 		rootNode.set("signature", signatureNode);
