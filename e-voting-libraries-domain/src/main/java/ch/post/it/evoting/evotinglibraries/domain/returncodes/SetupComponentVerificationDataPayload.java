@@ -39,12 +39,11 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
 @JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "partialChoiceReturnCodesAllowList", "chunkId", "encryptionGroup",
-		"setupComponentVerificationData", "combinedCorrectnessInformation", "signature" })
+		"setupComponentVerificationData", "signature" })
 @JsonDeserialize(using = SetupComponentVerificationDataPayloadDeserializer.class)
 public class SetupComponentVerificationDataPayload implements SignedPayload {
 
@@ -65,9 +64,6 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 
 	@JsonProperty
 	private final List<SetupComponentVerificationData> setupComponentVerificationData;
-
-	@JsonProperty
-	private final CombinedCorrectnessInformation combinedCorrectnessInformation;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -93,21 +89,17 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 			@JsonProperty("setupComponentVerificationData")
 			final List<SetupComponentVerificationData> setupComponentVerificationData,
 
-			@JsonProperty("combinedCorrectnessInformation")
-			final CombinedCorrectnessInformation combinedCorrectnessInformation,
-
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
 		this(electionEventId, verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, encryptionGroup,
-				setupComponentVerificationData, combinedCorrectnessInformation);
+				setupComponentVerificationData);
 		this.signature = checkNotNull(signature);
 	}
 
 	public SetupComponentVerificationDataPayload(final String electionEventId, final String verificationCardSetId,
 			final List<String> partialChoiceReturnCodesAllowList, final int chunkId, final GqGroup encryptionGroup,
-			final List<SetupComponentVerificationData> setupComponentVerificationData,
-			final CombinedCorrectnessInformation combinedCorrectnessInformation) {
+			final List<SetupComponentVerificationData> setupComponentVerificationData) {
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
@@ -115,7 +107,6 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 		this.chunkId = chunkId;
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.setupComponentVerificationData = checkNotNull(setupComponentVerificationData);
-		this.combinedCorrectnessInformation = checkNotNull(combinedCorrectnessInformation);
 
 		checkNotNull(this.partialChoiceReturnCodesAllowList);
 
@@ -144,14 +135,6 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 		checkArgument(hasNoDuplicates(this.setupComponentVerificationData.stream()
 				.map(SetupComponentVerificationData::verificationCardId)
 				.toList()), "The verification card IDs must all be distinct.");
-		checkArgument(this.partialChoiceReturnCodesAllowList.size() ==
-						this.setupComponentVerificationData.size() * this.combinedCorrectnessInformation.getTotalNumberOfVotingOptions(),
-				"The number of elements in the partial Choice Return Codes Allow List must correspond to the size of the SetupComponentVerificationData multiplied with the total number of voting options.");
-		checkArgument(this.setupComponentVerificationData.stream()
-						.map(SetupComponentVerificationData::encryptedHashedSquaredPartialChoiceReturnCodes)
-						.map(ElGamalMultiRecipientCiphertext::size)
-						.allMatch(size -> Objects.equals(size, this.combinedCorrectnessInformation.getTotalNumberOfVotingOptions())),
-				"The size of the encrypted hashed squared Partial Choice Return Codes must correspond to the total number of voting options.");
 	}
 
 	public String getElectionEventId() {
@@ -178,15 +161,11 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 		return List.copyOf(setupComponentVerificationData);
 	}
 
-	public CombinedCorrectnessInformation getCombinedCorrectnessInformation() {
-		return combinedCorrectnessInformation;
-	}
-
 	public CryptoPrimitivesSignature getSignature() {
 		return signature;
 	}
 
-	public void setSignature(CryptoPrimitivesSignature signature) {
+	public void setSignature(final CryptoPrimitivesSignature signature) {
 		this.signature = checkNotNull(signature);
 	}
 
@@ -205,14 +184,13 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 				partialChoiceReturnCodesAllowList.equals(that.partialChoiceReturnCodesAllowList) &&
 				encryptionGroup.equals(that.encryptionGroup) &&
 				setupComponentVerificationData.equals(that.setupComponentVerificationData) &&
-				combinedCorrectnessInformation.equals(that.combinedCorrectnessInformation) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
 		return Objects.hash(electionEventId, verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, encryptionGroup,
-				setupComponentVerificationData, combinedCorrectnessInformation, signature);
+				setupComponentVerificationData, signature);
 	}
 
 	@Override
@@ -227,7 +205,6 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 				HashableList.from(hashableAllowList),
 				HashableBigInteger.from(BigInteger.valueOf(chunkId)),
 				encryptionGroup,
-				HashableList.from(setupComponentVerificationData),
-				combinedCorrectnessInformation);
+				HashableList.from(setupComponentVerificationData));
 	}
 }

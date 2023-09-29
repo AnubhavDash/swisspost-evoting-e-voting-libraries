@@ -26,7 +26,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
@@ -52,15 +51,11 @@ public class SetupComponentVerificationDataPayloadDeserializer extends JsonDeser
 				.withAttribute(groupAttribute, encryptionGroup)
 				.readValue(node.get("setupComponentVerificationData").toString(), SetupComponentVerificationData[].class));
 
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = mapper.reader()
-				.withAttribute(groupAttribute, encryptionGroup)
-				.readValue(node.get("combinedCorrectnessInformation").toString(), CombinedCorrectnessInformation.class);
-
 		final CryptoPrimitivesSignature signature = mapper.reader()
 				.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
 		return new SetupComponentVerificationDataPayload(electionEventId, verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId,
-				encryptionGroup, setupComponentVerificationData, combinedCorrectnessInformation, signature);
+				encryptionGroup, setupComponentVerificationData, signature);
 	}
 
 }

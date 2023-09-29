@@ -327,10 +327,6 @@ public class SerializationUtils {
 				mapper.writeValueAsString(requestPayload.getSetupComponentVerificationData()));
 		rootNode.set("setupComponentVerificationData", returnCodeGenerationInputsNode);
 
-		final JsonNode combinedCorrectnessInformationNode = mapper.readTree(
-				mapper.writeValueAsString(requestPayload.getCombinedCorrectnessInformation()));
-		rootNode.set("combinedCorrectnessInformation", combinedCorrectnessInformationNode);
-
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(requestPayload.getSignature());
 		rootNode.set("signature", signatureNode);
 

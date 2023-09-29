@@ -43,7 +43,10 @@ class PrimesMappingTableTest {
 	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
 	private static final int DESIRED_NUMBER_OF_PRIMES = 3;
 	private static final String SEMANTIC_INFORMATION = "semantic information";
-	private static final String CORRECTNESS_INFORMATION = "correctnessInformation";
+	private static final String CORRECTNESS_INFORMATION = "correctnessInformation1";
+	private static final String CORRECTNESS_INFORMATION2 = "correctnessInformation2";
+	private static final String CORRECTNESS_INFORMATION3 = "correctnessInformation3";
+
 	private static List<PrimesMappingTableEntry> primesMappingTableEntries;
 	private static GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers;
 	private static List<String> actualVotingOptions;
@@ -56,8 +59,8 @@ class PrimesMappingTableTest {
 		smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP, DESIRED_NUMBER_OF_PRIMES + 1);
 		primesMappingTableEntries = List.of(
 				new PrimesMappingTableEntry(actualVotingOptions.get(0), smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION),
-				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION),
-				new PrimesMappingTableEntry(actualVotingOptions.get(2), smallPrimeGroupMembers.get(2), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION)
+				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION2),
+				new PrimesMappingTableEntry(actualVotingOptions.get(2), smallPrimeGroupMembers.get(2), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION3)
 		);
 	}
 
@@ -224,5 +227,15 @@ class PrimesMappingTableTest {
 				assertDoesNotThrow(() -> primesMappingTable.getPrimesMappingTableEntry(actualVotingOption));
 
 		assertEquals(actualVotingOption, primesMappingTableEntry.actualVotingOption());
+	}
+
+	@Test
+	@DisplayName("from valid entries, calling getCiVotingOptions behaves as expected.")
+	void getCiVotingOptionsHappyPath() {
+
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
+
+		final List<String> ciVotingOptions = assertDoesNotThrow(primesMappingTable::getCiVotingOptions);
+		assertEquals(List.of(CORRECTNESS_INFORMATION, CORRECTNESS_INFORMATION2, CORRECTNESS_INFORMATION3), ciVotingOptions);
 	}
 }

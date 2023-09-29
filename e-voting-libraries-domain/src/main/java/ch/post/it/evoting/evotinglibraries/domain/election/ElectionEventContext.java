@@ -84,9 +84,9 @@ public record ElectionEventContext(String electionEventId,
 	@JsonIgnore
 	public int getMaxNumberOfWriteInFields() {
 		return this.verificationCardSetContexts.stream()
-				.max(Comparator.comparingInt(VerificationCardSetContext::numberOfWriteInFields))
+				.max(Comparator.comparingInt(VerificationCardSetContext::getNumberOfWriteIns))
 				.orElseThrow(IllegalArgumentException::new) // Guaranteed to never occur by the constructor checkNotNull.
-				.numberOfWriteInFields();
+				.getNumberOfWriteIns();
 	}
 
 	@Override
