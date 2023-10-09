@@ -39,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
@@ -58,7 +59,7 @@ class EncryptionParametersPayloadTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() throws JsonProcessingException {
-		final int desiredNumberOfPrimes = 3000;
+		final int desiredNumberOfPrimes = VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
 
 		// Create payload.
 		seed = random.genRandomInteger(BigInteger.valueOf(267)).toString();
