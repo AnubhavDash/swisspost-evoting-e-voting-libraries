@@ -35,6 +35,8 @@ public final class Constants {
 	public static final int SHORT_VOTE_CAST_RETURN_CODE_LENGTH = 8;
 	public static final int SIGNING_KEY_LENGTH = 1024;
 	public static final int SVK_LENGTH = 24;
+	public static final String BLANK_SEMANTIC_PREFIX = "BLANK";
+	public static final String WRITE_IN_SEMANTIC_PREFIX = "WRITE_IN";
 
 	private Constants() {
 		// static usage only.
