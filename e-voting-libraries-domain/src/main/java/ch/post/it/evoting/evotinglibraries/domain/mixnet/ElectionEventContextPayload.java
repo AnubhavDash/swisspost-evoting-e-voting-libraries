@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -66,6 +67,11 @@ public class ElectionEventContextPayload implements SignedPayload {
 	public ElectionEventContextPayload(final GqGroup encryptionGroup, final ElectionEventContext electionEventContext) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventContext = checkNotNull(electionEventContext);
+
+		// The primes mapping tables of the election event context all have the same group
+		// Check that the encryption group is the same
+		checkArgument(encryptionGroup.equals(electionEventContext.verificationCardSetContexts().get(0).primesMappingTable().getEncryptionGroup()),
+				"The encryption group and the verification card set contexts' primes mapping tables' groups must be the same.");
 	}
 
 	public GqGroup getEncryptionGroup() {

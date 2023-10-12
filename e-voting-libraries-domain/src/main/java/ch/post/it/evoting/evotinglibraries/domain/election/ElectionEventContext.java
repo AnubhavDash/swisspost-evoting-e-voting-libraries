@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -31,6 +32,8 @@ import com.google.common.base.Preconditions;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 
 public record ElectionEventContext(String electionEventId,
 								   String electionEventAlias,
@@ -76,6 +79,9 @@ public record ElectionEventContext(String electionEventId,
 						.allMatch(ballotBoxFinishTime -> (startTime.isBefore(ballotBoxFinishTime) || startTime.equals(ballotBoxFinishTime))
 								&& (ballotBoxFinishTime.isBefore(finishTime) || ballotBoxFinishTime.equals(finishTime))),
 				"The ballot box finish times must be between the election event start and finish times.");
+		checkArgument(allEqual(this.verificationCardSetContexts.stream()
+						.map(VerificationCardSetContext::primesMappingTable), PrimesMappingTable::getEncryptionGroup),
+				"The primes mapping tables of all verification card set contexts must have the same encryption group.");
 	}
 
 	/**
