@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -34,6 +35,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -42,6 +44,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -56,8 +59,6 @@ class ElectionEventContextPayloadTest {
 	private static final Hash hash = HashFactory.createHash();
 	private static final GqGroup encryptionGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
 	private static final Random random = RandomFactory.createRandom();
-	private static final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-			encryptionGroup, 1);
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ObjectNode rootNode;
 
@@ -159,6 +160,23 @@ class ElectionEventContextPayloadTest {
 		assertEquals(electionEventContextPayload, deserializedPayload);
 	}
 
+	@Test
+	@DisplayName("construct with null arguments throws a NullPointerException")
+	void constructWithNullArgumentsThrows() {
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(null, electionEventContextPayload.getElectionEventContext()));
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, null));
+	}
+
+	@Test
+	@DisplayName("construct with encryption group different from primes mapping table's group throws an IllegalArgumentException")
+	void constructWithInconsistentGroupsThrows() {
+		final GqGroup differentEncryptionGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new ElectionEventContextPayload(differentEncryptionGroup, electionEventContextPayload.getElectionEventContext()));
+		assertEquals("The encryption group and the verification card set contexts' primes mapping tables' groups must be the same.",
+				Throwables.getRootCause(exception).getMessage());
+	}
+
 	private static VerificationCardSetContext generatedVerificationCardSetContext() {
 		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
 		final String verificationCardSetAlias = random.genRandomBase64String(100);
@@ -170,7 +188,8 @@ class ElectionEventContextPayloadTest {
 		final int numberOfVotingCards = 10;
 		final int gracePeriod = 900;
 
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup,
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				encryptionGroup,
 				2);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
