@@ -77,7 +77,7 @@ class GetHashContextAlgorithmTest {
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption,
-				"semantic Information", "correctness-information");
+				"NON_BLANK|First|John|John|1975-02-02", "correctness-information");
 		primesMappingTable = new PrimesMappingTable(encryptionGroup, GroupVector.of(primesMappingTableEntry));
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
@@ -130,7 +130,7 @@ class GetHashContextAlgorithmTest {
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(differentGqGroup);
 		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption,
-				"semantic Information", "correctness-information");
+				"NON_BLANK|First|John|John|1975-02-02", "correctness-information");
 		final PrimesMappingTable differentPrimesMappingTable = new PrimesMappingTable(differentGqGroup, GroupVector.of(primesMappingTableEntry));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

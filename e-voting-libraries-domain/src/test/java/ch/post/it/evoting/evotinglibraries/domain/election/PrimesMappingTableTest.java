@@ -42,7 +42,7 @@ class PrimesMappingTableTest {
 
 	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
 	private static final int DESIRED_NUMBER_OF_PRIMES = 3;
-	private static final String SEMANTIC_INFORMATION = "semantic information";
+	private static final String SEMANTIC_INFORMATION = "NON_BLANK|First|John|John|1975-02-02";
 	private static final String CORRECTNESS_INFORMATION = "correctnessInformation1";
 	private static final String CORRECTNESS_INFORMATION2 = "correctnessInformation2";
 	private static final String CORRECTNESS_INFORMATION3 = "correctnessInformation3";

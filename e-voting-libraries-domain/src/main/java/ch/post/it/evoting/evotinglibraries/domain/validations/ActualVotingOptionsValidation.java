@@ -24,6 +24,10 @@ import java.util.Arrays;
 
 public class ActualVotingOptionsValidation {
 
+	private ActualVotingOptionsValidation() {
+		// Intentionally left blank.
+	}
+
 	public static String validate(final String actualVotingOption) {
 		checkNotNull(actualVotingOption);
 

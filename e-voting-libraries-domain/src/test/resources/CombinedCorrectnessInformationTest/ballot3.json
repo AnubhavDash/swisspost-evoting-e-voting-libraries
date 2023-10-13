@@ -19,73 +19,73 @@
 				{
 					"id": "31947E4CD3FF88066E42AB0A60F4AE87",
 					"attribute": "34D45E94B650E87E97E14D4BF91A00F0",
-					"semantics": "Wollen Sie den ersten Vorschlag annehmen?-YES",
+					"semantics": "NON_BLANK|Wollen Sie den ersten Vorschlag annehmen?|YES",
 					"representation": "7"
 				},
 				{
 					"id": "0A48C6B4F45CA4ED08D8951F6B2322E3",
 					"attribute": "1F8D9B45159F7182190A7337C339DA01",
-					"semantics": "Wollen Sie den ersten Vorschlag annehmen?-NO",
+					"semantics": "NON_BLANK|Wollen Sie den ersten Vorschlag annehmen?|NO",
 					"representation": "13"
 				},
 				{
 					"id": "73BC11554741E8F3FD65F57023B6DC2E",
 					"attribute": "C37198883AD45BE2D3A7DFF494E8E352",
-					"semantics": "Wollen Sie den ersten Vorschlag annehmen?-EMPTY",
+					"semantics": "BLANK|Wollen Sie den ersten Vorschlag annehmen?|EMPTY",
 					"representation": "19"
 				},
 				{
 					"id": "446E40982237B5A6699C4B9FA1914A80",
 					"attribute": "F98A509AE503092DA9684899F0201DF0",
-					"semantics": "Wollen Sie den Vorschlag annehmen?-YES",
+					"semantics": "NON_BLANK|Wollen Sie den Vorschlag annehmen?|YES",
 					"representation": "31"
 				},
 				{
 					"id": "4F1016CA72BA8BE64CFA885E4162D198",
 					"attribute": "D32B11BE1FF2EF64F79DE2D992122F41",
-					"semantics": "Wollen Sie den Vorschlag annehmen?-NO",
+					"semantics": "NON_BLANK|Wollen Sie den Vorschlag annehmen?|NO",
 					"representation": "37"
 				},
 				{
 					"id": "E49A568FA344C2065D1A60A302B7E1A5",
 					"attribute": "C43BEE2FDBCFEA90720033554BCEAF99",
-					"semantics": "Wollen Sie den Vorschlag annehmen?-EMPTY",
+					"semantics": "BLANK|Wollen Sie den Vorschlag annehmen?|EMPTY",
 					"representation": "41"
 				},
 				{
 					"id": "04EEC7DE5231886B578450AC3DBE99C7",
 					"attribute": "E4FED83E206F8B9087F372E0D5852099",
-					"semantics": "Wollen Sie den Gegenvorschlag annehmen?-YES",
+					"semantics": "NON_BLANK|Wollen Sie den Gegenvorschlag annehmen?|YES",
 					"representation": "59"
 				},
 				{
 					"id": "3E969B9D086641745020A371B975E558",
 					"attribute": "7AAF6928F26CB68D39322D75A2668F4B",
-					"semantics": "Wollen Sie den Gegenvorschlag annehmen?-NO",
+					"semantics": "NON_BLANK|Wollen Sie den Gegenvorschlag annehmen?|NO",
 					"representation": "61"
 				},
 				{
 					"id": "0E5103D218AB517AA83481A1FB87307A",
 					"attribute": "9F43C58848E3C68650DD9B0D17E1A63E",
-					"semantics": "Wollen Sie den Gegenvorschlag annehmen?-EMPTY",
+					"semantics": "BLANK|Wollen Sie den Gegenvorschlag annehmen?|EMPTY",
 					"representation": "71"
 				},
 				{
 					"id": "86BB16D0C5528CBED2CBE12733583A9A",
 					"attribute": "B728803058ABA211127D1B8C6F8E960A",
-					"semantics": "Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?-Initiative",
+					"semantics": "NON_BLANK|Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?|Initiative",
 					"representation": "73"
 				},
 				{
 					"id": "931465BEF5E422501906ABE1ECBAF067",
 					"attribute": "D6223D329406A75D54A222BB489E81F5",
-					"semantics": "Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?-Gegenentwurf",
+					"semantics": "NON_BLANK|Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?|Gegenentwurf",
 					"representation": "79"
 				},
 				{
 					"id": "E09BA0B92FF55704E58190A739D8AB36",
 					"attribute": "AAE892AC69CB7CE594C3CD31435446B0",
-					"semantics": "Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?-Leer",
+					"semantics": "BLANK|Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?|Leer",
 					"representation": "89"
 				}
 			],
@@ -289,307 +289,307 @@
 				{
 					"id": "C0CAABF0AE1C5F5B7E5E1A096973F650",
 					"attribute": "7B3E749430D7531EBD75BE543505F61C",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-1",
+					"semantics": "BLANK|EMPTY_CANDIDATE_POSITION-1",
 					"representation": "101"
 				},
 				{
 					"id": "0A0C554AD5BB5F5F7E7E45832B099D64",
 					"attribute": "B5003D04EC35A28A6254F2E70DFE3F27",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-2",
+					"semantics": "BLANK|EMPTY_CANDIDATE_POSITION-2",
 					"representation": "103"
 				},
 				{
 					"id": "65C6AD8D8AD3B97FFC1F61D845BF0FEE",
 					"attribute": "D2D164240AE5FBBB60B30C77023D59C9",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-3",
+					"semantics": "BLANK|EMPTY_CANDIDATE_POSITION-3",
 					"representation": "107"
 				},
 				{
 					"id": "2C4BFB0A7EB248515100BF9A6B9FF597",
 					"attribute": "3736A6B8F476E6472DF1FE537FE78CD9",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-4",
+					"semantics": "BLANK|EMPTY_CANDIDATE_POSITION-4",
 					"representation": "113"
 				},
 				{
 					"id": "28C3C17F7140D0FFE9901C132DE9E4D7",
 					"attribute": "F3711B772DAB82D07AF0742D2B393536",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-5",
+					"semantics": "BLANK|EMPTY_CANDIDATE_POSITION-5",
 					"representation": "131"
 				},
 				{
 					"id": "AFD79B532E93CD9D8E64DD8F489874FA",
 					"attribute": "538F245CF08EDDF4220405DD8CE7A1F8",
-					"semantics": "Beispielwahl mit Listen-EMPTY_CANDIDATE_POSITION-6",
+					"semantics": "BLANK|EMPTY_CANDIDATE_POSITION-6",
 					"representation": "151"
 				},
 				{
 					"id": "F65810D865CCAB0A17EC5D41D827FB8C",
 					"attribute": "E8829F28EBA38785A8CDCB378A5795CF",
-					"semantics": "Eins-Kandidat-Anton-1982-01-01",
+					"semantics": "NON_BLANK|Eins|Kandidat|Anton|1982-01-01",
 					"representation": "181"
 				},
 				{
 					"id": "48038CD4BC9460A19D90EE75DACEF408",
 					"attribute": "C938B204FCE07784E0E8C07369B8F0EB",
-					"semantics": "Eins-Kandidat-Anton-1982-01-01",
+					"semantics": "NON_BLANK|Eins|Kandidat|Anton|1982-01-01",
 					"representation": "211"
 				},
 				{
 					"id": "BA215FC406BA63028E4F757A4034A0A8",
 					"attribute": "AA60FBA87797872986F1F067DE470636",
-					"semantics": "Zwei-Kandidat-Beat-1952-01-01",
+					"semantics": "NON_BLANK|Zwei|Kandidat|Beat|1952-01-01",
 					"representation": "223"
 				},
 				{
 					"id": "332A41DF2715918E92014037749C5B00",
 					"attribute": "2FDC3B2CC84036092248DEE84603422C",
-					"semantics": "Zwei-Kandidat-Beat-1952-01-01",
+					"semantics": "NON_BLANK|Zwei|Kandidat|Beat|1952-01-01",
 					"representation": "241"
 				},
 				{
 					"id": "017D03939F5287A03D2EAF67FA65447B",
 					"attribute": "784B836679A4F9D34B23535074414CEA",
-					"semantics": "Drei-Kandidat-Christine-1965-01-01",
+					"semantics": "NON_BLANK|Drei|Kandidat|Christine|1965-01-01",
 					"representation": "251"
 				},
 				{
 					"id": "8CDC34640DA1E307EF320C3A61FACFD9",
 					"attribute": "052951810F91958662D432A016A215C9",
-					"semantics": "Drei-Kandidat-Christine-1965-01-01",
+					"semantics": "NON_BLANK|Drei|Kandidat|Christine|1965-01-01",
 					"representation": "257"
 				},
 				{
 					"id": "C63D16104D3668C0D3344AB772DB9068",
 					"attribute": "4A4FD2309382B58E5DF489E833734C91",
-					"semantics": "Vier-Kandidat-Dagmar-1968-01-01",
+					"semantics": "NON_BLANK|Vier|Kandidat|Dagmar|1968-01-01",
 					"representation": "263"
 				},
 				{
 					"id": "AD6E49C03D45DDCCE7A5B320923EB60D",
 					"attribute": "1EECFFEFB0C529FE884BA55E46915E10",
-					"semantics": "Vier-Kandidat-Dagmar-1968-01-01",
+					"semantics": "NON_BLANK|Vier|Kandidat|Dagmar|1968-01-01",
 					"representation": "271"
 				},
 				{
 					"id": "B85B21F859516706DB5CD7099F76CB58",
 					"attribute": "9CD8FCF2FE6B98483E70F5A0A441B363",
-					"semantics": "F\u00fcnf-Kandidat-Eberhard-1992-01-01",
+					"semantics": "NON_BLANK|F\u00fcnf|Kandidat|Eberhard|1992-01-01",
 					"representation": "281"
 				},
 				{
 					"id": "22E9514A1B88D1D22626258FAADF0723",
 					"attribute": "260E555EA60D332C9E409EC1650B8605",
-					"semantics": "F\u00fcnf-Kandidat-Eberhard-1992-01-01",
+					"semantics": "NON_BLANK|F\u00fcnf|Kandidat|Eberhard|1992-01-01",
 					"representation": "283"
 				},
 				{
 					"id": "28D8B606E4FB3FAD688D2AF0CC1C6CDE",
 					"attribute": "062BBCF83D949D9CAC1B1974BD80BAA2",
-					"semantics": "Sechs-Kandidat-Franziska-1970-01-29",
+					"semantics": "NON_BLANK|Sechs|Kandidat|Franziska|1970-01-29",
 					"representation": "313"
 				},
 				{
 					"id": "E28EC75678B4B6B3EFF660D4B04272C5",
 					"attribute": "93F1DD9EAEA0F45C6ED44893DC725D23",
-					"semantics": "Sechs-Kandidat-Franziska-1970-01-29",
+					"semantics": "NON_BLANK|Sechs|Kandidat|Franziska|1970-01-29",
 					"representation": "317"
 				},
 				{
 					"id": "940049A2064DE1965F27BC75CE56C203",
 					"attribute": "0404A8ED10FEA43C2718D46B47F97777",
-					"semantics": "Dreizehn-Kandidat-Maximilian-1964-01-01",
+					"semantics": "NON_BLANK|Dreizehn|Kandidat|Maximilian|1964-01-01",
 					"representation": "331"
 				},
 				{
 					"id": "ACB5DCFC9214ADE64650D483E2431FC7",
 					"attribute": "77FACC536CD62299268C586F1F07ED22",
-					"semantics": "Dreizehn-Kandidat-Maximilian-1964-01-01",
+					"semantics": "NON_BLANK|Dreizehn|Kandidat|Maximilian|1964-01-01",
 					"representation": "337"
 				},
 				{
 					"id": "4BC031B20943D4CED4CFE7FD5AF7B73B",
 					"attribute": "3F86CF61FC92B83A2712BC96DC5395F0",
-					"semantics": "Vierzehn-Kandidat-Nina-1967-01-01",
+					"semantics": "NON_BLANK|Vierzehn|Kandidat|Nina|1967-01-01",
 					"representation": "353"
 				},
 				{
 					"id": "AB0E336C1E19755E71387CB3FDC95C8C",
 					"attribute": "C6A474ADD004F0C4942649D3B803A583",
-					"semantics": "Vierzehn-Kandidat-Nina-1967-01-01",
+					"semantics": "NON_BLANK|Vierzehn|Kandidat|Nina|1967-01-01",
 					"representation": "359"
 				},
 				{
 					"id": "6528567C1470C07398E87AE19EB20C23",
 					"attribute": "9A1DEDA7B721A8A465DF5386AD60BB53",
-					"semantics": "F\u00fcnfzehn-Kandidat-Orhan-1963-01-01",
+					"semantics": "NON_BLANK|F\u00fcnfzehn|Kandidat|Orhan|1963-01-01",
 					"representation": "379"
 				},
 				{
 					"id": "1F9CAC145AB2DAD33B38308A57125613",
 					"attribute": "4B746DBD9B211470D78284C23A34753C",
-					"semantics": "F\u00fcnfzehn-Kandidat-Orhan-1963-01-01",
+					"semantics": "NON_BLANK|F\u00fcnfzehn|Kandidat|Orhan|1963-01-01",
 					"representation": "383"
 				},
 				{
 					"id": "32166A44A31705A4742B31149D9CDA18",
 					"attribute": "B9EDD37FF7F171C7C914ED55C233BDFA",
-					"semantics": "Sechszehn-Kandidat-Patrick-1977-01-01",
+					"semantics": "NON_BLANK|Sechszehn|Kandidat|Patrick|1977-01-01",
 					"representation": "409"
 				},
 				{
 					"id": "676EB30A226706923254997A8F40DBA6",
 					"attribute": "CC6BAC930F01A849489E57A69A5DAE56",
-					"semantics": "Sechszehn-Kandidat-Patrick-1977-01-01",
+					"semantics": "NON_BLANK|Sechszehn|Kandidat|Patrick|1977-01-01",
 					"representation": "419"
 				},
 				{
 					"id": "BCF3BACEA7BF1983B0165886E0FFE507",
 					"attribute": "A7AD445DD3D76F6804B6B169D6D4FA6E",
-					"semantics": "Siebzehn-Kandidat-Qadira-1970-01-01",
+					"semantics": "NON_BLANK|Siebzehn|Kandidat|Qadira|1970-01-01",
 					"representation": "421"
 				},
 				{
 					"id": "CC476C5B358E31911C17C9DAD0CFB94F",
 					"attribute": "D656509EF88A75DFFDF961C5E4FCC931",
-					"semantics": "Siebzehn-Kandidat-Qadira-1970-01-01",
+					"semantics": "NON_BLANK|Siebzehn|Kandidat|Qadira|1970-01-01",
 					"representation": "433"
 				},
 				{
 					"id": "5C59F569FF765402F87F91FF7114B727",
 					"attribute": "8963BDFDB9AE4F9B5AC984EEEC5E9D00",
-					"semantics": "Achtzehn-Kandidat-Rolf-1968-01-01",
+					"semantics": "NON_BLANK|Achtzehn|Kandidat|Rolf|1968-01-01",
 					"representation": "443"
 				},
 				{
 					"id": "5EDAD87EB411048C7E566E7B466E2774",
 					"attribute": "DEBE722B1AD1EA3C09A1497E28E0E038",
-					"semantics": "Achtzehn-Kandidat-Rolf-1968-01-01",
+					"semantics": "NON_BLANK|Achtzehn|Kandidat|Rolf|1968-01-01",
 					"representation": "467"
 				},
 				{
 					"id": "974E2EA09FFBB6E6AD5C9E31A18320AC",
 					"attribute": "664EC69B4E876FD67791EF475A4A2514",
-					"semantics": "Neunzehn-Kandidat-Elena-1975-01-01",
+					"semantics": "NON_BLANK|Neunzehn|Kandidat|Elena|1975-01-01",
 					"representation": "479"
 				},
 				{
 					"id": "E544FF7095ECE4ACB27EA573C8343C86",
 					"attribute": "62FC3C0F3FC305CDCFF25F77AC1E92C5",
-					"semantics": "Neunzehn-Kandidat-Elena-1975-01-01",
+					"semantics": "NON_BLANK|Neunzehn|Kandidat|Elena|1975-01-01",
 					"representation": "491"
 				},
 				{
 					"id": "D4A0171A3C05B323D50825BCE671D7A4",
 					"attribute": "FDFD538F3ABEB17105F21312EC7EDDD4",
-					"semantics": "Zwanzig-Kandidat-Friedrich-1964-01-01",
+					"semantics": "NON_BLANK|Zwanzig|Kandidat|Friedrich|1964-01-01",
 					"representation": "499"
 				},
 				{
 					"id": "4B7CFCE8B4ADCCAFD53151741B959D35",
 					"attribute": "11D7C3DB872C1039131655639E0BD568",
-					"semantics": "Zwanzig-Kandidat-Friedrich-1964-01-01",
+					"semantics": "NON_BLANK|Zwanzig|Kandidat|Friedrich|1964-01-01",
 					"representation": "503"
 				},
 				{
 					"id": "F92D6612419E3B8AA569B46B52223C20",
 					"attribute": "0EB45FC215F8CCE3385076305DF62664",
-					"semantics": "Einundzwanzig-Kandidat-Gerda-1960-01-01",
+					"semantics": "NON_BLANK|Einundzwanzig|Kandidat|Gerda|1960-01-01",
 					"representation": "521"
 				},
 				{
 					"id": "2E7FA8458062105434B0E3EBF917F6EC",
 					"attribute": "71C57D6B16CC43BA3BC6A826E724F83B",
-					"semantics": "Einundzwanzig-Kandidat-Gerda-1960-01-01",
+					"semantics": "NON_BLANK|Einundzwanzig|Kandidat|Gerda|1960-01-01",
 					"representation": "523"
 				},
 				{
 					"id": "9025001110340786D651DD920681F063",
 					"attribute": "EEFEEF5CCB974E95F79186FB9CCB7083",
-					"semantics": "Zweiundzwanzig-Kandidat-Horst-1986-01-01",
+					"semantics": "NON_BLANK|Zweiundzwanzig|Kandidat|Horst|1986-01-01",
 					"representation": "541"
 				},
 				{
 					"id": "0705149A23610625F96A3671C0E0C4E5",
 					"attribute": "9C823E35FC7A294CAAA766519C2CCA38",
-					"semantics": "Zweiundzwanzig-Kandidat-Horst-1986-01-01",
+					"semantics": "NON_BLANK|Zweiundzwanzig|Kandidat|Horst|1986-01-01",
 					"representation": "547"
 				},
 				{
 					"id": "181ACE079F0511F8E67141EBB5522513",
 					"attribute": "15350206D502A31B48372C16E1100BF7",
-					"semantics": "Dreiundzwanzig-Kandidat-Ines-1957-01-01",
+					"semantics": "NON_BLANK|Dreiundzwanzig|Kandidat|Ines|1957-01-01",
 					"representation": "557"
 				},
 				{
 					"id": "99DFDD52C25C412A38975ACA105CB3EF",
 					"attribute": "4FA3BCED3C96BDB2B83B6059F8FBFE24",
-					"semantics": "Dreiundzwanzig-Kandidat-Ines-1957-01-01",
+					"semantics": "NON_BLANK|Dreiundzwanzig|Kandidat|Ines|1957-01-01",
 					"representation": "563"
 				},
 				{
 					"id": "4E5CACD36B0918F51A5F275D15F1A5EF",
 					"attribute": "FB0CF8187C7B0AABFA5FC86503103E81",
-					"semantics": "Vierundzwanzig-Kandidat-Jack-1984-01-01",
+					"semantics": "NON_BLANK|Vierundzwanzig|Kandidat|Jack|1984-01-01",
 					"representation": "571"
 				},
 				{
 					"id": "91E31E65ACEA8D3BC8FB53C73D77D608",
 					"attribute": "85F71AF1CDD7649ACED4B528D0441155",
-					"semantics": "Vierundzwanzig-Kandidat-Jack-1984-01-01",
+					"semantics": "NON_BLANK|Vierundzwanzig|Kandidat|Jack|1984-01-01",
 					"representation": "577"
 				},
 				{
 					"id": "C1A3E4ED7CCBA9BA89385C60EF9F1AD4",
 					"attribute": "7F5326D9FBA4623A72FC9D4604D00BA2",
-					"semantics": "F\u00fcnfundzwanzig-Kandidat-Klara-1981-01-01",
+					"semantics": "NON_BLANK|F\u00fcnfundzwanzig|Kandidat|Klara|1981-01-01",
 					"representation": "593"
 				},
 				{
 					"id": "5F6FC8DD2D03D424CBAA7922DE2BF004",
 					"attribute": "FFB03E55A99F1FA2E001851F85375338",
-					"semantics": "F\u00fcnfundzwanzig-Kandidat-Klara-1981-01-01",
+					"semantics": "NON_BLANK|F\u00fcnfundzwanzig|Kandidat|Klara|1981-01-01",
 					"representation": "619"
 				},
 				{
 					"id": "65C1A393B8D03EA6FD6DCFA9CAA01EDE",
 					"attribute": "1B4334C6DB754771F5CA193EDF8D8110",
-					"semantics": "Acht-Kandidat-Hilde-1984-01-01",
+					"semantics": "NON_BLANK|Acht|Kandidat|Hilde|1984-01-01",
 					"representation": "641"
 				},
 				{
 					"id": "04DBEA34A1F61514C2CF33D56DD401B9",
 					"attribute": "F956802CB61E642A0A6F8457B5254420",
-					"semantics": "Acht-Kandidat-Hilde-1984-01-01",
+					"semantics": "NON_BLANK|Acht|Kandidat|Hilde|1984-01-01",
 					"representation": "643"
 				},
 				{
 					"id": "AC504F2DE9730265E86CE1F114E8692C",
 					"attribute": "EB8A645E2CED911728E4155637000040",
-					"semantics": "Partei 01",
+					"semantics": "NON_BLANK|Partei 01",
 					"representation": "647"
 				},
 				{
 					"id": "E32051BA93A6D2DE190113EFDDBF9749",
 					"attribute": "27A6CA178996E2C26508270EBAD70A18",
-					"semantics": "Partei 02",
+					"semantics": "NON_BLANK|Partei 02",
 					"representation": "653"
 				},
 				{
 					"id": "886229FAA154B0203102D515946F854A",
 					"attribute": "F22E106D3593F04CD381961B7E0A5F2D",
-					"semantics": "Partei 03",
+					"semantics": "NON_BLANK|Partei 03",
 					"representation": "659"
 				},
 				{
 					"id": "BD99F7887BD1A0E0D6BC204000985DAA",
 					"attribute": "34587376B54318955BB6AEF038703846",
-					"semantics": "Partei 10",
+					"semantics": "NON_BLANK|Partei 10",
 					"representation": "661"
 				},
 				{
 					"id": "B5EB425D1D240862705D81F01EBD8150",
 					"attribute": "8909B56902B83E5231B08C076718BC6A",
-					"semantics": "Wahlzettel ohne Parteibezeichnung",
+					"semantics": "BLANK|Wahlzettel ohne Parteibezeichnung",
 					"representation": "673"
 				}
 			],

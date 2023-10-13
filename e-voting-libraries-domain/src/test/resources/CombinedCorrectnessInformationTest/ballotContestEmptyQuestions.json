@@ -19,73 +19,73 @@
 				{
 					"id": "31947E4CD3FF88066E42AB0A60F4AE87",
 					"attribute": "34D45E94B650E87E97E14D4BF91A00F0",
-					"semantics": "Wollen Sie den ersten Vorschlag annehmen?-YES",
+					"semantics": "NON_BLANK|Wollen Sie den ersten Vorschlag annehmen?|YES",
 					"representation": "7"
 				},
 				{
 					"id": "0A48C6B4F45CA4ED08D8951F6B2322E3",
 					"attribute": "1F8D9B45159F7182190A7337C339DA01",
-					"semantics": "Wollen Sie den ersten Vorschlag annehmen?-NO",
+					"semantics": "NON_BLANK|Wollen Sie den ersten Vorschlag annehmen?|NO",
 					"representation": "13"
 				},
 				{
 					"id": "73BC11554741E8F3FD65F57023B6DC2E",
 					"attribute": "C37198883AD45BE2D3A7DFF494E8E352",
-					"semantics": "Wollen Sie den ersten Vorschlag annehmen?-EMPTY",
+					"semantics": "BLANK|Wollen Sie den ersten Vorschlag annehmen?|EMPTY",
 					"representation": "19"
 				},
 				{
 					"id": "446E40982237B5A6699C4B9FA1914A80",
 					"attribute": "F98A509AE503092DA9684899F0201DF0",
-					"semantics": "Wollen Sie den Vorschlag annehmen?-YES",
+					"semantics": "NON_BLANK|Wollen Sie den Vorschlag annehmen?|YES",
 					"representation": "31"
 				},
 				{
 					"id": "4F1016CA72BA8BE64CFA885E4162D198",
 					"attribute": "D32B11BE1FF2EF64F79DE2D992122F41",
-					"semantics": "Wollen Sie den Vorschlag annehmen?-NO",
+					"semantics": "NON_BLANK|Wollen Sie den Vorschlag annehmen?|NO",
 					"representation": "37"
 				},
 				{
 					"id": "E49A568FA344C2065D1A60A302B7E1A5",
 					"attribute": "C43BEE2FDBCFEA90720033554BCEAF99",
-					"semantics": "Wollen Sie den Vorschlag annehmen?-EMPTY",
+					"semantics": "BLANK|Wollen Sie den Vorschlag annehmen?|EMPTY",
 					"representation": "41"
 				},
 				{
 					"id": "04EEC7DE5231886B578450AC3DBE99C7",
 					"attribute": "E4FED83E206F8B9087F372E0D5852099",
-					"semantics": "Wollen Sie den Gegenvorschlag annehmen?-YES",
+					"semantics": "NON_BLANK|Wollen Sie den Gegenvorschlag annehmen?|YES",
 					"representation": "59"
 				},
 				{
 					"id": "3E969B9D086641745020A371B975E558",
 					"attribute": "7AAF6928F26CB68D39322D75A2668F4B",
-					"semantics": "Wollen Sie den Gegenvorschlag annehmen?-NO",
+					"semantics": "NON_BLANK|Wollen Sie den Gegenvorschlag annehmen?|NO",
 					"representation": "61"
 				},
 				{
 					"id": "0E5103D218AB517AA83481A1FB87307A",
 					"attribute": "9F43C58848E3C68650DD9B0D17E1A63E",
-					"semantics": "Wollen Sie den Gegenvorschlag annehmen?-EMPTY",
+					"semantics": "BLANK|Wollen Sie den Gegenvorschlag annehmen?|EMPTY",
 					"representation": "71"
 				},
 				{
 					"id": "86BB16D0C5528CBED2CBE12733583A9A",
 					"attribute": "B728803058ABA211127D1B8C6F8E960A",
-					"semantics": "Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?-Initiative",
+					"semantics": "NON_BLANK|Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?|Initiative",
 					"representation": "73"
 				},
 				{
 					"id": "931465BEF5E422501906ABE1ECBAF067",
 					"attribute": "D6223D329406A75D54A222BB489E81F5",
-					"semantics": "Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?-Gegenentwurf",
+					"semantics": "NON_BLANK|Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?|Gegenentwurf",
 					"representation": "79"
 				},
 				{
 					"id": "E09BA0B92FF55704E58190A739D8AB36",
 					"attribute": "AAE892AC69CB7CE594C3CD31435446B0",
-					"semantics": "Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?-Leer",
+					"semantics": "BLANK|Bei Gleichstand: Wollen Sie den Vorschlag oder den Gegenvorschlag annehmen?|Leer",
 					"representation": "89"
 				}
 			],

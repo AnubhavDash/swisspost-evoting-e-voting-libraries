@@ -23,6 +23,10 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationF
 
 public class ExtendedAuthenticationFactorValidation {
 
+	private ExtendedAuthenticationFactorValidation() {
+		// Intentionally left blank.
+	}
+
 	/**
 	 * Validates the provided extended authentication factor using the provided extended authentication factor length.
 	 *

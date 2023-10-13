@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BLANK_SEMANTIC_PREFIX;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -24,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 
 /**
  * Implements the GetBlankCorrectnessInformation algorithm.
@@ -45,7 +45,7 @@ public class GetBlankCorrectnessInformationAlgorithm {
 
 		// Operation
 		return pTable.stream()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(BLANK_SEMANTIC_PREFIX))
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
 				.map(PrimesMappingTableEntry::correctnessInformation)
 				.toList();
 	}

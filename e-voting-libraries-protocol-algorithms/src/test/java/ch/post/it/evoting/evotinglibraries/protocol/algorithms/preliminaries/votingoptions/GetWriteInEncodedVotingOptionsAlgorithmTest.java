@@ -37,13 +37,13 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 class GetWriteInEncodedVotingOptionsAlgorithmTest {
 
 	private static final List<String> SEMANTIC_INFORMATION_LIST = List.of(
-			"semantic0",
-			"WRITE_IN-semantic1",
-			"semantic2",
-			"WRITE_IN-semantic3",
-			"semantic4",
-			"semantic5",
-			"WRITE_IN-semantic6");
+			"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
+			"WRITE_IN|WRITE_IN_POSITION-1",
+			"NON_BLANK|First|John|John|1975-02-02",
+			"WRITE_IN|WRITE_IN_POSITION-2",
+			"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
+			"NON_BLANK|First|John|John|1975-02-02",
+			"WRITE_IN|WRITE_IN_POSITION-3");
 	private static final List<String> ACTUAL_VOTING_OPTIONS = List.of(
 			"actualVotingOption0",
 			"actualVotingOption1",
@@ -72,7 +72,8 @@ class GetWriteInEncodedVotingOptionsAlgorithmTest {
 	static void setUp() {
 
 		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, DESIRED_NUMBER_OF_PRIMES)
-				.mapToObj(i -> new PrimesMappingTableEntry(ACTUAL_VOTING_OPTIONS.get(i), ENCODED_VOTING_OPTIONS.get(i), SEMANTIC_INFORMATION_LIST.get(i),
+				.mapToObj(i -> new PrimesMappingTableEntry(ACTUAL_VOTING_OPTIONS.get(i), ENCODED_VOTING_OPTIONS.get(i),
+						SEMANTIC_INFORMATION_LIST.get(i),
 						CORRECTNESS_INFORMATION.get(i)))
 				.toList();
 

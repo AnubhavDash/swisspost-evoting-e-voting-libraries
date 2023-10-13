@@ -51,8 +51,11 @@ class BoardMembersValidationTest {
 	@Test
 	@DisplayName("validate with number of board members smaller than the minimum number of board members throws an IllegalArgumentException")
 	void validateWithLessThanMinimumNumberOfBoardMembersThrows() {
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> BoardMembersValidation.validate(List.of()));
-		final String expectedMessage = String.format("There must be at least %s board members and at most %s board members. [numberOfBoardMembers: %s]",
+		final List<String> listOfBoardMembersSmallerThanMinimum = List.of();
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> BoardMembersValidation.validate(listOfBoardMembersSmallerThanMinimum));
+		final String expectedMessage = String.format(
+				"There must be at least %s board members and at most %s board members. [numberOfBoardMembers: %s]",
 				MINIMUM_NUMBER_OF_BOARD_MEMBERS, MAXIMUM_NUMBER_OF_BOARD_MEMBERS, 0);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
@@ -61,8 +64,10 @@ class BoardMembersValidationTest {
 	@DisplayName("validate with number of board members greater than the maximum number of board members throws an IllegalArgumentException")
 	void validateWithMoreThanMaximumNumberOfBoardMembersThrows() {
 		final List<String> tooManyBoardMembers = IntStream.range(0, MAXIMUM_NUMBER_OF_BOARD_MEMBERS + 1).mapToObj(String::valueOf).toList();
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> BoardMembersValidation.validate(tooManyBoardMembers));
-		final String expectedMessage = String.format("There must be at least %s board members and at most %s board members. [numberOfBoardMembers: %s]",
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> BoardMembersValidation.validate(tooManyBoardMembers));
+		final String expectedMessage = String.format(
+				"There must be at least %s board members and at most %s board members. [numberOfBoardMembers: %s]",
 				MINIMUM_NUMBER_OF_BOARD_MEMBERS, MAXIMUM_NUMBER_OF_BOARD_MEMBERS, tooManyBoardMembers.size());
 		assertEquals(expectedMessage, exception.getMessage());
 	}

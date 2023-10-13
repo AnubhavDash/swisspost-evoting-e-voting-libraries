@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation.validate;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -31,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVectorElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.validations.SemanticInformationValidation;
 
 /**
  * Represents an entry, say the i-th entry, of the primes mapping table - pTable.
@@ -48,7 +48,7 @@ public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement 
 	public PrimesMappingTableEntry {
 		validate(actualVotingOption);
 		checkNotNull(encodedVotingOption);
-		validateNonBlankUCS(semanticInformation);
+		SemanticInformationValidation.validate(semanticInformation);
 		validateXsToken(correctnessInformation);
 	}
 

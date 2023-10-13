@@ -36,13 +36,13 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 @DisplayName("A GetBlankCorrectnessInformationAlgorithm calling getBlankCorrectnessInformation")
 class GetBlankCorrectnessInformationAlgorithmTest {
 	private static final List<String> SEMANTIC_INFORMATION_LIST = List.of(
-			"semantic0",
-			"BLANK-semantic1",
-			"semantic2",
-			"BLANK-semantic3",
-			"semantic4",
-			"semantic5",
-			"semantic6");
+			"NON_BLANK|Second|John|John|1976-02-02",
+			"BLANK|99|99|99|99",
+			"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
+			"BLANK|EMPTY_CANDIDATE_POSITION-1",
+			"NON_BLANK|Third|John|John|1977-02-02",
+			"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
+			"NON_BLANK|First|John|John|1975-02-02");
 	private static final List<String> ACTUAL_VOTING_OPTIONS = List.of(
 			"actualVotingOption0",
 			"actualVotingOption1",
@@ -71,7 +71,8 @@ class GetBlankCorrectnessInformationAlgorithmTest {
 	static void setUp() {
 
 		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, DESIRED_NUMBER_OF_PRIMES)
-				.mapToObj(i -> new PrimesMappingTableEntry(ACTUAL_VOTING_OPTIONS.get(i), ENCODED_VOTING_OPTIONS.get(i), SEMANTIC_INFORMATION_LIST.get(i),
+				.mapToObj(i -> new PrimesMappingTableEntry(ACTUAL_VOTING_OPTIONS.get(i), ENCODED_VOTING_OPTIONS.get(i),
+						SEMANTIC_INFORMATION_LIST.get(i),
 						CORRECTNESS_INFORMATION.get(i)))
 				.toList();
 

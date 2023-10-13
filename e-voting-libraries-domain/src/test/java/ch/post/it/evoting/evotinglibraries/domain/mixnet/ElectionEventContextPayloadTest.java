@@ -192,9 +192,11 @@ class ElectionEventContextPayloadTest {
 				encryptionGroup,
 				2);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0),
+								"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
 								"correctnessInformation"),
-						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1),
+								"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
 								"correctnessInformation2")
 				));
 
