@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.WRITE_IN_SEMANTIC_PREFIX;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -23,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 
 /**
  * Implements the GetWriteInEncodedVotingOptions algorithm.
@@ -44,7 +44,7 @@ public class GetWriteInEncodedVotingOptionsAlgorithm {
 
 		// Operation
 		return pTable.stream()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(WRITE_IN_SEMANTIC_PREFIX))
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 	}

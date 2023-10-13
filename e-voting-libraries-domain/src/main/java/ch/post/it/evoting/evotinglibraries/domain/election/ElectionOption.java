@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.SemanticInformationValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 
@@ -48,7 +48,7 @@ public class ElectionOption {
 			final String representation) {
 		this.id = validateUUID(id);
 		this.attribute = validateUUID(attribute);
-		this.semantics = validateNonBlankUCS(semantics);
+		this.semantics = validate(semantics);
 		this.representation = validateXsToken(representation);
 	}
 

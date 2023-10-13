@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -36,7 +37,8 @@ class ActualVotingOptionsValidationTest {
 	void validateWithoutIdentificationThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> ActualVotingOptionsValidation.validate("|"));
-		final String expectedMessage = String.format("The actual voting option should be either one, two or three identifications concatenated using %s.",
+		final String expectedMessage = String.format(
+				"The actual voting option should be either one, two or three identifications concatenated using %s.",
 				ALIAS_JOIN_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
@@ -46,7 +48,8 @@ class ActualVotingOptionsValidationTest {
 	void validateWithTooManyIdentificationsThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> ActualVotingOptionsValidation.validate("a|b|c|d"));
-		final String expectedMessage = String.format("The actual voting option should be either one, two or three identifications concatenated using %s.",
+		final String expectedMessage = String.format(
+				"The actual voting option should be either one, two or three identifications concatenated using %s.",
 				ALIAS_JOIN_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
@@ -60,8 +63,10 @@ class ActualVotingOptionsValidationTest {
 	}
 
 	@Test
-	@DisplayName("validate with allowed number of identifications as xs tokens returns actual voting options")
-	void validateWithValidActualVotingOptionsReturns() {
-
+	@DisplayName("validate with allowed number of identifications as xs tokens does not throw")
+	void validateWithValidActualVotingOptionsDoesNotThrow() {
+		assertDoesNotThrow(() -> ActualVotingOptionsValidation.validate("3aa38c9e-6e93-3159-91e1-c3da90681572"));
+		assertDoesNotThrow(() -> ActualVotingOptionsValidation.validate("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572"));
+		assertDoesNotThrow(() -> ActualVotingOptionsValidation.validate("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572|1"));
 	}
 }

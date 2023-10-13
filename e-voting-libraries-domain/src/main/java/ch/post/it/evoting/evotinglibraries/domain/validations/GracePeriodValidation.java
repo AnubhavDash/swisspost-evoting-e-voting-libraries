@@ -21,6 +21,10 @@ public class GracePeriodValidation {
 	public static final int MINIMUM_GRACE_PERIOD = 0;
 	public static final int MAXIMUM_GRACE_PERIOD = 3600;
 
+	private GracePeriodValidation() {
+		// Intentionally left blank.
+	}
+
 	public static int validate(final int gracePeriod) {
 		checkArgument(MINIMUM_GRACE_PERIOD <= gracePeriod && gracePeriod <= MAXIMUM_GRACE_PERIOD,
 				"The grace period must be in the range [%s, %s]. [gracePeriod: %s]", MINIMUM_GRACE_PERIOD, MAXIMUM_GRACE_PERIOD, gracePeriod);

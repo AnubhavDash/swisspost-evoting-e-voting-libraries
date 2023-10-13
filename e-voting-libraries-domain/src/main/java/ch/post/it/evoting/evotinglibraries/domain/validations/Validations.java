@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.EXTENDED_AUTHENTICATION_FACTORS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -34,13 +33,11 @@ import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
-import ch.post.it.evoting.evotinglibraries.domain.common.ExtendedAuthenticationFactor;
 
 public final class Validations {
 
 	@VisibleForTesting
 	static final int UUID_LENGTH = 32;
-	static final int PARTIAL_UUID_LENGTH = 3;
 
 	private static final String BASE16_ALPHABET_WITH_LOWERCASE = "0123456789abcdefABCDEF";
 	private static final String BASE32_LOWERCASE_NO_PAD_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
@@ -153,7 +150,7 @@ public final class Validations {
 	 * Validates that the input string is a valid non blank UTF8 string starting with a given prefix.
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
-	 * @param prefix the prefix the string must start with. Must be non-null
+	 * @param prefix     the prefix the string must start with. Must be non-null
 	 * @return the validated input string.
 	 * @throws NullPointerException      if the string or the prefix is null.
 	 * @throws IllegalArgumentException  if the string is blank or does not start with the prefix.

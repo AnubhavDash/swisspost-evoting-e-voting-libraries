@@ -23,8 +23,6 @@ public class ElectionAttributesAliasConstants {
 	public static final String ALIAS_LISTS = "lists";
 	public static final String ALIAS_CANDIDATES = "candidates";
 
-	public static final String ALIAS_PREFIX_WRITE_IN = "WRITE_IN_";
-
 	private ElectionAttributesAliasConstants() {
 		// This class should not be instantiated
 	}

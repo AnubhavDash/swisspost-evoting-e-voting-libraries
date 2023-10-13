@@ -134,14 +134,16 @@ class ElectionEventContextTest {
 				.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value, gqGroup))
 				.collect(GroupVector.toGroupVector());
 
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 2);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
+				2);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
-						"correctnessInformation"),
-						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0),
+								"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
+								"correctnessInformation"),
+						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1),
+								"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
 								"correctnessInformation2")
-						));
-
+				));
 
 		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
@@ -187,8 +189,7 @@ class ElectionEventContextTest {
 			duplicateBallotBoxIds.add(verificationCardSetContextTwo);
 			final IllegalArgumentException duplicateVerificationCardSetIdsIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, duplicateBallotBoxIds,
-							startTime,
-							finishTime));
+							startTime, finishTime));
 			assertEquals("VerificationCardSetContexts cannot contain duplicate BallotBoxIds.",
 					duplicateVerificationCardSetIdsIllegalArgumentException.getMessage());
 		}
@@ -248,14 +249,16 @@ class ElectionEventContextTest {
 
 			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = verificationCardSetContexts.get(0).listOfWriteInOptions();
 			final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 2);
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+					gqGroup, 2);
 			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0),
+									"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
 									"correctnessInformation"),
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1),
+									"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
 									"correctnessInformation2")
 					));
-
 
 			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
@@ -294,14 +297,16 @@ class ElectionEventContextTest {
 			final int numberVotingCards = 10;
 			final int gracePeriod = 900;
 			final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 2);
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+					gqGroup, 2);
 			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0), "semantic",
+					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0),
+									"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
 									"correctnessInformation"),
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1), "semantic2",
+							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1),
+									"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
 									"correctnessInformation2")
 					));
-
 
 			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
@@ -344,9 +349,9 @@ class ElectionEventContextTest {
 			final GqGroup gqGroup1 = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembersGroup1 = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup1, 2);
 			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembersGroup1.get(0), "semantic",
+					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembersGroup1.get(0), "NON_BLANK|Partei01|Partei01|Partei01|Partei01",
 									"correctnessInformation"),
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembersGroup1.get(1), "semantic2",
+							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembersGroup1.get(1), "NON_BLANK|Partei02|Partei02|Partei02|Partei02",
 									"correctnessInformation2")
 					));
 
@@ -376,9 +381,9 @@ class ElectionEventContextTest {
 			final GqGroup gqGroup2 = new GqGroup(BigInteger.valueOf(59), BigInteger.valueOf(29), BigInteger.valueOf(3));
 			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembersGroup2 = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup2, 2);
 			final PrimesMappingTable primesMappingTable2 = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembersGroup2.get(0), "semantic",
+					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembersGroup2.get(0), "NON_BLANK|Partei01|Partei01|Partei01|Partei01",
 									"correctnessInformation"),
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembersGroup2.get(1), "semantic2",
+							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembersGroup2.get(1), "NON_BLANK|Partei02|Partei02|Partei02|Partei02",
 									"correctnessInformation2")
 					));
 

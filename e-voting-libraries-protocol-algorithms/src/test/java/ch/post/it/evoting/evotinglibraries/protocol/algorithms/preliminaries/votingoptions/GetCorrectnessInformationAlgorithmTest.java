@@ -40,7 +40,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 class GetCorrectnessInformationAlgorithmTest {
 
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-	private static final String SEMANTIC_INFORMATION = "semantic information";
+	private static final String SEMANTIC_INFORMATION = "BLANK|EMPTY_CANDIDATE_POSITION-1";
 	private static final List<String> actualVotingOptions = List.of(
 			"actualVotingOption0",
 			"actualVotingOption1",
@@ -122,7 +122,8 @@ class GetCorrectnessInformationAlgorithmTest {
 		final List<String> correctnessInformationOutput = indexes.stream().map(correctnessInformation::get).toList();
 
 		// validates m_prime <> 0
-		assertEquals(correctnessInformationOutput, getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, actualVotingOptionsInput));
+		assertEquals(correctnessInformationOutput,
+				getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, actualVotingOptionsInput));
 
 		// validates m_prime == 0
 		assertEquals(correctnessInformation, getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, List.of()));

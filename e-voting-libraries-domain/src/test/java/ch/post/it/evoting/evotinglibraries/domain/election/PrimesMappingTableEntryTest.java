@@ -36,7 +36,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class PrimesMappingTableEntryTest extends TestGroupSetup {
 
 	private static final String actualVotingOption = "b9c57a40-a555-35e1-972c-a1a6b7e03381";
-	private static final String semanticInformation = "semantic";
+	private static final String semanticInformation = "NON_BLANK|Partei01|Partei01|Partei01|Partei01";
 	private static final String correctnessInformation = "correctnessInformation";
 	private static PrimeGqElement encodedVotingOption;
 

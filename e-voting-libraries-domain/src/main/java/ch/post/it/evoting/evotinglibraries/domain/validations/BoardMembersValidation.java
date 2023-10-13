@@ -27,6 +27,10 @@ public class BoardMembersValidation {
 	public static final int MINIMUM_NUMBER_OF_BOARD_MEMBERS = 1;
 	public static final int MAXIMUM_NUMBER_OF_BOARD_MEMBERS = 10;
 
+	private BoardMembersValidation() {
+		// Intentionally left blank.
+	}
+
 	public static List<String> validate(final List<String> boardMembers) {
 		checkNotNull(boardMembers);
 		boardMembers.forEach(Preconditions::checkNotNull);

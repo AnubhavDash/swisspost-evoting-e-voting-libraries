@@ -19,25 +19,25 @@
 				{
 					"id": "C8983AA35013B135B7C636053F7828D3",
 					"attribute": "FA489E602B74D5151D2DDBD624098E69",
-					"semantics": "Beispielwahl mit Write-Ins-EMPTY_CANDIDATE_POSITION-1",
+					"semantics": "BLANK|EMPTY_CANDIDATE_POSITION-1",
 					"representation": "677"
 				},
 				{
 					"id": "7A9D65398DDD9FC9B6CD23025B63ED52",
 					"attribute": "ACC062155F1E4B5BA25DAA637ACEBAB8",
-					"semantics": "Beispielwahl mit Write-Ins-WRITE_IN_POSITION-1",
+					"semantics": "WRITE_IN|WRITE_IN_POSITION-1",
 					"representation": "683"
 				},
 				{
 					"id": "F10CB7DDBC7BF37DC3311165D816A1A5",
 					"attribute": "430E79C97F3AD9E26DE9AFD0FA0B18A1",
-					"semantics": "Rot-Doris-Doris-1961-11-29",
+					"semantics": "NON_BLANK|Rot|Doris|Doris|1961-11-29",
 					"representation": "691"
 				},
 				{
 					"id": "621653D58F7CDE2180BAC0368007B3DF",
 					"attribute": "251C9E12BD7BE5F342ADB6CB06F5E532",
-					"semantics": "Gelb-Henry-Henry-1954-11-29",
+					"semantics": "NON_BLANK|Gelb|Henry|Henry|1954-11-29",
 					"representation": "709"
 				}
 			],

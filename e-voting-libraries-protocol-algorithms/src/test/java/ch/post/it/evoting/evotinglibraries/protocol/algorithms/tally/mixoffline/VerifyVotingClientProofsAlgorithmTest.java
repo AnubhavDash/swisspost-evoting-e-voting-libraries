@@ -86,9 +86,9 @@ class VerifyVotingClientProofsAlgorithmTest {
 			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 			"1-3");
 	private final List<String> semantics = List.of(
-			"Semantics 1",
-			"Semantics 2",
-			"Semantics 3");
+			"NON_BLANK|First|John|John|1975-02-02",
+			"BLANK|99|99|99|99",
+			"BLANK|EMPTY_CANDIDATE_POSITION-1");
 	private VerifyVotingClientProofsContext verifyVotingClientProofsContext;
 	private VerifyVotingClientProofsInput verifyVotingClientProofsInput;
 	private VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
