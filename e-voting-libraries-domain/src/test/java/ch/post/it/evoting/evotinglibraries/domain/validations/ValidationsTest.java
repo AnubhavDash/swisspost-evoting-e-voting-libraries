@@ -17,7 +17,6 @@ package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.UUID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase32NoPadAlphabet;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -114,48 +113,6 @@ class ValidationsTest {
 		void validStringDoesNotThrow() {
 			final String validString = "QmFzZTY0RXhhbXBsZVN0cmluZw==";
 			assertDoesNotThrow(() -> validateBase64Encoded(validString));
-		}
-	}
-
-	@DisplayName("Calling validateBase32NoPadAlphabet with")
-	@Nested
-	class ValidateBase32WithNoPad {
-		private final int LENGTH = 24;
-		private final String validString = "";
-
-		@DisplayName("a null input string throws a NullPointerException.")
-		@Test
-		void nullStringThrows() {
-			assertThrows(NullPointerException.class, () -> validateBase32NoPadAlphabet(null, LENGTH));
-		}
-
-		@DisplayName("a non strictly positive length throws an IllegalArgumentException.")
-		@Test
-		void invalidLengthThrows() {
-			assertThrows(IllegalArgumentException.class, () -> validateBase32NoPadAlphabet(validString, -1));
-			assertThrows(IllegalArgumentException.class, () -> validateBase32NoPadAlphabet(validString, 0));
-		}
-
-		@DisplayName("an input string without the expected length throws an IllegalArgumentException.")
-		@Test
-		void invalidLengthStringThrows() {
-			final String invalidString = "invalidString";
-			assertThrows(IllegalArgumentException.class, () -> validateBase32NoPadAlphabet(invalidString, LENGTH));
-		}
-
-		@DisplayName("an invalid input string throws a FailedValidationException.")
-		@Test
-		void invalidStringThrows() {
-			final String invalidString = "invalidString";
-			final int expectedLength = invalidString.length();
-			assertThrows(FailedValidationException.class, () -> validateBase32NoPadAlphabet(invalidString, expectedLength));
-		}
-
-		@DisplayName("a valid input string does not throw.")
-		@Test
-		void validStringDoesNotThrow() {
-			final String validString = "KRUGS42JONAUEYLTMUZTELRO".toLowerCase(Locale.ENGLISH);
-			assertDoesNotThrow(() -> validateBase32NoPadAlphabet(validString, LENGTH));
 		}
 	}
 

@@ -40,7 +40,6 @@ public final class Validations {
 	static final int UUID_LENGTH = 32;
 
 	private static final String BASE16_ALPHABET_WITH_LOWERCASE = "0123456789abcdefABCDEF";
-	private static final String BASE32_LOWERCASE_NO_PAD_ALPHABET = "abcdefghijklmnopqrstuvwxyz234567";
 	private static final String UUID_REGEX = String.format("^[%s]{%d}$", BASE16_ALPHABET_WITH_LOWERCASE, UUID_LENGTH);
 	private static final Pattern UUID_PATTERN = Pattern.compile(UUID_REGEX);
 
@@ -76,26 +75,6 @@ public final class Validations {
 	public static String validateUUID(final String toValidate) {
 		checkNotNull(toValidate);
 		return validateInAlphabet(toValidate, UUID_PATTERN);
-	}
-
-	/**
-	 * Validates that the input string is in Base32 lowercase alphabet with no pad ({@value BASE32_LOWERCASE_NO_PAD_ALPHABET}) and has the given
-	 * expected length.
-	 *
-	 * @param toValidate     the string to validate. Must be non-null.
-	 * @param expectedLength the expected length of the string to validate. Must be strictly positive.
-	 * @return the validated input string.
-	 * @throws NullPointerException      if the string is null.
-	 * @throws IllegalArgumentException  if the expected length is not strictly positive or if the string is not of expected length.
-	 * @throws FailedValidationException if the string validation fails.
-	 */
-	public static String validateBase32NoPadAlphabet(final String toValidate, final int expectedLength) {
-		checkNotNull(toValidate);
-		checkArgument(expectedLength > 0, "The length must be strictly positive. [length: %s]", expectedLength);
-		checkArgument(toValidate.length() == expectedLength, "The given string is not of expected length. [string: %s, expected length: %s]",
-				toValidate, expectedLength);
-		final String regex = String.format("^[%s]{%d}$", BASE32_LOWERCASE_NO_PAD_ALPHABET, expectedLength);
-		return validateInAlphabet(toValidate, Pattern.compile(regex));
 	}
 
 	/**

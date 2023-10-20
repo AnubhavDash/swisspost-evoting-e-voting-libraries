@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.WriteInAlphabet.WRITE_IN_ALPHABET;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -23,6 +22,7 @@ import java.math.BigInteger;
 import java.util.LinkedList;
 
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.evotinglibraries.domain.common.WriteInAlphabet;
 
 /**
  * Implements the IntegerToWriteIn algorithm.
@@ -44,13 +44,14 @@ public class IntegerToWriteInAlgorithm {
 		BigInteger x = checkNotNull(encoding).getValue();
 		checkArgument(!x.equals(BigInteger.ZERO), "The encoding x value must not be zero.");
 
-		final BigInteger a = BigInteger.valueOf(WRITE_IN_ALPHABET.size());
+		final WriteInAlphabet A_writein = WriteInAlphabet.getInstance();
+		final BigInteger a = BigInteger.valueOf(A_writein.size());
 
 		// Operation.
 		final LinkedList<String> s = new LinkedList<>();
 		while (x.compareTo(BigInteger.ZERO) > 0) {
 			final BigInteger b = x.mod(a);
-			final String c = WRITE_IN_ALPHABET.get(b.intValueExact());
+			final String c = A_writein.get(b.intValueExact());
 			s.add(0, c);
 			x = x.subtract(b).divide(a);
 		}

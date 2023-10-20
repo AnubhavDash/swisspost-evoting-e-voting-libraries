@@ -18,12 +18,12 @@ package ch.post.it.evoting.evotinglibraries.domain.common;
 import java.util.List;
 
 /**
- * List of symbols (with their UTF-8 codepoint) included in the write-in alphabet.
+ * The write-in alphabet.
  */
-public final class WriteInAlphabet {
+public final class WriteInAlphabet extends Alphabet {
 
-	public static final List<String> WRITE_IN_ALPHABET = List.of(
-
+	private static final int SIZE = 142;
+	private static final List<String> ALPHABET = List.of(
 			Character.toString(0x0023), // # (U+0023) -> 000
 			Character.toString(0x0020), //   (U+0020) -> 001
 			Character.toString(0x0027), // ' (U+0027) -> 002
@@ -182,7 +182,13 @@ public final class WriteInAlphabet {
 			Character.toString(0x00FF)  // ÿ (U+00FF) -> 141)
 	);
 
-	private WriteInAlphabet() {
-		// Empty constructor.
+	private static final WriteInAlphabet INSTANCE = new WriteInAlphabet(SIZE, ALPHABET);
+
+	private WriteInAlphabet(final int size, final List<String> alphabet) {
+		super(size, alphabet);
+	}
+
+	public static WriteInAlphabet getInstance() {
+		return INSTANCE;
 	}
 }

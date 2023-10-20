@@ -16,9 +16,10 @@
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.WriteInAlphabet.WRITE_IN_ALPHABET;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import ch.post.it.evoting.evotinglibraries.domain.common.WriteInAlphabet;
 
 /**
  * Validation of a write-in.
@@ -51,11 +52,8 @@ public class WriteInValidation {
 	public static void validate(final String writeIn) {
 		checkNotNull(writeIn);
 
-		checkArgument(writeIn.length() > 0, "The write-in cannot be empty.");
+		checkArgument(!writeIn.isEmpty(), "The write-in cannot be empty.");
 		checkArgument(writeIn.length() <= MAXIMUM_WRITE_IN_OPTION_LENGTH, "The write-in must be at most of size %s.", MAXIMUM_WRITE_IN_OPTION_LENGTH);
-		checkArgument(writeIn.chars()
-						.mapToObj(Character::toString)
-						.allMatch(character -> WRITE_IN_ALPHABET.stream().anyMatch(el -> el.equals(character))),
-				"The write-in characters must be in the defined alphabet.");
+		checkArgument(writeIn.chars().allMatch(WriteInAlphabet.getInstance()::contains), "The write-in characters must be in the defined alphabet.");
 	}
 }
