@@ -1,0 +1,40 @@
+{
+	"correctnessInformationList": [
+		{
+			"correctnessId": "0C3F73757364EEC96162742EB4A2EF52",
+			"numberOfSelections": 1,
+			"numberOfVotingOptions": 3,
+			"listOfWriteInOptions": []
+		},
+		{
+			"correctnessId": "13FF67B942164535EAB1FB8B9244FA2C",
+			"numberOfSelections": 1,
+			"numberOfVotingOptions": 3,
+			"listOfWriteInOptions": []
+		},
+		{
+			"correctnessId": "5DECCCF3225819A5BE83634C0D970A4E",
+			"numberOfSelections": 1,
+			"numberOfVotingOptions": 3,
+			"listOfWriteInOptions": []
+		},
+		{
+			"correctnessId": "DCA6CD90E15DEF7FDCB1C570955EB51F",
+			"numberOfSelections": 1,
+			"numberOfVotingOptions": 3,
+			"listOfWriteInOptions": []
+		},
+		{
+			"correctnessId": "25D0AE96715E7AD22DF29C9F517438FB",
+			"numberOfSelections": 1,
+			"numberOfVotingOptions": 5,
+			"listOfWriteInOptions": []
+		},
+		{
+			"correctnessId": "F3B3619F59C38E00FFEB64F2E9EA1C46",
+			"numberOfSelections": 6,
+			"numberOfVotingOptions": 46,
+			"listOfWriteInOptions": []
+		}
+	]
+}
