@@ -15,8 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
@@ -24,12 +27,16 @@ import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -42,23 +49,22 @@ class VerificationCardSetContextTest {
 
 	private static final int UUID_LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
-	private static final List<String> ciSelections = Collections.singletonList( "ciSelections");
-	private static final List<String> ciVotingOptions = Collections.singletonList( "ciVotingOptions");
+	private static final List<String> ciSelections = Collections.singletonList("correctnessInformation");
 	private static final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
-	private String verificationCardSetId;
-	private String verificationCardSetAlias;
-	private String verificationCardSetDescription;
-	private String ballotBoxId;
-	private LocalDateTime ballotBoxStartTime;
-	private LocalDateTime ballotBoxFinishTime;
-	private boolean testBallotBox;
-	private int numberOfVotingCards;
-	private int gracePeriod;
-	private GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions;
-	private PrimesMappingTable primesMappingTable;
+	private static String verificationCardSetAlias;
+	private static String verificationCardSetDescription;
+	private static String ballotBoxId;
+	private static LocalDateTime ballotBoxStartTime;
+	private static LocalDateTime ballotBoxFinishTime;
+	private static boolean testBallotBox;
+	private static int numberOfVotingCards;
+	private static int gracePeriod;
+	private static GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions;
+	private static PrimesMappingTable primesMappingTable;
+	private static String verificationCardSetId;
 
-	@BeforeEach
-	void setup() {
+	@BeforeAll
+	static void setupAll() {
 		verificationCardSetId = random.genRandomBase16String(UUID_LENGTH);
 		verificationCardSetAlias = random.genRandomBase16String(UUID_LENGTH);
 		verificationCardSetDescription = random.genRandomBase16String(UUID_LENGTH);
@@ -68,89 +74,175 @@ class VerificationCardSetContextTest {
 		testBallotBox = Math.random() < 0.5;
 		numberOfVotingCards = 10;
 		gracePeriod = 900;
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
+				2);
+		primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("b9c57a40-a555-35e1-972c-a1a6b7e03382", smallPrimeGroupMembers.get(0), "NON_BLANK|Partei01|Partei01|Partei01|Partei01",
+								"correctnessInformation"),
+						new PrimesMappingTableEntry("b9c57a40-a555-35e1-972c-a1a6b7e03381", smallPrimeGroupMembers.get(1), "NON_BLANK|Partei02|Partei02|Partei02|Partei02",
+								"correctnessInformation2")
+				));
+
 		listOfWriteInOptions = Stream.of(3, 7)
 				.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value, gqGroup))
 				.collect(GroupVector.toGroupVector());
 	}
 
 	@Test
+	@DisplayName("happy path")
+	void happyPath() {
+		final VerificationCardSetContext verificationCardSetContext = assertDoesNotThrow(
+				() -> new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(ciSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)
+						.build());
+
+		assertAll(
+				() -> assertEquals(primesMappingTable.size(), verificationCardSetContext.getNumberOfVotingOptions()),
+				() -> assertEquals(ciSelections.size(), verificationCardSetContext.getNumberOfSelections()),
+				() -> assertEquals(listOfWriteInOptions.size(), verificationCardSetContext.getNumberOfWriteIns()),
+				() -> assertEquals(8, verificationCardSetContext.toHashableForm().size())
+		);
+	}
+
+	@ParameterizedTest
+	@MethodSource("getNullArguments")
 	@DisplayName("null arguments throws a NullPointerException")
-	void nullArgumentsThrows() {
+	void nullArgumentsThrows(final String verificationCardSetId, final String verificationCardSetAlias, final String verificationCardSetDescription,
+			final String ballotBoxId, final LocalDateTime ballotBoxStartTime, final LocalDateTime ballotBoxFinishTime,
+			final PrimesMappingTable primesMappingTable, final List<String> ciSelections,
+			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions) {
 		assertThrows(NullPointerException.class,
-				() -> new VerificationCardSetContext(null, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
-						ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions));
-		assertThrows(NullPointerException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, null, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
-						ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions));
-		assertThrows(NullPointerException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, null, ballotBoxId, ballotBoxStartTime,
-						ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions));
-		assertThrows(NullPointerException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, null,
-						ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod,
-						primesMappingTable, ciSelections, listOfWriteInOptions));
-		assertThrows(NullPointerException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
-						null, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions));
-		assertThrows(NullPointerException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
-						ballotBoxStartTime, null, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions));
-		assertThrows(NullPointerException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
-						ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, null, ciSelections, listOfWriteInOptions));
-		assertThrows(NullPointerException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
-						ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, null, listOfWriteInOptions));
-		assertThrows(NullPointerException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId,
-						ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, ciSelections, null));
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(ciSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build
+		);
 	}
 
-	@Test
+	private static Stream<Arguments> getNullArguments() {
+		return Stream.of(
+				Arguments.of(null, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime,
+						primesMappingTable, ciSelections, listOfWriteInOptions),
+				Arguments.of(verificationCardSetId, null, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime,
+						primesMappingTable, ciSelections, listOfWriteInOptions),
+				Arguments.of(verificationCardSetId, verificationCardSetAlias, null, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime,
+						primesMappingTable, ciSelections, listOfWriteInOptions),
+				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, null, ballotBoxStartTime,
+						ballotBoxFinishTime, primesMappingTable, ciSelections, listOfWriteInOptions),
+				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, null, ballotBoxFinishTime,
+						primesMappingTable, ciSelections, listOfWriteInOptions),
+				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, null,
+						primesMappingTable, ciSelections, listOfWriteInOptions),
+				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
+						ballotBoxFinishTime, null, ciSelections, listOfWriteInOptions),
+				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
+						ballotBoxFinishTime, primesMappingTable, ciSelections, null)
+		);
+	}
+
+	@ParameterizedTest
+	@MethodSource("getInvalidIdentifiersArguments")
 	@DisplayName("invalid identifiers throws a FailedValidationException")
-	void invalidIdentifiersThrows() {
-		final String invalidVerificationCardSetId = verificationCardSetId.substring(1) + ".";
-		final String invalidBallotBoxId = ballotBoxId.substring(1) + "_";
+	void invalidIdentifiersThrows(final String verificationCardSetId, final String ballotBoxId) {
 		assertThrows(FailedValidationException.class,
-				() -> new VerificationCardSetContext(invalidVerificationCardSetId, verificationCardSetAlias, verificationCardSetDescription,
-						ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod,
-						primesMappingTable, ciSelections, listOfWriteInOptions));
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(ciSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+	}
+
+	private static Stream<Arguments> getInvalidIdentifiersArguments() {
+		return Stream.of(
+				Arguments.of(verificationCardSetId.substring(1) + ".", ballotBoxId),
+				Arguments.of(verificationCardSetId, ballotBoxId.substring(1) + "_")
+		);
+	}
+
+	@ParameterizedTest
+	@MethodSource("getBlankArguments")
+	@DisplayName("blank value throws an IllegalArgumentException")
+	void blankValueThrows(final String verificationCardSetAlias, final String verificationCardSetDescription) {
+		assertThrows(IllegalArgumentException.class,
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(ciSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+	}
+
+	private static Stream<Arguments> getBlankArguments() {
+		return Stream.of(
+				Arguments.of(" \t", verificationCardSetDescription),
+				Arguments.of("\t", verificationCardSetDescription),
+				Arguments.of(" ", verificationCardSetDescription),
+				Arguments.of(verificationCardSetAlias, " \t"),
+				Arguments.of(verificationCardSetAlias, "\t"),
+				Arguments.of(verificationCardSetAlias, " ")
+		);
+	}
+
+	@ParameterizedTest
+	@MethodSource("getNonUTF8Arguments")
+	@DisplayName("Non UTF-8 value throws a FailedValidationException")
+	void nonUtf8ValueThrows(final String verificationCardSetAlias, final String verificationCardSetDescription) {
 		assertThrows(FailedValidationException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription,
-						invalidBallotBoxId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod,
-						primesMappingTable, ciSelections, listOfWriteInOptions));
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(ciSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build);
 	}
 
-	@Test
-	@DisplayName("blank verification card set alias throws an IllegalArgumentException")
-	void blankVerificationCardSetAliasThrows() {
-		assertThrows(IllegalArgumentException.class, () -> new VerificationCardSetContext(verificationCardSetId, " \t", verificationCardSetDescription,
-				ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod,
-				primesMappingTable, ciSelections, listOfWriteInOptions));
-	}
-
-	@Test
-	@DisplayName("non-UTF-8 verification card set alias throws a FailedValidationException")
-	void nonUtf8VerificationCardSetAliasThrows() {
-		assertThrows(FailedValidationException.class, () -> new VerificationCardSetContext(verificationCardSetId, "\uDFFF", verificationCardSetDescription,
-				ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod,
-				primesMappingTable, ciSelections, listOfWriteInOptions));
-	}
-
-	@Test
-	@DisplayName("blank verification card set description throws an IllegalArgumentException")
-	void blankVerificationCardSetDescriptionThrows() {
-		assertThrows(IllegalArgumentException.class, () -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, " \t",
-				ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod,
-				primesMappingTable, ciSelections, listOfWriteInOptions));
-	}
-
-	@Test
-	@DisplayName("non-UTF-8 verification card set description throws a FailedValidationException")
-	void nonUtf8VerificationCardSetDescriptionThrows() {
-		assertThrows(FailedValidationException.class, () -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, "\uDFFF",
-				ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod,
-				primesMappingTable, ciSelections, listOfWriteInOptions));
+	private static Stream<Arguments> getNonUTF8Arguments() {
+		return Stream.of(
+				Arguments.of("\uDFFF", verificationCardSetDescription),
+				Arguments.of(verificationCardSetAlias, "\uDFFF")
+		);
 	}
 
 	@Test
@@ -158,9 +250,19 @@ class VerificationCardSetContextTest {
 	void startTimeAfterFinishTimeThrows() {
 		final LocalDateTime tooLateBallotBoxStartTime = ballotBoxFinishTime.plusNanos(1);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription,
-						ballotBoxId, tooLateBallotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards,
-						gracePeriod, primesMappingTable, ciSelections, listOfWriteInOptions));
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(tooLateBallotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(ciSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build);
 		assertEquals("The ballot box start time must not be after the ballot box finish time.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -168,9 +270,20 @@ class VerificationCardSetContextTest {
 	@DisplayName("zero voting cards throws an IllegalArgumentException")
 	void zeroVotingCardsThrows() {
 		final int zeroNumberOfVotingCards = 0;
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription,
-				ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, zeroNumberOfVotingCards, gracePeriod,
-				primesMappingTable, ciSelections, listOfWriteInOptions));
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(zeroNumberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(ciSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build);
 		assertEquals("The number of voting cards must be strictly positive.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -178,9 +291,84 @@ class VerificationCardSetContextTest {
 	@DisplayName("negative grace period throws an IllegalArgumentException")
 	void negativeGracePeriodThrows() {
 		final int negativeGracePeriod = -1;
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new VerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription,
-				ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime, testBallotBox, numberOfVotingCards, negativeGracePeriod,
-				primesMappingTable, ciSelections, listOfWriteInOptions));
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(negativeGracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(ciSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build);
 		assertEquals("The grace period must be positive.", Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("empty ciSelections throws an IllegalArgumentException")
+	void emptyCiSelectionsThrows() {
+		final List<String> emptyCiSelections = List.of();
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(emptyCiSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+		assertEquals("The ci selections must not be empty.", Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("too large ciSelections throws an IllegalArgumentException")
+	void tooLargeCiSelectionsThrows() {
+		final List<String> tooLargeCiSelections = List.of("ciSelections", "ciSelections");
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(tooLargeCiSelections)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+		assertTrue(Throwables.getRootCause(exception).getMessage()
+				.startsWith("The size of ci selections must be strictly smaller than the size of the primes mapping table."));
+	}
+
+	@Test
+	@DisplayName("ciSelections value not part of the primeMappingTable throws an IllegalArgumentException")
+	void ciSelectionsValueNotPartOfPrimesMappingTableThrows() {
+		final List<String> notInPrimesMappingTable = List.of("ciSelection");
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)
+						.setCiSelections(notInPrimesMappingTable)
+						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+		assertEquals("Each ci selection must be part of the primes mapping table.", Throwables.getRootCause(exception).getMessage());
 	}
 }
