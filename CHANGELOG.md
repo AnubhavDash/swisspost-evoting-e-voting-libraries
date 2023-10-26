@@ -7,6 +7,14 @@ The following functionalities and improvements are included in release 1.4.0.
 * Integrate the crypto-primitives-domain library inside the domain module. Prior to this integration, the library existed in its separate repository
   and had an associated CHANGELOG.md file. (See below: "Change log from the previous crypto-primitives-domain repository".)
 
+## Release 1.3.4
+
+Release 1.3.4 is a minor maintenance patch containing the following changes:
+
+* Fixed a bug in the correct creation of the tally files when having multiple elections with write-ins.
+* Defined the usability-optimized alphabet for the Start Voting Key.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.3.3
 
 Release 1.3.3 is a minor maintenance patch containing the following changes:
