@@ -45,15 +45,15 @@ public record ControlComponentCodeShare(
 		 */
 		ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes,
 
-		/* Proof that the partial choice return code - hashed, squared, and encrypted with the setup public key - was exponentiated to the
-		 * Voter Choice Return Code generation secret key.
-		 */
-		ExponentiationProof encryptedPartialChoiceReturnCodeExponentiationProof,
-
 		/* The squared, hashed partial Choice Return Codes that were
 		 * exponentiated to the Voter Choice Return Code Generation Private key and encrypted with the setup public key.
 		 */
 		ElGamalMultiRecipientCiphertext exponentiatedEncryptedConfirmationKey,
+
+		/* Proof that the partial choice return code - hashed, squared, and encrypted with the setup public key - was exponentiated to the
+		 * Voter Choice Return Code generation secret key.
+		 */
+		ExponentiationProof encryptedPartialChoiceReturnCodeExponentiationProof,
 
 		/* Proof that the confirmation key - hashed, squared, and encrypted with the setup public key - was exponentiated to the Voter Vote
 		 * Cast Return Code generation private key.
@@ -65,8 +65,8 @@ public record ControlComponentCodeShare(
 		checkNotNull(voterChoiceReturnCodeGenerationPublicKey);
 		checkNotNull(voterVoteCastReturnCodeGenerationPublicKey);
 		checkNotNull(exponentiatedEncryptedPartialChoiceReturnCodes);
-		checkNotNull(encryptedPartialChoiceReturnCodeExponentiationProof);
 		checkNotNull(exponentiatedEncryptedConfirmationKey);
+		checkNotNull(encryptedPartialChoiceReturnCodeExponentiationProof);
 		checkNotNull(encryptedConfirmationKeyExponentiationProof);
 
 		checkArgument(Validations.allEqual(Stream.of(voterChoiceReturnCodeGenerationPublicKey.getGroup(),
@@ -89,8 +89,8 @@ public record ControlComponentCodeShare(
 				voterChoiceReturnCodeGenerationPublicKey,
 				voterVoteCastReturnCodeGenerationPublicKey,
 				exponentiatedEncryptedPartialChoiceReturnCodes,
-				encryptedPartialChoiceReturnCodeExponentiationProof,
 				exponentiatedEncryptedConfirmationKey,
+				encryptedPartialChoiceReturnCodeExponentiationProof,
 				encryptedConfirmationKeyExponentiationProof);
 	}
 

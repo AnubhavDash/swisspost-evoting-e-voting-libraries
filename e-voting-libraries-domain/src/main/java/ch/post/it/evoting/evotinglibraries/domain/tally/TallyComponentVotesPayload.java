@@ -195,8 +195,8 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 			return List.of(
 					HashableString.from(electionEventId),
-					HashableString.from(ballotBoxId),
 					HashableString.from(ballotId),
+					HashableString.from(ballotBoxId),
 					encryptionGroup);
 		}
 	}

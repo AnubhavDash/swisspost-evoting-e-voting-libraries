@@ -450,7 +450,7 @@ public class SerializationTestData {
 
 		return new ControlComponentCodeShare(verificationCardId, voterChoiceReturnCodeGenerationPublicKey,
 				voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-				encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+				exponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 				encryptedConfirmationKeyExponentiationProof);
 	}
 
@@ -465,10 +465,12 @@ public class SerializationTestData {
 				gqGroupGenerator.genRandomGqElementVector(combinedCorrectnessInformation.getTotalNumberOfVotingOptions()));
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = getSingleElementPublicKey();
 		final List<SetupComponentVerificationData> setupComponentVerificationData = Arrays
-				.asList(new SetupComponentVerificationData("1ecb40f5bab5400e8166b63a04a0708d", confirmationKey, partialChoiceReturnCodes,
-								verificationCardPublicKey),
-						new SetupComponentVerificationData("2ecb40f5bab5400e8166b63a04a0708d", confirmationKey, partialChoiceReturnCodes,
-								verificationCardPublicKey));
+				.asList(new SetupComponentVerificationData("1ecb40f5bab5400e8166b63a04a0708d", verificationCardPublicKey, partialChoiceReturnCodes,
+								confirmationKey
+						),
+						new SetupComponentVerificationData("2ecb40f5bab5400e8166b63a04a0708d", verificationCardPublicKey, partialChoiceReturnCodes,
+								confirmationKey
+						));
 
 		final List<String> partialChoiceReturnCodesAllowList = IntStream.range(0,
 						setupComponentVerificationData.size() * combinedCorrectnessInformation.getTotalNumberOfVotingOptions())

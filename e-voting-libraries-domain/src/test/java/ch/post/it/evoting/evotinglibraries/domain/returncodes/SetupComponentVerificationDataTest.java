@@ -57,21 +57,22 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 		final ElGamalMultiRecipientCiphertext encryptedHashedSquaredPartialChoiceReturnCodes = SerializationTestData.getCiphertexts(1).get(0);
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = SerializationTestData.getSingleElementPublicKey();
 
-		setupComponentVerificationData = new SetupComponentVerificationData(VERIFICATION_CARD_ID, encryptedHashedSquaredConfirmationKey,
-				encryptedHashedSquaredPartialChoiceReturnCodes, verificationCardPublicKey);
+		setupComponentVerificationData = new SetupComponentVerificationData(VERIFICATION_CARD_ID, verificationCardPublicKey,
+				encryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey
+		);
 
 		// Create expected json.
 		rootNode = mapper.createObjectNode();
 		rootNode.put("verificationCardId", VERIFICATION_CARD_ID);
 
-		final ObjectNode confirmationKeyNode = SerializationTestData.createCiphertextNode(encryptedHashedSquaredConfirmationKey);
-		rootNode.set("encryptedHashedSquaredConfirmationKey", confirmationKeyNode);
+		final ArrayNode verificationCardPublicKeyNode = SerializationTestData.createPublicKeyNode(verificationCardPublicKey);
+		rootNode.set("verificationCardPublicKey", verificationCardPublicKeyNode);
 
 		final ObjectNode partialChoiceCodesNode = SerializationTestData.createCiphertextNode(encryptedHashedSquaredPartialChoiceReturnCodes);
 		rootNode.set("encryptedHashedSquaredPartialChoiceReturnCodes", partialChoiceCodesNode);
 
-		final ArrayNode verificationCardPublicKeyNode = SerializationTestData.createPublicKeyNode(verificationCardPublicKey);
-		rootNode.set("verificationCardPublicKey", verificationCardPublicKeyNode);
+		final ObjectNode confirmationKeyNode = SerializationTestData.createCiphertextNode(encryptedHashedSquaredConfirmationKey);
+		rootNode.set("encryptedHashedSquaredConfirmationKey", confirmationKeyNode);
 	}
 
 	@Test
@@ -119,17 +120,21 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 		@Test
 		@DisplayName("null parameters throws NullPointerException")
 		void constructWithNullParameters() {
-			assertThrows(NullPointerException.class, () -> new SetupComponentVerificationData(null, encryptedHashedSquaredConfirmationKey,
-					encryptedHashedSquaredPartialChoiceReturnCodes, verificationCardPublicKey));
+			assertThrows(NullPointerException.class, () -> new SetupComponentVerificationData(null, verificationCardPublicKey,
+					encryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey
+			));
+			assertThrows(NullPointerException.class,
+					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, verificationCardPublicKey,
+							encryptedHashedSquaredPartialChoiceReturnCodes, null
+					));
+			assertThrows(NullPointerException.class,
+					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, verificationCardPublicKey, null,
+							encryptedHashedSquaredConfirmationKey
+					));
 			assertThrows(NullPointerException.class,
 					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, null, encryptedHashedSquaredPartialChoiceReturnCodes,
-							verificationCardPublicKey));
-			assertThrows(NullPointerException.class,
-					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, encryptedHashedSquaredConfirmationKey, null,
-							verificationCardPublicKey));
-			assertThrows(NullPointerException.class,
-					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, encryptedHashedSquaredConfirmationKey,
-							encryptedHashedSquaredPartialChoiceReturnCodes, null));
+							encryptedHashedSquaredConfirmationKey
+					));
 		}
 
 		@Test
@@ -140,8 +145,9 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 			final GqGroup otherEncryptionGroup = GroupTestData.getDifferentGqGroup(SerializationTestData.getGqGroup());
 			doReturn(otherEncryptionGroup).when(otherEncryptedHashedSquaredPartialChoiceReturnCodes).getGroup();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, encryptedHashedSquaredConfirmationKey,
-							otherEncryptedHashedSquaredPartialChoiceReturnCodes, verificationCardPublicKey));
+					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, verificationCardPublicKey,
+							otherEncryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey
+					));
 			assertEquals(
 					"The encrypted hashed squared confirmation key and the encrypted hashed squared Partial Choice Return Codes must have the same group.",
 					Throwables.getRootCause(exception).getMessage());
@@ -154,8 +160,9 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 			final GqGroup otherEncryptionGroup = GroupTestData.getDifferentGqGroup(SerializationTestData.getGqGroup());
 			doReturn(otherEncryptionGroup).when(otherVerificationCardPublicKey).getGroup();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, encryptedHashedSquaredConfirmationKey,
-							encryptedHashedSquaredPartialChoiceReturnCodes, otherVerificationCardPublicKey));
+					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, otherVerificationCardPublicKey,
+							encryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey
+					));
 			assertEquals("The encrypted hashed squared confirmation key and the verification card public key must have the same group.",
 					Throwables.getRootCause(exception).getMessage());
 		}
@@ -165,8 +172,9 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 		void constructWithTooLargeEncryptedHashedSquaredConfirmationKey() {
 			final ElGamalMultiRecipientCiphertext tooLargeEncryptedHashedSquaredConfirmationKey = SerializationTestData.getCiphertexts(1).get(0);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, tooLargeEncryptedHashedSquaredConfirmationKey,
-							encryptedHashedSquaredPartialChoiceReturnCodes, verificationCardPublicKey));
+					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, verificationCardPublicKey,
+							encryptedHashedSquaredPartialChoiceReturnCodes, tooLargeEncryptedHashedSquaredConfirmationKey
+					));
 			assertEquals("The encrypted hashed squared confirmation key must be of size 1.", Throwables.getRootCause(exception).getMessage());
 		}
 
@@ -175,8 +183,9 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 		void constructWithTooLargeVerificationCardPublicKey() {
 			final ElGamalMultiRecipientPublicKey tooLargeVerificationCardPublicKey = SerializationTestData.getPublicKey();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, encryptedHashedSquaredConfirmationKey,
-							encryptedHashedSquaredPartialChoiceReturnCodes, tooLargeVerificationCardPublicKey));
+					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, tooLargeVerificationCardPublicKey,
+							encryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey
+					));
 			assertEquals("The verification card public key must be of size 1.", Throwables.getRootCause(exception).getMessage());
 		}
 	}

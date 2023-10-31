@@ -50,6 +50,6 @@ public class ControlComponentShufflePayloadGenerator {
 		// VerifiableDecryptions.
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptionGenerator(group).genVerifiableDecryption(numVotes, voteSize);
 
-		return new ControlComponentShufflePayload(group, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId, verifiableDecryptions, verifiableShuffle, signature);
+		return new ControlComponentShufflePayload(group, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId, verifiableShuffle, verifiableDecryptions, signature);
 	}
 }

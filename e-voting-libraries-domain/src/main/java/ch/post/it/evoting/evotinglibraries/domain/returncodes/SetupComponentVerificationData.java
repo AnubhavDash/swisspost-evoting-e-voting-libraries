@@ -29,17 +29,18 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
 public record SetupComponentVerificationData(
 		String verificationCardId,
-		ElGamalMultiRecipientCiphertext encryptedHashedSquaredConfirmationKey,
+		ElGamalMultiRecipientPublicKey verificationCardPublicKey,
 		ElGamalMultiRecipientCiphertext encryptedHashedSquaredPartialChoiceReturnCodes,
-		ElGamalMultiRecipientPublicKey verificationCardPublicKey) implements HashableList {
+		ElGamalMultiRecipientCiphertext encryptedHashedSquaredConfirmationKey
+) implements HashableList {
 
 	/**
 	 * Creates a record used as the input for return code (choice return codes and vote cast return codes) generation requests.
 	 *
 	 * @param verificationCardId                             the verification card identifier.
-	 * @param encryptedHashedSquaredConfirmationKey          the encrypted hashed squared confirmation key.
-	 * @param encryptedHashedSquaredPartialChoiceReturnCodes the encrypted hashed squared partial choice return codes.
 	 * @param verificationCardPublicKey                      the verification card public key.
+	 * @param encryptedHashedSquaredPartialChoiceReturnCodes the encrypted hashed squared partial choice return codes.
+	 * @param encryptedHashedSquaredConfirmationKey          the encrypted hashed squared confirmation key.
 	 */
 	public SetupComponentVerificationData {
 
@@ -59,9 +60,9 @@ public record SetupComponentVerificationData(
 	@Override
 	public List<Hashable> toHashableForm() {
 		return List.of(HashableString.from(verificationCardId),
-				encryptedHashedSquaredConfirmationKey,
+				verificationCardPublicKey,
 				encryptedHashedSquaredPartialChoiceReturnCodes,
-				verificationCardPublicKey);
+				encryptedHashedSquaredConfirmationKey);
 	}
 
 }

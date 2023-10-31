@@ -41,7 +41,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 /**
  * Encapsulates the output of a mixing / decryption operation.
  */
-@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "ballotBoxId", "nodeId", "verifiableDecryptions", "verifiableShuffle", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "ballotBoxId", "nodeId", "verifiableShuffle", "verifiableDecryptions", "signature" })
 @JsonDeserialize(using = ControlComponentShufflePayloadDeserializer.class)
 public class ControlComponentShufflePayload implements SignedPayload {
 
@@ -58,10 +58,10 @@ public class ControlComponentShufflePayload implements SignedPayload {
 	private final int nodeId;
 
 	@JsonProperty
-	private final VerifiableDecryptions verifiableDecryptions;
+	private final VerifiableShuffle verifiableShuffle;
 
 	@JsonProperty
-	private final VerifiableShuffle verifiableShuffle;
+	private final VerifiableDecryptions verifiableDecryptions;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -81,27 +81,27 @@ public class ControlComponentShufflePayload implements SignedPayload {
 			@JsonProperty(value = "nodeId")
 			final int nodeId,
 
-			@JsonProperty(value = "verifiableDecryptions")
-			final VerifiableDecryptions verifiableDecryptions,
-
 			@JsonProperty(value = "verifiableShuffle")
 			final VerifiableShuffle verifiableShuffle,
+
+			@JsonProperty(value = "verifiableDecryptions")
+			final VerifiableDecryptions verifiableDecryptions,
 
 			@JsonProperty(value = "signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this(encryptionGroup, electionEventId, ballotBoxId, nodeId, verifiableDecryptions, verifiableShuffle);
+		this(encryptionGroup, electionEventId, ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions);
 		this.signature = checkNotNull(signature);
 	}
 
 	public ControlComponentShufflePayload(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId, final int nodeId,
-			final VerifiableDecryptions verifiableDecryptions, final VerifiableShuffle verifiableShuffle) {
+			final VerifiableShuffle verifiableShuffle, final VerifiableDecryptions verifiableDecryptions) {
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.nodeId = nodeId;
-		this.verifiableDecryptions = checkNotNull(verifiableDecryptions);
 		this.verifiableShuffle = checkNotNull(verifiableShuffle);
+		this.verifiableDecryptions = checkNotNull(verifiableDecryptions);
 
 		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId),
 				"The node id must be part of the known node ids. [nodeId: %s]", nodeId);
@@ -155,8 +155,8 @@ public class ControlComponentShufflePayload implements SignedPayload {
 				HashableString.from(electionEventId),
 				HashableString.from(ballotBoxId),
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				verifiableDecryptions,
-				verifiableShuffle);
+				verifiableShuffle,
+				verifiableDecryptions);
 	}
 
 	@Override
@@ -172,13 +172,13 @@ public class ControlComponentShufflePayload implements SignedPayload {
 				encryptionGroup.equals(that.encryptionGroup) &&
 				electionEventId.equals(that.electionEventId) &&
 				ballotBoxId.equals(that.ballotBoxId) &&
-				verifiableDecryptions.equals(that.verifiableDecryptions) &&
 				verifiableShuffle.equals(that.verifiableShuffle) &&
+				verifiableDecryptions.equals(that.verifiableDecryptions) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventId, ballotBoxId, nodeId, verifiableDecryptions, verifiableShuffle, signature);
+		return Objects.hash(encryptionGroup, electionEventId, ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions, signature);
 	}
 }

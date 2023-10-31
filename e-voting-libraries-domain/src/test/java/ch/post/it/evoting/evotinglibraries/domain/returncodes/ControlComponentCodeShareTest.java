@@ -64,7 +64,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 
 		controlComponentCodeShare = new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 				voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-				encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+				exponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 				encryptedConfirmationKeyExponentiationProof);
 
 		// Creat expected json.
@@ -80,12 +80,12 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 		final ObjectNode partialChoiceCodeNode = SerializationTestData.createCiphertextNode(exponentiatedEncryptedPartialChoiceReturnCodes);
 		rootNode.set("exponentiatedEncryptedPartialChoiceReturnCodes", partialChoiceCodeNode);
 
+		final ObjectNode confirmationKeyNode = SerializationTestData.createCiphertextNode(exponentiatedEncryptedConfirmationKey);
+		rootNode.set("exponentiatedEncryptedConfirmationKey", confirmationKeyNode);
+
 		final ObjectNode partialChoiceCodeProofNode = SerializationTestData
 				.createExponentiationProofNode(encryptedPartialChoiceReturnCodeExponentiationProof);
 		rootNode.set("encryptedPartialChoiceReturnCodeExponentiationProof", partialChoiceCodeProofNode);
-
-		final ObjectNode confirmationKeyNode = SerializationTestData.createCiphertextNode(exponentiatedEncryptedConfirmationKey);
-		rootNode.set("exponentiatedEncryptedConfirmationKey", confirmationKeyNode);
 
 		final ObjectNode confirmationKeyProofNode = SerializationTestData.createExponentiationProofNode(
 				encryptedConfirmationKeyExponentiationProof);
@@ -146,37 +146,37 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 			assertThrows(NullPointerException.class,
 					() -> new ControlComponentCodeShare(null, voterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+							exponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertThrows(NullPointerException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, null,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+							exponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertThrows(NullPointerException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							null, exponentiatedEncryptedPartialChoiceReturnCodes,
-							encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+							exponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertThrows(NullPointerException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, null,
-							encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+							exponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertThrows(NullPointerException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							null, exponentiatedEncryptedConfirmationKey,
+							null, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertThrows(NullPointerException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							encryptedPartialChoiceReturnCodeExponentiationProof, null,
+							exponentiatedEncryptedConfirmationKey, null,
 							encryptedConfirmationKeyExponentiationProof));
 			assertThrows(NullPointerException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+							exponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							null));
 		}
 
@@ -189,7 +189,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							encryptedPartialChoiceReturnCodeExponentiationProof, otherExponentiatedEncryptedConfirmationKey,
+							otherExponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertEquals("The keys and partial choice return codes must have the same group.", Throwables.getRootCause(exception).getMessage());
 		}
@@ -204,7 +204,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							otherEncryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+							exponentiatedEncryptedConfirmationKey, otherEncryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertEquals("The Encrypted Partial Choice Return Code Exponentiation Proofs must have the same group order as the keys.",
 					Throwables.getRootCause(exception).getMessage());
@@ -217,7 +217,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, tooLargeVoterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+							exponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertEquals("The voter Choice Return Code Generation Public Key must be of size 1.", Throwables.getRootCause(exception).getMessage());
 		}
@@ -229,7 +229,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							tooLargeVoterVoteCastCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
+							exponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertEquals("The voter Vote Cast Return Code Generation Public Key must be of size 1.", Throwables.getRootCause(exception).getMessage());
 		}
@@ -241,7 +241,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-							encryptedPartialChoiceReturnCodeExponentiationProof, tooLargeExponentiatedEncryptedConfirmationKey,
+							tooLargeExponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
 			assertEquals("The exponentiated Encrypted Confirmation Key must be of size 1.", Throwables.getRootCause(exception).getMessage());
 		}
