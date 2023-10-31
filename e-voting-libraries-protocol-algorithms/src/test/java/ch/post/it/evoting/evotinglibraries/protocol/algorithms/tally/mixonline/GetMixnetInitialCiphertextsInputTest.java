@@ -83,7 +83,7 @@ class GetMixnetInitialCiphertextsInputTest {
 
 		final Map<String, ElGamalMultiRecipientCiphertext> nullValue = new HashMap<>();
 		nullValue.put(verificationCardId, null);
-		assertThrows(IllegalArgumentException.class,
+		assertThrows(NullPointerException.class,
 				() -> new GetMixnetInitialCiphertextsInput(numberOfAllowedWriteInsPlusOne, nullValue, electionPublicKey));
 	}
 
