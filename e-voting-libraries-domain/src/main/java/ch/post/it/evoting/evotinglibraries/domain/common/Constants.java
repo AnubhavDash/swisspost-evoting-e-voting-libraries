@@ -11,7 +11,6 @@ public final class Constants {
 
 	public static final int AES_GCM_NONCE_LENGTH = 12;
 	public static final int ARGON2ID_SALT_LENGTH = 16;
-	public static final int BASE16_ID_LENGTH = 32;
 	public static final int BASE64_ENCODED_CAST_RETURN_CODE_LENGTH = 48;
 	public static final int BASE64_ENCODED_HASH_OUTPUT_LENGTH = 44;
 	public static final int BCK_LENGTH = 9;

@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -46,12 +47,14 @@ class VerifyVotingClientProofsContextTest {
 
 	private GqGroup encryptionGroup;
 	private String electionEventId;
+	private String verificationCardSetId;
 	private PrimesMappingTable pTable;
 
 	@BeforeEach
 	void setup() {
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = rand.genRandomBase16String(32);
+		electionEventId = rand.genRandomBase16String(ID_LENGTH);
+		verificationCardSetId = rand.genRandomBase16String(ID_LENGTH);
 		pTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 1);
 	}
 
@@ -64,6 +67,7 @@ class VerifyVotingClientProofsContextTest {
 		final VerifyVotingClientProofsContext context = assertDoesNotThrow(() -> new VerifyVotingClientProofsContext.Builder()
 				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
 				.setNumberOfSelectableVotingOptions(selectableVotingOptions)
 				.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
 				.setPrimesMappingTable(pTable)
@@ -95,6 +99,7 @@ class VerifyVotingClientProofsContextTest {
 		void constructWithoutEncryptionGroup() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
 					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
 					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
 					.setPrimesMappingTable(pTable);
@@ -109,6 +114,22 @@ class VerifyVotingClientProofsContextTest {
 		void constructWithoutElectionEventId() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
+					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
+					.setPrimesMappingTable(pTable);
+
+			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+
+			assertNull(ex.getMessage());
+		}
+
+		@Test
+		@DisplayName("verificationCardSetId is null")
+		void constructWithoutVerificationCardSetId() {
+			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
 					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
 					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
 					.setPrimesMappingTable(pTable);
@@ -124,6 +145,7 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
 					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
 					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns);
 
@@ -148,6 +170,7 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(invalidElectionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
 					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
 					.setPrimesMappingTable(pTable);
@@ -163,11 +186,35 @@ class VerifyVotingClientProofsContextTest {
 		}
 
 		@Test
+		@DisplayName("verificationCardSetId is invalid UUID")
+		void invalidVerificationCardSetIdTest() {
+			final String invalidVerificationCardSetId = verificationCardSetId + "X";
+
+			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(invalidVerificationCardSetId)
+					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
+					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+					.setPrimesMappingTable(pTable);
+
+			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
+
+			final String expectedMessage =
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+							invalidVerificationCardSetId);
+
+			assertEquals(expectedMessage, ex.getMessage());
+
+		}
+
+		@Test
 		@DisplayName("numberOfSelectableVotingOptions is not between [0, 120]")
 		void invalidNumberOfSelectableVotingOptionsTest() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
 					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
 					.setPrimesMappingTable(pTable);
 
@@ -197,6 +244,7 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
 					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 					.setPrimesMappingTable(pTable);
 
@@ -230,6 +278,7 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder invalidBuilder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(differentGqGroup)
 					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
 					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
 					.setPrimesMappingTable(pTable);

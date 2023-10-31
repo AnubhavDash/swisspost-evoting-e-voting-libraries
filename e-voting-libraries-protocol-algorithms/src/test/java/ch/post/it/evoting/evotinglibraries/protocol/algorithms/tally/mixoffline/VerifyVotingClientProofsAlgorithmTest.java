@@ -47,9 +47,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 
 /**
  * Tests of VerifyVotingClientProofsAlgorithm.
@@ -68,9 +66,6 @@ class VerifyVotingClientProofsAlgorithmTest {
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 	private final ZeroKnowledgeProof mockZeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
-	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
-	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
-	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm = new GetSemanticInformationAlgorithm();
 	private VerifyVotingClientProofsContext verifyVotingClientProofsContext;
 	private VerifyVotingClientProofsInput verifyVotingClientProofsInput;
 	private VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
@@ -84,6 +79,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 		verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(contextIds1.electionEventId())
+				.setVerificationCardSetId(contextIds1.verificationCardSetId())
 				.setNumberOfSelectableVotingOptions(PSI)
 				.setNumberOfAllowedWriteInsPlusOne(DELTA_HAT)
 				.setPrimesMappingTable(primesMappingTable)
@@ -115,8 +111,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build();
 
-		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof, getEncodedVotingOptionsAlgorithm,
-				getActualVotingOptionsAlgorithm, getSemanticInformationAlgorithm);
+		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof, new GetHashContextAlgorithm());
 	}
 
 	@Test

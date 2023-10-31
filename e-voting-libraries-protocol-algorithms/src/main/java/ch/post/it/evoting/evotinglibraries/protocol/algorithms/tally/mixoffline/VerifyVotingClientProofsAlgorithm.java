@@ -36,9 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 
 /**
  * Implements the VerifyVotingClientProofs algorithm.
@@ -46,18 +44,12 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 public class VerifyVotingClientProofsAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
-	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
-	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm;
+	private final GetHashContextAlgorithm getHashContextAlgorithm;
 
 	public VerifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof,
-			final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm,
-			final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm,
-			final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm) {
+			final GetHashContextAlgorithm getHashContextAlgorithm) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
-		this.getEncodedVotingOptionsAlgorithm = getEncodedVotingOptionsAlgorithm;
-		this.getActualVotingOptionsAlgorithm = getActualVotingOptionsAlgorithm;
-		this.getSemanticInformationAlgorithm = getSemanticInformationAlgorithm;
+		this.getHashContextAlgorithm = getHashContextAlgorithm;
 	}
 
 	/**
@@ -78,9 +70,10 @@ public class VerifyVotingClientProofsAlgorithm {
 				"The context and the input must have the same group.");
 
 		// Variables.
-		final GqGroup gqGroup = context.getEncryptionGroup();
-		final GqElement g = gqGroup.getGenerator();
+		final GqGroup p_q_g = context.getEncryptionGroup();
+		final GqElement g = p_q_g.getGenerator();
 		final String ee = context.getElectionEventId();
+		final String vcs = context.getVerificationCardSetId();
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 
 		final List<String> vc_1 = input.getConfirmedVerificationCardIds();
@@ -107,7 +100,7 @@ public class VerifyVotingClientProofsAlgorithm {
 
 		// Operation.
 		final int N_C = vc_1.size();
-		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
+		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, p_q_g);
 		final GqElement pk_CCR_tilde = pk_CCR.stream().sequential().limit(psi).reduce(identity, GqElement::multiply);
 
 		record ClientVerifs(boolean verifyExp, boolean verifyEqEnc) {
@@ -125,21 +118,12 @@ public class VerifyVotingClientProofsAlgorithm {
 					final ElGamalMultiRecipientCiphertext E2_1_i = E2_1.get(i);
 					final GqElement gamma_2 = E2_1_i.getGamma();
 					final ElGamalMultiRecipientCiphertext E2_i_tilde = ElGamalMultiRecipientCiphertext.create(gamma_2,
-							List.of(E2_1_i.getPhis().stream().sequential().limit(psi).reduce(identity, GqElement::multiply)));
+							List.of(E2_1_i.getPhis().stream().limit(psi).reduce(identity, GqElement::multiply)));
 
 					final List<String> i_aux = Streams.concat(
-							Stream.of("CreateVote"),
-							Stream.of(ee, vc_1_i),
-							EL_pk.stream().map(EL_pk_i -> integerToString(EL_pk_i.getValue())),
-							E1_1_i.getPhis().stream().map(phi_1_i -> integerToString(phi_1_i.getValue())),
-							Stream.of("EncodedVotingOptions"),
-							getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(pTable, List.of()).stream()
-									.map(p_i_tilde -> integerToString(p_i_tilde.getValue())),
-							Stream.of("ActualVotingOptions"),
-							getActualVotingOptionsAlgorithm.getActualVotingOptions(pTable, GroupVector.of()).stream(),
-							Stream.of("SemanticInformation"),
-							getSemanticInformationAlgorithm.getSemanticInformation(pTable).stream()
-
+							Stream.of("CreateVote", vc_1_i, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
+							Stream.of(integerToString(E1_1_i.getGamma().getValue())), E1_1_i.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
+							Stream.of(integerToString(gamma_2.getValue())), E2_1_i.getPhis().stream().map(Phi_2_i -> integerToString(Phi_2_i.getValue()))
 					).toList();
 
 					final GqElement gamma_1 = E1_1_i.getGamma();

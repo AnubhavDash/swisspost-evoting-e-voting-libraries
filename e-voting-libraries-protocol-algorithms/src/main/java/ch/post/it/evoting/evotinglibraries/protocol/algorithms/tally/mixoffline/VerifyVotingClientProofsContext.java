@@ -38,14 +38,16 @@ public class VerifyVotingClientProofsContext {
 
 	private final GqGroup encryptionGroup;
 	private final String electionEventId;
+	private final String verificationCardSetId;
 	private final int numberOfSelectableVotingOptions;
 	private final int numberOfAllowedWriteInsPlusOne;
 	private final PrimesMappingTable primesMappingTable;
 
-	private VerifyVotingClientProofsContext(final GqGroup encryptionGroup, final String electionEventId, final int numberOfSelectableVotingOptions,
-			final int numberOfAllowedWriteInsPlusOne, final PrimesMappingTable primesMappingTable) {
+	private VerifyVotingClientProofsContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
+			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final PrimesMappingTable primesMappingTable) {
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
+		this.verificationCardSetId = verificationCardSetId;
 		this.numberOfSelectableVotingOptions = numberOfSelectableVotingOptions;
 		this.numberOfAllowedWriteInsPlusOne = numberOfAllowedWriteInsPlusOne;
 		this.primesMappingTable = primesMappingTable;
@@ -57,6 +59,10 @@ public class VerifyVotingClientProofsContext {
 
 	public String getElectionEventId() {
 		return electionEventId;
+	}
+
+	public String getVerificationCardSetId() {
+		return verificationCardSetId;
 	}
 
 	public int getNumberOfSelectableVotingOptions() {
@@ -75,6 +81,7 @@ public class VerifyVotingClientProofsContext {
 
 		private GqGroup encryptionGroup;
 		private String electionEventId;
+		private String verificationCardSetId;
 		private int numberOfSelectableVotingOptions;
 		private int numberOfAllowedWriteInsPlusOne;
 		private PrimesMappingTable primesMappingTable;
@@ -86,6 +93,11 @@ public class VerifyVotingClientProofsContext {
 
 		public Builder setElectionEventId(final String electionEventId) {
 			this.electionEventId = electionEventId;
+			return this;
+		}
+
+		public Builder setVerificationCardSetId(final String verificationCardSetId) {
+			this.verificationCardSetId = verificationCardSetId;
 			return this;
 		}
 
@@ -118,6 +130,7 @@ public class VerifyVotingClientProofsContext {
 		public VerifyVotingClientProofsContext build() {
 			checkNotNull(encryptionGroup);
 			validateUUID(electionEventId);
+			validateUUID(verificationCardSetId);
 			checkNotNull(primesMappingTable);
 
 			final int psi = numberOfSelectableVotingOptions;
@@ -131,7 +144,7 @@ public class VerifyVotingClientProofsContext {
 			checkArgument(encryptionGroup.equals(primesMappingTable.getEncryptionGroup()),
 					"The primes mapping table's entries must belong to the encryption group. [encryptionGroup: %s]", encryptionGroup);
 
-			return new VerifyVotingClientProofsContext(encryptionGroup, electionEventId, numberOfSelectableVotingOptions,
+			return new VerifyVotingClientProofsContext(encryptionGroup, electionEventId, verificationCardSetId, numberOfSelectableVotingOptions,
 					numberOfAllowedWriteInsPlusOne, primesMappingTable);
 		}
 	}
