@@ -20,7 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -33,7 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A GetEncodedVotingOptionsAlgorithm calling getEncodedVotingOptions")
@@ -48,15 +47,6 @@ class GetEncodedVotingOptionsAlgorithmTest {
 			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 			"1-3",
 			"1-4");
-	private static final List<String> semanticInformation = List.of(
-			"NON_BLANK|First|John|John|1975-02-02",
-			"BLANK|99|99|99|99",
-			"BLANK|EMPTY_CANDIDATE_POSITION-1");
-
-	private static final List<String> correctnessInformation = List.of(
-			"CorrectnessInformation1",
-			"CorrectnessInformation2",
-			"CorrectnessInformation3");
 
 	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private static final int desiredNumberOfPrimes = 3;
@@ -66,16 +56,10 @@ class GetEncodedVotingOptionsAlgorithmTest {
 
 	@BeforeAll
 	static void setUp() {
-
 		getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
 		encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
 
-		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semanticInformation.get(i),
-						correctnessInformation.get(i)))
-				.toList();
-
-		primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
+		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(actualVotingOptions, encodedVotingOptions);
 	}
 
 	@DisplayName("with any null input throws a NullPointerException.")

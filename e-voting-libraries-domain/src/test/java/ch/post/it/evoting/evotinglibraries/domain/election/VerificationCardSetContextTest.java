@@ -23,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -36,7 +35,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -49,7 +47,6 @@ class VerificationCardSetContextTest {
 
 	private static final int UUID_LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
-	private static final List<String> ciSelections = Collections.singletonList("correctnessInformation");
 	private static final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
 	private static String verificationCardSetAlias;
 	private static String verificationCardSetDescription;
@@ -61,6 +58,7 @@ class VerificationCardSetContextTest {
 	private static int gracePeriod;
 	private static GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions;
 	private static PrimesMappingTable primesMappingTable;
+	private static List<String> ciSelections;
 	private static String verificationCardSetId;
 
 	@BeforeAll
@@ -74,14 +72,8 @@ class VerificationCardSetContextTest {
 		testBallotBox = Math.random() < 0.5;
 		numberOfVotingCards = 10;
 		gracePeriod = 900;
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
-				2);
-		primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("b9c57a40-a555-35e1-972c-a1a6b7e03382", smallPrimeGroupMembers.get(0), "NON_BLANK|Partei01|Partei01|Partei01|Partei01",
-								"correctnessInformation"),
-						new PrimesMappingTableEntry("b9c57a40-a555-35e1-972c-a1a6b7e03381", smallPrimeGroupMembers.get(1), "NON_BLANK|Partei02|Partei02|Partei02|Partei02",
-								"correctnessInformation2")
-				));
+		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, 2);
+		ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
 		listOfWriteInOptions = Stream.of(3, 7)
 				.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value, gqGroup))
