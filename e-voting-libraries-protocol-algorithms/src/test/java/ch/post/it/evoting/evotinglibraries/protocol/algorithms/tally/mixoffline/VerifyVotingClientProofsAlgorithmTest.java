@@ -27,15 +27,12 @@ import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -49,7 +46,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetSemanticInformationAlgorithm;
@@ -65,10 +62,6 @@ class VerifyVotingClientProofsAlgorithmTest {
 	private static final int DELTA_HAT = 1;
 	private static final int DELTA = 2;
 	private static final int N_C = 2;
-	private static final List<String> correctnessInformation = List.of(
-			"CorrectnessInformation1",
-			"CorrectnessInformation2",
-			"CorrectnessInformation3");
 	private final Random rand = RandomFactory.createRandom();
 	private final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
@@ -78,27 +71,13 @@ class VerifyVotingClientProofsAlgorithmTest {
 	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
 	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
 	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm = new GetSemanticInformationAlgorithm();
-	private final int desiredNumberOfPrimes = 3;
-	private final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
-			desiredNumberOfPrimes);
-	private final List<String> actualVotingOptions = List.of(
-			"57a30570-1722-3a7e-a8f9-7dd643d7f33",
-			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
-			"1-3");
-	private final List<String> semantics = List.of(
-			"NON_BLANK|First|John|John|1975-02-02",
-			"BLANK|99|99|99|99",
-			"BLANK|EMPTY_CANDIDATE_POSITION-1");
 	private VerifyVotingClientProofsContext verifyVotingClientProofsContext;
 	private VerifyVotingClientProofsInput verifyVotingClientProofsInput;
 	private VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
 
 	@BeforeEach
 	void setup() {
-		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, desiredNumberOfPrimes)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semantics.get(i),
-						correctnessInformation.get(i)))
-				.toList();
+		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, 3);
 
 		final ContextIds contextIds1 = new ContextIds(getValidUUID(), getValidUUID(), getValidUUID());
 		final ContextIds contextIds2 = new ContextIds(contextIds1.electionEventId(), getValidUUID(), getValidUUID());
@@ -107,7 +86,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 				.setElectionEventId(contextIds1.electionEventId())
 				.setNumberOfSelectableVotingOptions(PSI)
 				.setNumberOfAllowedWriteInsPlusOne(DELTA_HAT)
-				.setPrimesMappingTable(PrimesMappingTable.from(primesMappingTableEntries))
+				.setPrimesMappingTable(primesMappingTable)
 				.build();
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementMember());

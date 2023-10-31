@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -48,7 +49,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -66,7 +67,7 @@ class ElectionEventContextPayloadTest {
 	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
-		final String electionEventId = random.genRandomBase16String(32);
+		final String electionEventId = random.genRandomBase16String(ID_LENGTH);
 		final String electionEventAlias = random.genRandomBase64String(100) + "!";
 		final String electionEventDescription = random.genRandomBase64String(100) + "?";
 		final List<VerificationCardSetContext> verificationCardSetContexts = new ArrayList<>();
@@ -163,7 +164,8 @@ class ElectionEventContextPayloadTest {
 	@Test
 	@DisplayName("construct with null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
-		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(null, electionEventContextPayload.getElectionEventContext()));
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(null, electionEventContext));
 		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, null));
 	}
 
@@ -171,8 +173,9 @@ class ElectionEventContextPayloadTest {
 	@DisplayName("construct with encryption group different from primes mapping table's group throws an IllegalArgumentException")
 	void constructWithInconsistentGroupsThrows() {
 		final GqGroup differentEncryptionGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ElectionEventContextPayload(differentEncryptionGroup, electionEventContextPayload.getElectionEventContext()));
+				() -> new ElectionEventContextPayload(differentEncryptionGroup, electionEventContext));
 		assertEquals("The encryption group and the verification card set contexts' primes mapping tables' groups must be the same.",
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -188,21 +191,11 @@ class ElectionEventContextPayloadTest {
 		final int numberOfVotingCards = 10;
 		final int gracePeriod = 900;
 
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-				encryptionGroup,
-				2);
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0),
-								"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
-								"correctnessInformation"),
-						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1),
-								"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
-								"correctnessInformation2")
-				));
+		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 2);
 
 		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(smallPrimeGroupMembers.get(0));
+		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(primesMappingTable.getPTable().get(0).encodedVotingOption());
 
 		return new VerificationCardSetContext.Builder()
 				.setVerificationCardSetId(verificationCardSetId)
@@ -216,7 +209,8 @@ class ElectionEventContextPayloadTest {
 				.setGracePeriod(gracePeriod)
 				.setPrimesMappingTable(primesMappingTable)
 				.setCiSelections(ciSelections)
-				.setListOfWriteInOptions(listOfWriteInOptions).build();
+				.setListOfWriteInOptions(listOfWriteInOptions)
+				.build();
 
 	}
 }

@@ -30,17 +30,14 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 
 @DisplayName("A GetCorrectnessInformationAlgorithm calling getCorrectnessInformation")
 class GetCorrectnessInformationAlgorithmTest {
 
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-	private static final String SEMANTIC_INFORMATION = "BLANK|EMPTY_CANDIDATE_POSITION-1";
 	private static final List<String> actualVotingOptions = List.of(
 			"actualVotingOption0",
 			"actualVotingOption1",
@@ -58,22 +55,13 @@ class GetCorrectnessInformationAlgorithmTest {
 			"CorrectnessInformation5",
 			"CorrectnessInformation6");
 	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
-	private static final int DESIRED_NUMBER_OF_PRIMES = actualVotingOptions.size();
-	private static final GroupVector<PrimeGqElement, GqGroup> ENCODED_VOTING_OPTIONS = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-			GQ_GROUP, DESIRED_NUMBER_OF_PRIMES);
 	private static final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm = new GetCorrectnessInformationAlgorithm();
 
 	private static PrimesMappingTable primesMappingTable;
 
 	@BeforeAll
 	static void setUp() {
-
-		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.range(0, DESIRED_NUMBER_OF_PRIMES)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), ENCODED_VOTING_OPTIONS.get(i), SEMANTIC_INFORMATION,
-						correctnessInformation.get(i)))
-				.toList();
-
-		primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
+		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(GQ_GROUP, actualVotingOptions, correctnessInformation);
 	}
 
 	@DisplayName("with any null input throws a NullPointerException.")

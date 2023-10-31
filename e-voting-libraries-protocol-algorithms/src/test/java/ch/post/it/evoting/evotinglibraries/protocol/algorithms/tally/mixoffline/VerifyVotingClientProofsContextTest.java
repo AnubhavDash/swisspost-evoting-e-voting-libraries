@@ -23,7 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,12 +30,11 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class VerifyVotingClientProofsContextTest {
@@ -54,10 +52,7 @@ class VerifyVotingClientProofsContextTest {
 	void setup() {
 		encryptionGroup = GroupTestData.getGqGroup();
 		electionEventId = rand.genRandomBase16String(32);
-		pTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("57a30570-1722-3a7e-a8f9-7dd643d7f33",
-						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, 1).get(0), "BLANK|EMPTY_CANDIDATE_POSITION-1",
-						"correctnessInformation")));
+		pTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 1);
 	}
 
 	@Test

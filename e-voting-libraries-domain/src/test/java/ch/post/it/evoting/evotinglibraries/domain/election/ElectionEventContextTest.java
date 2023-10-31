@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -51,7 +51,7 @@ class ElectionEventContextTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
 		electionEventAlias = electionEventId + "_alias";
 		electionEventDescription = electionEventId + "_description";
 		verificationCardSetContexts = List.of(generateVerificationCardSetContext());
@@ -113,9 +113,9 @@ class ElectionEventContextTest {
 	}
 
 	private VerificationCardSetContext generateVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 		final String verificationCardSetAlias = verificationCardSetId + "_alias";
-		final String ballotBoxId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
 
 		return generateVerificationCardSetContext(verificationCardSetId, verificationCardSetAlias, ballotBoxId);
 	}
@@ -134,16 +134,7 @@ class ElectionEventContextTest {
 				.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value, gqGroup))
 				.collect(GroupVector.toGroupVector());
 
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
-				2);
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0),
-								"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
-								"correctnessInformation"),
-						new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1),
-								"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
-								"correctnessInformation2")
-				));
+		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, 2);
 
 		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
@@ -180,7 +171,7 @@ class ElectionEventContextTest {
 		void constructWithDuplicateBallotBoxIdsThrows() {
 			final ArrayList<VerificationCardSetContext> duplicateBallotBoxIds = new ArrayList<>();
 			final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.get(0);
-			final String verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 			final String verificationCardSetAlias = "this is an alias";
 			final String ballotBoxId = verificationCardSetContextOne.ballotBoxId();
 			final VerificationCardSetContext verificationCardSetContextTwo = generateVerificationCardSetContext(verificationCardSetId,
@@ -201,7 +192,7 @@ class ElectionEventContextTest {
 			final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.get(0);
 			final String verificationCardSetId = verificationCardSetContextOne.verificationCardSetId();
 			final String verificationCardSetAlias = "this is an alias";
-			final String ballotBoxId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
 			final VerificationCardSetContext verificationCardSetContextTwo = generateVerificationCardSetContext(verificationCardSetId,
 					verificationCardSetAlias, ballotBoxId);
 			duplicateVerificationCardSetIds.add(verificationCardSetContextOne);
@@ -219,9 +210,9 @@ class ElectionEventContextTest {
 		void constructWithDuplicateVerificationCardSetAliasesThrows() {
 			final ArrayList<VerificationCardSetContext> duplicateVerificationCardSetAliases = new ArrayList<>();
 			final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.get(0);
-			final String verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 			final String verificationCardSetAlias = verificationCardSetContextOne.verificationCardSetAlias();
-			final String ballotBoxId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
 			final VerificationCardSetContext verificationCardSetContextTwo = generateVerificationCardSetContext(verificationCardSetId,
 					verificationCardSetAlias, ballotBoxId);
 			duplicateVerificationCardSetAliases.add(verificationCardSetContextOne);
@@ -237,10 +228,10 @@ class ElectionEventContextTest {
 		@Test
 		@DisplayName("with ballot box start time not between election event start and finish time throws an IllegalArgumentException")
 		void constructWithTooEarlyBallotBoxStartTimeThrows() {
-			final String verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 			final String verificationCardSetAlias = verificationCardSetId + "_alias";
 			final String verificationCardSetDescription = verificationCardSetId + "_description";
-			final String ballotBoxId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
 			final LocalDateTime ballotBoxStartTime = startTime.minusSeconds(1);
 			final LocalDateTime ballotBoxFinishTime = finishTime.minusSeconds(1);
 			final boolean testBallotBox = Math.random() < 0.5;
@@ -249,16 +240,7 @@ class ElectionEventContextTest {
 
 			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = verificationCardSetContexts.get(0).listOfWriteInOptions();
 			final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					gqGroup, 2);
-			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0),
-									"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
-									"correctnessInformation"),
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1),
-									"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
-									"correctnessInformation2")
-					));
+			final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, 2);
 
 			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
@@ -287,26 +269,17 @@ class ElectionEventContextTest {
 		@Test
 		@DisplayName("with ballot box finish time not between election event start and finish time throws an IllegalArgumentException")
 		void constructWithTooLateBallotBoxFinishTimeThrows() {
-			final String verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 			final String verificationCardSetAlias = verificationCardSetId + "_alias";
 			final String verificationCardSetDescription = verificationCardSetId + "_description";
-			final String ballotBoxId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String ballotBoxId = RANDOM.genRandomBase16String(ID_LENGTH);
 			final LocalDateTime ballotBoxStartTime = startTime.plusSeconds(1);
 			final LocalDateTime ballotBoxFinishTime = finishTime.plusSeconds(1);
 			final boolean testBallotBox = Math.random() < 0.5;
 			final int numberVotingCards = 10;
 			final int gracePeriod = 900;
 			final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
-					gqGroup, 2);
-			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0),
-									"NON_BLANK|Partei01|Partei01|Partei01|Partei01",
-									"correctnessInformation"),
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembers.get(1),
-									"NON_BLANK|Partei02|Partei02|Partei02|Partei02",
-									"correctnessInformation2")
-					));
+			final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, 2);
 
 			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
@@ -337,25 +310,17 @@ class ElectionEventContextTest {
 		@Test
 		@DisplayName("with primes mapping tables having different encryption groups throws an IllegalArgumentException")
 		void constructWithDifferentEncryptionGroupsThrows() {
-			final String verificationCardSetId1 = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String verificationCardSetId1 = RANDOM.genRandomBase16String(ID_LENGTH);
 			final String verificationCardSetAlias = verificationCardSetId1 + "_alias";
 			final String verificationCardSetDescription = verificationCardSetId1 + "_description";
-			final String ballotBoxId1 = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String ballotBoxId1 = RANDOM.genRandomBase16String(ID_LENGTH);
 			final LocalDateTime ballotBoxStartTime = startTime.plusSeconds(1);
 			final LocalDateTime ballotBoxFinishTime = finishTime.minusSeconds(1);
 			final boolean testBallotBox = Math.random() < 0.5;
 			final int numberVotingCards = 10;
 			final int gracePeriod = 900;
 			final GqGroup gqGroup1 = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembersGroup1 = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup1, 2);
-			final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembersGroup1.get(0), "NON_BLANK|Partei01|Partei01|Partei01|Partei01",
-									"correctnessInformation"),
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembersGroup1.get(1), "NON_BLANK|Partei02|Partei02|Partei02|Partei02",
-									"correctnessInformation2")
-					));
-
-
+			final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup1, 2);
 			final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
 
 			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = verificationCardSetContexts.get(0).listOfWriteInOptions();
@@ -374,18 +339,13 @@ class ElectionEventContextTest {
 					.setCiSelections(ciSelections)
 					.setListOfWriteInOptions(listOfWriteInOptions).build();
 
-			final String verificationCardSetId2 = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String verificationCardSetId2 = RANDOM.genRandomBase16String(ID_LENGTH);
 			final String verificationCardSetAlias2 = verificationCardSetId2 + "_alias";
 			final String verificationCardSetDescription2 = verificationCardSetId2 + "_description";
-			final String ballotBoxId2 = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+			final String ballotBoxId2 = RANDOM.genRandomBase16String(ID_LENGTH);
 			final GqGroup gqGroup2 = new GqGroup(BigInteger.valueOf(59), BigInteger.valueOf(29), BigInteger.valueOf(3));
-			final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembersGroup2 = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup2, 2);
-			final PrimesMappingTable primesMappingTable2 = PrimesMappingTable.from(
-					List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembersGroup2.get(0), "NON_BLANK|Partei01|Partei01|Partei01|Partei01",
-									"correctnessInformation"),
-							new PrimesMappingTableEntry("actualVotingOption2", smallPrimeGroupMembersGroup2.get(1), "NON_BLANK|Partei02|Partei02|Partei02|Partei02",
-									"correctnessInformation2")
-					));
+			final PrimesMappingTable primesMappingTable2 = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup2, 2);
+			final List<String> ciSelections2 = List.of(primesMappingTable2.getCiVotingOptions().get(0));
 
 			final VerificationCardSetContext verificationCardSetContext2 = new VerificationCardSetContext.Builder()
 					.setVerificationCardSetId(verificationCardSetId2)
@@ -398,7 +358,7 @@ class ElectionEventContextTest {
 					.setNumberOfVotingCards(numberVotingCards)
 					.setGracePeriod(gracePeriod)
 					.setPrimesMappingTable(primesMappingTable2)
-					.setCiSelections(ciSelections)
+					.setCiSelections(ciSelections2)
 					.setListOfWriteInOptions(listOfWriteInOptions).build();
 
 			final List<VerificationCardSetContext> differentEncryptionGroups = List.of(verificationCardSetContext1, verificationCardSetContext2);

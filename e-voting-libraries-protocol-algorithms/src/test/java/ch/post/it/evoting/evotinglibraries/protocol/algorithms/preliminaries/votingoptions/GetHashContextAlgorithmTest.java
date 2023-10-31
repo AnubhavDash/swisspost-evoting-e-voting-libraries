@@ -17,8 +17,8 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vo
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE16_ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -36,15 +36,12 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("GetHashContextAlgorithm calling")
@@ -70,15 +67,10 @@ class GetHashContextAlgorithmTest {
 	@BeforeEach
 	void setup() {
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(BASE16_ID_LENGTH);
+		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
+		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
 
-		final String actualVotingOption = RANDOM.genRandomBase32String(50);
-		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
-		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
-		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption,
-				"NON_BLANK|First|John|John|1975-02-02", "correctness-information");
-		primesMappingTable = new PrimesMappingTable(encryptionGroup, GroupVector.of(primesMappingTableEntry));
+		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 1);
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		final int electionPublicKeyLength = SECURE_RANDOM.nextInt(MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1) + 1;
@@ -126,16 +118,11 @@ class GetHashContextAlgorithmTest {
 	@DisplayName("getHashContext with the primes mapping table group different from the encryption group throws an IllegalArgumentException")
 	void getHashContextWithBadPrimeMappingTableGroupThrows() {
 		final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
-		final String actualVotingOption = RANDOM.genRandomBase32String(50);
-		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(differentGqGroup);
-		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
-		final PrimesMappingTableEntry primesMappingTableEntry = new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption,
-				"NON_BLANK|First|John|John|1975-02-02", "correctness-information");
-		final PrimesMappingTable differentPrimesMappingTable = new PrimesMappingTable(differentGqGroup, GroupVector.of(primesMappingTableEntry));
+		final PrimesMappingTable differentGroupPrimesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(differentGqGroup, 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, differentPrimesMappingTable,
-						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
+				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId,
+						differentGroupPrimesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertEquals("The pTable's group must be the same as the encryption group.", Throwables.getRootCause(exception).getMessage());
 	}
 
