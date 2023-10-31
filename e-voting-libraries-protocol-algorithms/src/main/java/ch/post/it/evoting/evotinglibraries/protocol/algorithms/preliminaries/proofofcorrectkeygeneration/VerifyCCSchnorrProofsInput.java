@@ -1,0 +1,53 @@
+/*
+ * (c) Copyright 2023 Swiss Post Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
+
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+
+/**
+ * Regroups the input values needed by the VerifyCCSchnorrProofs algorithm.
+ *
+ * <ul>
+ * <li>pk<sub>CC</sub>, the CC public keys. Not null.</li>
+ * <li>π<sub>pk_CC</sub>, the CC Schnorr proofs of knowledge. Not null.</li>
+ * <li>i_aux, the additional information. Not null and a valid non blank UTF8 string.</li>
+ * </ul>
+ */
+public record VerifyCCSchnorrProofsInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccPublicKeys,
+										 GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccSchnorrProofs,
+										 String additionalInformation) {
+
+	public VerifyCCSchnorrProofsInput {
+		checkNotNull(ccPublicKeys);
+		checkNotNull(ccSchnorrProofs);
+		validateNonBlankUCS(additionalInformation);
+
+		checkArgument(ccPublicKeys.getGroup().hasSameOrderAs(ccSchnorrProofs.getGroup()),
+				"The groups of the CC public keys and the CC Schnorr proofs must be of same order.");
+		checkArgument(ccPublicKeys.size() == ccSchnorrProofs.size(),
+				"The size of the CC public keys must be equal to the size of the CC Schnorr proofs.");
+		checkArgument(ccPublicKeys.getElementSize() == ccSchnorrProofs.getElementSize(),
+				"The CC public keys and the CC Schnorr proofs must be of same size.");
+	}
+}
