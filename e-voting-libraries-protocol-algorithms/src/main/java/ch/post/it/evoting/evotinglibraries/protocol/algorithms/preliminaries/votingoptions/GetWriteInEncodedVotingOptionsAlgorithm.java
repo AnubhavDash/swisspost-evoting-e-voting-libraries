@@ -32,7 +32,7 @@ public class GetWriteInEncodedVotingOptionsAlgorithm {
 	/**
 	 * @param primesMappingTable pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
 	 *                           p&#771;<sub>n-1</sub>, &#963;<sub>n-1</sub>, &#964;<sub>n-1</sub>)), the primes mapping table. Must be non-null.
-	 * @return &#40;p&#771;<sub>w,0</sub>, ..., p&#771;<sub>w,&delta;&#771;-2</sub>&#41;, the list of encoded voting options that correspond to
+	 * @return &#40;p&#771;<sub>w,0</sub>, ..., p&#771;<sub>w,&delta;&#770;-2</sub>&#41;, the list of encoded voting options that correspond to
 	 * write-in voting options.
 	 * @throws NullPointerException if the input is null.
 	 */
