@@ -54,13 +54,15 @@ public class GetCorrectnessInformationAlgorithm {
 		checkNotNull(primesMappingTable);
 		checkNotNull(actualVotingOptions);
 
+		// Input.
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
-		final List<String> v_prime_vector = actualVotingOptions.stream().parallel().map(ActualVotingOptionsValidation::validate).toList();
+		final List<String> v_prime_vector = actualVotingOptions.stream().parallel()
+				.map(ActualVotingOptionsValidation::validate)
+				.toList();
 
+		// Require.
 		final int m_prime = v_prime_vector.size();
 		final int n = pTable.size();
-
-		// Require
 		checkArgument(0 <= m_prime, "m' must be non-negative. [m': %s]",
 				m_prime); // Guaranteed to be true due to the fact a list size cannot be negative.
 		checkArgument(1 <= n, "n must be strictly positive. [n: %s]",
@@ -71,7 +73,7 @@ public class GetCorrectnessInformationAlgorithm {
 						.anyMatch(v_i_prime::equals)), "Each actual voting option must be part of the pTable.");
 		checkArgument(hasNoDuplicates(v_prime_vector), "Each actual voting option must be distinct.");
 
-		// Operation
+		// Operation.
 		if (m_prime == 0) {
 			final int m = n;
 

@@ -38,10 +38,10 @@ public class GetSemanticInformationAlgorithm {
 	public List<String> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
-		// Input
+		// Input.
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
 
-		// Operation
+		// Operation.
 		return pTable.stream()
 				.map(PrimesMappingTableEntry::semanticInformation)
 				.toList();

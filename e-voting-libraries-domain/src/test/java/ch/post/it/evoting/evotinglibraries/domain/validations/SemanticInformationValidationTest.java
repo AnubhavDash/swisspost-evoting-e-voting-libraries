@@ -39,7 +39,7 @@ class SemanticInformationValidationTest {
 	}
 
 	@Test
-	@DisplayName("validate invalid UTF8 throws an FailedValidationException")
+	@DisplayName("validate invalid UTF8 throws a FailedValidationException")
 	void validateInvalidUCSThrows() {
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
 				() -> SemanticInformationValidation.validate("invalidUTF8\uDFFF"));

@@ -32,9 +32,9 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  * Regroups the input values needed by the GetMixnetInitialCiphertexts<sub>j</sub> algorithm.
  *
  * <ul>
- * <li>delta_hat, the number of allowed write-ins + 1 for this specific ballot box. Strictly positive.</li>
- * <li>vcMap<sub>j</sub>, the key-value map of verification card ids to encrypted, confirmed votes. Not null.</li>
- * <li>EL<sub>pk</sub>, the election public key.</li>
+ *     <li>delta_hat, the number of allowed write-ins + 1 for this specific ballot box. Strictly positive.</li>
+ *     <li>vcMap<sub>j</sub>, the key-value map of verification card ids to encrypted, confirmed votes. Not null.</li>
+ *     <li>EL<sub>pk</sub>, the election public key.</li>
  * </ul>
  */
 public record GetMixnetInitialCiphertextsInput(int numberOfAllowedWriteInsPlusOne,

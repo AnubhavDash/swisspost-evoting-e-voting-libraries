@@ -55,8 +55,8 @@ public class VerifyVotingClientProofsAlgorithm {
 	/**
 	 * Verifies the voting client proofs.
 	 *
-	 * @param context the context data.
-	 * @param input   the input data.
+	 * @param context the context data. Must be non-null.
+	 * @param input   the input data. Must be non-null.
 	 * @return true if the proofs are valid, false otherwise.
 	 * @throws NullPointerException if {@code VerifyVotingClientProofsContext} or {@code VerifyVotingClientProofsInput} is null.
 	 */
@@ -65,17 +65,20 @@ public class VerifyVotingClientProofsAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross-group check
+		// Cross-group check.
 		checkArgument(context.getEncryptionGroup().equals(input.getElectionPublicKey().getGroup()),
 				"The context and the input must have the same group.");
 
-		// Variables.
+		// Context.
 		final GqGroup p_q_g = context.getEncryptionGroup();
 		final GqElement g = p_q_g.getGenerator();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
+		final int psi = context.getNumberOfSelectableVotingOptions();
+		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 
+		// Input.
 		final List<String> vc_1 = input.getConfirmedVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E1_1 = input.getEncryptedConfirmedVotes();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E1_1_tilde = input.getExponentiatedEncryptedVotes();
@@ -86,13 +89,12 @@ public class VerifyVotingClientProofsAlgorithm {
 		final ElGamalMultiRecipientPublicKey EL_pk = input.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR = input.getChoiceReturnCodesEncryptionPublicKey();
 
-		final int psi = context.getNumberOfSelectableVotingOptions();
+		// Cross-checks.
 		checkArgument(E2_1.get(0).size() == psi, "The size of each encrypted, partial Choice Return Code should be equal to psi. [psi: %s]", psi);
-
-		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
 		checkArgument(E1_1.get(0).size() == delta_hat, "The size of each encrypted, confirmed vote should be equal to delta_hat. [delta_hat: %s]",
 				delta_hat);
 
+		// Require.
 		// N_E >= N_C >= 1 is ensured by the input builder.
 		// psi <= phi is ensured by the input builder.
 		// 0 < delta_hat <= delta <= phi is ensured by the input builder.
@@ -141,6 +143,7 @@ public class VerifyVotingClientProofsAlgorithm {
 					final PlaintextEqualityProof pi_EqEnc_1_i = pi_EqEnc_1.get(i);
 					final boolean verifyEqEnc = zeroKnowledgeProof.verifyPlaintextEquality(E1_1_i_tilde, E2_i_tilde, EL_pk_0, pk_CCR_tilde,
 							pi_EqEnc_1_i, i_aux);
+
 					return new ClientVerifs(verifyExp, verifyEqEnc);
 				})
 				.toList();

@@ -129,7 +129,7 @@ class FactorizeAlgorithmTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> factorizeAlgorithm.factorize(invalidX, encodingPrimes, psi));
 		final String expectedMessage = String.format(
-				"The message x could not be factorized using the provided encoding primes. [x: %s, encoding primes: %s]",
+				"The message x could not be factorized using the provided encoding primes. [x: %s, p_tilde: %s]",
 				invalidX, encodingPrimes);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
@@ -139,8 +139,8 @@ class FactorizeAlgorithmTest {
 	void factorizeInvalidFactorization() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> factorizeAlgorithm.factorize(x, encodingPrimes, 3));
-		String errorMessage = String
-				.format("The actual number of prime factors does not match the expected number of factors psi. Expected: %d, found: %d", 3, psi);
+		final String errorMessage = String
+				.format("The actual number of prime factors does not match the expected number of factors psi. [expected: %d, found: %d]", 3, psi);
 		assertEquals(errorMessage, exception.getMessage());
 	}
 }

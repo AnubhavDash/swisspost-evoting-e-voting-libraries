@@ -26,10 +26,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  * Regroups the context values needed by the VerifyCCSchnorrProofs algorithm.
  *
  * <ul>
- * <li>encryptionGroup, the encryption group. Not null.</li>
- * <li>ee, the election event id. Not null and valid UUID.</li>
- * <li>N<sub>V</sub>, the number of components to verify. Equal to 1 or the number of control components.</li>
- * <li>N<sub>pk</sub>, the number of elements of the public key. Strictly positive.</li>
+ *     <li>encryptionGroup, the encryption group. Not null.</li>
+ *     <li>ee, the election event id. Not null and valid UUID.</li>
+ *     <li>N<sub>V</sub>, the number of components to verify. Equal to 1 or the number of control components.</li>
+ *     <li>N<sub>pk</sub>, the number of elements of the public key. Strictly positive.</li>
  * </ul>
  */
 public record VerifyCCSchnorrProofsContext(GqGroup encryptionGroup,
@@ -40,6 +40,7 @@ public record VerifyCCSchnorrProofsContext(GqGroup encryptionGroup,
 	public VerifyCCSchnorrProofsContext {
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
+
 		checkArgument(numberOfComponentsToVerify == 1 || numberOfComponentsToVerify == NODE_IDS.size(),
 				"The number of components to verify must be equal to 1 or %s. [numberOfComponentsToVerify: %s]", NODE_IDS.size(),
 				numberOfComponentsToVerify);

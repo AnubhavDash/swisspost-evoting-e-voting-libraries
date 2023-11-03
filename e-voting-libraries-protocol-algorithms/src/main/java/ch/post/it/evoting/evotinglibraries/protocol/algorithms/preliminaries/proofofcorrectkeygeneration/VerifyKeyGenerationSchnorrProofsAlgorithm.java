@@ -54,6 +54,10 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group check.
+		checkArgument(context.getEncryptionGroup().equals(input.getCcrjChoiceReturnCodesEncryptionKeys().getGroup()),
+				"The context and input's public keys must have the same encryption group.");
+
 		// Context.
 		final GqGroup group = context.getEncryptionGroup();
 		final int phi = context.getMaximumNumberOfSelections();
@@ -70,7 +74,6 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_EB = GroupVector.of(input.getElectoralBoardSchnorrProofs());
 
 		// Cross-checks.
-		checkArgument(pk_CCR.getGroup().equals(group), "The context and input's public keys must have the same encryption group.");
 		checkArgument(pk_CCR.getElementSize() == phi && pi_pkCCR.getElementSize() == phi,
 				"The size of the CCRj Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections.");
 		checkArgument(EL_pk.getElementSize() == mu && pi_ELpk.getElementSize() == mu,

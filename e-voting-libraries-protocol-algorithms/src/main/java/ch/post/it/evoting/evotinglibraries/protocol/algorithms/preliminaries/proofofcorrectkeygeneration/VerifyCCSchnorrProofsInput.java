@@ -29,9 +29,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
  * Regroups the input values needed by the VerifyCCSchnorrProofs algorithm.
  *
  * <ul>
- * <li>pk<sub>CC</sub>, the CC public keys. Not null.</li>
- * <li>π<sub>pk_CC</sub>, the CC Schnorr proofs of knowledge. Not null.</li>
- * <li>i_aux, the additional information. Not null and a valid non blank UTF8 string.</li>
+ *     <li>pk<sub>CC</sub>, the CC public keys. Not null.</li>
+ *     <li>π<sub>pk_CC</sub>, the CC Schnorr proofs of knowledge. Not null.</li>
+ *     <li>i_aux, the additional information. Not null and a valid non blank UTF8 string.</li>
  * </ul>
  */
 public record VerifyCCSchnorrProofsInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccPublicKeys,

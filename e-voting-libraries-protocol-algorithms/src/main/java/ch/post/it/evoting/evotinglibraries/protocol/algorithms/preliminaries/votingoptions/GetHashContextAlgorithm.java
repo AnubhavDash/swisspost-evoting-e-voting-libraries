@@ -85,6 +85,8 @@ public class GetHashContextAlgorithm {
 	PrimesMappingTable primesMappingTable, final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
 		checkNotNull(encryptionGroup);
+
+		// Input.
 		final BigInteger p = encryptionGroup.getP();
 		final BigInteger q = encryptionGroup.getQ();
 		final GqElement g = encryptionGroup.getGenerator();
@@ -94,12 +96,13 @@ public class GetHashContextAlgorithm {
 		final ElGamalMultiRecipientPublicKey EL_pk = checkNotNull(electionPublicKey);
 		final ElGamalMultiRecipientPublicKey pk_CCR = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 
+		// Cross-checks.
 		checkArgument(encryptionGroup.equals(pTable.getEncryptionGroup()), "The pTable's group must be the same as the encryption group.");
 		checkArgument(encryptionGroup.equals(EL_pk.getGroup()), "The election public key's group must be the same as the encryption group.");
 		checkArgument(encryptionGroup.equals(pk_CCR.getGroup()),
 				"The choice return codes encryption public key's group must be the same as the encryption group.");
 
-		// Operation
+		// Operation.
 		final HashableList h = Streams.concat(
 				Stream.of(from("EncryptionParameters"), HashableBigInteger.from(p), HashableBigInteger.from(q), g),
 				Stream.of(from("ElectionEventContext"), from(ee), from(vcs)),
