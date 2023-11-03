@@ -35,6 +35,25 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 
 /**
  * Regroups the input needed by the VerifyMixDecOnline<sub>j</sub> and VerifyMixDecOffline algorithms.
+ *
+ * <ul>
+ *     <li>c<sub>init,j</sub>, the mix net initial ciphertexts. Not null.</li>
+ *     <li> The preceding verifiable shuffle:
+ *     		<ul>
+ *     		    <li>{c<sub>mix,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding shuffled votes. Not null.</li>
+ *     		    <li>{pi<sub>mix,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding shuffle proofs. Not null.</li>
+ *     		</ul>
+ *     </li>
+ *     <li>The preceding verifiable decryptions:
+ *         <ul>
+ *             <li>{c<sub>dec,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding partially decrypted votes. Not null.</li>
+ *             <li>{pi<sub>dec,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding decryption proofs. Not null.</li>
+ *         </ul>
+ *     </li>
+ *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
+ *     <li>(EL<sub>pk,1</sub>,EL<sub>pk,2</sub>,EL<sub>pk,3</sub>,EL<sub>pk,4</sub>), CCM election public keys. Not null.</li>
+ *     <li>EB<sub>pk</sub>, electoral board public key. Not null.</li>
+ * </ul>
  */
 public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts,
 								List<VerifiableShuffle> precedingVerifiableShuffledVotes,
@@ -43,12 +62,6 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 								GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 								ElGamalMultiRecipientPublicKey electoralBoardPublicKey) {
 
-	/**
-	 * Constructs the input needed by the algorithms.
-	 *
-	 * @throws NullPointerException     if any of the input arguments is null.
-	 * @throws IllegalArgumentException if any of the conditions on the input arguments is not satisfied.
-	 */
 	public VerifyMixDecInput {
 
 		checkNotNull(initialCiphertexts);

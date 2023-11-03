@@ -43,15 +43,15 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  * Regroups the input values needed by the VerifyVotingClientProofs algorithm.
  *
  * <ul>
- * <li>vc<sub>1</sub>, the control component’s list of confirmed verification card IDs. Not null.</li>
- * <li>E1<sub>1</sub>, the control component’s list of  encrypted, confirmed votes. Not null.</li>
- * <li>E1<sub>tilde</sub><sub>1</sub>, the control component’s list of exponentiated, encrypted, confirmed votes. Not null.</li>
- * <li>E2<sub>1</sub>, the control component’s list of encrypted, partial Choice Return Codes. Not null.</li>
- * <li>π<sub>Exp, 1</sub>, the control component’s list of exponentiation proofs. Not null.</li>
- * <li>π<sub>EqEnc, 1</sub>, the control component’s list of plaintext equality proofs. Not null.</li>
- * <li>KMap, the key-value map of the verification card public keys. Not null.</li>
- * <li>EL<sub>pk</sub>, the election public key. Not null.</li>
- * <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public key. Not null.</li>
+ *     <li>vc<sub>1</sub>, the control component’s list of confirmed verification card IDs. Not null.</li>
+ *     <li>E1<sub>1</sub>, the control component’s list of  encrypted, confirmed votes. Not null.</li>
+ *     <li>E1<sub>tilde</sub><sub>1</sub>, the control component’s list of exponentiated, encrypted, confirmed votes. Not null.</li>
+ *     <li>E2<sub>1</sub>, the control component’s list of encrypted, partial Choice Return Codes. Not null.</li>
+ *     <li>π<sub>Exp, 1</sub>, the control component’s list of exponentiation proofs. Not null.</li>
+ *     <li>π<sub>EqEnc, 1</sub>, the control component’s list of plaintext equality proofs. Not null.</li>
+ *     <li>KMap, the key-value map of the verification card public keys. Not null.</li>
+ *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
+ *     <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public key. Not null.</li>
  * </ul>
  */
 public class VerifyVotingClientProofsInput {

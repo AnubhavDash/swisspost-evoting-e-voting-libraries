@@ -29,12 +29,12 @@ import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicK
  * Regroups the input values needed by the VerifyKeyGenerationSchnorrProofs algorithm.
  *
  * <ul>
- * <li>pk<sub>CCR</sub>, the CCR<sub>j</sub> Choice Return Codes encryption keys. Not null.</li>
- * <li>π<sub>pkCCR</sub>, the CCR<sub>j</sub> Schnorr proofs of knowledge. Not null.</li>
- * <li>EL<sub>pk</sub>, the CCM<sub>j</sub> election public keys. Not null.</li>
- * <li>π<sub>ELpk</sub>, the CCM<sub>j</sub> Schnorr proofs of knowledge. Not null.</li>
- * <li>EB<sub>pk</sub>, the electoral board public key. Not Null.</li>
- * <li>π<sub>EB</sub>, the electoral board Schnorr proofs of knowledge. Not Null.</li>
+ *     <li>pk<sub>CCR</sub>, the CCR<sub>j</sub> Choice Return Codes encryption keys. Not null.</li>
+ *     <li>π<sub>pkCCR</sub>, the CCR<sub>j</sub> Schnorr proofs of knowledge. Not null.</li>
+ *     <li>EL<sub>pk</sub>, the CCM<sub>j</sub> election public keys. Not null.</li>
+ *     <li>π<sub>ELpk</sub>, the CCM<sub>j</sub> Schnorr proofs of knowledge. Not null.</li>
+ *     <li>EB<sub>pk</sub>, the electoral board public key. Not Null.</li>
+ *     <li>π<sub>EB</sub>, the electoral board Schnorr proofs of knowledge. Not Null.</li>
  * </ul>
  */
 public class VerifyKeyGenerationSchnorrProofsInput {

@@ -42,13 +42,13 @@ public class GetEncodedVotingOptionsAlgorithm {
 	 *                            actual voting options. All actual voting options must be valid xs:token.
 	 * @return &#40;p&#771;'<sub>0</sub>, ..., p&#771;'<sub>m-1</sub>&#41;, the list of encoded voting options.
 	 * @throws NullPointerException      if any input is null.
-	 * @throws IllegalArgumentException if
-	 *                                  <ul>
-	 *                                      <li>m' is negative</li>
-	 *                                      <li>n is strictly smaller than 1</li>
-	 *                                      <li>any v'<sub>i</sub>&notin; pTable</li>
-	 *                                      <li>any v'<sub>i</sub>=v'<sub>k</sub>, i&ne;k</li>
-	 *                                  </ul>
+	 * @throws IllegalArgumentException  if
+	 *                                   <ul>
+	 *                                       <li>m' is negative</li>
+	 *                                       <li>n is strictly smaller than 1</li>
+	 *                                       <li>any v'<sub>i</sub>&notin; pTable</li>
+	 *                                       <li>any v'<sub>i</sub>=v'<sub>k</sub>, i&ne;k</li>
+	 *                                   </ul>
 	 * @throws FailedValidationException if any actual voting option is not a valid xs:token.
 	 */
 	@SuppressWarnings("java:S117")
@@ -57,15 +57,15 @@ public class GetEncodedVotingOptionsAlgorithm {
 		checkNotNull(primesMappingTable);
 		checkNotNull(actualVotingOptions);
 
-		// Input
+		// Input.
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
-		final List<String> v_prime_vector = List.copyOf(actualVotingOptions);
-		v_prime_vector.stream().parallel().forEach(ActualVotingOptionsValidation::validate);
+		final List<String> v_prime_vector = actualVotingOptions.stream().parallel()
+				.map(ActualVotingOptionsValidation::validate)
+				.toList();
 
+		// Require.
 		final int m_prime = v_prime_vector.size();
 		final int n = primesMappingTable.size(); // Guaranteed to be strictly positive by the Object itself.
-
-		// Require
 		checkArgument(0 <= m_prime, "m' must be non-negative. [m': %s]",
 				m_prime); // Guaranteed to be true due to the fact a list size cannot be negative.
 		checkArgument(1 <= n, "n must be strictly positive. [n: %s]",
@@ -76,7 +76,7 @@ public class GetEncodedVotingOptionsAlgorithm {
 						.anyMatch(v_i_prime::equals)), "Each actual voting option must be part of the pTable.");
 		checkArgument(hasNoDuplicates(v_prime_vector), "Each actual voting option must be distinct.");
 
-		// Operation
+		// Operation.
 		if (m_prime == 0) {
 			final int m = n;
 

@@ -39,10 +39,10 @@ public class GetWriteInEncodedVotingOptionsAlgorithm {
 	public GroupVector<PrimeGqElement, GqGroup> getWriteInEncodedVotingOptions(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
-		// Input
+		// Input.
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
 
-		// Operation
+		// Operation.
 		return pTable.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 				.map(PrimesMappingTableEntry::encodedVotingOption)

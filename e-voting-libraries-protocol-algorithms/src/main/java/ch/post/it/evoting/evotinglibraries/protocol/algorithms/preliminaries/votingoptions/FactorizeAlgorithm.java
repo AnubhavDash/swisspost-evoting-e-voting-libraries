@@ -39,41 +39,47 @@ public class FactorizeAlgorithm {
 	 *
 	 * @param x              the element to factorize. Non-null.
 	 * @param encodingPrimes the {@code GroupVector} of primes encoding the voting options. Non-empty, group vector of distinct primes from the same
-	 *                       group without its generator.
+	 *                       group without its generator. Non-null.
 	 * @param psi            the expected number of factors of {@code x}. In the range [1, 120].
 	 * @return a group vector of size {@code psi} containing the prime factors, picked from {@code encodingPrimes}, of message {@code x}.
 	 */
+	@SuppressWarnings("java:S117")
 	public GroupVector<PrimeGqElement, GqGroup> factorize(final GqElement x, final GroupVector<PrimeGqElement, GqGroup> encodingPrimes,
 			final int psi) {
 		checkNotNull(x);
 		checkNotNull(encodingPrimes);
-
 		checkArgument(!encodingPrimes.isEmpty(), "The encoding primes must not be empty.");
+
+		// Cross-group checks.
+		checkArgument(encodingPrimes.getGroup().equals(x.getGroup()), "The element x and the encoding primes must be part of the same group.");
+
+		// Context.
+		final GqGroup gqGroup = x.getGroup();
+
+		// Input.
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = encodingPrimes;
+
+		// Checks.
 		checkArgument(1 <= psi && psi <= 120, "Psi must be within the bounds [1, 120].");
 
-		// Encoding primes validity checking.
-		final GqGroup gqGroup = encodingPrimes.get(0).getGroup();
+		// Require.
+		checkArgument(hasNoDuplicates(p_tilde), "The encoding primes must not contain duplicates.");
 
-		checkArgument(hasNoDuplicates(encodingPrimes), "The encoding primes must not contain duplicates.");
-
-		// Cross group checking.
-		checkArgument(x.getGroup().equals(gqGroup), "The element x and the encoding primes must be part of the same group.");
-
-		// Algorithm operations.
-		final GroupVector<PrimeGqElement, GqGroup> factors = encodingPrimes.stream()
+		// Operation.
+		final GroupVector<PrimeGqElement, GqGroup> factors = p_tilde.stream()
 				.filter(pk -> x.getValue().remainder(pk.getValue()).equals(BigInteger.ZERO))
 				.collect(GroupVector.toGroupVector());
 
 		final GqElement product = factors.stream().reduce(gqGroup.getIdentity(), GqElement::multiply, GqElement::multiply);
 		if (!x.equals(product)) {
 			throw new IllegalArgumentException(
-					String.format("The message x could not be factorized using the provided encoding primes. [x: %s, encoding primes: %s]", x,
-							encodingPrimes));
+					String.format("The message x could not be factorized using the provided encoding primes. [x: %s, p_tilde: %s]", x,
+							p_tilde));
 		}
 
 		if (factors.size() != psi) {
 			throw new IllegalArgumentException(
-					String.format("The actual number of prime factors does not match the expected number of factors psi. Expected: %d, found: %d",
+					String.format("The actual number of prime factors does not match the expected number of factors psi. [expected: %d, found: %d]",
 							psi, factors.size()));
 		}
 

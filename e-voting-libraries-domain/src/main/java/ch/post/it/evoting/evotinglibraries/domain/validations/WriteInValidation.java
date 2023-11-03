@@ -31,7 +31,7 @@ public class WriteInValidation {
 	}
 
 	/**
-	 * Validates the write-in. <br/> A write-in is valid if:
+	 * Validates the provided write-in. <br/> A write-in is valid if:
 	 * <ul>
 	 *     <li>the write-in must not be empty;</li>
 	 *     <li>the size of the write-in is equal to or smaller than {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_WRITE_IN_OPTION_LENGTH};</li>
@@ -40,6 +40,7 @@ public class WriteInValidation {
 	 * </ul>
 	 *
 	 * @param writeIn the write-in. Must be non-null.
+	 * @return the validated write-in.
 	 * @throws NullPointerException     if the write-in is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
@@ -49,11 +50,13 @@ public class WriteInValidation {
 	 *                                      <li>the write-in does not comply with the required format.</li>
 	 *                                  </ul>
 	 */
-	public static void validate(final String writeIn) {
+	public static String validate(final String writeIn) {
 		checkNotNull(writeIn);
 
 		checkArgument(!writeIn.isEmpty(), "The write-in cannot be empty.");
 		checkArgument(writeIn.length() <= MAXIMUM_WRITE_IN_OPTION_LENGTH, "The write-in must be at most of size %s.", MAXIMUM_WRITE_IN_OPTION_LENGTH);
 		checkArgument(writeIn.chars().allMatch(WriteInAlphabet.getInstance()::contains), "The write-in characters must be in the defined alphabet.");
+
+		return writeIn;
 	}
 }

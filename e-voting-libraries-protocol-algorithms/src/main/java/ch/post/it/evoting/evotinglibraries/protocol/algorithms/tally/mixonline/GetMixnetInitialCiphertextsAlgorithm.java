@@ -61,7 +61,7 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross-group checks.
+		// Cross-group check.
 		checkArgument(context.encryptionGroup().equals(input.electionPublicKey().getGroup()),
 				"The context and input must have the same encryption group.");
 

@@ -40,10 +40,10 @@ public class GetBlankCorrectnessInformationAlgorithm {
 	public List<String> getBlankCorrectnessInformation(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
-		// Input
+		// Input.
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
 
-		// Operation
+		// Operation.
 		return pTable.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
 				.map(PrimesMappingTableEntry::correctnessInformation)

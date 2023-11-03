@@ -28,10 +28,10 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  * Regroups the context values needed by the VerifyVotingClientProofs algorithm.
  *
  * <ul>
- * <li>ee, the election event id. Not null and a valid UUID.</li>
- * <li>psi, the number of selectable voting options. In range [1, 120].</li>
- * <li>delta_hat, the number of allowed write-ins + 1. Strictly positive.</li>
- * <li>pTable, the primes mapping table of size n. Must be non-null.</li>
+ *     <li>ee, the election event id. Not null and a valid UUID.</li>
+ *     <li>psi, the number of selectable voting options. In range [1, 120].</li>
+ *     <li>delta_hat, the number of allowed write-ins + 1. Strictly positive.</li>
+ *     <li>pTable, the primes mapping table of size n. Not null.</li>
  * </ul>
  */
 public class VerifyVotingClientProofsContext {

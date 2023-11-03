@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
- * Represents the context of the verification of a mix
+ * Represents the context values needed by the VerifyMixDecOffline algorithm.
  */
 public record VerifyMixDecOfflineContext(GqGroup encryptionGroup, String electionEventId, String ballotBoxId, int numberOfAllowedWriteInsPlusOne) {
 

@@ -42,7 +42,7 @@ public class GetPsiAlgorithm {
 	public int getPsi(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
-		// Operation
+		// Operation.
 		final List<String> tau_hat_vector = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(primesMappingTable);
 		return tau_hat_vector.size();
 	}

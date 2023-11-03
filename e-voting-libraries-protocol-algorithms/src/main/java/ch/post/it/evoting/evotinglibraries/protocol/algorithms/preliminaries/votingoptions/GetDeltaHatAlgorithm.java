@@ -43,7 +43,7 @@ public class GetDeltaHatAlgorithm {
 	public int getDeltaHat(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
-		// Operation
+		// Operation.
 		final GroupVector<PrimeGqElement, GqGroup> p_tilde_vector = getWriteInEncodedVotingOptionsAlgorithm.getWriteInEncodedVotingOptions(
 				primesMappingTable);
 		return p_tilde_vector.size() + 1;

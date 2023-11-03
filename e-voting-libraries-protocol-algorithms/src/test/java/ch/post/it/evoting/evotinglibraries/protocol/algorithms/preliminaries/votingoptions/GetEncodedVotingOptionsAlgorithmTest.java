@@ -81,7 +81,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		assertEquals("Each actual voting option must be part of the pTable.", Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
-	@DisplayName("with invalid xs:token actual voting options throws an FailedValidationException.")
+	@DisplayName("with invalid xs:token actual voting options throws a FailedValidationException.")
 	@Test
 	void invalidXsTokenActualVotingOptionsThrows() {
 		final List<String> actualVotingOptionsNotValid = List.of(

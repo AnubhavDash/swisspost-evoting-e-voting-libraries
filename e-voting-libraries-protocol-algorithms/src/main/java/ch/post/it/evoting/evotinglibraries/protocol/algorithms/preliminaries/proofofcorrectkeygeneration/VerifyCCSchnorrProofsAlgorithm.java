@@ -68,8 +68,11 @@ public class VerifyCCSchnorrProofsAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group check.
+		checkArgument(context.encryptionGroup().equals(input.ccPublicKeys().getGroup()),
+				"The context and input must have the same encryption group.");
+
 		// Context.
-		final GqGroup group = context.encryptionGroup();
 		final String ee = context.electionEventId();
 		final int N_V = context.numberOfComponentsToVerify();
 		final int N_pk = context.numberOfElementsOfPublicKey();
@@ -80,7 +83,6 @@ public class VerifyCCSchnorrProofsAlgorithm {
 		final String i_aux = input.additionalInformation();
 
 		// Cross-checks.
-		checkArgument(pk_CC.getGroup().equals(group), "The context and input must have the same encryption group.");
 		checkArgument(pk_CC.size() == N_V,
 				"The number of CC public keys and Schnorr proofs is not as expected. [expected: %s, actual: %s]", N_V,
 				pk_CC.size());
@@ -104,7 +106,8 @@ public class VerifyCCSchnorrProofsAlgorithm {
 								final GqElement pk_CC_j_i = pk_CC.get(j).get(i);
 								final boolean verifSchnorrCC_j_i = zeroKnowledgeProof.verifySchnorrProof(pi_pkCC_j_i, pk_CC_j_i, i_aux_CC);
 								if (!verifSchnorrCC_j_i) {
-									LOGGER.error("The CC Schnorr proofs of knowledge are invalid. [j: {}, i: {}, i_aux_CC: {}]", j + 1, i, i_aux_CC); // Due to zero indexing
+									LOGGER.error("The CC Schnorr proofs of knowledge are invalid. [j: {}, i: {}, i_aux_CC: {}]", j + 1, i,
+											i_aux_CC); // Due to zero indexing
 								}
 								return verifSchnorrCC_j_i;
 							});

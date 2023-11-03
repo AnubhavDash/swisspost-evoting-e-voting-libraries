@@ -72,16 +72,16 @@ public class VerifyMixDecOfflineAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross-group checks
+		// Cross-group check.
 		checkArgument(context.encryptionGroup().equals(input.initialCiphertexts().getGroup()),
 				"The context and input must have the same encryption group.");
 
-		// Context
+		// Context.
 		final String ee = context.electionEventId();
 		final String bb = context.ballotBoxId();
 		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
 
-		// Input
+		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_1 = input.initialCiphertexts();
 		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> c_mix = input.precedingVerifiableShuffledVotes().stream()
 				.map(VerifiableShuffle::shuffledCiphertexts)
@@ -94,7 +94,7 @@ public class VerifyMixDecOfflineAlgorithm {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4 = input.ccmElectionPublicKeys();
 		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
 
-		// Requires
+		// Require.
 		final int l = c_init_1.getElementSize();
 		final int delta = EL_pk.size();
 		// N_c_hat >= 2 assured by the VerifyMixDecInput
@@ -109,7 +109,7 @@ public class VerifyMixDecOfflineAlgorithm {
 		record Verifs(VerificationResult shuffleVerif, VerificationResult decryptVerif) {
 		}
 
-		// Operation
+		// Operation.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4_prime = EL_pk_1To4.stream()
 				.map(EL_pk_j -> GroupVector.from(EL_pk_j.getKeyElements().subList(0, delta)))
 				.map(ElGamalMultiRecipientPublicKey::new)

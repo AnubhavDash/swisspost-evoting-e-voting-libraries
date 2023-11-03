@@ -36,6 +36,18 @@ public class PrimesMappingTableUtils {
 		// Intentionally left blank.
 	}
 
+	public static PrimesMappingTable genPrimesMappingTable(final GqGroup encryptionGroup, final int numberOfSelectableVotingOptions,
+			final int numberOfAllowedWriteInsPlusOne) {
+		return genPrimesMappingTable(encryptionGroup, genSemanticInformation(numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne));
+	}
+
+	public static PrimesMappingTable genPrimesMappingTable(final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
+			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
+		final int pTableSize = encodedVotingOptions.size();
+		return createPrimesMappingTable(genActualVotingOption(pTableSize), encodedVotingOptions,
+				genSemanticInformation(numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne), genCorrectnessInformation(pTableSize));
+	}
+
 	public static PrimesMappingTable genPrimesMappingTable(final GqGroup encryptionGroup, final int desiredNumberOfPrimes) {
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = getSmallPrimeGroupMembers(encryptionGroup, desiredNumberOfPrimes);
 		return genPrimesMappingTable(smallPrimeGroupMembers);
@@ -189,6 +201,20 @@ public class PrimesMappingTableUtils {
 		return IntStream.range(0, size)
 				.mapToObj(i -> "NON_BLANK|semantic information " + i)
 				.toList();
+	}
+
+	private static List<String> genSemanticInformation(final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
+		final List<String> semanticInformation = new ArrayList<>();
+		semanticInformation.addAll(IntStream.range(0, numberOfSelectableVotingOptions)
+				.mapToObj(i -> "BLANK|EMPTY_CANDIDATE_POSITION-" + i)
+				.toList());
+		semanticInformation.addAll(IntStream.range(0, numberOfAllowedWriteInsPlusOne - 1)
+				.mapToObj(i -> "WRITE_IN|WRITE_IN_POSITION-" + i)
+				.toList());
+		semanticInformation.addAll(IntStream.range(0, 2 * numberOfSelectableVotingOptions)
+				.mapToObj(i -> "NON_BLANK|option number " + i)
+				.toList());
+		return semanticInformation;
 	}
 
 	private static List<String> genCorrectnessInformation(final int size) {
