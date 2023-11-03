@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Strings.truncate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -25,6 +26,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.utils.Strings;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 /**
  * Implements the DecodeWriteIns algorithm.
@@ -61,6 +64,8 @@ public class DecodeWriteInsAlgorithm {
 		final int psi = p_hat.size();
 		final int delta_hat = p_w_tilde.size() + 1;
 
+		final int l_w = VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
+
 		// Require.
 
 		checkArgument(1 <= delta_hat, "delta hat must be strictly positive. [delta_hat: %s]", delta_hat);
@@ -73,7 +78,7 @@ public class DecodeWriteInsAlgorithm {
 		for (int i = 0; i < psi; i++) {
 			final PrimeGqElement p_i_hat = p_hat.get(i);
 			if (isWriteInOptionAlgorithm.isWriteInOption(p_w_tilde, p_i_hat)) {
-				final String s_k_hat = quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(w.get(k));
+				final String s_k_hat = truncate(quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(w.get(k)), l_w);
 				s_hat.add(s_k_hat);
 				k++;
 			}

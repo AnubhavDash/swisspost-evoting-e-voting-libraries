@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.4.0.33</version>
+		<version>1.4.0.34</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-xml</artifactId>
@@ -32,12 +32,9 @@
 	<properties>
 		<assertj.version>3.24.2</assertj.version>
 		<jakarta.xml.bind-api.version>4.0.1</jakarta.xml.bind-api.version>
+		<jaxb-maven-plugin.version>4.0.0</jaxb-maven-plugin.version>
 		<jaxb-runtime.version>4.0.3</jaxb-runtime.version>
-		<jaxb-fluent-api.version>3.0</jaxb-fluent-api.version>
-		<jaxb2-basics.version>1.11.1</jaxb2-basics.version>
-		<jaxb2-namespace-prefix.version>1.3</jaxb2-namespace-prefix.version>
 		<mapstruct.version>1.5.5.Final</mapstruct.version>
-		<maven-jaxb2-plugin.version>0.15.3</maven-jaxb2-plugin.version>
 		<slf4j-api.version>2.0.7</slf4j-api.version>
 		<jaxb-target-package>${project.groupId}.xml.xmlns</jaxb-target-package>
 		<jaxb-target-directory>${basedir}/target/generated-sources/java</jaxb-target-directory>
@@ -138,9 +135,9 @@
 	<build>
 		<plugins>
 			<plugin>
-				<groupId>org.jvnet.jaxb2.maven2</groupId>
-				<artifactId>maven-jaxb2-plugin</artifactId>
-				<version>${maven-jaxb2-plugin.version}</version>
+				<groupId>org.jvnet.jaxb</groupId>
+				<artifactId>jaxb-maven-plugin</artifactId>
+				<version>${jaxb-maven-plugin.version}</version>
 				<executions>
 					<execution>
 						<id>evoting-decrypt</id>
@@ -160,14 +157,9 @@
 							</args>
 							<plugins>
 								<plugin>
-									<groupId>org.jvnet.jaxb2_commons</groupId>
-									<artifactId>jaxb2-fluent-api</artifactId>
-									<version>${jaxb-fluent-api.version}</version>
-								</plugin>
-								<plugin>
-									<groupId>org.jvnet.jaxb2_commons</groupId>
-									<artifactId>jaxb2-basics</artifactId>
-									<version>${jaxb2-basics.version}</version>
+									<groupId>org.jvnet.jaxb</groupId>
+									<artifactId>jaxb-plugins</artifactId>
+									<version>${jaxb-maven-plugin.version}</version>
 								</plugin>
 							</plugins>
 						</configuration>
@@ -190,14 +182,9 @@
 							</args>
 							<plugins>
 								<plugin>
-									<groupId>org.jvnet.jaxb2_commons</groupId>
-									<artifactId>jaxb2-fluent-api</artifactId>
-									<version>${jaxb-fluent-api.version}</version>
-								</plugin>
-								<plugin>
-									<groupId>org.jvnet.jaxb2_commons</groupId>
-									<artifactId>jaxb2-basics</artifactId>
-									<version>${jaxb2-basics.version}</version>
+									<groupId>org.jvnet.jaxb</groupId>
+									<artifactId>jaxb-plugins</artifactId>
+									<version>${jaxb-maven-plugin.version}</version>
 								</plugin>
 							</plugins>
 						</configuration>
@@ -224,14 +211,9 @@
 							</args>
 							<plugins>
 								<plugin>
-									<groupId>org.jvnet.jaxb2_commons</groupId>
-									<artifactId>jaxb2-fluent-api</artifactId>
-									<version>${jaxb-fluent-api.version}</version>
-								</plugin>
-								<plugin>
-									<groupId>org.jvnet.jaxb2_commons</groupId>
-									<artifactId>jaxb2-basics</artifactId>
-									<version>${jaxb2-basics.version}</version>
+									<groupId>org.jvnet.jaxb</groupId>
+									<artifactId>jaxb-plugins</artifactId>
+									<version>${jaxb-maven-plugin.version}</version>
 								</plugin>
 							</plugins>
 						</configuration>
@@ -254,44 +236,12 @@
 							</args>
 							<plugins>
 								<plugin>
-									<groupId>org.jvnet.jaxb2_commons</groupId>
-									<artifactId>jaxb2-fluent-api</artifactId>
-									<version>${jaxb-fluent-api.version}</version>
-								</plugin>
-								<plugin>
-									<groupId>org.jvnet.jaxb2_commons</groupId>
-									<artifactId>jaxb2-basics</artifactId>
-									<version>${jaxb2-basics.version}</version>
+									<groupId>org.jvnet.jaxb</groupId>
+									<artifactId>jaxb-plugins</artifactId>
+									<version>${jaxb-maven-plugin.version}</version>
 								</plugin>
 							</plugins>
 						</configuration>
-					</execution>
-				</executions>
-				<dependencies>
-					<dependency>
-						<groupId>org.jvnet.jaxb2_commons</groupId>
-						<artifactId>jaxb2-namespace-prefix</artifactId>
-						<version>${jaxb2-namespace-prefix.version}</version>
-					</dependency>
-				</dependencies>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-antrun-plugin</artifactId>
-				<executions>
-					<execution>
-						<phase>generate-sources</phase>
-						<configuration>
-							<target>
-								<replace dir="target/generated-sources" value="jakarta.xml.bind">
-									<include name="**/*.java"/>
-									<replacetoken>javax.xml.bind</replacetoken>
-								</replace>
-							</target>
-						</configuration>
-						<goals>
-							<goal>run</goal>
-						</goals>
 					</execution>
 				</executions>
 			</plugin>
