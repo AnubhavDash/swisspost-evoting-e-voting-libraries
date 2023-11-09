@@ -35,7 +35,8 @@ public enum Alias implements Supplier<String> {
 	CONTROL_COMPONENT_1("control_component_1"),
 	CONTROL_COMPONENT_2("control_component_2"),
 	CONTROL_COMPONENT_3("control_component_3"),
-	CONTROL_COMPONENT_4("control_component_4");
+	CONTROL_COMPONENT_4("control_component_4"),
+	PRINTING_COMPONENT("printing_component");
 
 	private static final Map<String, Alias> ALIAS_MAP = Stream.of(Alias.values())
 			.collect(Collectors.toMap(alias -> alias.componentName, alias -> alias));
