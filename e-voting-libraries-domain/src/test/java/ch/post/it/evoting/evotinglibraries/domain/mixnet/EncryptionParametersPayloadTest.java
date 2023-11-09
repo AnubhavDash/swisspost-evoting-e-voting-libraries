@@ -15,11 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +62,7 @@ class EncryptionParametersPayloadTest extends TestGroupSetup {
 		final int desiredNumberOfPrimes = VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
 
 		// Create payload.
-		seed = random.genRandomInteger(BigInteger.valueOf(267)).toString();
+		seed = integerToString(random.genRandomInteger(267));
 		smallPrimes = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, desiredNumberOfPrimes);
 		signature = new CryptoPrimitivesSignature("signature".getBytes(StandardCharsets.UTF_8));
 
