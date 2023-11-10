@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -28,19 +29,16 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.regex.Pattern;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
+import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 
 public final class Validations {
 
-	@VisibleForTesting
-	static final int UUID_LENGTH = 32;
-
 	private static final String BASE16_ALPHABET_WITH_LOWERCASE = "0123456789abcdefABCDEF";
-	private static final String UUID_REGEX = String.format("^[%s]{%d}$", BASE16_ALPHABET_WITH_LOWERCASE, UUID_LENGTH);
+	private static final String UUID_REGEX = String.format("^[%s]{%d}$", BASE16_ALPHABET_WITH_LOWERCASE, ID_LENGTH);
 	private static final Pattern UUID_PATTERN = Pattern.compile(UUID_REGEX);
 
 	private Validations() {
@@ -62,7 +60,7 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET_WITH_LOWERCASE}) and has length {@value UUID_LENGTH}.
+	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET_WITH_LOWERCASE}) and has length {@value Constants#ID_LENGTH}.
 	 * <p>
 	 * The validation allows for both lowercase and uppercase input.
 	 * </p>
@@ -186,7 +184,7 @@ public final class Validations {
 		checkNotNull(toValidate);
 		checkArgument(minExpectedLength > 0, "The length must be strictly positive. [length: %s]", minExpectedLength);
 
-		final String regex = String.format("^[%s]{%d,%d}$", BASE16_ALPHABET_WITH_LOWERCASE, minExpectedLength, UUID_LENGTH);
+		final String regex = String.format("^[%s]{%d,%d}$", BASE16_ALPHABET_WITH_LOWERCASE, minExpectedLength, ID_LENGTH);
 
 		return validateInAlphabet(toValidate, Pattern.compile(regex));
 	}
