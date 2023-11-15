@@ -112,6 +112,7 @@ public interface DeliveryMapper {
 	String EMPTY_STR = "EMPTY";
 	String NO_STR = "NO";
 	String YES_STR = "YES";
+	String DUMMY_STR = "DUMMY";
 
 	@Mapping(target = "EVotingPeriod.EVotingPeriodFrom", source = "contestType.evotingFromDate")
 	@Mapping(target = "EVotingPeriod.EVotingPeriodTill", source = "contestType.evotingToDate")
@@ -493,6 +494,21 @@ public interface DeliveryMapper {
 				})
 				.flatMap(Collection::stream)
 				.toList());
+
+		// Handle the edge case where we have no predefined candidates and no write-in votes were cast for this ballot box. This case never arises in a productive election event, but might arise in certain test scenarios.
+		// The ech0110 doesn't support having no candidateResultType, hence we add a dummy candidate which will not be taken into account.
+		if (candidateResultTypes.isEmpty()) {
+			final CandidateInformationType dummyCandidateInformation = new CandidateInformationType()
+					.withCandidateIdentification(DUMMY_STR)
+					.withCandidateReference(DUMMY_STR)
+					.withFamilyName(DUMMY_STR)
+					.withCallName(DUMMY_STR)
+					.withOfficialCandidateYesNo(false);
+			final CandidateResultType dummyCandidateResult = new CandidateResultType()
+					.withCandidateInformation(dummyCandidateInformation)
+					.withCountOfVotesTotal(BigInteger.ZERO);
+			candidateResultTypes.add(dummyCandidateResult);
+		}
 
 		return Collections.unmodifiableList(candidateResultTypes);
 	}
