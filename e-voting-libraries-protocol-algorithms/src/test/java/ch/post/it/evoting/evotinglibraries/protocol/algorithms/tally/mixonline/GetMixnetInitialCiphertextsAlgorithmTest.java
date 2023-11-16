@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,6 +24,7 @@ import static org.mockito.Mockito.spy;
 
 import java.math.BigInteger;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +34,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -71,6 +73,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private EncryptedVerifiableVote encryptedVerifiableVote1;
 	private EncryptedVerifiableVote encryptedVerifiableVote2;
+	private EncryptedVerifiableVote encryptedVerifiableVote3;
 	private GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext;
 	private GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput;
 
@@ -81,29 +84,33 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	}
 
 	@BeforeEach
-	void setup() throws JsonProcessingException {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(32);
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32);
-		numberOfWriteInsPlusOne = 1;
-		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(32);
+	void setup() {
+		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
+		numberOfWriteInsPlusOne = 2;
+		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
 
 		// To be able to verify order.
 		final String verificationCardId1 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 		final ContextIds contextIds1 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId1);
 		final String verificationCardId2 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 		final ContextIds contextIds2 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId2);
+		final String verificationCardId3 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab";
+		final ContextIds contextIds3 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId3);
 
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		encryptedVerifiableVote1 = genEncryptedVerifiableVote(elGamalGenerator, contextIds1);
 		encryptedVerifiableVote2 = genEncryptedVerifiableVote(elGamalGenerator, contextIds2);
+		encryptedVerifiableVote3 = genEncryptedVerifiableVote(elGamalGenerator, contextIds3);
 
 		listOfConfirmedVotes.put(encryptedVerifiableVote1.contextIds().verificationCardId(), encryptedVerifiableVote1.encryptedVote());
 		listOfConfirmedVotes.put(encryptedVerifiableVote2.contextIds().verificationCardId(), encryptedVerifiableVote2.encryptedVote());
+		listOfConfirmedVotes.put(encryptedVerifiableVote3.contextIds().verificationCardId(), encryptedVerifiableVote3.encryptedVote());
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne);
 
-		getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup, electionEventId, ballotBoxId);
-		getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(numberOfWriteInsPlusOne, listOfConfirmedVotes, electionPublicKey);
+		getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup, electionEventId, ballotBoxId, numberOfWriteInsPlusOne);
+		getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(listOfConfirmedVotes, electionPublicKey);
 	}
 
 	@Test
@@ -127,24 +134,46 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	}
 
 	@Test
-	@DisplayName("getMixnetInitialCiphertexts with number of write-ins plus one too small throws an IllegalArgumentException")
-	void tooSmallNumberOfWriteInsPlusOneThrows() {
-		final int tooSmallDeltaHat = 0;
+	@DisplayName("size of ciphertexts different than number of write-ins + 1 throws IllegalArgumentException.")
+	void differentSizeOfCiphertextsThrows() {
+		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(listOfConfirmedVotes.size() + 1);
+		final Map<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = new HashMap<>();
+		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(ID_LENGTH), differentSizeEncryptedVote);
+		final GetMixnetInitialCiphertextsInput differentSizeVotesInput = new GetMixnetInitialCiphertextsInput(differentSizeVotes, electionPublicKey);
+
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GetMixnetInitialCiphertextsInput(tooSmallDeltaHat, listOfConfirmedVotes, electionPublicKey));
-		assertEquals("The number of allowed write-ins + 1 must be strictly positive.", exception.getMessage());
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext, differentSizeVotesInput));
+		assertEquals("The ciphertexts must be of size number of allowed write-ins + 1.", Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("strictly greater number of write-ins + 1 than number of election public key elements throws IllegalArgumentException.")
+	void strictlyGreaterNumberOfWriteInsPlusOneThrows() {
+		final int moreNumberOfWriteInsPlusOne = electionPublicKey.size() + 1;
+		final GetMixnetInitialCiphertextsContext moreNumberOfWriteInsPlusOneContext = new GetMixnetInitialCiphertextsContext(
+				getMixnetInitialCiphertextsContext.encryptionGroup(), getMixnetInitialCiphertextsContext.electionEventId(),
+				getMixnetInitialCiphertextsContext.ballotBoxId(), moreNumberOfWriteInsPlusOne);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(moreNumberOfWriteInsPlusOneContext,
+						getMixnetInitialCiphertextsInput));
+		assertEquals("The ciphertexts must be of size number of allowed write-ins + 1.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
 	@DisplayName("getMixnetInitialCiphertexts with number of write-ins plus one greater than election public key length throws an IllegalArgumentException")
 	void tooSmallElectionPublicKey() {
-		final int numberOfWriteInsPlusOneTmp = 5;
-		final ElGamalMultiRecipientPublicKey tooShortEpk = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOneTmp - 1);
+		final GetMixnetInitialCiphertextsContext context = new GetMixnetInitialCiphertextsContext(
+				getMixnetInitialCiphertextsContext.encryptionGroup(), getMixnetInitialCiphertextsContext.electionEventId(),
+				getMixnetInitialCiphertextsContext.ballotBoxId(), numberOfWriteInsPlusOne);
+		final ElGamalMultiRecipientPublicKey tooShortEpk = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne - 1);
+		final GetMixnetInitialCiphertextsInput tooShortEpkInput = new GetMixnetInitialCiphertextsInput(listOfConfirmedVotes, tooShortEpk);
+
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GetMixnetInitialCiphertextsInput(numberOfWriteInsPlusOneTmp, listOfConfirmedVotes, tooShortEpk));
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(context, tooShortEpkInput));
 		assertEquals(String.format(
 				"The election public key must have at least as many elements as the number of allowed write-ins + 1. [delta_hat: %s, delta: %s]",
-				numberOfWriteInsPlusOneTmp, numberOfWriteInsPlusOneTmp - 1), exception.getMessage());
+				numberOfWriteInsPlusOne, numberOfWriteInsPlusOne - 1), exception.getMessage());
 	}
 
 	@Test
@@ -153,8 +182,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final Map<String, ElGamalMultiRecipientCiphertext> oneVote = Collections.singletonMap(
 				encryptedVerifiableVote1.contextIds().verificationCardId(),
 				encryptedVerifiableVote1.encryptedVote());
-		final GetMixnetInitialCiphertextsInput oneVoteInput = new GetMixnetInitialCiphertextsInput(numberOfWriteInsPlusOne, oneVote,
-				electionPublicKey);
+		final GetMixnetInitialCiphertextsInput oneVoteInput = new GetMixnetInitialCiphertextsInput(oneVote, electionPublicKey);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = assertDoesNotThrow(
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext, oneVoteInput));
 		assertEquals(3, initialCiphertexts.size());
@@ -173,11 +201,12 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = assertDoesNotThrow(
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext,
 						getMixnetInitialCiphertextsInput));
-		assertEquals(2, initialCiphertexts.size());
+		assertEquals(3, initialCiphertexts.size());
 
 		// Ensure ordering has been done.
 		assertEquals(initialCiphertexts.get(0), encryptedVerifiableVote2.encryptedVote());
-		assertEquals(initialCiphertexts.get(1), encryptedVerifiableVote1.encryptedVote());
+		assertEquals(initialCiphertexts.get(1), encryptedVerifiableVote3.encryptedVote());
+		assertEquals(initialCiphertexts.get(2), encryptedVerifiableVote1.encryptedVote());
 	}
 
 	@Test
@@ -210,7 +239,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementMember());
 		final PlaintextEqualityProof plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(2));
-		final ElGamalMultiRecipientCiphertext encryptedPartialChoieReturnCodes = elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne);
+		final ElGamalMultiRecipientCiphertext encryptedPartialChoieReturnCodes = elGamalGenerator.genRandomCiphertext(1);
 		return new EncryptedVerifiableVote(contextIds, encryptedVote, encryptedPartialChoieReturnCodes, exponentiatedEncryptedVote,
 				exponentiationProof, plaintextEqualityProof);
 	}

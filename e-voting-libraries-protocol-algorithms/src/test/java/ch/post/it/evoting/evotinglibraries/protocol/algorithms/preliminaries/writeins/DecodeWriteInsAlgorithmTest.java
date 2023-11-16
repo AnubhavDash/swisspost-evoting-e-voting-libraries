@@ -54,11 +54,11 @@ class DecodeWriteInsAlgorithmTest {
 		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
 				PrimeGqElement.PrimeGqElementFactory.fromValue(17, gqGroup), PrimeGqElement.PrimeGqElementFactory.fromValue(41, gqGroup));
 		final GroupVector<GqElement, GqGroup> encodedWriteIns = GroupVector.of(GqElement.GqElementFactory.fromValue(BigInteger.valueOf(17), gqGroup));
-		final DecodeWriteInsAlgorithmInput decodeWriteInsAlgorithmInput = new DecodeWriteInsAlgorithmInput.Builder()
+		final DecodeWriteInsInput decodeWriteInsInput = new DecodeWriteInsInput.Builder()
 				.setWriteInVotingOptions(writeInVotingOptions)
 				.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions)
 				.setEncodedWriteIns(encodedWriteIns)
 				.build();
-		assertDoesNotThrow(() -> decodeWriteInsAlgorithm.decodeWriteIns(decodeWriteInsAlgorithmInput));
+		assertDoesNotThrow(() -> decodeWriteInsAlgorithm.decodeWriteIns(decodeWriteInsInput));
 	}
 }

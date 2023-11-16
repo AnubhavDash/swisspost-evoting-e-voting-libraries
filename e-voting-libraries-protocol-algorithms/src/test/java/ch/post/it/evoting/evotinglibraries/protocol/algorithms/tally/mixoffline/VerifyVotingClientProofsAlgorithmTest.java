@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,7 +48,11 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetBlankCorrectnessInformationAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 
 /**
  * Tests of VerifyVotingClientProofsAlgorithm.
@@ -61,7 +66,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 	private static final int DELTA = 2;
 	private static final int N_C = 2;
 	private final Random rand = RandomFactory.createRandom();
-	private final GqGroup gqGroup = GroupTestData.getGroupP59();
+	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
@@ -72,7 +77,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, 3);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, PSI, DELTA_HAT);
 
 		final ContextIds contextIds1 = new ContextIds(getValidUUID(), getValidUUID(), getValidUUID());
 		final ContextIds contextIds2 = new ContextIds(contextIds1.electionEventId(), getValidUUID(), getValidUUID());
@@ -80,8 +85,6 @@ class VerifyVotingClientProofsAlgorithmTest {
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(contextIds1.electionEventId())
 				.setVerificationCardSetId(contextIds1.verificationCardSetId())
-				.setNumberOfSelectableVotingOptions(PSI)
-				.setNumberOfAllowedWriteInsPlusOne(DELTA_HAT)
 				.setPrimesMappingTable(primesMappingTable)
 				.build();
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
@@ -111,7 +114,10 @@ class VerifyVotingClientProofsAlgorithmTest {
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build();
 
-		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof, new GetHashContextAlgorithm());
+		final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
+		final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
+		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof, new GetHashContextAlgorithm(),
+				new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm), new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm));
 	}
 
 	@Test
@@ -148,6 +154,6 @@ class VerifyVotingClientProofsAlgorithmTest {
 	}
 
 	private String getValidUUID() {
-		return rand.genRandomBase16String(32);
+		return rand.genRandomBase16String(ID_LENGTH);
 	}
 }

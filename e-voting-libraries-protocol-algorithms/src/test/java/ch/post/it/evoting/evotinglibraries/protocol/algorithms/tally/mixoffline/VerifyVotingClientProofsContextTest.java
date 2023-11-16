@@ -15,9 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -40,8 +38,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 
 class VerifyVotingClientProofsContextTest {
 
-	private final int MIN_SElECTABLE_VOTING_OPTIONS = 1;
-
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 
@@ -52,43 +48,37 @@ class VerifyVotingClientProofsContextTest {
 
 	@BeforeEach
 	void setup() {
-		encryptionGroup = GroupTestData.getGqGroup();
+		final int selectableVotingOptions = srand.nextInt(1, 30);
+		final int allowedWriteIns = srand.nextInt(2, 10);
+		encryptionGroup = GroupTestData.getLargeGqGroup();
 		electionEventId = rand.genRandomBase16String(ID_LENGTH);
 		verificationCardSetId = rand.genRandomBase16String(ID_LENGTH);
-		pTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 1);
+		pTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, selectableVotingOptions, allowedWriteIns);
 	}
 
 	@Test
 	@DisplayName("Valid parameters do not throw")
 	void validParametersTest() {
-		final int selectableVotingOptions = srand.nextInt(MIN_SElECTABLE_VOTING_OPTIONS, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
-		final int allowedWriteIns = srand.nextInt(1, Integer.MAX_VALUE);
 
 		final VerifyVotingClientProofsContext context = assertDoesNotThrow(() -> new VerifyVotingClientProofsContext.Builder()
 				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setNumberOfSelectableVotingOptions(selectableVotingOptions)
-				.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
 				.setPrimesMappingTable(pTable)
 				.build());
 
-		assertEquals(context.getElectionEventId(), electionEventId, "Context electionEventId no equal");
-		assertEquals(context.getNumberOfSelectableVotingOptions(), selectableVotingOptions, "Context numberOfSelectableVotingOptions no equal");
-		assertEquals(context.getNumberOfAllowedWriteInsPlusOne(), allowedWriteIns, "Context numberOfAllowedWriteInsPlusOne no equal");
+		assertEquals(context.getElectionEventId(), electionEventId);
+		assertEquals(context.getVerificationCardSetId(), verificationCardSetId);
+		assertEquals(context.getPrimesMappingTable(), pTable);
 	}
 
 	@Nested
 	@DisplayName("Throws NullPointerException when")
 	class NullArgumentTest {
-		private final int selectableVotingOptions = srand.nextInt(MIN_SElECTABLE_VOTING_OPTIONS, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
-		private final int allowedWriteIns = srand.nextInt(1, Integer.MAX_VALUE);
-
 		@Test
 		@DisplayName("all arguments are null")
 		void constructWithNullArguments() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder();
-
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
 			assertNull(ex.getMessage());
@@ -100,8 +90,6 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
-					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
 					.setPrimesMappingTable(pTable);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
@@ -115,8 +103,6 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
-					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
 					.setPrimesMappingTable(pTable);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
@@ -130,8 +116,6 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
-					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
-					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
 					.setPrimesMappingTable(pTable);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
@@ -145,9 +129,7 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
-					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns);
+					.setVerificationCardSetId(verificationCardSetId);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -158,10 +140,6 @@ class VerifyVotingClientProofsContextTest {
 	@Nested
 	@DisplayName("Throws IllegalArgumentException when")
 	class InvalidArgumentTest {
-		private final int numberOfSelectableVotingOptions = srand.nextInt(MIN_SElECTABLE_VOTING_OPTIONS,
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
-		private final int numberOfAllowedWriteInsPlusOne = srand.nextInt(1, Integer.MAX_VALUE);
-
 		@Test
 		@DisplayName("electionEventId is invalid UUID")
 		void invalidElectionEventIdTest() {
@@ -171,8 +149,6 @@ class VerifyVotingClientProofsContextTest {
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(invalidElectionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
 					.setPrimesMappingTable(pTable);
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
@@ -194,8 +170,6 @@ class VerifyVotingClientProofsContextTest {
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(invalidVerificationCardSetId)
-					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
 					.setPrimesMappingTable(pTable);
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
@@ -209,69 +183,6 @@ class VerifyVotingClientProofsContextTest {
 		}
 
 		@Test
-		@DisplayName("numberOfSelectableVotingOptions is not between [0, 120]")
-		void invalidNumberOfSelectableVotingOptionsTest() {
-			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
-					.setPrimesMappingTable(pTable);
-
-			assertAll(
-					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfSelectableVotingOptions(
-								MIN_SElECTABLE_VOTING_OPTIONS - 1);
-						final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
-
-						assertEquals(String.format("The number of selectable voting options should be greater or equal to one. [psi: %s]",
-								MIN_SElECTABLE_VOTING_OPTIONS - 1), ex.getMessage());
-					},
-					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfSelectableVotingOptions(
-								MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
-						final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
-
-						assertEquals(String.format("The number of selectable voting options should be smaller or equal to %s. [psi: %s]",
-								MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1), ex.getMessage());
-					}
-			);
-		}
-
-		@Test
-		@DisplayName("numberOfAllowedWriteInsPlusOne < 1")
-		void invalidNumberOfAllowedWriteInsPlusOneTest() {
-			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-					.setPrimesMappingTable(pTable);
-
-			assertAll(
-					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfAllowedWriteInsPlusOne(-1);
-						final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
-
-						assertEquals(
-								String.format("The number of allowed write ins plus one must be a strictly positive number. [delta_hat: %s]", -1),
-								ex.getMessage());
-					},
-					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfAllowedWriteInsPlusOne(0);
-						final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
-
-						assertEquals(String.format("The number of allowed write ins plus one must be a strictly positive number. [delta_hat: %s]", 0),
-								ex.getMessage());
-					},
-					() -> {
-						final VerifyVotingClientProofsContext.Builder invalidBuilder = builder.setNumberOfAllowedWriteInsPlusOne(1);
-						assertDoesNotThrow(invalidBuilder::build);
-					}
-			);
-		}
-
-		@Test
 		@DisplayName("encryptionGroup different from primesMappingTable entries' group")
 		void incompatibleEncryptionAndPrimesMappingTableGroups() {
 			final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
@@ -279,8 +190,6 @@ class VerifyVotingClientProofsContextTest {
 					.setEncryptionGroup(differentGqGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
 					.setPrimesMappingTable(pTable);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
 			assertEquals(
