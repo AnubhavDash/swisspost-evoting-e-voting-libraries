@@ -34,7 +34,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithmInput;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsInput;
 
 /**
  * Implements the ProcessPlaintexts algorithm.
@@ -103,11 +103,11 @@ public final class ProcessPlaintextsAlgorithm {
 		// Context.
 		final GqGroup group = encryptionGroup;
 		final PrimesMappingTable pTable = primesMappingTable;
+		final int psi = getPsiAlgorithm.getPsi(pTable);
+		final int delta_hat = getDeltaHatAlgorithm.getDeltaHat(pTable);
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = plaintextVotes;
-		final int psi = getPsiAlgorithm.getPsi(pTable);
-		final int delta_hat = getDeltaHatAlgorithm.getDeltaHat(pTable);
 
 		// Cross-check.
 		checkArgument(m.getElementSize() == delta_hat,
@@ -140,7 +140,7 @@ public final class ProcessPlaintextsAlgorithm {
 
 					final GroupVector<GqElement, GqGroup> w_k = m_i.getElements().subVector(1, delta_hat);
 
-					final List<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsAlgorithmInput.Builder()
+					final List<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsInput.Builder()
 							.setWriteInVotingOptions(p_w_tilde)
 							.setSelectedEncodedVotingOptions(p_k_hat)
 							.setEncodedWriteIns(w_k)

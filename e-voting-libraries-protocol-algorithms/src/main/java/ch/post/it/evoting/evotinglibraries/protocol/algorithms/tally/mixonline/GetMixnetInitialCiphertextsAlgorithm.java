@@ -67,15 +67,22 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 
 		// Context.
 		final GqGroup encryptionGroup = context.encryptionGroup();
+		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
 
 		// Input.
-		final int delta_hat = input.numberOfAllowedWriteInsPlusOne();
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j = input.encryptedConfirmedVotes();
 		final ElGamalMultiRecipientPublicKey EL_pk = input.electionPublicKey();
 		final int N_C = vcMap_j.size();
 
+		// Cross-check.
+		checkArgument(vcMap_j.isEmpty() || new ArrayList<>(vcMap_j.values()).get(0).size() == delta_hat,
+				"The ciphertexts must be of size number of allowed write-ins + 1.");
+
 		// Require.
-		// l = delta_hat <= delta is ensured by GetMixnetInitialCiphertextsInput.
+		final int delta = EL_pk.size();
+		checkArgument(delta_hat <= delta,
+				"The election public key must have at least as many elements as the number of allowed write-ins + 1. [delta_hat: %s, delta: %s]",
+				delta_hat, delta);
 
 		// Operation.
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j_ordered = order(vcMap_j);

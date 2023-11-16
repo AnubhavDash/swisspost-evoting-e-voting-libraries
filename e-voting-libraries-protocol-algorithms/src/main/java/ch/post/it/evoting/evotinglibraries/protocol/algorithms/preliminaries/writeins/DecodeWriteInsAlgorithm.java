@@ -26,7 +26,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.utils.Strings;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 /**
@@ -49,18 +48,18 @@ public class DecodeWriteInsAlgorithm {
 	}
 
 	/**
-	 * @param decodeWriteInsAlgorithmInput the inputs of the DecodeWriteIns as a {@link DecodeWriteInsAlgorithmInput}. Must be non-null.
+	 * @param decodeWriteInsInput the inputs of the DecodeWriteIns as a {@link DecodeWriteInsInput}. Must be non-null.
 	 * @return s&#770;, the vector of decoded write-ins.
 	 * @throws NullPointerException if the input is null.
 	 */
 	@SuppressWarnings("java:S117")
-	public List<String> decodeWriteIns(final DecodeWriteInsAlgorithmInput decodeWriteInsAlgorithmInput) {
+	public List<String> decodeWriteIns(final DecodeWriteInsInput decodeWriteInsInput) {
 
-		checkNotNull(decodeWriteInsAlgorithmInput);
+		checkNotNull(decodeWriteInsInput);
 
-		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = decodeWriteInsAlgorithmInput.getWriteInVotingOptions();
-		final GroupVector<PrimeGqElement, GqGroup> p_hat = decodeWriteInsAlgorithmInput.getSelectedEncodedVotingOptions();
-		final GroupVector<GqElement, GqGroup> w = decodeWriteInsAlgorithmInput.getEncodedWriteIns();
+		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = decodeWriteInsInput.getWriteInVotingOptions();
+		final GroupVector<PrimeGqElement, GqGroup> p_hat = decodeWriteInsInput.getSelectedEncodedVotingOptions();
+		final GroupVector<GqElement, GqGroup> w = decodeWriteInsInput.getEncodedWriteIns();
 		final int psi = p_hat.size();
 		final int delta_hat = p_w_tilde.size() + 1;
 

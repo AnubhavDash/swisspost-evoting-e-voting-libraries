@@ -20,24 +20,19 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
  * Represents the context values needed by the VerifyMixDecOffline algorithm.
+ *
+ * <ul>
+ *     <li>(p, q, g), the encryption group. Not null.</li>
+ *     <li>ee, the election event id. Not null and valid UUID.</li>
+ *     <li>bb, a ballot box id. Not null and valid UUID.</li>
+ *     <li>delta_hat, the number of allowed write-ins + 1. Strictly positive.</li>
+ * </ul>
  */
 public record VerifyMixDecOfflineContext(GqGroup encryptionGroup, String electionEventId, String ballotBoxId, int numberOfAllowedWriteInsPlusOne) {
 
-	/**
-	 * Constructs the context of the VerifyMixDecOffline algorithm.
-	 *
-	 * @param encryptionGroup                encryptionGroup, the encryption group. Must be non-null.
-	 * @param electionEventId                ee, an election event ID. Must be non-null and a valid UUID.
-	 * @param ballotBoxId                    bb, a ballot box ID. Must be non-null and a valid UUID.
-	 * @param numberOfAllowedWriteInsPlusOne delta_hat, the number of allowed write-ins + 1 for the given ballot box. Must be strictly positive.
-	 * @throws NullPointerException      if any of the fields {@code electionEventId} or {@code ballotBoxId} is null.
-	 * @throws FailedValidationException if any of the fields {@code electionEventId} or {@code ballotBoxId} is invalid.
-	 * @throws IllegalArgumentException  if {@code numberOfAllowedWriteInsPlusOne} is not strictly positive.
-	 */
 	public VerifyMixDecOfflineContext {
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);

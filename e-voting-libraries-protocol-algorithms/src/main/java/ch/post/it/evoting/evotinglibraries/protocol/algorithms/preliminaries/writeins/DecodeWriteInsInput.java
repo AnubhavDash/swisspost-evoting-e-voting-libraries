@@ -31,13 +31,13 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
  *     <li>w, the list of encoded write-ins</li>
  * </ul>
  */
-public class DecodeWriteInsAlgorithmInput {
+public class DecodeWriteInsInput {
 
 	private final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions;
 	private final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions;
 	private final GroupVector<GqElement, GqGroup> encodedWriteIns;
 
-	private DecodeWriteInsAlgorithmInput(final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions,
+	private DecodeWriteInsInput(final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions,
 			final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions, final GroupVector<GqElement, GqGroup> encodedWriteIns) {
 
 		this.writeInVotingOptions = writeInVotingOptions;
@@ -67,7 +67,7 @@ public class DecodeWriteInsAlgorithmInput {
 	}
 
 	/**
-	 * Builder performing input validations before constructing a {@link DecodeWriteInsAlgorithmInput}.
+	 * Builder performing input validations before constructing a {@link DecodeWriteInsInput}.
 	 */
 	public static class Builder {
 
@@ -109,7 +109,7 @@ public class DecodeWriteInsAlgorithmInput {
 		/**
 		 * @return a validated DecodedWriteInsAlgorithmInput.
 		 */
-		public DecodeWriteInsAlgorithmInput build() {
+		public DecodeWriteInsInput build() {
 			checkNotNull(writeInVotingOptions);
 			checkNotNull(selectedEncodedVotingOptions);
 			checkNotNull(encodedWriteIns);
@@ -130,7 +130,7 @@ public class DecodeWriteInsAlgorithmInput {
 			checkArgument(1 <= delta_hat, "Delta_hat must be strictly positive. [delta_hat: %s]", delta_hat);
 			checkArgument(delta_hat <= psi + 1, "Psi + 1 must be greater or equal to delta_hat. [psi: %s, delta_hat: %s]", psi, delta_hat);
 
-			return new DecodeWriteInsAlgorithmInput(writeInVotingOptions, selectedEncodedVotingOptions, encodedWriteIns);
+			return new DecodeWriteInsInput(writeInVotingOptions, selectedEncodedVotingOptions, encodedWriteIns);
 		}
 	}
 }

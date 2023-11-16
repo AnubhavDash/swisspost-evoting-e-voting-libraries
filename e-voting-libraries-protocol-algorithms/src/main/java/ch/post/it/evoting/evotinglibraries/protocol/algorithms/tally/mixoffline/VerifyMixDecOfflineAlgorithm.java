@@ -94,13 +94,14 @@ public class VerifyMixDecOfflineAlgorithm {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4 = input.ccmElectionPublicKeys();
 		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
 
+		// Cross-check.
+		checkArgument(c_init_1.getElementSize() == delta_hat, "The votes must have exactly the number of allowed write-ins + 1 elements.");
+
 		// Require.
-		final int l = c_init_1.getElementSize();
 		final int delta = EL_pk.size();
 		// N_c_hat >= 2 assured by the VerifyMixDecInput
-		checkArgument(l == delta_hat, "The votes must have exactly the number of allowed write-ins + 1 elements.");
-		// 0 < l assured by ElGamalCiphertext
-		// l <= delta assured by VerifyMixDecInput
+		// 0 < delta_hat assured by ElGamalCiphertext
+		// delta_hat <= delta assured by VerifyMixDecInput
 		// delta <= mu assured by VerifyMixDecInput
 
 		final List<VerificationResult> shuffleVerif = new ArrayList<>();

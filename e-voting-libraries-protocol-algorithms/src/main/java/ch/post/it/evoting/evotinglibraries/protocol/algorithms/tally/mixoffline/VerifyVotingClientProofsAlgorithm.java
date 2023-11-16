@@ -36,7 +36,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
 
 /**
  * Implements the VerifyVotingClientProofs algorithm.
@@ -45,11 +47,15 @@ public class VerifyVotingClientProofsAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final GetHashContextAlgorithm getHashContextAlgorithm;
+	private final GetPsiAlgorithm getPsiAlgorithm;
+	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
 
-	public VerifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof,
-			final GetHashContextAlgorithm getHashContextAlgorithm) {
+	public VerifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof, final GetHashContextAlgorithm getHashContextAlgorithm,
+			final GetPsiAlgorithm getPsiAlgorithm, final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.getHashContextAlgorithm = getHashContextAlgorithm;
+		this.getPsiAlgorithm = getPsiAlgorithm;
+		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
 	}
 
 	/**
@@ -74,9 +80,9 @@ public class VerifyVotingClientProofsAlgorithm {
 		final GqElement g = p_q_g.getGenerator();
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
-		final int psi = context.getNumberOfSelectableVotingOptions();
-		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
+		final int psi = getPsiAlgorithm.getPsi(pTable);
+		final int delta_hat = getDeltaHatAlgorithm.getDeltaHat(pTable);
 
 		// Input.
 		final List<String> vc_1 = input.getConfirmedVerificationCardIds();
@@ -124,8 +130,10 @@ public class VerifyVotingClientProofsAlgorithm {
 
 					final List<String> i_aux = Streams.concat(
 							Stream.of("CreateVote", vc_1_i, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
-							Stream.of(integerToString(E1_1_i.getGamma().getValue())), E1_1_i.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
-							Stream.of(integerToString(gamma_2.getValue())), E2_1_i.getPhis().stream().map(Phi_2_i -> integerToString(Phi_2_i.getValue()))
+							Stream.of(integerToString(E1_1_i.getGamma().getValue())),
+							E1_1_i.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
+							Stream.of(integerToString(gamma_2.getValue())),
+							E2_1_i.getPhis().stream().map(Phi_2_i -> integerToString(Phi_2_i.getValue()))
 					).toList();
 
 					final GqElement gamma_1 = E1_1_i.getGamma();

@@ -27,7 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  * Regroups the context values needed by the VerifyKeyGenerationSchnorrProofs algorithm.
  *
  * <ul>
- *     <li>encryptionGroup, the encryption group. Not null.</li>
+ *     <li>(p, q, g), the encryption group. Not null.</li>
  *     <li>phi, the maximum number of selections. Strictly positive.</li>
  *     <li>mu, the maximum supported number of write-in options + 1. Strictly positive.</li>
  *     <li>delta, the number of write-ins for this election + 1. Strictly positive.</li>
