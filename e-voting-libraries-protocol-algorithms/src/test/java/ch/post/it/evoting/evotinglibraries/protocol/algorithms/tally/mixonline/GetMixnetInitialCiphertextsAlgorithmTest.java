@@ -68,7 +68,6 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 	private final Map<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes = new LinkedHashMap<>();
 
-	private ElGamalGenerator elGamalGenerator;
 	private int numberOfWriteInsPlusOne;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private EncryptedVerifiableVote encryptedVerifiableVote1;
@@ -86,7 +85,6 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@BeforeEach
 	void setup() {
 		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
 		numberOfWriteInsPlusOne = 2;
 		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
 
@@ -98,7 +96,6 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final String verificationCardId3 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab";
 		final ContextIds contextIds3 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId3);
 
-		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		encryptedVerifiableVote1 = genEncryptedVerifiableVote(elGamalGenerator, contextIds1);
 		encryptedVerifiableVote2 = genEncryptedVerifiableVote(elGamalGenerator, contextIds2);
 		encryptedVerifiableVote3 = genEncryptedVerifiableVote(elGamalGenerator, contextIds3);
@@ -109,7 +106,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne);
 
-		getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup, electionEventId, ballotBoxId, numberOfWriteInsPlusOne);
+		getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup, numberOfWriteInsPlusOne);
 		getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(listOfConfirmedVotes, electionPublicKey);
 	}
 
@@ -151,8 +148,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	void strictlyGreaterNumberOfWriteInsPlusOneThrows() {
 		final int moreNumberOfWriteInsPlusOne = electionPublicKey.size() + 1;
 		final GetMixnetInitialCiphertextsContext moreNumberOfWriteInsPlusOneContext = new GetMixnetInitialCiphertextsContext(
-				getMixnetInitialCiphertextsContext.encryptionGroup(), getMixnetInitialCiphertextsContext.electionEventId(),
-				getMixnetInitialCiphertextsContext.ballotBoxId(), moreNumberOfWriteInsPlusOne);
+				getMixnetInitialCiphertextsContext.encryptionGroup(), moreNumberOfWriteInsPlusOne);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(moreNumberOfWriteInsPlusOneContext,
@@ -164,8 +160,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@DisplayName("getMixnetInitialCiphertexts with number of write-ins plus one greater than election public key length throws an IllegalArgumentException")
 	void tooSmallElectionPublicKey() {
 		final GetMixnetInitialCiphertextsContext context = new GetMixnetInitialCiphertextsContext(
-				getMixnetInitialCiphertextsContext.encryptionGroup(), getMixnetInitialCiphertextsContext.electionEventId(),
-				getMixnetInitialCiphertextsContext.ballotBoxId(), numberOfWriteInsPlusOne);
+				getMixnetInitialCiphertextsContext.encryptionGroup(), numberOfWriteInsPlusOne);
 		final ElGamalMultiRecipientPublicKey tooShortEpk = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne - 1);
 		final GetMixnetInitialCiphertextsInput tooShortEpkInput = new GetMixnetInitialCiphertextsInput(listOfConfirmedVotes, tooShortEpk);
 
@@ -212,7 +207,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("order correctly orders confirmed votes")
 	void correctlyOrdersVotes() {
-		Map<String, ElGamalMultiRecipientCiphertext> votes = new LinkedHashMap<>();
+		final Map<String, ElGamalMultiRecipientCiphertext> votes = new LinkedHashMap<>();
 		votes.put("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
 		votes.put("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
 		votes.put("11111111111111111111111111111111", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));

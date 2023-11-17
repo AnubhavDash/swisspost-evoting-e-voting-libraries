@@ -35,7 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 
 /**
- * Implements the GetMixnetInitialCiphertexts<sub>j</sub> algorithm.
+ * Implements the GetMixnetInitialCiphertexts algorithm.
  */
 public class GetMixnetInitialCiphertextsAlgorithm {
 
@@ -58,6 +58,7 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 	@SuppressWarnings("java:S117")
 	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getMixnetInitialCiphertexts(final GetMixnetInitialCiphertextsContext context,
 			final GetMixnetInitialCiphertextsInput input) {
+
 		checkNotNull(context);
 		checkNotNull(input);
 
