@@ -15,29 +15,23 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 /**
- * Regroups the context values needed by the GetMixnetInitialCiphertexts<sub>j</sub> algorithm.
+ * Regroups the context values needed by the GetMixnetInitialCiphertexts algorithm.
  *
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
- *     <li>ee, the election event id. Not null and valid UUID.</li>
- *     <li>bb, the ballot box id. Not null and valid UUID.</li>
  *     <li>delta_hat, the number of allowed write-ins + 1 for this specific ballot box. Strictly positive.</li>
  * </ul>
  */
-public record GetMixnetInitialCiphertextsContext(GqGroup encryptionGroup, String electionEventId, String ballotBoxId,
-												 int numberOfAllowedWriteInsPlusOne) {
+public record GetMixnetInitialCiphertextsContext(GqGroup encryptionGroup, int numberOfAllowedWriteInsPlusOne) {
 
 	public GetMixnetInitialCiphertextsContext {
 		checkNotNull(encryptionGroup);
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
 		checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly positive.");
 	}
 }
