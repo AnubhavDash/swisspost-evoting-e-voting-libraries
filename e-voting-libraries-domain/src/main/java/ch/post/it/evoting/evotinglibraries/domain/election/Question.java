@@ -43,7 +43,10 @@ public record Question(
 		List<List<String>> fusions,
 		String questionNumber,
 		boolean variantBallot,
-		String ballotIdentification) {
+		String ballotIdentification,
+		String electionGroupIdentification,
+		PrimarySecondaryType primarySecondaryType,
+		List<String> implicitlyEligibleCandidateIdentifications) {
 
 	@JsonIgnore
 	public static final int QUESTION_MAX_VALUE_LOWER_BOUND = 1;
@@ -54,7 +57,8 @@ public record Question(
 
 	public Question(final String id, final Integer max, final Integer min, final Integer accumulation, final boolean writeIn,
 			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute, final List<List<String>> fusions,
-			final String questionNumber, final boolean variantBallot, final String ballotIdentification) {
+			final String questionNumber, final boolean variantBallot, final String ballotIdentification, final String electionGroupIdentification,
+			final PrimarySecondaryType primarySecondaryType, final List<String> implicitlyEligibleCandidateIdentifications) {
 		this.id = validateUUID(id);
 		this.max = checkNotNull(max);
 		this.min = checkNotNull(min);
@@ -67,6 +71,11 @@ public record Question(
 		this.questionNumber = validateXsToken(questionNumber);
 		this.variantBallot = variantBallot;
 		this.ballotIdentification = validateXsToken(ballotIdentification);
+		this.electionGroupIdentification = checkNotNull(electionGroupIdentification).isEmpty() ? "" : validateXsToken(electionGroupIdentification);
+		this.primarySecondaryType = checkNotNull(primarySecondaryType);
+		this.implicitlyEligibleCandidateIdentifications = checkNotNull(implicitlyEligibleCandidateIdentifications).stream()
+				.map(Validations::validateUUID)
+				.toList();
 
 		checkArgument(min.compareTo(0) == 0 || min.compareTo(1) == 0, "The min must be either 0 or 1. [min: %s, questionId: %s]", min, id);
 		checkArgument(max.compareTo(QUESTION_MAX_VALUE_LOWER_BOUND) >= 0 && max.compareTo(QUESTION_MAX_VALUE_UPPER_BOUND) <= 0,
@@ -89,6 +98,9 @@ public record Question(
 
 		checkArgument(questionNumber.length() <= QUESTION_NUMBER_MAX_LENGTH,
 				"The question number must contain at most %s characters. [questionId: %s]", QUESTION_NUMBER_MAX_LENGTH, id);
+
+		checkArgument(PrimarySecondaryType.SECONDARY.equals(primarySecondaryType) || implicitlyEligibleCandidateIdentifications.isEmpty(),
+				"For non secondary questions, the list of implicitly eligible candidates must be empty.");
 	}
 
 	@JsonGetter("max")

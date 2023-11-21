@@ -112,7 +112,10 @@
 					"fusions": [],
 					"questionNumber": "-",
 					"variantBallot": false,
-					"ballotIdentification": "-"
+					"ballotIdentification": "-",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		}

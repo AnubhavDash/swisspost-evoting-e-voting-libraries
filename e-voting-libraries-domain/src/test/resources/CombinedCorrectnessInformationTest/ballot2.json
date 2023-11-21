@@ -805,7 +805,10 @@
 					"fusions": [],
 					"questionNumber": "-",
 					"variantBallot": false,
-					"ballotIdentification": "-"
+					"ballotIdentification": "-",
+					"electionGroupIdentification": "nrw_test",
+					"primarySecondaryType": "PRIMARY",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "40A463472BD024B9D5BF2C356110FE5C",
@@ -821,7 +824,10 @@
 					"fusions": [],
 					"questionNumber": "-",
 					"variantBallot": false,
-					"ballotIdentification": "-"
+					"ballotIdentification": "-",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -929,7 +935,10 @@
 					"fusions": [],
 					"questionNumber": "-",
 					"variantBallot": false,
-					"ballotIdentification": "-"
+					"ballotIdentification": "-",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		}
