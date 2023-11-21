@@ -318,53 +318,88 @@ public interface DeliveryMapper {
 
 		final String domainOfInfluenceIdentification = electionGroupType.getDomainOfInfluence();
 
-		final ElectionInformationType electionInformationType = electionGroupType.getElectionInformation().stream().parallel()
-				.collect(MoreCollectors.onlyElement());
+		final List<ElectionInformationType> electionInformationTypes = electionGroupType.getElectionInformation().stream().parallel()
+				.toList();
 
-		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
+		record ElectionGroupInformation(List<BallotElectionTypeExtended> validBallotElectionTypesExtended,
+										List<BallotElectionTypeExtended> invalidBallotElectionTypesExtended,
+										BigInteger countOfUnaccountedBlankBallots, BigInteger countOfUnaccountedInvalidBallots,
+										ElectionResultType electionResult) {
 
-		final List<ListType> listTypes = electionInformationType.getList();
+		}
 
-		// Compute the list of ballots for the given counting circle, domain of influence and election identification.
-		final List<BallotElectionType> ballotElectionTypes =
-				results.getBallotsBox().stream().parallel()
-						.map(BallotBoxType::getCountingCircle)
-						.flatMap(Collection::stream)
-						// Keep only entries having same counting circle
-						.filter(countingCircleType -> countingCircleType.getCountingCircleIdentification().equals(countingCircleIdentification))
-						.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.CountingCircleType::getDomainOfInfluence)
-						.flatMap(Collection::stream)
-						// Keep only entries having same domain of influence
-						.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification()
-								.equals(domainOfInfluenceIdentification))
-						.map(DomainOfInfluenceType::getElection)
-						.flatMap(Collection::stream)
-						// Keep only entries having result for the desired election
-						.filter(et -> et.getElectionIdentification().equals(electionIdentification))
-						.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionType::getBallot)
-						.flatMap(Collection::stream)
-						.toList();
+		final List<ElectionGroupInformation> electionGroupInformationList = electionInformationTypes.stream()
+				.map(electionInformationType -> {
+					final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
+					final List<ListType> listTypes = electionInformationType.getList();
 
-		final Integer numberOfMandates = electionInformationType.getElection().getNumberOfMandates();
-		final int minimalCandidateSelectionInList = electionInformationType.getElection().getMinimalCandidateSelectionInList();
-		final Map<Boolean, List<BallotElectionTypeExtended>> ballotElectionTypeExtendedListMap = toBallotElectionTypeExtendedListMap(
-				ballotElectionTypes, listTypes, numberOfMandates, minimalCandidateSelectionInList);
+					// Compute the list of ballots for the given counting circle, domain of influence and election identification.
+					final List<BallotElectionType> ballotElectionTypes =
+							results.getBallotsBox().stream().parallel()
+									.map(BallotBoxType::getCountingCircle)
+									.flatMap(Collection::stream)
+									// Keep only entries having same counting circle
+									.filter(countingCircleType -> countingCircleType.getCountingCircleIdentification()
+											.equals(countingCircleIdentification))
+									.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.CountingCircleType::getDomainOfInfluence)
+									.flatMap(Collection::stream)
+									// Keep only entries having same domain of influence
+									.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification()
+											.equals(domainOfInfluenceIdentification))
+									.map(DomainOfInfluenceType::getElection)
+									.flatMap(Collection::stream)
+									// Keep only entries having result for the desired election
+									.filter(et -> et.getElectionIdentification().equals(electionIdentification))
+									.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionType::getBallot)
+									.flatMap(Collection::stream)
+									.toList();
 
-		final List<BallotElectionTypeExtended> validBallotElectionTypesExtended = ballotElectionTypeExtendedListMap.get(true);
-		final List<BallotElectionTypeExtended> invalidBallotElectionTypesExtended = ballotElectionTypeExtendedListMap.get(false);
+					final Integer numberOfMandates = electionInformationType.getElection().getNumberOfMandates();
+					final int minimalCandidateSelectionInList = electionInformationType.getElection().getMinimalCandidateSelectionInList();
 
-		final BigInteger countOfUnaccountedBlankBallots = getCountOfUnaccountedBlankBallots(validBallotElectionTypesExtended);
-		final BigInteger countOfUnaccountedInvalidBallots = BigInteger.valueOf(invalidBallotElectionTypesExtended.size());
+					final Map<Boolean, List<BallotElectionTypeExtended>> ballotElectionTypeExtendedListMap = toBallotElectionTypeExtendedListMap(
+							ballotElectionTypes, listTypes, numberOfMandates, minimalCandidateSelectionInList);
+
+					final List<BallotElectionTypeExtended> validBallotElectionTypesExtended = ballotElectionTypeExtendedListMap.get(true);
+					final List<BallotElectionTypeExtended> invalidBallotElectionTypesExtended = ballotElectionTypeExtendedListMap.get(false);
+
+					final BigInteger countOfUnaccountedBlankBallots = getCountOfUnaccountedBlankBallots(validBallotElectionTypesExtended);
+					final BigInteger countOfUnaccountedInvalidBallots = BigInteger.valueOf(invalidBallotElectionTypesExtended.size());
+
+					return new ElectionGroupInformation(validBallotElectionTypesExtended, invalidBallotElectionTypesExtended,
+							countOfUnaccountedBlankBallots, countOfUnaccountedInvalidBallots,
+							mapToElectionResultType(electionInformationType, validBallotElectionTypesExtended));
+				}).toList();
+
+		final List<ElectionResultType> electionResultTypes = electionGroupInformationList.stream()
+				.map(ElectionGroupInformation::electionResult)
+				.toList();
+
+		final Integer totalCountOfValidBallots = electionGroupInformationList.stream()
+				.map(ElectionGroupInformation::validBallotElectionTypesExtended)
+				.map(List::size)
+				.reduce(0, Integer::sum);
+		final Integer totalCountOfInvalidBallots = electionGroupInformationList.stream()
+				.map(ElectionGroupInformation::invalidBallotElectionTypesExtended)
+				.map(List::size)
+				.reduce(0, Integer::sum);
+
+		final BigInteger countOfUnaccountedBlankBallots = electionGroupInformationList.stream()
+				.map(ElectionGroupInformation::countOfUnaccountedBlankBallots)
+				.reduce(BigInteger.ZERO, BigInteger::add);
+		final BigInteger countOfUnaccountedInvalidBallots = electionGroupInformationList.stream()
+				.map(ElectionGroupInformation::countOfUnaccountedInvalidBallots)
+				.reduce(BigInteger.ZERO, BigInteger::add);
 
 		final ElectionGroupResultsType electionGroupResultsType = new ElectionGroupResultsType()
-				.withElectionResults(mapToElectionResultType(electionInformationType, validBallotElectionTypesExtended))
+				.withElectionResults(electionResultTypes)
 				.withDomainOfInfluenceIdentification(domainOfInfluenceIdentification)
 				.withElectionGroupDescription(mapToElectionGroupDescription(electionGroupType.getElectionGroupDescription()))
 				.withCountOfVotersInformation(new CountOfVotersInformationType().withCountOfVotersTotal(
 						getCountOfVotersTotal(registerType, countingCircleIdentification, domainOfInfluenceIdentification,
 								authorizationTypes)))
 				.withCountOfReceivedBallotsTotal(new ResultDetailType().withTotal(
-						BigInteger.valueOf((long) validBallotElectionTypesExtended.size() + (long) invalidBallotElectionTypesExtended.size())))
+						BigInteger.valueOf((long) totalCountOfValidBallots + (long) totalCountOfInvalidBallots)))
 				.withCountOfUnaccountedInvalidBallots(new ResultDetailType().withTotal(countOfUnaccountedInvalidBallots))
 				.withCountOfUnaccountedBlankBallots(new ResultDetailType().withTotal(countOfUnaccountedBlankBallots))
 				.withCountOfUnaccountedBallots(new ResultDetailType()

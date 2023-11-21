@@ -226,7 +226,10 @@
 					"fusions": [],
 					"questionNumber": "1",
 					"variantBallot": false,
-					"ballotIdentification": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51"
+					"ballotIdentification": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "A6C59D2CBF267CE1C30E77232DAEEEBB",
@@ -242,7 +245,10 @@
 					"fusions": [],
 					"questionNumber": "2a",
 					"variantBallot": true,
-					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612"
+					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "DAE71529AA44D8A02E6BACA737541169",
@@ -258,7 +264,10 @@
 					"fusions": [],
 					"questionNumber": "2b",
 					"variantBallot": true,
-					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612"
+					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "431A84A53ED84B160C5C2AE11A9C4E0B",
@@ -274,7 +283,10 @@
 					"fusions": [],
 					"questionNumber": "2c",
 					"variantBallot": true,
-					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612"
+					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		},
@@ -1075,7 +1087,10 @@
 					"fusions": [],
 					"questionNumber": "-",
 					"variantBallot": false,
-					"ballotIdentification": "-"
+					"ballotIdentification": "-",
+					"electionGroupIdentification": "nrw_test",
+					"primarySecondaryType": "PRIMARY",
+					"implicitlyEligibleCandidateIdentifications": []
 				},
 				{
 					"id": "40A463472BD024B9D5BF2C356110FE5C",
@@ -1091,7 +1106,10 @@
 					"fusions": [],
 					"questionNumber": "-",
 					"variantBallot": false,
-					"ballotIdentification": "-"
+					"ballotIdentification": "-",
+					"electionGroupIdentification": "nrw_test",
+					"primarySecondaryType": "SECONDARY",
+					"implicitlyEligibleCandidateIdentifications": []
 				}
 			]
 		}
