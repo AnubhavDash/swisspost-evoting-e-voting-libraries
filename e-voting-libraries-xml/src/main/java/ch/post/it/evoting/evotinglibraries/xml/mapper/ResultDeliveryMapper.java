@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -36,6 +37,7 @@ import org.slf4j.LoggerFactory;
 import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.utils.Strings;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
@@ -56,10 +58,12 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformati
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotBoxType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotVoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.CountingCircleType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.DomainOfInfluenceType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 
 /**
@@ -151,7 +155,7 @@ public final class ResultDeliveryMapper {
 								final DomainOfInfluenceType domainOfInfluenceType = new DomainOfInfluenceType();
 								domainOfInfluenceType.setDomainOfInfluenceIdentification(domainOfInfluenceId);
 								domainOfInfluenceType.getVote().addAll(getVoteTypes(domainOfInfluenceId, contestType));
-								domainOfInfluenceType.getElection().addAll(getElectionTypes(domainOfInfluenceId, contestType));
+								domainOfInfluenceType.getElectionGroup().addAll(getElectionGroupTypes(domainOfInfluenceId, contestType));
 								return domainOfInfluenceType;
 							}).toList();
 
@@ -188,25 +192,19 @@ public final class ResultDeliveryMapper {
 				}).toList();
 	}
 
-	private static List<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionType> getElectionTypes(final String domainOfInfluenceId,
-			final ContestType contestType) {
+	private static List<ElectionGroupType> getElectionGroupTypes(final String domainOfInfluenceId, final ContestType contestType) {
 		return contestType.getElectionGroupBallot().stream().parallel()
 				.filter(electionGroupBallotType -> electionGroupBallotType.getDomainOfInfluence().equals(domainOfInfluenceId))
-				.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
-				.map(ElectionInformationType::getElection)
-				.map(ElectionType::getElectionIdentification)
-				.map(electionId -> {
-					final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionType electionType = new ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionType();
-					electionType.setElectionIdentification(electionId);
-					return electionType;
-				}).toList();
+				.map(electionGroupBallotType -> new ElectionGroupType()
+						.withElectionGroupIdentification(electionGroupBallotType.getElectionGroupIdentification()))
+				.toList();
 	}
 
 	private static void updateBallotTypeWithSelectedVotingOptions(final ContestType contestType, final BallotBoxType ballotBoxType,
 			final List<String> listOfActualSelectedVotingOptionsPerVoter, final List<String> listOfDecodedWriteInsPerVoter) {
 
 		final Map<IdentificationIds, BallotVoteType> ballotVoteTypes = new HashMap<>();
-		final Map<IdentificationIds, BallotElectionType> ballotElectionTypes = new HashMap<>();
+		final Map<IdentificationIds, BallotElectionGroupType> ballotElectionGroupTypes = new HashMap<>();
 
 		final List<String> domainOfInfluencesOfBallotBox = ballotBoxType.getCountingCircle().stream().parallel()
 				.map(CountingCircleType::getDomainOfInfluence)
@@ -236,35 +234,82 @@ public final class ResultDeliveryMapper {
 				ballotVoteType.getChosenAnswerIdentification().add(answerIdentification);
 			}
 			case CANDIDATE_IDENTIFICATION -> {
-				BallotElectionType ballotElectionType = ballotElectionTypes.get(answerAdditionalInformation.identificationIds());
-				if (ballotElectionType == null) {
-					ballotElectionType = new BallotElectionType();
-					ballotElectionTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionType);
+				BallotElectionGroupType ballotElectionGroupType = ballotElectionGroupTypes.get(answerAdditionalInformation.identificationIds());
+				final String electionIdentification = answerAdditionalInformation.additionalIdentifier();
+				if (ballotElectionGroupType == null) {
+					final BallotElectionType ballotElectionType = new BallotElectionType()
+							.withElectionIdentification(electionIdentification)
+							.withChosenCandidateIdentification(answerIdentification);
+					ballotElectionGroupType = new BallotElectionGroupType()
+							.withBallotElection(ballotElectionType);
+
+					ballotElectionGroupTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionGroupType);
+				} else {
+					final List<BallotElectionType> ballotElections = ballotElectionGroupType.getBallotElection();
+					final Optional<BallotElectionType> ballotElectionType = ballotElections.stream()
+							.filter(ballotElection -> ballotElection.getElectionIdentification().equals(electionIdentification))
+							.findFirst();
+					if (ballotElectionType.isPresent()) {
+						ballotElectionType.get().getChosenCandidateIdentification().add(answerIdentification);
+					} else {
+						ballotElections.add(new BallotElectionType()
+								.withElectionIdentification(electionIdentification)
+								.withChosenCandidateIdentification(answerIdentification));
+					}
 				}
-				ballotElectionType.getChosenCandidateIdentification().add(answerIdentification);
+
 			}
 			case CANDIDATE_LIST_IDENTIFICATION -> {
-				BallotElectionType ballotElectionType = ballotElectionTypes.get(answerAdditionalInformation.identificationIds());
-				if (ballotElectionType == null) {
-					ballotElectionType = new BallotElectionType();
-					ballotElectionTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionType);
+				BallotElectionGroupType ballotElectionGroupType = ballotElectionGroupTypes.get(answerAdditionalInformation.identificationIds());
+				final String electionIdentification = answerAdditionalInformation.additionalIdentifier();
+				if (ballotElectionGroupType == null) {
+					final BallotElectionType ballotElectionType = new BallotElectionType()
+							.withElectionIdentification(electionIdentification)
+							.withChosenCandidateListIdentification(answerIdentification);
+					ballotElectionGroupType = new BallotElectionGroupType()
+							.withBallotElection(ballotElectionType);
+
+					ballotElectionGroupTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionGroupType);
+				} else {
+					final List<BallotElectionType> ballotElections = ballotElectionGroupType.getBallotElection();
+					final Optional<BallotElectionType> ballotElectionType = ballotElections.stream()
+							.filter(ballotElection -> ballotElection.getElectionIdentification().equals(electionIdentification))
+							.findFirst();
+					if (ballotElectionType.isPresent()) {
+						ballotElectionType.get().getChosenCandidateListIdentification().add(answerIdentification);
+					} else {
+						ballotElections.add(new BallotElectionType()
+								.withElectionIdentification(electionIdentification)
+								.withChosenCandidateListIdentification(answerIdentification));
+					}
 				}
-				ballotElectionType.getChosenCandidateListIdentification().add(answerIdentification);
 			}
 			case LIST_IDENTIFICATION -> {
-				BallotElectionType ballotElectionType = ballotElectionTypes.get(answerAdditionalInformation.identificationIds());
-				if (ballotElectionType == null) {
-					ballotElectionType = new BallotElectionType();
-					ballotElectionTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionType);
+				BallotElectionGroupType ballotElectionGroupType = ballotElectionGroupTypes.get(answerAdditionalInformation.identificationIds());
+				final String electionIdentification = answerAdditionalInformation.additionalIdentifier();
+				if (ballotElectionGroupType == null) {
+					final BallotElectionType ballotElectionType = new BallotElectionType()
+							.withElectionIdentification(electionIdentification)
+							.withChosenListIdentification(answerIdentification);
+					ballotElectionGroupType = new BallotElectionGroupType()
+							.withBallotElection(ballotElectionType);
+
+					ballotElectionGroupTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionGroupType);
+				} else {
+					final List<BallotElectionType> ballotElections = ballotElectionGroupType.getBallotElection();
+					final Optional<BallotElectionType> ballotElectionType = ballotElections.stream()
+							.filter(ballotElection -> ballotElection.getElectionIdentification().equals(electionIdentification))
+							.findFirst();
+					if (ballotElectionType.isPresent()) {
+						ballotElectionType.get().setChosenListIdentification(answerIdentification);
+					} else {
+						ballotElections.add(new BallotElectionType()
+								.withElectionIdentification(electionIdentification)
+								.withChosenListIdentification(answerIdentification));
+					}
 				}
-				ballotElectionType.setChosenListIdentification(answerIdentification);
 			}
 			case WRITE_INS_CANDIDATE_VALUE -> {
-				BallotElectionType ballotElectionType = ballotElectionTypes.get(answerAdditionalInformation.identificationIds());
-				if (ballotElectionType == null) {
-					ballotElectionType = new BallotElectionType();
-					ballotElectionTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionType);
-				}
 				final String decodedWriteIn;
 				if (currentWriteInIndex < listOfDecodedWriteInsPerVoter.size()) {
 					// It is assumed all dummy values across elections are at the end.
@@ -275,7 +320,29 @@ public final class ResultDeliveryMapper {
 					decodedWriteIn = UNDECODABLE_WRITE_IN;
 				}
 
-				ballotElectionType.getChosenWriteInsCandidateValue().add(decodedWriteIn);
+				BallotElectionGroupType ballotElectionGroupType = ballotElectionGroupTypes.get(answerAdditionalInformation.identificationIds());
+				final String electionIdentification = answerAdditionalInformation.additionalIdentifier();
+				if (ballotElectionGroupType == null) {
+					final BallotElectionType ballotElectionType = new BallotElectionType()
+							.withElectionIdentification(electionIdentification)
+							.withChosenWriteInsCandidateValue(decodedWriteIn);
+					ballotElectionGroupType = new BallotElectionGroupType()
+							.withBallotElection(ballotElectionType);
+
+					ballotElectionGroupTypes.put(answerAdditionalInformation.identificationIds(), ballotElectionGroupType);
+				} else {
+					final List<BallotElectionType> ballotElections = ballotElectionGroupType.getBallotElection();
+					final Optional<BallotElectionType> ballotElectionType = ballotElections.stream()
+							.filter(ballotElection -> ballotElection.getElectionIdentification().equals(electionIdentification))
+							.findFirst();
+					if (ballotElectionType.isPresent()) {
+						ballotElectionType.get().getChosenWriteInsCandidateValue().add(decodedWriteIn);
+					} else {
+						ballotElections.add(new BallotElectionType()
+								.withElectionIdentification(electionIdentification)
+								.withChosenWriteInsCandidateValue(decodedWriteIn));
+					}
+				}
 			}
 			default ->
 					throw new IllegalStateException(String.format("No matching found for answer. [answerIdentification: %s]", answerIdentification));
@@ -297,19 +364,19 @@ public final class ResultDeliveryMapper {
 			vote.getBallot().add(ballotVoteType);
 		});
 
-		ballotElectionTypes.forEach((ids, ballotElectionType) -> {
-			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionType election =
+		ballotElectionGroupTypes.forEach((ids, ballotElectionGroupType) -> {
+			final ElectionGroupType electionGroup =
 					ballotBoxType.getCountingCircle().stream()
 							.map(CountingCircleType::getDomainOfInfluence)
 							.flatMap(Collection::stream)
 							.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification()
 									.equals(ids.domainOfInfluenceIdentification()))
-							.map(DomainOfInfluenceType::getElection)
+							.map(DomainOfInfluenceType::getElectionGroup)
 							.flatMap(Collection::stream)
-							.filter(electionType -> electionType.getElectionIdentification().equals(ids.typeIdentification()))
+							.filter(electionGroupType -> electionGroupType.getElectionGroupIdentification().equals(ids.typeIdentification()))
 							.collect(MoreCollectors.onlyElement());
 
-			election.getBallot().add(ballotElectionType);
+			electionGroup.getBallot().add(ballotElectionGroupType);
 		});
 
 	}
@@ -327,7 +394,7 @@ public final class ResultDeliveryMapper {
 						.filter(vote -> vote.getBallot().stream()
 								.anyMatch(ballotType -> isVotingOptionPresentAsAnswer(generalIdentification, answerIdentification, ballotType, vote)))
 						.map(vote -> new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.VOTE_IDENTIFICATION,
-								new IdentificationIds(vote.getDomainOfInfluence(), vote.getVoteIdentification())))
+								new IdentificationIds(vote.getDomainOfInfluence(), vote.getVoteIdentification()), null))
 						.findAny();
 
 		if (optionalVoteAnswerAdditionalInformation.isPresent()) {
@@ -336,6 +403,7 @@ public final class ResultDeliveryMapper {
 
 		for (final ElectionGroupBallotType electionGroupBallot : contestType.getElectionGroupBallot()) {
 			final String domainOfInfluence = electionGroupBallot.getDomainOfInfluence();
+			final String electionGroupIdentification = electionGroupBallot.getElectionGroupIdentification();
 			for (final ElectionInformationType electionInformation : electionGroupBallot.getElectionInformation()) {
 				final String electionIdentification = electionInformation.getElection().getElectionIdentification();
 				if (generalIdentification.isPresent() && !electionIdentification.equals(generalIdentification.get())) {
@@ -350,7 +418,7 @@ public final class ResultDeliveryMapper {
 
 				if (optionalCandidateMatch.isPresent()) {
 					return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.CANDIDATE_IDENTIFICATION,
-							new IdentificationIds(domainOfInfluence, electionIdentification));
+							new IdentificationIds(domainOfInfluence, electionGroupIdentification), electionIdentification);
 				}
 
 				// Candidate list identification.
@@ -362,7 +430,7 @@ public final class ResultDeliveryMapper {
 
 				if (optionalCandidatePositionMatch.isPresent()) {
 					return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.CANDIDATE_LIST_IDENTIFICATION,
-							new IdentificationIds(domainOfInfluence, electionIdentification));
+							new IdentificationIds(domainOfInfluence, electionGroupIdentification), electionIdentification);
 				}
 
 				// List identification.
@@ -372,7 +440,7 @@ public final class ResultDeliveryMapper {
 
 				if (optionalListIdentificationMatch.isPresent()) {
 					return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.LIST_IDENTIFICATION,
-							new IdentificationIds(domainOfInfluence, electionIdentification));
+							new IdentificationIds(domainOfInfluence, electionGroupIdentification), electionIdentification);
 				}
 
 				// Write-in candidate identification.
@@ -386,12 +454,12 @@ public final class ResultDeliveryMapper {
 
 				if (optionalWriteInCandidateMatch.isPresent() && domainOfInfluencesOfBallotBox.contains(domainOfInfluence)) {
 					return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.WRITE_INS_CANDIDATE_VALUE,
-							new IdentificationIds(domainOfInfluence, electionIdentification));
+							new IdentificationIds(domainOfInfluence, electionGroupIdentification), electionIdentification);
 				}
 			}
 		}
 
-		return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.UNKNOWN, new IdentificationIds(null, null));
+		return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.UNKNOWN, new IdentificationIds(null, null), null);
 	}
 
 	/**
@@ -439,7 +507,7 @@ public final class ResultDeliveryMapper {
 	record IdentificationIds(String domainOfInfluenceIdentification, String typeIdentification) {
 	}
 
-	record AnswerAdditionalInformation(AnswerAdditionalInformationEnum type, IdentificationIds identificationIds) {
+	record AnswerAdditionalInformation(AnswerAdditionalInformationEnum type, IdentificationIds identificationIds, String additionalIdentifier) {
 	}
 
 }
