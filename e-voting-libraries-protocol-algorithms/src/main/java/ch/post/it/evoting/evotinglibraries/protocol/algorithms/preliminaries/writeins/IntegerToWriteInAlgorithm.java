@@ -21,8 +21,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.math.BigInteger;
 import java.util.LinkedList;
 
+import ch.post.it.evoting.cryptoprimitives.math.WriteInAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.evotinglibraries.domain.common.WriteInAlphabet;
 
 /**
  * Implements the IntegerToWriteIn algorithm.

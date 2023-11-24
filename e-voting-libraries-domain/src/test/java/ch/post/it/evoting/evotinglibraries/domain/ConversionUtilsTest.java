@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -26,6 +27,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -160,7 +162,7 @@ class ConversionUtilsTest {
 
 	@RepeatedTest(100)
 	void byteArrayToCharArrayReturnsExpected() {
-		final String randomBase64String = random.genRandomBase64String(32);
+		final String randomBase64String = random.genRandomString(ID_LENGTH, Base64Alphabet.getInstance());
 		final byte[] inputBytes = randomBase64String.getBytes();
 		final char[] output = assertDoesNotThrow(() -> ConversionUtils.byteArrayToCharArray(inputBytes));
 		final String outputAsString = new String(output);

@@ -33,6 +33,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -154,6 +156,8 @@ class VerifyVotingClientProofsAlgorithmTest {
 	}
 
 	private String getValidUUID() {
-		return rand.genRandomBase16String(ID_LENGTH);
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
+		return rand.genRandomString(ID_LENGTH, base16Alphabet);
 	}
 }

@@ -27,6 +27,10 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.StartVotingKeyAlphabet;
+import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
+
 @DisplayName(" A StartVotingKeyValidation calling validate with")
 class StartVotingKeyValidationTest {
 
@@ -49,7 +53,7 @@ class StartVotingKeyValidationTest {
 	@DisplayName("an input string not in the SVK alphabet throws a FailedValidationException.")
 	@Test
 	void invalidStringThrows() {
-		final String invalidString = "KRUGS42JONAUEYGTMUZTEKR3".toLowerCase(Locale.ENGLISH);
+		final String invalidString = "krugs42jonaueygtmuztekr3";
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class, () -> validate(invalidString));
 
 		assertEquals(String.format("The given string is not part of the Start Voting Key Alphabet. [string: %s].", invalidString),
@@ -59,7 +63,7 @@ class StartVotingKeyValidationTest {
 	@DisplayName("a valid input string does not throw.")
 	@Test
 	void validStringDoesNotThrow() {
-		final String validString = "KRUGS42J8NAUEYGTMUZTEKR3".toLowerCase(Locale.ENGLISH);
+		final String validString = RandomFactory.createRandom().genRandomString(Constants.SVK_LENGTH, StartVotingKeyAlphabet.getInstance());
 		assertDoesNotThrow(() -> validate(validString));
 	}
 

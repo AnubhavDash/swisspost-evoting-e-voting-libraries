@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,6 +38,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -64,10 +67,12 @@ class TallyComponentVotesPayloadTest {
 
 	@BeforeAll
 	static void setUpAll() {
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 		// Create payload.
-		electionEventId = random.genRandomBase16String(32);
-		ballotId = random.genRandomBase16String(32);
-		ballotBoxId = random.genRandomBase16String(32);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		gqGroup = GroupTestData.getLargeGqGroup();
 

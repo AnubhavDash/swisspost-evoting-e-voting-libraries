@@ -40,6 +40,8 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -52,8 +54,9 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class VerifyCCSchnorrProofsTest extends TestGroupSetup {
 
 	private static final ZeroKnowledgeProof ZERO_KNOWLEDGE_PROOF = mock(ZeroKnowledgeProof.class);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm;
-	private static String electionEventId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
 	private static int numberOfComponentsToVerify;
 	private static int numberOfElementsOfPublicKey;
 	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys;
@@ -64,7 +67,6 @@ class VerifyCCSchnorrProofsTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		electionEventId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
 		numberOfComponentsToVerify = 4;
 		numberOfElementsOfPublicKey = 2;
 		context = new VerifyCCSchnorrProofsContext(gqGroup, electionEventId, numberOfComponentsToVerify, numberOfElementsOfPublicKey);

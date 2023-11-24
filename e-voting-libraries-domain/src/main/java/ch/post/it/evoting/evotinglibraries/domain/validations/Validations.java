@@ -33,7 +33,6 @@ import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
-import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 
 public final class Validations {
 
@@ -60,7 +59,8 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET_WITH_LOWERCASE}) and has length {@value Constants#ID_LENGTH}.
+	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET_WITH_LOWERCASE}) and has length
+	 * {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#ID_LENGTH}.
 	 * <p>
 	 * The validation allows for both lowercase and uppercase input.
 	 * </p>

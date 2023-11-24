@@ -31,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.internal.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 
 class StreamedEncryptionDecryptionServiceTest {
@@ -38,7 +39,7 @@ class StreamedEncryptionDecryptionServiceTest {
 	private final Random random = new RandomService();
 	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService = new StreamedEncryptionDecryptionService(random, argon2);
 
-	private final byte[] BYTES = random.genRandomBase32String(4096).getBytes(StandardCharsets.UTF_8);
+	private final byte[] BYTES = random.genRandomString(4096, Base32Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8);
 	private final char[] PASSWORD = "password".toCharArray();
 
 	private final byte[] ASSOCIATED_DATA = new byte[] {};

@@ -32,8 +32,6 @@ import com.google.common.base.Preconditions;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 
 public record ElectionEventContext(String electionEventId,
 								   String electionEventAlias,

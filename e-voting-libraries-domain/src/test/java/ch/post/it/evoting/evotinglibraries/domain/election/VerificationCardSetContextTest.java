@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,6 +36,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -45,7 +48,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("Constructing a VerificationCardSetContext with")
 class VerificationCardSetContextTest {
 
-	private static final int UUID_LENGTH = 32;
 	private static final Random random = RandomFactory.createRandom();
 	private static final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
 	private static String verificationCardSetAlias;
@@ -63,10 +65,12 @@ class VerificationCardSetContextTest {
 
 	@BeforeAll
 	static void setupAll() {
-		verificationCardSetId = random.genRandomBase16String(UUID_LENGTH);
-		verificationCardSetAlias = random.genRandomBase16String(UUID_LENGTH);
-		verificationCardSetDescription = random.genRandomBase16String(UUID_LENGTH);
-		ballotBoxId = random.genRandomBase16String(UUID_LENGTH);
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
+		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetAlias = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetDescription = random.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		ballotBoxStartTime = LocalDateTime.now();
 		ballotBoxFinishTime = ballotBoxStartTime.plusYears(5);
 		testBallotBox = Math.random() < 0.5;

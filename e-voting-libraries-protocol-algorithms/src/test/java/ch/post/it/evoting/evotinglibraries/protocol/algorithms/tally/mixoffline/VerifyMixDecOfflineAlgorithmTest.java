@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -34,6 +35,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -61,7 +64,6 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final SecureRandom RANDOM = new SecureRandom();
-	private static final int ID_LENGTH = 32;
 	private static final int N = 2;
 
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
@@ -77,8 +79,10 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		verifyMixDecOfflineAlgorithm = new VerifyMixDecOfflineAlgorithm(elGamal, mixnet, zeroKnowledgeProof);
 
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
-		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
+		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		final int l = RANDOM.nextInt(5) + 1;
 		context = new VerifyMixDecOfflineContext(gqGroup, electionEventId, ballotBoxId, l);
 

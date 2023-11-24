@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -39,6 +40,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @DisplayName("A ballot")
@@ -120,9 +123,10 @@ class BallotTest {
 	@Test
 	@DisplayName("calling getAttributeAlias throws Exception upon missing element and upon multiple matching elements.")
 	void getActualVotingOptionThrows() {
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-		final String attribute1 = RandomFactory.createRandom().genRandomBase16String(32);
-		final String attribute2 = RandomFactory.createRandom().genRandomBase16String(32);
+		final String attribute1 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+		final String attribute2 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 
 		final List<ElectionAttributes> attributes = List.of(
 				new ElectionAttributes(attribute1, "ignored", Collections.emptyList(), true),

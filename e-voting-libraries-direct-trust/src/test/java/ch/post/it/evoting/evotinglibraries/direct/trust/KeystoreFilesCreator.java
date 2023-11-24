@@ -27,6 +27,7 @@ import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
 import java.util.stream.Stream;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
@@ -45,7 +46,7 @@ public final class KeystoreFilesCreator {
 
 	public static void create(final String keystoreLocation, final String keystorePasswordLocation, final String alias) {
 		try {
-			final String password = random.genRandomBase64String(20);
+			final String password = random.genRandomString(20, Base64Alphabet.getInstance());
 			final KeyStore keystore = createKeystore(password, alias);
 
 			try (final FileOutputStream fosPassword = new FileOutputStream(keystorePasswordLocation);

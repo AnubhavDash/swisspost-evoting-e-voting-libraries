@@ -19,7 +19,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.evotinglibraries.domain.common.WriteInAlphabet;
+import ch.post.it.evoting.cryptoprimitives.math.WriteInAlphabet;
 
 /**
  * Validation of a write-in.

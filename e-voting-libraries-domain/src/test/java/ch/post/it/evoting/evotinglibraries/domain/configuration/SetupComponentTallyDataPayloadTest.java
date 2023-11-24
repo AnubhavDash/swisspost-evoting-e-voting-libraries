@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.configuration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
@@ -32,6 +33,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -50,15 +53,16 @@ class SetupComponentTallyDataPayloadTest {
 
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		// Create payload.
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		final String ballotBoxDefaultTitle = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxDefaultTitle = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
 		final List<String> verificationCardIds = List.of(
-				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH),
-				random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH));
+				random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet));
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = GroupVector.of(
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey(),
