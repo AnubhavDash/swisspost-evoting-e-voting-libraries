@@ -59,7 +59,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallot
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotVoteType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.VoteType;
 
@@ -132,7 +132,7 @@ public class RawDataDeliveryMapper {
 	private static List<RawDataType.CountingCircleRawData> createCountingCircleRawData(final Configuration configuration, final Results decrypt) {
 
 		final Map<String, List<VoteType>> mappingDecryptVoteToEch0222 = mappingDecryptVoteToEch0222(decrypt);
-		final Map<String, List<ElectionType>> mappingDecryptElectionToEch0222 = mappingDecryptElectionToEch0222(decrypt);
+		final Map<String, List<ElectionGroupType>> mappingDecryptElectionToEch0222 = mappingDecryptElectionGroupToEch0222(decrypt);
 
 		final List<String> allCountingCircles = new ArrayList<>(mappingDecryptVoteToEch0222.keySet());
 		allCountingCircles.addAll(mappingDecryptElectionToEch0222.keySet());
@@ -182,28 +182,25 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> createElectionGroupBallotRawData(
-			final Configuration configuration, final List<ElectionType> elections) {
+			final Configuration configuration, final List<ElectionGroupType> electionGroups) {
 
-		return elections.stream()
-				.flatMap(election -> election.getBallot().stream()
-						.map(ballotElection -> createElectionGroupBallot(election.getElectionIdentification(), election.getElectionIdentification(),
-								ballotElection, configuration)))
+		return electionGroups.stream()
+				.flatMap(electionGroup -> electionGroup.getBallot().stream()
+						.map(electionGroupBallot -> createElectionGroupBallot(electionGroup.getElectionGroupIdentification(),
+								electionGroupBallot.getBallotElection(), configuration)))
 				.filter(electionGroupBallotRawData -> !electionGroupBallotRawData.getElectionRawData().isEmpty())
 				.toList();
 	}
 
 	private static RawDataType.CountingCircleRawData.ElectionGroupBallotRawData createElectionGroupBallot(final String electionGroupIdentification,
-			final String electionIdentification, final BallotElectionType ballotElectionType, final Configuration configuration) {
+			final List<BallotElectionType> ballotElectionTypes, final Configuration configuration) {
 
 		final RawDataType.CountingCircleRawData.ElectionGroupBallotRawData electionGroupBallotRawData = new RawDataType.CountingCircleRawData.ElectionGroupBallotRawData();
 		electionGroupBallotRawData.setElectionGroupIdentification(electionGroupIdentification);
 
-		final ArrayList<ElectionRawDataType> elections = new ArrayList<>();
-		final ElectionRawDataType election = createElectionRawData(configuration, electionIdentification, ballotElectionType);
-
-		if (!election.getBallotRawData().isEmpty()) {
-			elections.add(election);
-		}
+		final List<ElectionRawDataType> elections = ballotElectionTypes.stream()
+				.map(ballotElectionType -> createElectionRawData(configuration, ballotElectionType.getElectionIdentification(), ballotElectionType))
+				.toList();
 
 		electionGroupBallotRawData.setElectionRawData(elections);
 
@@ -314,16 +311,16 @@ public class RawDataDeliveryMapper {
 		}
 	}
 
-	private static List<ElectionRawDataType.BallotRawData> createElectionBallotRawData(final BallotElectionType ballot,
+	private static List<ElectionRawDataType.BallotRawData> createElectionBallotRawData(final BallotElectionType ballotElection,
 			final Configuration configuration, final String electionIdentification) {
 
 		final List<ElectionRawDataType.BallotRawData> ballotRawDatas = new ArrayList<>();
 		final ElectionRawDataType.BallotRawData result = new ElectionRawDataType.BallotRawData();
 
-		final List<ElectionRawDataType.BallotRawData.BallotPosition> ballotPositions = createBallotPosition(configuration, ballot,
+		final List<ElectionRawDataType.BallotRawData.BallotPosition> ballotPositions = createBallotPosition(configuration, ballotElection,
 				electionIdentification);
 		result.setBallotPosition(ballotPositions);
-		result.setListRawData(createListRawData(configuration, ballot, electionIdentification));
+		result.setListRawData(createListRawData(configuration, ballotElection, electionIdentification));
 
 		final ElectionInformationType electionInformationType = configuration.getContest().getElectionGroupBallot().stream().parallel()
 				.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
@@ -332,9 +329,9 @@ public class RawDataDeliveryMapper {
 
 		final boolean isUnchanged;
 		// If there is no list, the changed/unchanged information is not relevant.
-		if (ballot.getChosenListIdentification() != null) {
+		if (ballotElection.getChosenListIdentification() != null) {
 			final ListType listType = electionInformationType.getList().stream()
-					.filter(li -> li.getListIdentification().equals(ballot.getChosenListIdentification()))
+					.filter(li -> li.getListIdentification().equals(ballotElection.getChosenListIdentification()))
 					.collect(MoreCollectors.onlyElement());
 
 			// For the empty list case.
@@ -508,19 +505,19 @@ public class RawDataDeliveryMapper {
 						}));
 	}
 
-	private static Map<String, List<ElectionType>> mappingDecryptElectionToEch0222(final Results decrypt) {
+	private static Map<String, List<ElectionGroupType>> mappingDecryptElectionGroupToEch0222(final Results decrypt) {
 		return decrypt.getBallotsBox().stream()
 				.flatMap(ballotBoxType -> ballotBoxType.getCountingCircle().stream())
 				.map(countingCircleType -> new AbstractMap.SimpleEntry<>(
 						countingCircleType.getCountingCircleIdentification(),
 						countingCircleType.getDomainOfInfluence().stream()
-								.flatMap(domainOfInfluenceType -> domainOfInfluenceType.getElection().stream())
+								.flatMap(domainOfInfluenceType -> domainOfInfluenceType.getElectionGroup().stream())
 								.toList()))
 				.collect(Collectors.toMap(
 						AbstractMap.SimpleEntry::getKey,
 						AbstractMap.SimpleEntry::getValue,
-						(List<ElectionType> l1, List<ElectionType> l2) -> {
-							final List<ElectionType> merged = new ArrayList<>(l1);
+						(List<ElectionGroupType> l1, List<ElectionGroupType> l2) -> {
+							final List<ElectionGroupType> merged = new ArrayList<>(l1);
 							merged.addAll(l2);
 							return merged;
 						}));

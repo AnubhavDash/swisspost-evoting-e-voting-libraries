@@ -59,7 +59,7 @@
 			<xs:element name="domainOfInfluenceIdentification" type="decrypt:identifierType"/>
 			<xs:element name="vote" type="decrypt:voteType" minOccurs="0"
 									maxOccurs="unbounded"/>
-			<xs:element name="election" type="decrypt:electionType"
+			<xs:element name="electionGroup" type="decrypt:electionGroupType"
 									minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -67,15 +67,14 @@
 	<xs:complexType name="voteType">
 		<xs:sequence>
 			<xs:element name="voteIdentification" type="decrypt:identifierType"/>
-			<xs:element name="ballot" type="decrypt:ballotVoteType"
-									minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="ballot" type="decrypt:ballotVoteType" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 
-	<xs:complexType name="electionType">
+	<xs:complexType name="electionGroupType">
 		<xs:sequence>
-			<xs:element name="electionIdentification" type="decrypt:identifierType"/>
-			<xs:element name="ballot" type="decrypt:ballotElectionType"
+			<xs:element name="electionGroupIdentification" type="decrypt:identifierType"/>
+			<xs:element name="ballot" type="decrypt:ballotElectionGroupType"
 									minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -83,12 +82,19 @@
 	<xs:complexType name="ballotVoteType">
 		<xs:sequence>
 			<xs:element name="chosenAnswerIdentification" type="decrypt:identifierType"
-									minOccurs="1" maxOccurs="unbounded"/>
+									minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="ballotElectionGroupType">
+		<xs:sequence>
+			<xs:element name="ballotElection" type="decrypt:ballotElectionType" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 
 	<xs:complexType name="ballotElectionType">
 		<xs:sequence>
+			<xs:element name="electionIdentification" type="decrypt:identifierType"/>
 			<xs:element name="chosenListIdentification" type="decrypt:identifierType" minOccurs="0"/>
 			<xs:element name="chosenCandidateListIdentification" type="decrypt:identifierType"
 									minOccurs="0" maxOccurs="unbounded"/>
