@@ -40,6 +40,9 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -60,6 +63,8 @@ class ElectionEventContextPayloadTest {
 	private static final Hash hash = HashFactory.createHash();
 	private static final GqGroup encryptionGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final Alphabet BASE_64_ALPHABET = Base64Alphabet.getInstance();
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ObjectNode rootNode;
 
@@ -67,9 +72,9 @@ class ElectionEventContextPayloadTest {
 	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
-		final String electionEventId = random.genRandomBase16String(ID_LENGTH);
-		final String electionEventAlias = random.genRandomBase64String(100) + "!";
-		final String electionEventDescription = random.genRandomBase64String(100) + "?";
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventAlias = random.genRandomString(100, BASE_64_ALPHABET) + "!";
+		final String electionEventDescription = random.genRandomString(100, BASE_64_ALPHABET) + "?";
 		final List<VerificationCardSetContext> verificationCardSetContexts = new ArrayList<>();
 
 		IntStream.rangeClosed(1, 2).forEach(i -> verificationCardSetContexts.add(generatedVerificationCardSetContext()));
@@ -181,10 +186,10 @@ class ElectionEventContextPayloadTest {
 	}
 
 	private static VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
-		final String verificationCardSetAlias = random.genRandomBase64String(100);
-		final String verificationCardSetDescription = random.genRandomBase64String(100);
-		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetAlias = random.genRandomString(100, BASE_64_ALPHABET);
+		final String verificationCardSetDescription = random.genRandomString(100, BASE_64_ALPHABET);
+		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
 		final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(5);
 		final boolean testBallotBox = Math.random() < 0.5;

@@ -44,6 +44,8 @@ import com.google.common.collect.Streams;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -57,15 +59,15 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 
 	private static final VerifyCCSchnorrProofsAlgorithm VERIFY_CC_SCHNORR_PROOFS_ALGORITHM = mock(VerifyCCSchnorrProofsAlgorithm.class);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm;
-	private static String electionEventId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
 	private static int numberOfWriteInsPlusOne;
 	private static VerifyKeyGenerationSchnorrProofsContext context;
 	private static VerifyKeyGenerationSchnorrProofsInput input;
 
 	@BeforeAll
 	static void setUpAll() {
-		electionEventId = RandomFactory.createRandom().genRandomBase16String(ID_LENGTH);
 		numberOfWriteInsPlusOne = 2;
 		context = new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, numberOfWriteInsPlusOne);
 

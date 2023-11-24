@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -32,6 +33,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -53,6 +56,7 @@ class VerifyVotingClientProofsInputTest {
 	private static final int DELTA_HAT = 1;
 	private static final int DELTA = 2;
 	private static final int N_C = 2;
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private final Random rand = RandomFactory.createRandom();
 	private final GqGroup gqGroup = GroupTestData.getGqGroup();
@@ -69,12 +73,14 @@ class VerifyVotingClientProofsInputTest {
 			zqGroupGenerator.genRandomZqElementMember());
 	private final PlaintextEqualityProof plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
 			zqGroupGenerator.genRandomZqElementVector(2));
-	private final ContextIds contextIds1 = new ContextIds(rand.genRandomBase16String(32),
-			rand.genRandomBase16String(32),
-			rand.genRandomBase16String(32));
-	private final ContextIds contextIds2 = new ContextIds(contextIds1.electionEventId(),
-			rand.genRandomBase16String(32),
-			rand.genRandomBase16String(32));
+	private final ContextIds contextIds1 = new ContextIds(
+			rand.genRandomString(ID_LENGTH, base16Alphabet),
+			rand.genRandomString(ID_LENGTH, base16Alphabet),
+			rand.genRandomString(ID_LENGTH, base16Alphabet));
+	private final ContextIds contextIds2 = new ContextIds(
+			contextIds1.electionEventId(),
+			rand.genRandomString(ID_LENGTH, base16Alphabet),
+			rand.genRandomString(ID_LENGTH, base16Alphabet));
 	private final List<EncryptedVerifiableVote> encryptedVerifiableVotes = List.of(
 			new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA_HAT), elGamalGenerator.genRandomCiphertext(1),
 					elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),

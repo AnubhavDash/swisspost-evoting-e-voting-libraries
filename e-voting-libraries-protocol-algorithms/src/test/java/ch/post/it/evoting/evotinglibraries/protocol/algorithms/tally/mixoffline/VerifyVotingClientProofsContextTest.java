@@ -28,6 +28,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -51,8 +53,10 @@ class VerifyVotingClientProofsContextTest {
 		final int selectableVotingOptions = srand.nextInt(1, 30);
 		final int allowedWriteIns = srand.nextInt(2, 10);
 		encryptionGroup = GroupTestData.getLargeGqGroup();
-		electionEventId = rand.genRandomBase16String(ID_LENGTH);
-		verificationCardSetId = rand.genRandomBase16String(ID_LENGTH);
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
+		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 		pTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, selectableVotingOptions, allowedWriteIns);
 	}
 

@@ -33,6 +33,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -44,6 +46,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class GetMixnetInitialCiphertextsInputTest {
 
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private ElGamalGenerator elGamalGenerator;
 	private String verificationCardId;
 	private Map<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes;
@@ -54,7 +57,7 @@ class GetMixnetInitialCiphertextsInputTest {
 	void setUp() {
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		verificationCardId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
+		verificationCardId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 
 		encryptedConfirmedVotes = new HashMap<>();
@@ -100,8 +103,8 @@ class GetMixnetInitialCiphertextsInputTest {
 	void differentSizeVotesThrows() {
 		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(encryptedVote.size() + 1);
 		final Map<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = new HashMap<>();
-		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(ID_LENGTH), encryptedVote);
-		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(ID_LENGTH), differentSizeEncryptedVote);
+		differentSizeVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), encryptedVote);
+		differentSizeVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentSizeEncryptedVote);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GetMixnetInitialCiphertextsInput(differentSizeVotes, electionPublicKey));
@@ -115,8 +118,8 @@ class GetMixnetInitialCiphertextsInputTest {
 		final ElGamalGenerator differentGroupElGamalGenerator = new ElGamalGenerator(otherGqGroup);
 		final ElGamalMultiRecipientCiphertext differentGroupEncryptedVote = differentGroupElGamalGenerator.genRandomCiphertext(encryptedVote.size());
 		final Map<String, ElGamalMultiRecipientCiphertext> differentGroupVotes = new HashMap<>();
-		differentGroupVotes.put(RANDOM_SERVICE.genRandomBase16String(ID_LENGTH), encryptedVote);
-		differentGroupVotes.put(RANDOM_SERVICE.genRandomBase16String(ID_LENGTH), differentGroupEncryptedVote);
+		differentGroupVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), encryptedVote);
+		differentGroupVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentGroupEncryptedVote);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GetMixnetInitialCiphertextsInput(differentGroupVotes, electionPublicKey));
@@ -130,7 +133,7 @@ class GetMixnetInitialCiphertextsInputTest {
 		final Map<String, ElGamalMultiRecipientCiphertext> inputEncryptedConfirmedVotes = input.encryptedConfirmedVotes();
 		assertEquals(encryptedConfirmedVotes, inputEncryptedConfirmedVotes);
 
-		final String otherVerificationCardId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
+		final String otherVerificationCardId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		encryptedConfirmedVotes.put(otherVerificationCardId, encryptedVote);
 		assertNotEquals(encryptedConfirmedVotes, inputEncryptedConfirmedVotes);
 		assertFalse(inputEncryptedConfirmedVotes.containsKey(otherVerificationCardId));

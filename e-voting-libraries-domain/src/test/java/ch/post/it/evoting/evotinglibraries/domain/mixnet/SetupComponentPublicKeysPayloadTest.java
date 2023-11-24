@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
@@ -40,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -64,7 +66,7 @@ class SetupComponentPublicKeysPayloadTest {
 
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase(Locale.ENGLISH);
+		final String electionEventId = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
 
 		// Create payload.
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();

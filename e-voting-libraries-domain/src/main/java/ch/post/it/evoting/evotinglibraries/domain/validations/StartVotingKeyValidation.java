@@ -17,8 +17,9 @@ package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.StartVotingKeyAlphabet;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
-import ch.post.it.evoting.evotinglibraries.domain.common.StartVotingKeyAlphabet;
 
 public class StartVotingKeyValidation {
 
@@ -44,7 +45,7 @@ public class StartVotingKeyValidation {
 					String.format("The given string has not the expected Start Voting Key length. [string: %s].", toValidate));
 		}
 
-		final StartVotingKeyAlphabet startVotingKeyAlphabet = StartVotingKeyAlphabet.getInstance();
+		final Alphabet startVotingKeyAlphabet = StartVotingKeyAlphabet.getInstance();
 		final boolean isInAlphabet = toValidate.chars().allMatch(startVotingKeyAlphabet::contains);
 		if (!isInAlphabet) {
 			throw new FailedValidationException(

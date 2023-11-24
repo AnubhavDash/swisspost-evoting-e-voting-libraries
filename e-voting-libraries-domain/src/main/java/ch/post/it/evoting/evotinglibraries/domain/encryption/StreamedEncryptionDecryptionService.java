@@ -40,6 +40,7 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 
 public class StreamedEncryptionDecryptionService {
@@ -76,7 +77,7 @@ public class StreamedEncryptionDecryptionService {
 			final Argon2Hash argon2Hash = argon2.genArgon2id(toBytes(password));
 			final byte[] derivedKey = argon2Hash.getTag();
 			final byte[] salt = argon2Hash.getSalt();
-			final byte[] nonce = random.genRandomBase16String(NONCE_BYTE_LENGTH).getBytes(StandardCharsets.UTF_8);
+			final byte[] nonce = random.genRandomString(NONCE_BYTE_LENGTH, Base16Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8);
 
 			try (final CipherOutputStream cipherOutputStream = encryptionStream(derivedKey, nonce, associatedData, outputStream)) {
 				outputStream.write(salt);

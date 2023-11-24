@@ -38,6 +38,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
@@ -90,8 +91,7 @@ class ValidationsTest {
 		@Test
 		@DisplayName("a valid input string does not throw.")
 		void validStringDoesNotThrow() {
-			assertDoesNotThrow(() -> validateUUID(random.genRandomBase16String(ID_LENGTH)));
-			assertDoesNotThrow(() -> validateUUID(random.genRandomBase16String(ID_LENGTH)));
+			assertDoesNotThrow(() -> validateUUID(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())));
 		}
 	}
 

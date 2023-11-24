@@ -41,6 +41,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -62,6 +64,7 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private static GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 	private static ElGamal elGamal;
@@ -84,9 +87,9 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
+		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		numberOfWriteInsPlusOne = 2;
-		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
+		final String verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 
 		// To be able to verify order.
 		final String verificationCardId1 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
@@ -135,7 +138,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	void differentSizeOfCiphertextsThrows() {
 		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(listOfConfirmedVotes.size() + 1);
 		final Map<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = new HashMap<>();
-		differentSizeVotes.put(RANDOM_SERVICE.genRandomBase16String(ID_LENGTH), differentSizeEncryptedVote);
+		differentSizeVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentSizeEncryptedVote);
 		final GetMixnetInitialCiphertextsInput differentSizeVotesInput = new GetMixnetInitialCiphertextsInput(differentSizeVotes, electionPublicKey);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

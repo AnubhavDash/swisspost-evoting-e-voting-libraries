@@ -33,6 +33,8 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -66,9 +68,11 @@ class GetHashContextAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = RANDOM.genRandomBase16String(ID_LENGTH);
-		verificationCardSetId = RANDOM.genRandomBase16String(ID_LENGTH);
+		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
 
 		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 1);
 

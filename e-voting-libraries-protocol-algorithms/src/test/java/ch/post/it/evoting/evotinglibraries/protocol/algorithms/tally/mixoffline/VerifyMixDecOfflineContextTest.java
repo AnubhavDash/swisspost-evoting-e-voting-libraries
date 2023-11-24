@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,6 +28,8 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -38,7 +41,6 @@ class VerifyMixDecOfflineContextTest {
 
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
-	private static final int ID_LENGTH = 32;
 
 	private GqGroup encryptionGroup;
 	private String electionEventId;
@@ -48,8 +50,10 @@ class VerifyMixDecOfflineContextTest {
 	@BeforeEach
 	void setup() {
 		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
-		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH);
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
+		electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 	}
 
