@@ -67,7 +67,8 @@
 	<xs:complexType name="voteType">
 		<xs:sequence>
 			<xs:element name="voteIdentification" type="decrypt:identifierType"/>
-			<xs:element name="ballot" type="decrypt:ballotVoteType" maxOccurs="unbounded"/>
+			<xs:element name="ballot" type="decrypt:ballotVoteType"
+									minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 
