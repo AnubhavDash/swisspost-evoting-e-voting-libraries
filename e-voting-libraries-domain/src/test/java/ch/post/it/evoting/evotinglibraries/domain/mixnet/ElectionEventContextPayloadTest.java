@@ -24,7 +24,6 @@ import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -105,29 +104,21 @@ class ElectionEventContextPayloadTest {
 		final ArrayNode verificationCardSetContextsNodes = mapper.createArrayNode();
 		for (final VerificationCardSetContext verificationCardSetContext : verificationCardSetContexts) {
 			final ObjectNode verificationCardSetContextNode = mapper.createObjectNode();
-			verificationCardSetContextNode.put("verificationCardSetId", verificationCardSetContext.verificationCardSetId());
-			verificationCardSetContextNode.put("verificationCardSetAlias", verificationCardSetContext.verificationCardSetAlias());
-			verificationCardSetContextNode.put("verificationCardSetDescription", verificationCardSetContext.verificationCardSetDescription());
-			verificationCardSetContextNode.put("ballotBoxId", verificationCardSetContext.ballotBoxId());
+			verificationCardSetContextNode.put("verificationCardSetId", verificationCardSetContext.getVerificationCardSetId());
+			verificationCardSetContextNode.put("verificationCardSetAlias", verificationCardSetContext.getVerificationCardSetAlias());
+			verificationCardSetContextNode.put("verificationCardSetDescription", verificationCardSetContext.getVerificationCardSetDescription());
+			verificationCardSetContextNode.put("ballotBoxId", verificationCardSetContext.getBallotBoxId());
 			verificationCardSetContextNode.set("ballotBoxStartTime",
-					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.ballotBoxStartTime())));
+					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getBallotBoxStartTime())));
 			verificationCardSetContextNode.set("ballotBoxFinishTime",
-					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.ballotBoxFinishTime())));
-			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.testBallotBox());
-			verificationCardSetContextNode.put("numberOfVotingCards", verificationCardSetContext.numberOfVotingCards());
-			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.gracePeriod());
+					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getBallotBoxFinishTime())));
+			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.isTestBallotBox());
+			verificationCardSetContextNode.put("numberOfVotingCards", verificationCardSetContext.getNumberOfVotingCards());
+			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.getGracePeriod());
 			verificationCardSetContextNode.set("primesMappingTable",
-					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.primesMappingTable())));
-
-			final JsonNode ciSelectionsJson;
-			final JsonNode listOfWriteInOptionsJson;
-
-			ciSelectionsJson = mapper.readTree(
-					mapper.writeValueAsString(verificationCardSetContext.ciSelections()));
-			listOfWriteInOptionsJson = mapper.readTree(
-					mapper.writeValueAsString(verificationCardSetContext.listOfWriteInOptions()));
-
-			verificationCardSetContextNode.set("ciSelections", ciSelectionsJson);
+					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getPrimesMappingTable())));
+			final JsonNode listOfWriteInOptionsJson = mapper.readTree(
+					mapper.writeValueAsString(verificationCardSetContext.getListOfWriteInOptions()));
 			verificationCardSetContextNode.set("listOfWriteInOptions", listOfWriteInOptionsJson);
 
 			verificationCardSetContextsNodes.add(verificationCardSetContextNode);
@@ -198,8 +189,6 @@ class ElectionEventContextPayloadTest {
 
 		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 2);
 
-		final List<String> ciSelections = List.of(primesMappingTable.getCiVotingOptions().get(0));
-
 		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(primesMappingTable.getPTable().get(0).encodedVotingOption());
 
 		return new VerificationCardSetContext.Builder()
@@ -213,7 +202,6 @@ class ElectionEventContextPayloadTest {
 				.setNumberOfVotingCards(numberOfVotingCards)
 				.setGracePeriod(gracePeriod)
 				.setPrimesMappingTable(primesMappingTable)
-				.setCiSelections(ciSelections)
 				.setListOfWriteInOptions(listOfWriteInOptions)
 				.build();
 

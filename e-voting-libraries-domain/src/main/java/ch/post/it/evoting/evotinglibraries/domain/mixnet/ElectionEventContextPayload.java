@@ -70,7 +70,7 @@ public class ElectionEventContextPayload implements SignedPayload {
 
 		// The primes mapping tables of the election event context all have the same group
 		// Check that the encryption group is the same
-		checkArgument(encryptionGroup.equals(electionEventContext.verificationCardSetContexts().get(0).primesMappingTable().getEncryptionGroup()),
+		checkArgument(encryptionGroup.equals(electionEventContext.verificationCardSetContexts().get(0).getPrimesMappingTable().getEncryptionGroup()),
 				"The encryption group and the verification card set contexts' primes mapping tables' groups must be the same.");
 	}
 
