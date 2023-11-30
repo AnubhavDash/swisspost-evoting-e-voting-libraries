@@ -58,27 +58,27 @@ public record ElectionEventContext(String electionEventId,
 
 		checkArgument(!this.verificationCardSetContexts.isEmpty(), "VerificationCardSetContexts cannot be empty.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
-				.map(VerificationCardSetContext::ballotBoxId)
+				.map(VerificationCardSetContext::getBallotBoxId)
 				.toList()), "VerificationCardSetContexts cannot contain duplicate BallotBoxIds.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
-				.map(VerificationCardSetContext::verificationCardSetId)
+				.map(VerificationCardSetContext::getVerificationCardSetId)
 				.toList()), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetIds.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
-				.map(VerificationCardSetContext::verificationCardSetAlias)
+				.map(VerificationCardSetContext::getVerificationCardSetAlias)
 				.toList()), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetAliases.");
 		checkArgument(startTime.isBefore(finishTime) || startTime.equals(finishTime), "The start time must not be after the finish time.");
 		checkArgument(this.verificationCardSetContexts.stream()
-						.map(VerificationCardSetContext::ballotBoxStartTime)
+						.map(VerificationCardSetContext::getBallotBoxStartTime)
 						.allMatch(ballotBoxStartTime -> (startTime.isBefore(ballotBoxStartTime) || startTime.equals(ballotBoxStartTime))
 								&& (ballotBoxStartTime.isBefore(finishTime) || ballotBoxStartTime.equals(finishTime))),
 				"The ballot box start times must be between the election event start and finish times.");
 		checkArgument(this.verificationCardSetContexts.stream()
-						.map(VerificationCardSetContext::ballotBoxFinishTime)
+						.map(VerificationCardSetContext::getBallotBoxFinishTime)
 						.allMatch(ballotBoxFinishTime -> (startTime.isBefore(ballotBoxFinishTime) || startTime.equals(ballotBoxFinishTime))
 								&& (ballotBoxFinishTime.isBefore(finishTime) || ballotBoxFinishTime.equals(finishTime))),
 				"The ballot box finish times must be between the election event start and finish times.");
 		checkArgument(allEqual(this.verificationCardSetContexts.stream()
-						.map(VerificationCardSetContext::primesMappingTable), PrimesMappingTable::getEncryptionGroup),
+						.map(VerificationCardSetContext::getPrimesMappingTable), PrimesMappingTable::getEncryptionGroup),
 				"The primes mapping tables of all verification card set contexts must have the same encryption group.");
 	}
 

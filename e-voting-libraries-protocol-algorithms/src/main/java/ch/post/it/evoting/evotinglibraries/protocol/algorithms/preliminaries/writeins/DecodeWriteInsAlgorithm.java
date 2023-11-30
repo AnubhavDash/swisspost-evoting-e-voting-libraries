@@ -66,8 +66,6 @@ public class DecodeWriteInsAlgorithm {
 		final int l_w = VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 
 		// Require.
-
-		checkArgument(1 <= delta_hat, "delta hat must be strictly positive. [delta_hat: %s]", delta_hat);
 		checkArgument(delta_hat <= psi + 1, "psi + 1 must be greater or equal to delta_hat. [psi: %s, delta_hat: %s]", psi, delta_hat);
 
 		// Operation.

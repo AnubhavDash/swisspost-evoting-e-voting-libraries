@@ -100,7 +100,6 @@ public class VerifyMixDecOfflineAlgorithm {
 		// Require.
 		final int delta = EL_pk.size();
 		// N_c_hat >= 2 assured by the VerifyMixDecInput
-		// 0 < delta_hat assured by ElGamalCiphertext
 		// delta_hat <= delta assured by VerifyMixDecInput
 		// delta <= mu assured by VerifyMixDecInput
 

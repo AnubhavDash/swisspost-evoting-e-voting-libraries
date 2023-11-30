@@ -23,9 +23,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -35,21 +37,21 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
-public record VerificationCardSetContext(String verificationCardSetId,
-										 String verificationCardSetAlias,
-										 String verificationCardSetDescription,
-										 String ballotBoxId,
-										 LocalDateTime ballotBoxStartTime,
-										 LocalDateTime ballotBoxFinishTime,
-										 boolean testBallotBox,
-										 int numberOfVotingCards,
-										 int gracePeriod,
-										 PrimesMappingTable primesMappingTable,
-										 List<String> ciSelections,
-										 @JsonDeserialize(using = PrimeGqElementGroupVectorDeserializer.class)
-										 GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions) implements HashableList {
+@JsonDeserialize(builder = VerificationCardSetContext.Builder.class)
+public final class VerificationCardSetContext implements HashableList {
+	private final String verificationCardSetId;
+	private final String verificationCardSetAlias;
+	private final String verificationCardSetDescription;
+	private final String ballotBoxId;
+	private final LocalDateTime ballotBoxStartTime;
+	private final LocalDateTime ballotBoxFinishTime;
+	private final boolean testBallotBox;
+	private final int numberOfVotingCards;
+	private final int gracePeriod;
+	private final PrimesMappingTable primesMappingTable;
+	private final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions;
 
-	public VerificationCardSetContext(
+	private VerificationCardSetContext(
 			final String verificationCardSetId,
 			final String verificationCardSetAlias,
 			final String verificationCardSetDescription,
@@ -60,8 +62,6 @@ public record VerificationCardSetContext(String verificationCardSetId,
 			final int numberOfVotingCards,
 			final int gracePeriod,
 			final PrimesMappingTable primesMappingTable,
-			final List<String> ciSelections,
-			@JsonDeserialize(using = PrimeGqElementGroupVectorDeserializer.class)
 			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions
 	) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
@@ -78,18 +78,62 @@ public record VerificationCardSetContext(String verificationCardSetId,
 		checkArgument(gracePeriod >= 0, "The grace period must be positive.");
 		this.gracePeriod = gracePeriod;
 		this.primesMappingTable = checkNotNull(primesMappingTable);
-		this.ciSelections = List.copyOf(checkNotNull(ciSelections));
 		this.listOfWriteInOptions = checkNotNull(listOfWriteInOptions);
-		checkArgument(!this.ciSelections.isEmpty(), "The ci selections must not be empty.");
+	}
 
-		checkArgument(this.ciSelections.size() < this.primesMappingTable.size(),
-				"The size of ci selections must be strictly smaller than the size of the primes mapping table. [ciSelections: %s, primesMappingTable: %s]",
-				this.ciSelections.size(), this.primesMappingTable.size());
+	public String getVerificationCardSetId() {
+		return verificationCardSetId;
+	}
 
-		final List<String> ciVotingOptions = this.primesMappingTable.getCiVotingOptions();
+	public String getVerificationCardSetAlias() {
+		return verificationCardSetAlias;
+	}
 
-		checkArgument(this.ciSelections.stream().parallel().allMatch(ciVotingOptions::contains),
-				"Each ci selection must be part of the primes mapping table.");
+	public String getVerificationCardSetDescription() {
+		return verificationCardSetDescription;
+	}
+
+	public String getBallotBoxId() {
+		return ballotBoxId;
+	}
+
+	public LocalDateTime getBallotBoxStartTime() {
+		return ballotBoxStartTime;
+	}
+
+	public LocalDateTime getBallotBoxFinishTime() {
+		return ballotBoxFinishTime;
+	}
+
+	public boolean isTestBallotBox() {
+		return testBallotBox;
+	}
+
+	public int getNumberOfVotingCards() {
+		return numberOfVotingCards;
+	}
+
+	public int getGracePeriod() {
+		return gracePeriod;
+	}
+
+	public PrimesMappingTable getPrimesMappingTable() {
+		return primesMappingTable;
+	}
+
+	@JsonDeserialize(using = PrimeGqElementGroupVectorDeserializer.class)
+	public GroupVector<PrimeGqElement, GqGroup> getListOfWriteInOptions() {
+		return listOfWriteInOptions;
+	}
+
+	@JsonIgnore
+	public int getNumberOfVotingOptions() {
+		return primesMappingTable.size();
+	}
+
+	@JsonIgnore
+	public int getNumberOfWriteIns() {
+		return listOfWriteInOptions.size();
 	}
 
 	@Override
@@ -101,27 +145,41 @@ public record VerificationCardSetContext(String verificationCardSetId,
 				HashableBigInteger.from(BigInteger.valueOf(numberOfVotingCards)),
 				HashableBigInteger.from(BigInteger.valueOf(gracePeriod)),
 				primesMappingTable,
-				HashableList.from(ciSelections.stream().map(HashableString::from).toList()),
 				listOfWriteInOptions);
 	}
 
-	@JsonIgnore
-	public int getNumberOfVotingOptions() {
-		return primesMappingTable.size();
+	@Override
+	public boolean equals(final Object obj) {
+		if (obj == this) {
+			return true;
+		}
+
+		if (obj == null || obj.getClass() != this.getClass()) {
+			return false;
+		}
+
+		final VerificationCardSetContext that = (VerificationCardSetContext) obj;
+		return this.verificationCardSetId.equals(that.verificationCardSetId) &&
+				this.verificationCardSetAlias.equals(that.verificationCardSetAlias) &&
+				this.verificationCardSetDescription.equals(that.verificationCardSetDescription) &&
+				this.ballotBoxId.equals(that.ballotBoxId) &&
+				this.ballotBoxStartTime.equals(that.ballotBoxStartTime) &&
+				this.ballotBoxFinishTime.equals(that.ballotBoxFinishTime) &&
+				this.testBallotBox == that.testBallotBox &&
+				this.numberOfVotingCards == that.numberOfVotingCards &&
+				this.gracePeriod == that.gracePeriod &&
+				this.primesMappingTable.equals(that.primesMappingTable) &&
+				this.listOfWriteInOptions.equals(that.listOfWriteInOptions);
 	}
 
-	@JsonIgnore
-	public int getNumberOfSelections() {
-		return ciSelections.size();
+	@Override
+	public int hashCode() {
+		return Objects.hash(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
+				ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, listOfWriteInOptions);
 	}
 
-	@JsonIgnore
-	public int getNumberOfWriteIns() {
-		return listOfWriteInOptions.size();
-	}
-
+	@JsonPOJOBuilder(withPrefix = "set")
 	public static class Builder {
-
 		private String verificationCardSetId;
 		private String verificationCardSetAlias;
 		private String verificationCardSetDescription;
@@ -132,7 +190,7 @@ public record VerificationCardSetContext(String verificationCardSetId,
 		private int numberOfVotingCards;
 		private int gracePeriod;
 		private PrimesMappingTable primesMappingTable;
-		private List<String> ciSelections;
+		@JsonDeserialize(using = PrimeGqElementGroupVectorDeserializer.class)
 		private GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions;
 
 		public Builder setVerificationCardSetId(final String verificationCardSetId) {
@@ -185,11 +243,6 @@ public record VerificationCardSetContext(String verificationCardSetId,
 			return this;
 		}
 
-		public Builder setCiSelections(final List<String> ciSelections) {
-			this.ciSelections = List.copyOf(ciSelections);
-			return this;
-		}
-
 		public Builder setListOfWriteInOptions(
 				final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions) {
 			this.listOfWriteInOptions = listOfWriteInOptions;
@@ -208,7 +261,6 @@ public record VerificationCardSetContext(String verificationCardSetId,
 					numberOfVotingCards,
 					gracePeriod,
 					primesMappingTable,
-					ciSelections,
 					listOfWriteInOptions
 			);
 		}
