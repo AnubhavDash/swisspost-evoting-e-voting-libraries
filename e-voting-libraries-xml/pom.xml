@@ -172,7 +172,7 @@
 						<configuration>
 							<locale>en</locale>
 							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-config-5-1.xsd</schemaIncludes>
+							<schemaIncludes>evoting-config-5-2.xsd</schemaIncludes>
 							<generateDirectory>${jaxb-target-directory}/evotingconfig</generateDirectory>
 							<generatePackage>${jaxb-target-package}.evotingconfig</generatePackage>
 							<episode>false</episode>
