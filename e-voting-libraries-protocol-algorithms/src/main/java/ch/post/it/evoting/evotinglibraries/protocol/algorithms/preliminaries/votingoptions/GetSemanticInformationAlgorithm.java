@@ -27,7 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 /**
  * Implements the GetSemanticInformation algorithm.
  */
-public class GetSemanticInformationAlgorithm {
+final class GetSemanticInformationAlgorithm {
 
 	/**
 	 * @param primesMappingTable pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
@@ -35,7 +35,7 @@ public class GetSemanticInformationAlgorithm {
 	 * @return &#40;sigma<sub>0</sub>, ..., sigma<sub>m-1</sub>&#41;, the list of semantic information.
 	 * @throws NullPointerException if any input is null.
 	 */
-	public List<String> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
+	List<String> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
 		// Input.

@@ -25,11 +25,11 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 /**
  * Implements the GetDeltaHat algorithm.
  */
-public class GetDeltaHatAlgorithm {
+final class GetDeltaHatAlgorithm {
 
 	private final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm;
 
-	public GetDeltaHatAlgorithm(final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm) {
+	GetDeltaHatAlgorithm(final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm) {
 		this.getWriteInEncodedVotingOptionsAlgorithm = getWriteInEncodedVotingOptionsAlgorithm;
 	}
 
@@ -40,7 +40,7 @@ public class GetDeltaHatAlgorithm {
 	 * @throws NullPointerException if the input is null.
 	 */
 	@SuppressWarnings("java:S117")
-	public int getDeltaHat(final PrimesMappingTable primesMappingTable) {
+	int getDeltaHat(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
 		// Operation.

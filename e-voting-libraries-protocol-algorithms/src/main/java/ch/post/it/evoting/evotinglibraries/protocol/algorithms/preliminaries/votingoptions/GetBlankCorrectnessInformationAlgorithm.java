@@ -28,7 +28,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 /**
  * Implements the GetBlankCorrectnessInformation algorithm.
  */
-public class GetBlankCorrectnessInformationAlgorithm {
+final class GetBlankCorrectnessInformationAlgorithm {
 
 	/**
 	 * @param primesMappingTable pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
@@ -37,7 +37,7 @@ public class GetBlankCorrectnessInformationAlgorithm {
 	 * voting options.
 	 * @throws NullPointerException if the input is null.
 	 */
-	public List<String> getBlankCorrectnessInformation(final PrimesMappingTable primesMappingTable) {
+	List<String> getBlankCorrectnessInformation(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
 		// Input.

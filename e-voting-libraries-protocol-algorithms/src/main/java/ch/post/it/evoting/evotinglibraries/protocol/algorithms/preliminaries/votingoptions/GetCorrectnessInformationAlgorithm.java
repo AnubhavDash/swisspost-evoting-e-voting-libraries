@@ -32,7 +32,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 /**
  * Implements the GetCorrectnessInformation algorithm.
  */
-public class GetCorrectnessInformationAlgorithm {
+final class GetCorrectnessInformationAlgorithm {
 
 	/**
 	 * @param primesMappingTable  pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
@@ -50,7 +50,7 @@ public class GetCorrectnessInformationAlgorithm {
 	 * @throws FailedValidationException if any actual voting option is not a valid xs:token.
 	 */
 	@SuppressWarnings("java:S117")
-	public List<String> getCorrectnessInformation(final PrimesMappingTable primesMappingTable, final List<String> actualVotingOptions) {
+	List<String> getCorrectnessInformation(final PrimesMappingTable primesMappingTable, final List<String> actualVotingOptions) {
 		checkNotNull(primesMappingTable);
 		checkNotNull(actualVotingOptions);
 

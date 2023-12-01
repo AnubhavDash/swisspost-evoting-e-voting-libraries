@@ -36,9 +36,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
 /**
  * Implements the VerifyVotingClientProofs algorithm.
@@ -47,15 +46,13 @@ public class VerifyVotingClientProofsAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final GetHashContextAlgorithm getHashContextAlgorithm;
-	private final GetPsiAlgorithm getPsiAlgorithm;
-	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	public VerifyVotingClientProofsAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof, final GetHashContextAlgorithm getHashContextAlgorithm,
-			final GetPsiAlgorithm getPsiAlgorithm, final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.getHashContextAlgorithm = getHashContextAlgorithm;
-		this.getPsiAlgorithm = getPsiAlgorithm;
-		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	/**
@@ -81,8 +78,8 @@ public class VerifyVotingClientProofsAlgorithm {
 		final String ee = context.getElectionEventId();
 		final String vcs = context.getVerificationCardSetId();
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
-		final int psi = getPsiAlgorithm.getPsi(pTable);
-		final int delta_hat = getDeltaHatAlgorithm.getDeltaHat(pTable);
+		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
+		final int delta_hat = primesMappingTableAlgorithms.getDeltaHat(pTable);
 
 		// Input.
 		final List<String> vc_1 = input.getConfirmedVerificationCardIds();

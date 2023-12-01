@@ -27,7 +27,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 /**
  * Implements the GetWriteInEncodedVotingOptions algorithm.
  */
-public class GetWriteInEncodedVotingOptionsAlgorithm {
+final class GetWriteInEncodedVotingOptionsAlgorithm {
 
 	/**
 	 * @param primesMappingTable pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
@@ -36,7 +36,7 @@ public class GetWriteInEncodedVotingOptionsAlgorithm {
 	 * write-in voting options.
 	 * @throws NullPointerException if the input is null.
 	 */
-	public GroupVector<PrimeGqElement, GqGroup> getWriteInEncodedVotingOptions(final PrimesMappingTable primesMappingTable) {
+	GroupVector<PrimeGqElement, GqGroup> getWriteInEncodedVotingOptions(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
 		// Input.

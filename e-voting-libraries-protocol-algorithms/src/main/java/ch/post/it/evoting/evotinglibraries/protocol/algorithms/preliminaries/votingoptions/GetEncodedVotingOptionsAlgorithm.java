@@ -33,7 +33,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 /**
  * Implements the GetEncodedVotingOptions algorithm.
  */
-public class GetEncodedVotingOptionsAlgorithm {
+final class GetEncodedVotingOptionsAlgorithm {
 
 	/**
 	 * @param primesMappingTable  pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
@@ -52,7 +52,7 @@ public class GetEncodedVotingOptionsAlgorithm {
 	 * @throws FailedValidationException if any actual voting option is not a valid xs:token.
 	 */
 	@SuppressWarnings("java:S117")
-	public GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions(final PrimesMappingTable primesMappingTable,
+	GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions(final PrimesMappingTable primesMappingTable,
 			final List<String> actualVotingOptions) {
 		checkNotNull(primesMappingTable);
 		checkNotNull(actualVotingOptions);

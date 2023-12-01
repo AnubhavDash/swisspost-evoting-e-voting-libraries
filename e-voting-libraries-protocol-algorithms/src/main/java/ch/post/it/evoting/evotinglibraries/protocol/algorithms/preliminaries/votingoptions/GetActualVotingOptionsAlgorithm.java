@@ -31,7 +31,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEnt
 /**
  * Implements the GetActualVotingOptions algorithm.
  */
-public class GetActualVotingOptionsAlgorithm {
+final class GetActualVotingOptionsAlgorithm {
 
 	/**
 	 * @param primesMappingTable   pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
@@ -50,7 +50,7 @@ public class GetActualVotingOptionsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public List<String> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
+	List<String> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(primesMappingTable);
