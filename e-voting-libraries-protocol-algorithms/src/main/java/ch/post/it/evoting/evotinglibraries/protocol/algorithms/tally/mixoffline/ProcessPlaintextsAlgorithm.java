@@ -28,11 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetActualVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetDeltaHatAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetEncodedVotingOptionsAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetPsiAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetWriteInEncodedVotingOptionsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsInput;
 
@@ -44,38 +40,25 @@ public final class ProcessPlaintextsAlgorithm {
 	private final ElGamal elGamal;
 	private final FactorizeAlgorithm factorizeAlgorithm;
 	private final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm;
-	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
-	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
-	private final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm;
-	private final GetPsiAlgorithm getPsiAlgorithm;
-	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
 	public ProcessPlaintextsAlgorithm(
 			final ElGamal elGamal,
 			final FactorizeAlgorithm factorizeAlgorithm,
 			final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm,
-			final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm,
-			final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm,
-			final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm,
-			final GetPsiAlgorithm getPsiAlgorithm,
-			final GetDeltaHatAlgorithm getDeltaHatAlgorithm) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.elGamal = elGamal;
 		this.factorizeAlgorithm = factorizeAlgorithm;
 		this.decodeWriteInsAlgorithm = decodeWriteInsAlgorithm;
-		this.getEncodedVotingOptionsAlgorithm = getEncodedVotingOptionsAlgorithm;
-		this.getActualVotingOptionsAlgorithm = getActualVotingOptionsAlgorithm;
-		this.getWriteInEncodedVotingOptionsAlgorithm = getWriteInEncodedVotingOptionsAlgorithm;
-		this.getPsiAlgorithm = getPsiAlgorithm;
-		this.getDeltaHatAlgorithm = getDeltaHatAlgorithm;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	/**
 	 * Factorizes each plaintext vote to retrieve the voter's encoded voting options, decodes them to the actual voting options, and decodes the
 	 * write-in fields (if present).
 	 *
-	 * @param encryptionGroup    (p,q,g), the encryption group of the election. Must be non-null.
-	 * @param primesMappingTable pTable, the primes mapping table. Must be non-null.
-	 * @param plaintextVotes     m, the list of plaintext votes. Must be non-null.
+	 * @param context        the context as a {@link ProcessPlaintextsContext}. Must be non-null.
+	 * @param plaintextVotes m, the list of plaintext votes. Must be non-null.
 	 * @return (L<sub>votes</sub>, L<sub>decodedVotes</sub>, L<sub>writeIns</sub>) - the list of all selected encoded voting options, the list of all
 	 * selected decoded voting options and the list of all decoded write-in votes as a {@link ProcessPlaintextsOutput}.
 	 * @throws NullPointerException     if any of the inputs is null.
@@ -88,23 +71,22 @@ public final class ProcessPlaintextsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public ProcessPlaintextsOutput processPlaintexts(final GqGroup encryptionGroup, final PrimesMappingTable primesMappingTable,
+	public ProcessPlaintextsOutput processPlaintexts(final ProcessPlaintextsContext context,
 			final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes) {
-		checkNotNull(encryptionGroup);
-		checkNotNull(primesMappingTable);
+		checkNotNull(context);
 		checkNotNull(plaintextVotes);
 
 		// Cross-group check.
-		checkArgument(primesMappingTable.getEncryptionGroup().equals(encryptionGroup),
-				"The primes mapping table's entries must belong to the encryption group.");
-		checkArgument(encryptionGroup.equals(plaintextVotes.getGroup()),
+		checkArgument(context.encryptionGroup().equals(plaintextVotes.getGroup()),
 				"The group of the plaintext votes must be equal to the encryption group.");
 
 		// Context.
-		final GqGroup group = encryptionGroup;
-		final PrimesMappingTable pTable = primesMappingTable;
-		final int psi = getPsiAlgorithm.getPsi(pTable);
-		final int delta_hat = getDeltaHatAlgorithm.getDeltaHat(pTable);
+		final GqGroup group = context.encryptionGroup();
+		final String ee = context.electionEventId();
+		final String bb = context.ballotBoxId();
+		final PrimesMappingTable pTable = context.primesMappingTable();
+		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
+		final int delta_hat = primesMappingTableAlgorithms.getDeltaHat(pTable);
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = plaintextVotes;
@@ -126,17 +108,29 @@ public final class ProcessPlaintextsAlgorithm {
 
 		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(group, delta_hat);
 
-		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = getWriteInEncodedVotingOptionsAlgorithm.getWriteInEncodedVotingOptions(pTable);
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, List.of());
+
+		final List<String> tau_hat = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
+
+		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = primesMappingTableAlgorithms.getWriteInEncodedVotingOptions(pTable);
 
 		final List<Selected> selectedVotingOptionsList = m.stream()
 				.filter(m_i -> !m_i.equals(one_vector))
 				.parallel()
 				.map(m_i -> {
 					final GqElement phi_i_0 = m_i.get(0);
-					final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(phi_i_0,
-							getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(pTable, List.of()), psi);
+					final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(phi_i_0, p_tilde, psi);
 
-					final List<String> v_k_hat = getActualVotingOptionsAlgorithm.getActualVotingOptions(pTable, p_k_hat);
+					final List<String> v_k_hat = primesMappingTableAlgorithms.getActualVotingOptions(pTable, p_k_hat);
+
+					final List<String> tau_prime = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, v_k_hat);
+
+					if (!tau_hat.equals(tau_prime)) {
+						throw new IllegalStateException(
+								String.format(
+										"A decrypted vote contains an invalid combination of voting options. [ee: %s, bb: %s, tau_hat: %s, tau_prime: %s]",
+										ee, bb, tau_hat, tau_prime));
+					}
 
 					final GroupVector<GqElement, GqGroup> w_k = m_i.getElements().subVector(1, delta_hat);
 

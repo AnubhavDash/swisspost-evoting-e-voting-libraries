@@ -24,11 +24,11 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 /**
  * Implements the GetPsi algorithm.
  */
-public class GetPsiAlgorithm {
+final class GetPsiAlgorithm {
 
 	private final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm;
 
-	public GetPsiAlgorithm(final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm) {
+	GetPsiAlgorithm(final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm) {
 		this.getBlankCorrectnessInformationAlgorithm = getBlankCorrectnessInformationAlgorithm;
 	}
 
@@ -39,7 +39,7 @@ public class GetPsiAlgorithm {
 	 * @throws NullPointerException if the input is null.
 	 */
 	@SuppressWarnings("java:S117")
-	public int getPsi(final PrimesMappingTable primesMappingTable) {
+	int getPsi(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
 		// Operation.
