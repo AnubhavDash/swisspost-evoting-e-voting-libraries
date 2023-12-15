@@ -74,15 +74,17 @@ public final class KeystoreFilesCreator {
 	}
 
 	private static void createEntriesForOtherComponents(final KeyStore keyStore, final String excludedAlias) {
-		Stream.of(Alias.values()).filter(alias -> !alias.get().equals(excludedAlias)).forEach(alias -> {
-			final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate();
-			try {
-				keyStore.setKeyEntry(alias.get(), keyAndCertificate.privateKey(), "".toCharArray(),
-						new Certificate[] { keyAndCertificate.certificate() });
-			} catch (final KeyStoreException e) {
-				throw new RuntimeException(e);
-			}
-		});
+		Stream.of(Alias.values())
+				.filter(alias -> !alias.get().equals(excludedAlias) && !alias.get().equals(Alias.VERIFIER.get()))
+				.forEach(alias -> {
+					final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate();
+					try {
+						keyStore.setKeyEntry(alias.get(), keyAndCertificate.privateKey(), "".toCharArray(),
+								new Certificate[] { keyAndCertificate.certificate() });
+					} catch (final KeyStoreException e) {
+						throw new RuntimeException(e);
+					}
+				});
 	}
 
 	static KeysAndCert generatePrivateKeyAndCertificate() {
