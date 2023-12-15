@@ -28,20 +28,22 @@ import com.google.common.base.Supplier;
  * Alias of the participants of direct trust.
  */
 public enum Alias implements Supplier<String> {
-	CANTON("canton"),
-	SDM_CONFIG("sdm_config"),
-	SDM_TALLY("sdm_tally"),
-	VOTING_SERVER("voting_server"),
-	CONTROL_COMPONENT_1("control_component_1"),
-	CONTROL_COMPONENT_2("control_component_2"),
-	CONTROL_COMPONENT_3("control_component_3"),
-	CONTROL_COMPONENT_4("control_component_4"),
-	PRINTING_COMPONENT("printing_component");
+	CANTON("canton", true),
+	SDM_CONFIG("sdm_config", true),
+	SDM_TALLY("sdm_tally", true),
+	VOTING_SERVER("voting_server", true),
+	CONTROL_COMPONENT_1("control_component_1", true),
+	CONTROL_COMPONENT_2("control_component_2", true),
+	CONTROL_COMPONENT_3("control_component_3", true),
+	CONTROL_COMPONENT_4("control_component_4", true),
+	VERIFIER("verifier", false),
+	PRINTING_COMPONENT("printing_component", true);
 
 	private static final Map<String, Alias> ALIAS_MAP = Stream.of(Alias.values())
 			.collect(Collectors.toMap(alias -> alias.componentName, alias -> alias));
 
 	private final String componentName;
+	private final boolean hasPrivateKey;
 
 	public static Alias getByComponentName(final String componentName) {
 		checkNotNull(componentName);
@@ -49,18 +51,23 @@ public enum Alias implements Supplier<String> {
 		return ALIAS_MAP.get(componentName);
 	}
 
-	public static Alias getControlComponentByNodeId(int nodeId) {
+	public static Alias getControlComponentByNodeId(final int nodeId) {
 		checkArgument(nodeId > 0 && nodeId <= 4, "The node ID must be in the range (0,4].");
-		String aliasName = "control_component_" + nodeId;
+		final String aliasName = "control_component_" + nodeId;
 		return ALIAS_MAP.get(aliasName);
 	}
 
-	Alias(final String componentName) {
+	Alias(final String componentName, final boolean hasPrivateKey) {
 		this.componentName = componentName;
+		this.hasPrivateKey = hasPrivateKey;
 	}
 
 	@Override
 	public String get() {
 		return componentName;
+	}
+
+	public boolean hasPrivateKey() {
+		return hasPrivateKey;
 	}
 }

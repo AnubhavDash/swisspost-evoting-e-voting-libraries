@@ -51,7 +51,7 @@ public final class KeystoreValidator {
 	 * @return {@code true} if all validations pass, {@code false} otherwise.
 	 */
 	public static VerificationResult validateKeystore(final KeyStore keyStore, final Alias signingAlias) {
-		final Alias[] aliases = Alias.values();
+		final Alias[] aliases = Arrays.stream(Alias.values()).filter(Alias::hasPrivateKey).toList().toArray(new Alias[] {});
 		final int keystoreSize;
 		try {
 			keystoreSize = keyStore.size();
