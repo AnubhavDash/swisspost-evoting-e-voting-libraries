@@ -37,8 +37,6 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -56,7 +54,6 @@ class VerificationCardSetContextTest {
 	private static boolean testBallotBox;
 	private static int numberOfVotingCards;
 	private static int gracePeriod;
-	private static GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions;
 	private static PrimesMappingTable primesMappingTable;
 	private static String verificationCardSetId;
 
@@ -74,9 +71,6 @@ class VerificationCardSetContextTest {
 		numberOfVotingCards = 10;
 		gracePeriod = 900;
 		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, 2);
-		listOfWriteInOptions = Stream.of(3, 7)
-				.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value, gqGroup))
-				.collect(GroupVector.toGroupVector());
 	}
 
 	@Test
@@ -94,13 +88,11 @@ class VerificationCardSetContextTest {
 						.setNumberOfVotingCards(numberOfVotingCards)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
-						.setListOfWriteInOptions(listOfWriteInOptions)
 						.build());
 
 		assertAll(
 				() -> assertEquals(primesMappingTable.size(), verificationCardSetContext.getNumberOfVotingOptions()),
-				() -> assertEquals(listOfWriteInOptions.size(), verificationCardSetContext.getNumberOfWriteIns()),
-				() -> assertEquals(7, verificationCardSetContext.toHashableForm().size())
+				() -> assertEquals(10, verificationCardSetContext.toHashableForm().size())
 		);
 	}
 
@@ -109,7 +101,7 @@ class VerificationCardSetContextTest {
 	@DisplayName("null arguments throws a NullPointerException")
 	void nullArgumentsThrows(final String verificationCardSetId, final String verificationCardSetAlias, final String verificationCardSetDescription,
 			final String ballotBoxId, final LocalDateTime ballotBoxStartTime, final LocalDateTime ballotBoxFinishTime,
-			final PrimesMappingTable primesMappingTable, final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions) {
+			final PrimesMappingTable primesMappingTable) {
 		assertThrows(NullPointerException.class,
 				new VerificationCardSetContext.Builder()
 						.setVerificationCardSetId(verificationCardSetId)
@@ -121,29 +113,26 @@ class VerificationCardSetContextTest {
 						.setTestBallotBox(testBallotBox)
 						.setNumberOfVotingCards(numberOfVotingCards)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)
-						.setListOfWriteInOptions(listOfWriteInOptions)::build
+						.setPrimesMappingTable(primesMappingTable)::build
 		);
 	}
 
 	private static Stream<Arguments> getNullArguments() {
 		return Stream.of(
 				Arguments.of(null, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime,
-						primesMappingTable, listOfWriteInOptions),
+						primesMappingTable),
 				Arguments.of(verificationCardSetId, null, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime,
-						primesMappingTable, listOfWriteInOptions),
+						primesMappingTable),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, null, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime,
-						primesMappingTable, listOfWriteInOptions),
+						primesMappingTable),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, null, ballotBoxStartTime,
-						ballotBoxFinishTime, primesMappingTable, listOfWriteInOptions),
+						ballotBoxFinishTime, primesMappingTable),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, null, ballotBoxFinishTime,
-						primesMappingTable, listOfWriteInOptions),
+						primesMappingTable),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, null,
-						primesMappingTable, listOfWriteInOptions),
+						primesMappingTable),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
-						ballotBoxFinishTime, null, listOfWriteInOptions),
-				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
-						ballotBoxFinishTime, primesMappingTable, null)
+						ballotBoxFinishTime, null)
 		);
 	}
 
@@ -162,8 +151,7 @@ class VerificationCardSetContextTest {
 						.setTestBallotBox(testBallotBox)
 						.setNumberOfVotingCards(numberOfVotingCards)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)
-						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+						.setPrimesMappingTable(primesMappingTable)::build);
 	}
 
 	private static Stream<Arguments> getInvalidIdentifiersArguments() {
@@ -188,8 +176,7 @@ class VerificationCardSetContextTest {
 						.setTestBallotBox(testBallotBox)
 						.setNumberOfVotingCards(numberOfVotingCards)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)
-						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+						.setPrimesMappingTable(primesMappingTable)::build);
 	}
 
 	private static Stream<Arguments> getBlankArguments() {
@@ -218,9 +205,7 @@ class VerificationCardSetContextTest {
 						.setTestBallotBox(testBallotBox)
 						.setNumberOfVotingCards(numberOfVotingCards)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)
-						
-						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+						.setPrimesMappingTable(primesMappingTable)::build);
 	}
 
 	private static Stream<Arguments> getNonUTF8Arguments() {
@@ -245,8 +230,7 @@ class VerificationCardSetContextTest {
 						.setTestBallotBox(testBallotBox)
 						.setNumberOfVotingCards(numberOfVotingCards)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)
-						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+						.setPrimesMappingTable(primesMappingTable)::build);
 		assertEquals("The ballot box start time must not be after the ballot box finish time.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -265,8 +249,7 @@ class VerificationCardSetContextTest {
 						.setTestBallotBox(testBallotBox)
 						.setNumberOfVotingCards(zeroNumberOfVotingCards)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)
-						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+						.setPrimesMappingTable(primesMappingTable)::build);
 		assertEquals("The number of voting cards must be strictly positive.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -285,9 +268,7 @@ class VerificationCardSetContextTest {
 						.setTestBallotBox(testBallotBox)
 						.setNumberOfVotingCards(numberOfVotingCards)
 						.setGracePeriod(negativeGracePeriod)
-						.setPrimesMappingTable(primesMappingTable)
-						
-						.setListOfWriteInOptions(listOfWriteInOptions)::build);
+						.setPrimesMappingTable(primesMappingTable)::build);
 		assertEquals("The grace period must be positive.", Throwables.getRootCause(exception).getMessage());
 	}
 

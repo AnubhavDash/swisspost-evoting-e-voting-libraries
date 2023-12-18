@@ -33,9 +33,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 @JsonDeserialize(builder = VerificationCardSetContext.Builder.class)
 public final class VerificationCardSetContext implements HashableList {
@@ -49,7 +46,6 @@ public final class VerificationCardSetContext implements HashableList {
 	private final int numberOfVotingCards;
 	private final int gracePeriod;
 	private final PrimesMappingTable primesMappingTable;
-	private final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions;
 
 	private VerificationCardSetContext(
 			final String verificationCardSetId,
@@ -61,8 +57,7 @@ public final class VerificationCardSetContext implements HashableList {
 			final boolean testBallotBox,
 			final int numberOfVotingCards,
 			final int gracePeriod,
-			final PrimesMappingTable primesMappingTable,
-			final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions
+			final PrimesMappingTable primesMappingTable
 	) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.verificationCardSetAlias = validateNonBlankUCS(verificationCardSetAlias);
@@ -78,7 +73,6 @@ public final class VerificationCardSetContext implements HashableList {
 		checkArgument(gracePeriod >= 0, "The grace period must be positive.");
 		this.gracePeriod = gracePeriod;
 		this.primesMappingTable = checkNotNull(primesMappingTable);
-		this.listOfWriteInOptions = checkNotNull(listOfWriteInOptions);
 	}
 
 	public String getVerificationCardSetId() {
@@ -121,31 +115,24 @@ public final class VerificationCardSetContext implements HashableList {
 		return primesMappingTable;
 	}
 
-	@JsonDeserialize(using = PrimeGqElementGroupVectorDeserializer.class)
-	public GroupVector<PrimeGqElement, GqGroup> getListOfWriteInOptions() {
-		return listOfWriteInOptions;
-	}
-
 	@JsonIgnore
 	public int getNumberOfVotingOptions() {
 		return primesMappingTable.size();
-	}
-
-	@JsonIgnore
-	public int getNumberOfWriteIns() {
-		return listOfWriteInOptions.size();
 	}
 
 	@Override
 	public List<Hashable> toHashableForm() {
 		return List.of(
 				HashableString.from(verificationCardSetId),
+				HashableString.from(verificationCardSetAlias),
+				HashableString.from(verificationCardSetDescription),
 				HashableString.from(ballotBoxId),
+				HashableString.from(ballotBoxStartTime.toString()),
+				HashableString.from(ballotBoxFinishTime.toString()),
 				HashableString.from(String.valueOf(testBallotBox)),
 				HashableBigInteger.from(BigInteger.valueOf(numberOfVotingCards)),
 				HashableBigInteger.from(BigInteger.valueOf(gracePeriod)),
-				primesMappingTable,
-				listOfWriteInOptions);
+				primesMappingTable);
 	}
 
 	@Override
@@ -168,14 +155,13 @@ public final class VerificationCardSetContext implements HashableList {
 				this.testBallotBox == that.testBallotBox &&
 				this.numberOfVotingCards == that.numberOfVotingCards &&
 				this.gracePeriod == that.gracePeriod &&
-				this.primesMappingTable.equals(that.primesMappingTable) &&
-				this.listOfWriteInOptions.equals(that.listOfWriteInOptions);
+				this.primesMappingTable.equals(that.primesMappingTable);
 	}
 
 	@Override
 	public int hashCode() {
 		return Objects.hash(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
-				ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable, listOfWriteInOptions);
+				ballotBoxFinishTime, testBallotBox, numberOfVotingCards, gracePeriod, primesMappingTable);
 	}
 
 	@JsonPOJOBuilder(withPrefix = "set")
@@ -190,8 +176,6 @@ public final class VerificationCardSetContext implements HashableList {
 		private int numberOfVotingCards;
 		private int gracePeriod;
 		private PrimesMappingTable primesMappingTable;
-		@JsonDeserialize(using = PrimeGqElementGroupVectorDeserializer.class)
-		private GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions;
 
 		public Builder setVerificationCardSetId(final String verificationCardSetId) {
 			this.verificationCardSetId = verificationCardSetId;
@@ -243,12 +227,6 @@ public final class VerificationCardSetContext implements HashableList {
 			return this;
 		}
 
-		public Builder setListOfWriteInOptions(
-				final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions) {
-			this.listOfWriteInOptions = listOfWriteInOptions;
-			return this;
-		}
-
 		public VerificationCardSetContext build() {
 			return new VerificationCardSetContext(
 					verificationCardSetId,
@@ -260,8 +238,7 @@ public final class VerificationCardSetContext implements HashableList {
 					testBallotBox,
 					numberOfVotingCards,
 					gracePeriod,
-					primesMappingTable,
-					listOfWriteInOptions
+					primesMappingTable
 			);
 		}
 

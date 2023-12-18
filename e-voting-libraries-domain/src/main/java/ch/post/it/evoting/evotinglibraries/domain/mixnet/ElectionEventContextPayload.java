@@ -15,11 +15,13 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -27,20 +29,31 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
 /**
- * This payload represents the SetupComponentPublicKeys message
+ * This payload represents the ElectionEventContextPayload message
  */
 @JsonDeserialize(using = ElectionEventContextPayloadDeserializer.class)
-@JsonPropertyOrder({ "encryptionGroup", "electionEventContext", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "seed", "smallPrimes", "electionEventContext", "signature" })
 public class ElectionEventContextPayload implements SignedPayload {
 
 	@JsonProperty
 	private final GqGroup encryptionGroup;
+
+	@JsonProperty
+	private final String seed;
+
+	@JsonProperty
+	private final GroupVector<PrimeGqElement, GqGroup> smallPrimes;
 
 	@JsonProperty
 	private final ElectionEventContext electionEventContext;
@@ -53,6 +66,12 @@ public class ElectionEventContextPayload implements SignedPayload {
 			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
 
+			@JsonProperty("seed")
+			final String seed,
+
+			@JsonProperty("smallPrimes")
+			final GroupVector<PrimeGqElement, GqGroup> smallPrimes,
+
 			@JsonProperty("electionEventContext")
 			final ElectionEventContext electionEventContext,
 
@@ -60,13 +79,28 @@ public class ElectionEventContextPayload implements SignedPayload {
 			final CryptoPrimitivesSignature signature
 	) {
 
-		this(encryptionGroup, electionEventContext);
+		this(encryptionGroup, seed, smallPrimes, electionEventContext);
 		this.signature = checkNotNull(signature);
 	}
 
-	public ElectionEventContextPayload(final GqGroup encryptionGroup, final ElectionEventContext electionEventContext) {
+	public ElectionEventContextPayload(final GqGroup encryptionGroup, final String seed, final GroupVector<PrimeGqElement, GqGroup> smallPrimes,
+			final ElectionEventContext electionEventContext) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
+		this.seed = validateSeed(seed);
+		this.smallPrimes = checkNotNull(smallPrimes);
 		this.electionEventContext = checkNotNull(electionEventContext);
+
+		checkArgument(!smallPrimes.isEmpty(), "The smallPrimes must not be empty.");
+		checkArgument(VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS == smallPrimes.size(),
+				"There must be the correct number of smallPrimes. [expected: %s, actual: %s]",
+				VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS, smallPrimes.size());
+		checkArgument(encryptionGroup.equals(smallPrimes.getGroup()),
+				"The groups of the smallPrimes and the encryptionGroup must be equal.");
+
+		// check for ascending order of the primes
+		final boolean isStrictlyAscending = IntStream.range(0, smallPrimes.size() - 1)
+				.allMatch(i -> smallPrimes.get(i).getValue().compareTo(smallPrimes.get(i + 1).getValue()) < 0);
+		checkArgument(isStrictlyAscending, "The elements of smallPrimes must be in ascending order.");
 
 		// The primes mapping tables of the election event context all have the same group
 		// Check that the encryption group is the same
@@ -76,6 +110,14 @@ public class ElectionEventContextPayload implements SignedPayload {
 
 	public GqGroup getEncryptionGroup() {
 		return encryptionGroup;
+	}
+
+	public String getSeed() {
+		return seed;
+	}
+
+	public GroupVector<PrimeGqElement, GqGroup> getSmallPrimes() {
+		return smallPrimes;
 	}
 
 	public ElectionEventContext getElectionEventContext() {
@@ -92,7 +134,10 @@ public class ElectionEventContextPayload implements SignedPayload {
 
 	@Override
 	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup, electionEventContext);
+		return List.of(encryptionGroup,
+				HashableString.from(seed),
+				HashableList.from(smallPrimes),
+				electionEventContext);
 	}
 
 	@Override
@@ -105,12 +150,14 @@ public class ElectionEventContextPayload implements SignedPayload {
 		}
 		final ElectionEventContextPayload that = (ElectionEventContextPayload) o;
 		return encryptionGroup.equals(that.encryptionGroup) &&
+				seed.equals(that.seed) &&
+				smallPrimes.equals(that.smallPrimes) &&
 				electionEventContext.equals(that.electionEventContext)
 				&& Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventContext, signature);
+		return Objects.hash(encryptionGroup, seed, smallPrimes, electionEventContext, signature);
 	}
 }
