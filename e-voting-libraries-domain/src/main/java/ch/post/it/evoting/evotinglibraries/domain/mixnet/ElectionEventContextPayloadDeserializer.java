@@ -24,6 +24,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -41,12 +43,21 @@ public class ElectionEventContextPayloadDeserializer extends JsonDeserializer<El
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 		final String groupAttribute = "group";
 
+		final String seed = mapper.readValue(node.get("seed").toString(), String.class);
+
+		final JsonNode smallPrimesNode = node.get("smallPrimes");
+		final PrimeGqElement[] smallPrimesEntries = mapper.reader()
+				.withAttribute(groupAttribute, encryptionGroup)
+				.readValue(smallPrimesNode, PrimeGqElement[].class);
+
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = GroupVector.of(smallPrimesEntries);
+
 		final ElectionEventContext electionEventContext = mapper.reader()
 				.withAttribute(groupAttribute, encryptionGroup)
 				.readValue(node.get("electionEventContext"), ElectionEventContext.class);
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ElectionEventContextPayload(encryptionGroup, electionEventContext, signature);
+		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext, signature);
 	}
 }

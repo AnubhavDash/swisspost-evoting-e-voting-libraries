@@ -15,16 +15,15 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.math.BigInteger;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -39,9 +38,6 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -50,8 +46,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -60,10 +54,11 @@ class ElectionEventContextPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Hash hash = HashFactory.createHash();
-	private static final GqGroup encryptionGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
+	private static final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
 	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final Alphabet BASE_64_ALPHABET = Base64Alphabet.getInstance();
+	private static String seed;
+	private static GroupVector<PrimeGqElement, GqGroup> smallPrimes;
+	private static ElectionEventContext electionEventContext;
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ObjectNode rootNode;
 
@@ -71,20 +66,11 @@ class ElectionEventContextPayloadTest {
 	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String electionEventAlias = random.genRandomString(100, BASE_64_ALPHABET) + "!";
-		final String electionEventDescription = random.genRandomString(100, BASE_64_ALPHABET) + "?";
-		final List<VerificationCardSetContext> verificationCardSetContexts = new ArrayList<>();
+		seed = "NE_20231124_TT05";
+		smallPrimes = getSmallPrimeGroupMembers(encryptionGroup, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
 
-		IntStream.rangeClosed(1, 2).forEach(i -> verificationCardSetContexts.add(generatedVerificationCardSetContext()));
-
-		final LocalDateTime startTime = LocalDateTime.now().minusDays(1);
-		final LocalDateTime finishTime = startTime.plusWeeks(1);
-
-		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
-				verificationCardSetContexts, startTime, finishTime);
-
-		electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, electionEventContext);
+		electionEventContext = genElectionEventContext();
+		electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext);
 
 		final byte[] payloadHash = hash.recursiveHash(electionEventContextPayload);
 
@@ -95,14 +81,16 @@ class ElectionEventContextPayloadTest {
 		rootNode = mapper.createObjectNode();
 		final JsonNode encryptionGroupNode = SerializationTestData.createEncryptionGroupNode(encryptionGroup);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
+		rootNode.put("seed", seed);
+		rootNode.set("smallPrimes", mapper.readTree(mapper.writeValueAsString(smallPrimes)));
 
 		final ObjectNode electionEventContextNode = mapper.createObjectNode();
-		electionEventContextNode.put("electionEventId", electionEventId);
-		electionEventContextNode.put("electionEventAlias", electionEventAlias);
-		electionEventContextNode.put("electionEventDescription", electionEventDescription);
+		electionEventContextNode.put("electionEventId", electionEventContext.electionEventId());
+		electionEventContextNode.put("electionEventAlias", electionEventContext.electionEventAlias());
+		electionEventContextNode.put("electionEventDescription", electionEventContext.electionEventDescription());
 
 		final ArrayNode verificationCardSetContextsNodes = mapper.createArrayNode();
-		for (final VerificationCardSetContext verificationCardSetContext : verificationCardSetContexts) {
+		for (final VerificationCardSetContext verificationCardSetContext : electionEventContext.verificationCardSetContexts()) {
 			final ObjectNode verificationCardSetContextNode = mapper.createObjectNode();
 			verificationCardSetContextNode.put("verificationCardSetId", verificationCardSetContext.getVerificationCardSetId());
 			verificationCardSetContextNode.put("verificationCardSetAlias", verificationCardSetContext.getVerificationCardSetAlias());
@@ -117,16 +105,16 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.getGracePeriod());
 			verificationCardSetContextNode.set("primesMappingTable",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getPrimesMappingTable())));
-			final JsonNode listOfWriteInOptionsJson = mapper.readTree(
-					mapper.writeValueAsString(verificationCardSetContext.getListOfWriteInOptions()));
-			verificationCardSetContextNode.set("listOfWriteInOptions", listOfWriteInOptionsJson);
 
 			verificationCardSetContextsNodes.add(verificationCardSetContextNode);
 		}
 		electionEventContextNode.set("verificationCardSetContexts", verificationCardSetContextsNodes);
 
-		electionEventContextNode.set("startTime", mapper.readTree(mapper.writeValueAsString(startTime)));
-		electionEventContextNode.set("finishTime", mapper.readTree(mapper.writeValueAsString(finishTime)));
+		electionEventContextNode.set("startTime", mapper.readTree(mapper.writeValueAsString(electionEventContext.startTime())));
+		electionEventContextNode.set("finishTime", mapper.readTree(mapper.writeValueAsString(electionEventContext.finishTime())));
+		electionEventContextNode.put("maximumNumberOfVotingOptions", electionEventContext.maximumNumberOfVotingOptions());
+		electionEventContextNode.put("maximumNumberOfSelections", electionEventContext.maximumNumberOfSelections());
+		electionEventContextNode.put("maximumNumberOfWriteInsPlusOne", electionEventContext.maximumNumberOfWriteInsPlusOne());
 
 		rootNode.set("electionEventContext", electionEventContextNode);
 
@@ -161,8 +149,10 @@ class ElectionEventContextPayloadTest {
 	@DisplayName("construct with null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(null, electionEventContext));
-		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, null));
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(null, seed, smallPrimes, electionEventContext));
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, null, smallPrimes, electionEventContext));
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, null, electionEventContext));
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, null));
 	}
 
 	@Test
@@ -171,39 +161,24 @@ class ElectionEventContextPayloadTest {
 		final GqGroup differentEncryptionGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ElectionEventContextPayload(differentEncryptionGroup, electionEventContext));
-		assertEquals("The encryption group and the verification card set contexts' primes mapping tables' groups must be the same.",
+				() -> new ElectionEventContextPayload(differentEncryptionGroup, seed, smallPrimes, electionEventContext));
+		assertEquals("The groups of the smallPrimes and the encryptionGroup must be equal.",
 				Throwables.getRootCause(exception).getMessage());
 	}
 
-	private static VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String verificationCardSetAlias = random.genRandomString(100, BASE_64_ALPHABET);
-		final String verificationCardSetDescription = random.genRandomString(100, BASE_64_ALPHABET);
-		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final LocalDateTime ballotBoxStartTime = LocalDateTime.now();
-		final LocalDateTime ballotBoxFinishTime = ballotBoxStartTime.plusDays(5);
-		final boolean testBallotBox = Math.random() < 0.5;
-		final int numberOfVotingCards = 10;
-		final int gracePeriod = 900;
+	@Test
+	@DisplayName("smallPrimes not in ascending order throws IllegalArgumentException")
+	void smallPrimesNotInOrderThrows() {
 
-		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 2);
+		// Create payload with prime not in ascending order.
+		final List<PrimeGqElement> mutableSmallPrimes = new ArrayList<>(smallPrimes);
+		mutableSmallPrimes.set(0, smallPrimes.get(1));
+		mutableSmallPrimes.set(1, smallPrimes.get(0));
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimesNonAscending = GroupVector.from(mutableSmallPrimes);
 
-		final GroupVector<PrimeGqElement, GqGroup> listOfWriteInOptions = GroupVector.of(primesMappingTable.getPTable().get(0).encodedVotingOption());
+		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+				() -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimesNonAscending, electionEventContext));
 
-		return new VerificationCardSetContext.Builder()
-				.setVerificationCardSetId(verificationCardSetId)
-				.setVerificationCardSetAlias(verificationCardSetAlias)
-				.setVerificationCardSetDescription(verificationCardSetDescription)
-				.setBallotBoxId(ballotBoxId)
-				.setBallotBoxStartTime(ballotBoxStartTime)
-				.setBallotBoxFinishTime(ballotBoxFinishTime)
-				.setTestBallotBox(testBallotBox)
-				.setNumberOfVotingCards(numberOfVotingCards)
-				.setGracePeriod(gracePeriod)
-				.setPrimesMappingTable(primesMappingTable)
-				.setListOfWriteInOptions(listOfWriteInOptions)
-				.build();
-
+		assertEquals("The elements of smallPrimes must be in ascending order.", ex.getMessage());
 	}
 }

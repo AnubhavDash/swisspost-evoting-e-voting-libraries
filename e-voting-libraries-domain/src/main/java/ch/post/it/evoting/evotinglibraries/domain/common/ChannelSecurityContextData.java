@@ -39,11 +39,18 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @return The additional context data for the message ( p, q, g, seed, <b>p</b> ).
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message (p, q, g, seed, <b>p</b>, n<sub>max</sub>, &psi;<sub>max</sub>, &delta;, {vcs, pTable,
+	 * N<sub>E</sub>}<sup>&forall;vcs</sup>).
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public static Hashable setupComponentEncryptionParameters() {
+	public static Hashable electionEventContext(final String electionEventId) {
+		validateUUID(electionEventId);
 
-		return HashableString.from("encryption parameters");
+		return HashableList.of(
+				HashableString.from("election event context"),
+				HashableString.from(electionEventId));
 	}
 
 	/**
@@ -56,7 +63,7 @@ public final class ChannelSecurityContextData {
 	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( pk<sub>CCRj</sub> , EL<sub>pk,j</sub> , πEL<sub>pk,j</sub> ).
+	 * @return The additional context data for the message ( pk<sub>CCRj</sub> , EL<sub>pk,j</sub> , πEL<sub>pk,j</sub> , πEL<sub>pkCCR,j</sub>).
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
@@ -93,7 +100,8 @@ public final class ChannelSecurityContextData {
 	 * @param nodeId                j, the node id. Must be part of the known node ids.
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message (Kj ,Kcj , cexpPCC,j , cexpCK,j , πexpPCC,j , πexpCK,j ).
+	 * @return The additional context data for the message ( {vc<sub>id</sub>, K<sub>j,id</sub>, Kc<sub>j,id</sub>, c<sub>expPCC,j,id</sub>,
+	 * c<sub>expCK,j,id</sub>, &pi;<sub>expPCC,j,id</sub>, &pi;<sub>expCK,j,id</sub>}<sup>N_E-1</sup><sub>id=0</sub> ).
 	 * @throws NullPointerException      if the election event id or the verification card set id is null.
 	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
@@ -171,7 +179,7 @@ public final class ChannelSecurityContextData {
 	/**
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message voter authentication data.
+	 * @return The additional context data for the message ( credentialID, hAuth ).
 	 * @throws NullPointerException      if the election event id or the verification card set id is null.
 	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
 	 */
@@ -187,8 +195,8 @@ public final class ChannelSecurityContextData {
 
 	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( {pk<sub>CCRj</sub>}<sup>4</sup><sub>j=1</sub>, pk<sub>CCR</sub>,
-	 * {ELpk,j}<sup>4</sup><sub>j=1</sub>, EB<sub>pk</sub>, EL<sub>pk</sub> ).
+	 * @return The additional context data for the message ( {j, pk<sub>CCRj</sub>, &pi;<sub>pkCCR,j</sub> , EL<sub>pk,j</sub>, &pi;<sub>ELpk,j</sub>
+	 * }<sup>4</sup><sub>j=1</sub>, EB<sub>pk</sub>, &pi;<sub>EB</sub>, EL<sub>pk</sub>, pk<sub>CCR</sub> ).
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
@@ -204,7 +212,7 @@ public final class ChannelSecurityContextData {
 	/**
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( vc, K, pTable ).
+	 * @return The additional context data for the message ( vc, K ).
 	 * @throws NullPointerException      if the election event id or the verification card set id is null.
 	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
 	 */
@@ -220,7 +228,7 @@ public final class ChannelSecurityContextData {
 
 	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( Hash_1, ..., Hash_k ).
+	 * @return The additional context data for the message ( hPW<sub>0</sub>, ..., hPW<sub>k-1</sub> ).
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
@@ -229,21 +237,6 @@ public final class ChannelSecurityContextData {
 
 		return HashableList.of(
 				HashableString.from("electoral board hashes"),
-				HashableString.from(electionEventId));
-	}
-
-	/**
-	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( {pk<sub>CCRj</sub>}<sup>4</sup><sub>j=1</sub>, pk<sub>CCR</sub>,
-	 * {ELpk,j}<sup>4</sup><sub>j=1</sub>, EB<sub>pk</sub>, EL<sub>pk</sub> ).
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
-	 */
-	public static Hashable electionEventContext(final String electionEventId) {
-		validateUUID(electionEventId);
-
-		return HashableList.of(
-				HashableString.from("election event context"),
 				HashableString.from(electionEventId));
 	}
 
@@ -397,7 +390,8 @@ public final class ChannelSecurityContextData {
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message c<sub>init,1</sub>.
+	 * @return The additional context data for the message ( { vc<sub>j,i</sub>, E1<sub>j,i</sub>, E&#771;1<sub>j,i</sub>, E2<sub>j,i</sub>,
+	 * &pi;<sub>Exp,j,i</sub>, &pi;<sub>EqEnc,j,i</sub> }<sup>N_E-1</sup><sub>id=0</sub> ).
 	 * @throws NullPointerException      if any input id is null.
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
@@ -459,7 +453,7 @@ public final class ChannelSecurityContextData {
 	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message Lvotes.
+	 * @return The additional context data for the message ( L<sub>votes</sub>, L<sub>decodedVotes</sub>, L<sub>writeIns</sub> ).
 	 * @throws NullPointerException      if any input id is null.
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 */

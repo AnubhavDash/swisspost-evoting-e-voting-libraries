@@ -33,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 public class PrimesMappingTableUtils {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private PrimesMappingTableUtils() {
 		// Intentionally left blank.
@@ -109,7 +110,6 @@ public class PrimesMappingTableUtils {
 	 */
 	private static List<PrimesMappingTableEntry> genPrimesMappingTableEntriesWriteIns(
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		final String correctnessInformation = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		return List.of(
@@ -149,7 +149,6 @@ public class PrimesMappingTableUtils {
 	 * @return a list of {@link PrimesMappingTableEntry} representing a vote. There are 12 options where 4 are blank.
 	 */
 	private static List<PrimesMappingTableEntry> genPrimesMappingTableEntriesVote(final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		final String firstQuestionCorrectnessInformation = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String firstStandardQuestionCorrectnessInformation = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String secondStandardQuestionCorrectnessInformation = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -229,8 +228,6 @@ public class PrimesMappingTableUtils {
 	}
 
 	private static List<String> genCorrectnessInformation(final int size) {
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
 		return IntStream.range(0, size)
 				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
 				.toList();
