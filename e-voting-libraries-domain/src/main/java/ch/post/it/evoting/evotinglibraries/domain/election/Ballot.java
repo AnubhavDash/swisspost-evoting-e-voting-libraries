@@ -17,6 +17,8 @@ package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.evotinglibraries.domain.election.BallotValidations.checkNotNullAndNotEmpty;
 import static ch.post.it.evoting.evotinglibraries.domain.election.BallotValidations.checkQuestionsSizeOfListsAndCandidatesContest;
+import static ch.post.it.evoting.evotinglibraries.domain.election.Contest.ELECTIONS_TEMPLATE;
+import static ch.post.it.evoting.evotinglibraries.domain.election.Contest.VOTES_TEMPLATE;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCSWithPrefix;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -101,7 +103,7 @@ public record Ballot(String id,
 	}
 
 	/**
-	 * Returns the actual voting options - the identifiers of the voting options - for this ballot.  We order the identifiers of the voting options by
+	 * Returns the actual voting options - the identifiers of the voting options - for this ballot. We order the identifiers of the voting options by
 	 * two levels: First, by how the corresponding questions are displayed on the voter portal and second, by how the voting options appear in the
 	 * {@link ElectionAttributes} object of each contest.
 	 *
@@ -118,10 +120,8 @@ public record Ballot(String id,
 				.collect(Collectors.toMap(Function.identity(), this::getOrderedElectionOptionsFromContest));
 
 		return contests.stream()
-				.map(contest -> contestToOrderedElectionOptions.get(contest).stream()
-						.map(electionOption -> getAttributeAlias(electionOption.getAttribute(), contest.attributes()))
-						.toList()
-				).flatMap(Collection::stream)
+				.flatMap(contest -> contestToOrderedElectionOptions.get(contest).stream()
+						.map(electionOption -> getAttributeAlias(electionOption.getAttribute(), contest.attributes())))
 				.toList();
 	}
 
@@ -163,6 +163,21 @@ public record Ballot(String id,
 				.toList();
 	}
 
+	/**
+	 * Returns the attribute's alias (which corresponds to the identifier of the actual voting option) for a given attribute id
+	 *
+	 * @param attributeId        the attribute id.
+	 * @param electionAttributes the attributes list to look into.
+	 */
+	@VisibleForTesting
+	static String getAttributeAlias(final String attributeId, final List<ElectionAttributes> electionAttributes) {
+
+		return electionAttributes.stream()
+				.filter(electionAttribute -> attributeId.equals(electionAttribute.getId()))
+				.map(ElectionAttributes::getAlias)
+				.collect(MoreCollectors.onlyElement());
+	}
+
 	private List<ElectionOption> getOrderedElectionOptionsFromContest(final Contest contest) {
 		final String contestId = contest.id();
 		final String template = contest.template();
@@ -175,8 +190,8 @@ public record Ballot(String id,
 		checkNotNullAndNotEmpty(electionOptions, "election options", contestId);
 
 		return switch (template) {
-			case Contest.VOTES_TEMPLATE -> getOrderedElectionOptionsFromOptionsTemplateContest(electionAttributes, electionOptions);
-			case Contest.ELECTIONS_TEMPLATE ->
+			case VOTES_TEMPLATE -> getOrderedElectionOptionsFromOptionsTemplateContest(electionAttributes, electionOptions);
+			case ELECTIONS_TEMPLATE ->
 					getOrderedElectionOptionsFromListsAndCandidatesTemplateContest(questions, electionAttributes, electionOptions, contestId);
 			default -> throw new IllegalArgumentException(
 					String.format("Contests with template \"%s\" are not supported. [contestId: %s]", template, contest.id()));
@@ -211,21 +226,6 @@ public record Ballot(String id,
 	}
 
 	/**
-	 * Returns the attribute's alias (which corresponds to the identifier of the actual voting option) for a given attribute id
-	 *
-	 * @param attributeId        the attribute id.
-	 * @param electionAttributes the attributes list to look into.
-	 */
-	@VisibleForTesting
-	static String getAttributeAlias(final String attributeId, final List<ElectionAttributes> electionAttributes) {
-
-		return electionAttributes.stream()
-				.filter(electionAttribute -> attributeId.equals(electionAttribute.getId()))
-				.map(ElectionAttributes::getAlias)
-				.collect(MoreCollectors.onlyElement());
-	}
-
-	/**
 	 * Returns the ordered list of {@link ElectionOption}s given the {@code correctnessId}, the list of {@link ElectionAttributes} and the list of
 	 * {@link ElectionOption}s of the {@link Contest}. We order the election options by their relative order in the {@link ElectionAttributes} list.
 	 * The ordered list of {@link ElectionOption}s is computed as follows:
@@ -256,52 +256,4 @@ public record Ballot(String id,
 				.toList();
 	}
 
-	public static final class BallotBuilder {
-		private String id;
-		private String defaultTitle;
-		private String defaultDescription;
-		private String alias;
-		private String status;
-		private Identifier electionEvent;
-		private List<Contest> contests;
-
-		public BallotBuilder setId(final String id) {
-			this.id = id;
-			return this;
-		}
-
-		public BallotBuilder setDefaultTitle(final String defaultTitle) {
-			this.defaultTitle = defaultTitle;
-			return this;
-		}
-
-		public BallotBuilder setDefaultDescription(final String defaultDescription) {
-			this.defaultDescription = defaultDescription;
-			return this;
-		}
-
-		public BallotBuilder setAlias(final String alias) {
-			this.alias = alias;
-			return this;
-		}
-
-		public BallotBuilder setStatus(final String status) {
-			this.status = status;
-			return this;
-		}
-
-		public BallotBuilder setElectionEvent(final Identifier electionEvent) {
-			this.electionEvent = electionEvent;
-			return this;
-		}
-
-		public BallotBuilder setContests(final List<Contest> contests) {
-			this.contests = contests;
-			return this;
-		}
-
-		public Ballot build() {
-			return new Ballot(id, defaultTitle, defaultDescription, alias, status, electionEvent, contests);
-		}
-	}
 }
