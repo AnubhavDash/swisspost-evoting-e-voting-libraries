@@ -42,6 +42,7 @@ class PrimesMappingTableTest {
 
 	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
 	private static final int DESIRED_NUMBER_OF_PRIMES = 3;
+	private static final String BLANK_SEMANTIC_INFORMATION = "BLANK|First|John|John|1975-02-02";
 	private static final String SEMANTIC_INFORMATION = "NON_BLANK|First|John|John|1975-02-02";
 	private static final String CORRECTNESS_INFORMATION = "correctnessInformation1";
 	private static final String CORRECTNESS_INFORMATION2 = "correctnessInformation2";
@@ -59,8 +60,10 @@ class PrimesMappingTableTest {
 		smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP, DESIRED_NUMBER_OF_PRIMES + 1);
 		primesMappingTableEntries = List.of(
 				new PrimesMappingTableEntry(actualVotingOptions.get(0), smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION),
-				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION2),
-				new PrimesMappingTableEntry(actualVotingOptions.get(2), smallPrimeGroupMembers.get(2), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION3)
+				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION,
+						CORRECTNESS_INFORMATION2),
+				new PrimesMappingTableEntry(actualVotingOptions.get(2), smallPrimeGroupMembers.get(2), BLANK_SEMANTIC_INFORMATION,
+						CORRECTNESS_INFORMATION3)
 		);
 	}
 
@@ -131,6 +134,19 @@ class PrimesMappingTableTest {
 				assertThrows(IllegalArgumentException.class, () -> PrimesMappingTable.from(duplicatedPrimesMappingTableEntries));
 
 		assertEquals("The primes mapping table entries contain duplicated encoded voting options.",
+				Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
+
+	@Test
+	@DisplayName("from entries not containing blank voting option, throws an IllegalArgumentException.")
+	void noBlankVotingOptionEntryThrows() {
+
+		final List<PrimesMappingTableEntry> noBlankVotingOptionPrimesMappingTableEntries = primesMappingTableEntries.subList(0, 2);
+
+		final IllegalArgumentException illegalArgumentException =
+				assertThrows(IllegalArgumentException.class, () -> PrimesMappingTable.from(noBlankVotingOptionPrimesMappingTableEntries));
+
+		assertEquals("The primes mapping table entries must contain at least one blank voting option.",
 				Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 

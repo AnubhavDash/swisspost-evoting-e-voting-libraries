@@ -209,7 +209,7 @@ public class PrimesMappingTableUtils {
 
 	private static List<String> genSemanticInformation(final int size) {
 		return IntStream.range(0, size)
-				.mapToObj(i -> "NON_BLANK|semantic information " + i)
+				.mapToObj(i -> i % 3 == 0 ? "BLANK|semantic information " + i : "NON_BLANK|semantic information " + i)
 				.toList();
 	}
 
