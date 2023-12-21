@@ -102,6 +102,11 @@ public class PrimesMappingTable implements HashableList {
 						.toList()),
 				"The primes mapping table entries contain duplicated actual voting options.");
 
+		checkArgument(primesMappingTableEntriesVector.stream()
+						.map(PrimesMappingTableEntry::semanticInformation)
+						.anyMatch(semanticInformation -> semanticInformation.startsWith(VotingOptionType.BLANK.name())),
+				"The primes mapping table entries must contain at least one blank voting option.");
+
 		return new PrimesMappingTable(primesMappingTableEntriesVector.getGroup(), primesMappingTableEntriesVector);
 	}
 
@@ -140,9 +145,9 @@ public class PrimesMappingTable implements HashableList {
 	 *
 	 * @param actualVotingOption v<sub>i</sub>, the actual voting option. Must be non-null.
 	 * @return the i-th entry of the primes mapping table, (v<sub>i</sub>, p&#771;<sub>i</sub>, &#963;<sub>i</sub>, &#964;<sub>i</sub>).
-	 * @throws NullPointerException   if the actual voting option is null.
+	 * @throws NullPointerException     if the actual voting option is null.
 	 * @throws IllegalArgumentException if the actual voting option is not in the right format.
-	 * @throws NoSuchElementException if no primes mapping table entry corresponds to the given actual voting option.
+	 * @throws NoSuchElementException   if no primes mapping table entry corresponds to the given actual voting option.
 	 */
 	@JsonIgnore
 	public PrimesMappingTableEntry getPrimesMappingTableEntry(final String actualVotingOption) {

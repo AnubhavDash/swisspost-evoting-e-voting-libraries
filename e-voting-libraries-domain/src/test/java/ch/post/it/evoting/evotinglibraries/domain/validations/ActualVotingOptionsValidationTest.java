@@ -55,7 +55,7 @@ class ActualVotingOptionsValidationTest {
 	}
 
 	@Test
-	@DisplayName("validate with a non xs-token identification throws an IllegalArgumentException")
+	@DisplayName("validate with a non xs-token identification throws an FailedValidationException")
 	void validateWithNonXsTokenThrows() {
 		final String nonTokenActualVotingOption = "a|b|%";
 		assertThrows(FailedValidationException.class,

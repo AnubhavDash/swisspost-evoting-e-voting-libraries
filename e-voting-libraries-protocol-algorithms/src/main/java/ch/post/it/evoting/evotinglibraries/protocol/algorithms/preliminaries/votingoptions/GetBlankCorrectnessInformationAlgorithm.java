@@ -46,6 +46,7 @@ final class GetBlankCorrectnessInformationAlgorithm {
 		// Operation.
 		return pTable.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
+				// The PrimesMappingTable constructor ensures there is always at least one blank voting option.
 				.map(PrimesMappingTableEntry::correctnessInformation)
 				.toList();
 	}
