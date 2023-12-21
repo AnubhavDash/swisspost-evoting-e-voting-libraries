@@ -164,6 +164,25 @@
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
+	<xs:complexType name="electionRulesExplanationType">
+		<xs:sequence>
+			<xs:element name="displayLineInfo" minOccurs="4" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="language" type="config:languageType"/>
+						<xs:element name="displayLineText">
+							<xs:simpleType>
+								<xs:restriction base="xs:token">
+									<xs:minLength value="1"/>
+									<xs:maxLength value="500"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
 	<xs:complexType name="electionDescriptionInformationType">
 		<xs:sequence>
 			<xs:element name="electionDescriptionInfo" minOccurs="4" maxOccurs="unbounded">
@@ -346,6 +365,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<xs:element name="electionRulesExplanation" type="config:electionRulesExplanationType" minOccurs="0"/>
 			<xs:element name="electionDescription" type="config:electionDescriptionInformationType"/>
 			<xs:element name="electionPosition">
 				<xs:simpleType>
