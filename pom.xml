@@ -43,7 +43,7 @@
 		<project.build.outputTimestamp>2024-01-08T10:41:13+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-		<dependency-check-maven.version>8.3.1</dependency-check-maven.version>
+		<dependency-check-maven.version>9.0.8</dependency-check-maven.version>
 		<maven-deploy-plugin.version>3.1.1</maven-deploy-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[17.0.9]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.4]</maven-enforcer-plugin.requiredMavenVersion>
