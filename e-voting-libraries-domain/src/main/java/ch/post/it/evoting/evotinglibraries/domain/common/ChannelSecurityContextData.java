@@ -396,6 +396,28 @@ public final class ChannelSecurityContextData {
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
+	public static Hashable controlComponentVoteHash(final int nodeId, final String electionEventId, final String ballotBoxId) {
+
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+
+		return HashableList.of(
+				HashableString.from("voteshash"),
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
+				HashableString.from(electionEventId),
+				HashableString.from(ballotBoxId));
+	}
+
+	/**
+	 * @param nodeId          j, the node id. Must be part of the known node ids.
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message c<sub>init,1</sub>.
+	 * @throws NullPointerException      if any input id is null.
+	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
+	 */
 	public static Hashable controlComponentBallotBox(final int nodeId, final String electionEventId, final String ballotBoxId) {
 
 		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);

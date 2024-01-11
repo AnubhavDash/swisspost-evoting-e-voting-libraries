@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.4.0.48</version>
+	<version>1.4.0.49</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -40,33 +40,33 @@
 		<maven.compiler.release>17</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-01-08T10:40:05+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-01-11T16:22:06+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-		<dependency-check-maven.version>8.3.1</dependency-check-maven.version>
+		<dependency-check-maven.version>9.0.8</dependency-check-maven.version>
 		<maven-deploy-plugin.version>3.1.1</maven-deploy-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[17.0.9]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.4]</maven-enforcer-plugin.requiredMavenVersion>
-		<maven-enforcer-plugin.version>3.3.0</maven-enforcer-plugin.version>
+		<maven-enforcer-plugin.version>3.4.1</maven-enforcer-plugin.version>
 		<maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
-		<maven-javadoc-plugin.version>3.5.0</maven-javadoc-plugin.version>
+		<maven-javadoc-plugin.version>3.6.3</maven-javadoc-plugin.version>
 		<maven-source-plugin.version>3.3.0</maven-source-plugin.version>
-		<maven-surefire-plugin.version>3.1.2</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.2.3</maven-surefire-plugin.version>
 
-		<reproducible-build-maven-plugin.version>0.15.1</reproducible-build-maven-plugin.version>
+		<reproducible-build-maven-plugin.version>0.15.2</reproducible-build-maven-plugin.version>
 
 		<sonar.scm.disabled>true</sonar.scm.disabled>
 		<sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
 		<sonar.junit.reportPaths>${project.basedir}/target/surefire-reports/</sonar.junit.reportPaths>
 		<sonar.java.source>${maven.compiler.release}</sonar.java.source>
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
-		<sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
+		<sonar-maven-plugin.version>3.10.0.2594</sonar-maven-plugin.version>
 
 		<crypto-primitives.version>1.4.0.7</crypto-primitives.version>
-		<guava.version>32.1.1-jre</guava.version>
-		<jacoco-maven-plugin.version>0.8.10</jacoco-maven-plugin.version>
-		<junit-jupiter.version>5.10.0-M1</junit-jupiter.version>
-		<mockito.version>5.4.0</mockito.version>
+		<guava.version>33.0.0-jre</guava.version>
+		<jacoco-maven-plugin.version>0.8.11</jacoco-maven-plugin.version>
+		<junit-jupiter.version>5.10.1</junit-jupiter.version>
+		<mockito.version>5.8.0</mockito.version>
 
 	</properties>
 
@@ -86,11 +86,23 @@
 				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 				<artifactId>crypto-primitives</artifactId>
 				<version>${crypto-primitives.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>org.bouncycastle</groupId>
+						<artifactId>bcprov-jdk18on</artifactId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 				<artifactId>crypto-primitives</artifactId>
 				<version>${crypto-primitives.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>org.bouncycastle</groupId>
+						<artifactId>bcprov-jdk18on</artifactId>
+					</exclusion>
+				</exclusions>
 				<classifier>tests</classifier>
 				<type>test-jar</type>
 				<scope>test</scope>

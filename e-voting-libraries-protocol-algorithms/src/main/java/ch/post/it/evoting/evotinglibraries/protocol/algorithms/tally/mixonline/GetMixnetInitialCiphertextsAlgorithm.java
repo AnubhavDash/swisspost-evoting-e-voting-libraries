@@ -29,6 +29,10 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -39,9 +43,13 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
  */
 public class GetMixnetInitialCiphertextsAlgorithm {
 
+	private final Hash hash;
+	private final Base64 base64;
 	private final ElGamal elGamal;
 
-	public GetMixnetInitialCiphertextsAlgorithm(final ElGamal elGamal) {
+	public GetMixnetInitialCiphertextsAlgorithm(final Hash hash, final Base64 base64, final ElGamal elGamal) {
+		this.hash = hash;
+		this.base64 = base64;
 		this.elGamal = elGamal;
 	}
 
@@ -56,7 +64,7 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 	 * @throws IllegalArgumentException if the context and input do not have the same encryption group.
 	 */
 	@SuppressWarnings("java:S117")
-	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getMixnetInitialCiphertexts(final GetMixnetInitialCiphertextsContext context,
+	public GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertexts(final GetMixnetInitialCiphertextsContext context,
 			final GetMixnetInitialCiphertextsInput input) {
 
 		checkNotNull(context);
@@ -100,8 +108,18 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 			c_init_j.add(E_trivial);
 		}
 
+		final String hvc_j = base64.base64Encode(hash.recursiveHash(
+				vcMap_j_ordered.entrySet()
+						.stream()
+						.map(entry -> {
+							final String vc = entry.getKey();
+							final ElGamalMultiRecipientCiphertext E1 = entry.getValue();
+							return HashableList.from(List.of(HashableString.from(vc), E1));
+						})
+						.collect(HashableList.toHashableList())));
+
 		// Output.
-		return GroupVector.from(c_init_j);
+		return new GetMixnetInitialCiphertextsOutput(hvc_j, GroupVector.from(c_init_j));
 	}
 
 	/**
