@@ -29,7 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
- * Regroups the input values needed by the GetMixnetInitialCiphertexts<sub>j</sub> algorithm.
+ * Regroups the input values needed by the GetMixnetInitialCiphertexts algorithm.
  *
  * <ul>
  *     <li>vcMap<sub>j</sub>, the key-value map of verification card ids to encrypted, confirmed votes. Not null.</li>

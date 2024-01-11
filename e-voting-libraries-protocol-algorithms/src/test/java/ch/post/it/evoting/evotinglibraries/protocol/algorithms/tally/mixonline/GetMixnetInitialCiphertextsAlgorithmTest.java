@@ -41,8 +41,10 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -82,7 +84,8 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@BeforeAll
 	static void setupAll() {
 		elGamal = ElGamalFactory.createElGamal();
-		getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(elGamal);
+		getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(HashFactory.createHash(), BaseEncodingFactory.createBase64(),
+				elGamal);
 	}
 
 	@BeforeEach
@@ -181,8 +184,10 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 				encryptedVerifiableVote1.contextIds().verificationCardId(),
 				encryptedVerifiableVote1.encryptedVote());
 		final GetMixnetInitialCiphertextsInput oneVoteInput = new GetMixnetInitialCiphertextsInput(oneVote, electionPublicKey);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = assertDoesNotThrow(
+		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = assertDoesNotThrow(
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext, oneVoteInput));
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts();
+
 		assertEquals(3, initialCiphertexts.size());
 
 		final GqGroup group = electionPublicKey.getGroup();
@@ -196,9 +201,11 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("two votes gets valid ciphertexts")
 	void twoVotesGetsValidOutput() {
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = assertDoesNotThrow(
+		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = assertDoesNotThrow(
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext,
 						getMixnetInitialCiphertextsInput));
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts();
+
 		assertEquals(3, initialCiphertexts.size());
 
 		// Ensure ordering has been done.
