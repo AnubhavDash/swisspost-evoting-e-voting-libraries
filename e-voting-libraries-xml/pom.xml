@@ -30,12 +30,12 @@
 	<description>E-voting library for XML handling</description>
 
 	<properties>
-		<assertj.version>3.24.2</assertj.version>
+		<assertj.version>3.25.1</assertj.version>
 		<jakarta.xml.bind-api.version>4.0.1</jakarta.xml.bind-api.version>
 		<jaxb-maven-plugin.version>4.0.0</jaxb-maven-plugin.version>
-		<jaxb-runtime.version>4.0.3</jaxb-runtime.version>
+		<jaxb-runtime.version>4.0.4</jaxb-runtime.version>
 		<mapstruct.version>1.5.5.Final</mapstruct.version>
-		<slf4j-api.version>2.0.7</slf4j-api.version>
+		<slf4j-api.version>2.0.11</slf4j-api.version>
 		<jaxb-target-package>${project.groupId}.xml.xmlns</jaxb-target-package>
 		<jaxb-target-directory>${basedir}/target/generated-sources/java</jaxb-target-directory>
 	</properties>
