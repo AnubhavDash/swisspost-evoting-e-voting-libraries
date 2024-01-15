@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,7 +21,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.math.BigInteger;
 import java.util.LinkedList;
 
-import ch.post.it.evoting.cryptoprimitives.math.WriteInAlphabet;
+import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 
 /**
@@ -44,14 +44,14 @@ public class IntegerToWriteInAlgorithm {
 		BigInteger x = checkNotNull(encoding).getValue();
 		checkArgument(!x.equals(BigInteger.ZERO), "The encoding x value must not be zero.");
 
-		final WriteInAlphabet A_writein = WriteInAlphabet.getInstance();
-		final BigInteger a = BigInteger.valueOf(A_writein.size());
+		final LatinAlphabet A_latin = LatinAlphabet.getInstance();
+		final BigInteger a = BigInteger.valueOf(A_latin.size());
 
 		// Operation.
 		final LinkedList<String> s = new LinkedList<>();
 		while (x.compareTo(BigInteger.ZERO) > 0) {
 			final BigInteger b = x.mod(a);
-			final String c = A_writein.get(b.intValueExact());
+			final String c = A_latin.get(b.intValueExact());
 			s.add(0, c);
 			x = x.subtract(b).divide(a);
 		}

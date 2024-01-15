@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2023 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.math.WriteInAlphabet;
+import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 
 /**
  * Validation of a write-in.
@@ -35,7 +35,7 @@ public class WriteInValidation {
 	 * <ul>
 	 *     <li>the write-in must not be empty;</li>
 	 *     <li>the size of the write-in is equal to or smaller than {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_WRITE_IN_OPTION_LENGTH};</li>
-	 *     <li>the write-in characters must be in the write-in alphabet;</li>
+	 *     <li>the write-in characters must be in the {@link LatinAlphabet};</li>
 	 *     <li>the write-in must comply with the required format;</li>
 	 * </ul>
 	 *
@@ -46,7 +46,7 @@ public class WriteInValidation {
 	 *                                  <ul>
 	 *                                      <li>the write-in is empty.</li>
 	 *                                      <li>the size of the write-in is greater than {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_WRITE_IN_OPTION_LENGTH}.</li>
-	 *                                      <li>a write-in character is not in the write-in alphabet.</li>
+	 *                                      <li>a write-in character is not in the latin alphabet.</li>
 	 *                                      <li>the write-in does not comply with the required format.</li>
 	 *                                  </ul>
 	 */
@@ -55,7 +55,7 @@ public class WriteInValidation {
 
 		checkArgument(!writeIn.isEmpty(), "The write-in cannot be empty.");
 		checkArgument(writeIn.length() <= MAXIMUM_WRITE_IN_OPTION_LENGTH, "The write-in must be at most of size %s.", MAXIMUM_WRITE_IN_OPTION_LENGTH);
-		checkArgument(writeIn.chars().allMatch(WriteInAlphabet.getInstance()::contains), "The write-in characters must be in the defined alphabet.");
+		checkArgument(writeIn.chars().allMatch(LatinAlphabet.getInstance()::contains), "The write-in characters must be in the defined alphabet.");
 
 		return writeIn;
 	}
