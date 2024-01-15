@@ -18,7 +18,7 @@ package ch.post.it.evoting.evotinglibraries.domain.validations;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.StartVotingKeyAlphabet;
+import ch.post.it.evoting.cryptoprimitives.math.UsabilityBase32Alphabet;
 import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 
 public class StartVotingKeyValidation {
@@ -28,7 +28,7 @@ public class StartVotingKeyValidation {
 	}
 
 	/**
-	 * Validates that the input string is in {@link StartVotingKeyAlphabet} and has length
+	 * Validates that the input string is in {@link UsabilityBase32Alphabet} and has length
 	 * {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#SVK_LENGTH}.
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
@@ -45,11 +45,11 @@ public class StartVotingKeyValidation {
 					String.format("The given string has not the expected Start Voting Key length. [string: %s].", toValidate));
 		}
 
-		final Alphabet startVotingKeyAlphabet = StartVotingKeyAlphabet.getInstance();
-		final boolean isInAlphabet = toValidate.chars().allMatch(startVotingKeyAlphabet::contains);
+		final Alphabet usabilityBase32Alphabet = UsabilityBase32Alphabet.getInstance();
+		final boolean isInAlphabet = toValidate.chars().allMatch(usabilityBase32Alphabet::contains);
 		if (!isInAlphabet) {
 			throw new FailedValidationException(
-					String.format("The given string is not part of the Start Voting Key Alphabet. [string: %s].", toValidate));
+					String.format("The given string is not part of the Usability Base32 Alphabet. [string: %s].", toValidate));
 		}
 
 		return toValidate;
