@@ -19,6 +19,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.election.BallotValidati
 import static ch.post.it.evoting.evotinglibraries.domain.election.BallotValidations.checkQuestionsSizeOfListsAndCandidatesContest;
 import static ch.post.it.evoting.evotinglibraries.domain.election.Contest.ELECTIONS_TEMPLATE;
 import static ch.post.it.evoting.evotinglibraries.domain.election.Contest.VOTES_TEMPLATE;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_CANDIDATES;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_SPLIT_REGEX;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCSWithPrefix;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -26,7 +29,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -39,8 +41,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.MoreCollectors;
-
-import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 
 /**
  * Encapsulates the information contained within a ballot.
@@ -60,6 +60,10 @@ public record Ballot(String id,
 	public static final int MINIMUM_NUMBER_OF_CONTESTS = 1;
 	@JsonIgnore
 	public static final int MAXIMUM_NUMBER_OF_CONTESTS = 50;
+	@JsonIgnore
+	public static final String CORRECTNESS_INFORMATION_LIST_PREFIX = "L";
+	@JsonIgnore
+	public static final String CORRECTNESS_INFORMATION_CANDIDATE_PREFIX = "C";
 
 	public Ballot {
 		validateUUID(id);
@@ -79,27 +83,6 @@ public record Ballot(String id,
 		checkArgument(MINIMUM_NUMBER_OF_CONTESTS <= contests.size() && contests.size() <= MAXIMUM_NUMBER_OF_CONTESTS,
 				"There must be at least %s contests and at most %s contests. [numberOfContests: %s, ballotId: %s]", MINIMUM_NUMBER_OF_CONTESTS,
 				MAXIMUM_NUMBER_OF_CONTESTS, contests.size(), id);
-	}
-
-	/**
-	 * Returns the voting options - encoded as prime numbers - for this ballot. We order the encoded voting options by two levels: First, by how the
-	 * corresponding questions are displayed on the voter portal and second, by how the voting options appear in the {@link ElectionAttributes} object
-	 * of each contest.
-	 *
-	 * @return the voting options encoded as prime numbers.
-	 * @throws IllegalArgumentException if the ballot contains an unsupported {@link Contest} template. Supported templates are
-	 *                                  <ul>
-	 *                                      <li>{@value Contest#ELECTIONS_TEMPLATE}</li>
-	 *                                      <li>{@value Contest#VOTES_TEMPLATE}</li>
-	 *                                  </ul>
-	 * @throws ArithmeticException      if an encoded voting option is too big to be encoded as an Integer.
-	 */
-	@JsonIgnore
-	public List<Integer> getEncodedVotingOptions() {
-		return getOrderedElectionOptions().stream()
-				.map(electionOption -> Conversions.stringToInteger(electionOption.getRepresentation()))
-				.map(BigInteger::intValueExact)
-				.toList();
 	}
 
 	/**
@@ -140,6 +123,29 @@ public record Ballot(String id,
 	public List<String> getSemanticInformation() {
 		return getOrderedElectionOptions().stream()
 				.map(ElectionOption::getSemantics)
+				.toList();
+	}
+
+	/**
+	 * Returns the correctness information for this ballot. We order the correctness information by two levels: First, by how the corresponding
+	 * questions are displayed on the voter portal and second, by how the voting options appear in the {@link ElectionAttributes} object of each
+	 * contest.
+	 *
+	 * @return the correctness information.
+	 * @throws IllegalArgumentException if the ballot contains an unsupported {@link Contest} template. Supported templates are
+	 *                                  <ul>
+	 *                                      <li>{@value Contest#ELECTIONS_TEMPLATE}</li>
+	 *                                      <li>{@value Contest#VOTES_TEMPLATE}</li>
+	 *                                  </ul>
+	 */
+	@JsonIgnore
+	public List<String> getCorrectnessInformation() {
+		final Map<Contest, List<ElectionOption>> contestToOrderedElectionOptions = this.contests.stream()
+				.collect(Collectors.toMap(Function.identity(), this::getOrderedElectionOptionsFromContest));
+
+		return contests.stream()
+				.flatMap(contest -> contestToOrderedElectionOptions.get(contest).stream()
+						.map(electionOption -> getCorrectnessInformation(electionOption.getAttribute(), contest)))
 				.toList();
 	}
 
@@ -254,6 +260,76 @@ public record Ballot(String id,
 						.toList())
 				.flatMap(Collection::stream)
 				.toList();
+	}
+
+	/**
+	 * @param attributeId the attribute id.
+	 * @param contest     the {@link Contest}.
+	 * @return the correctness information of the {@link ElectionAttributes} depending on the {@link Contest} template.
+	 */
+	private static String getCorrectnessInformation(final String attributeId, final Contest contest) {
+		final ElectionAttributes attribute = contest.attributes().stream()
+				.filter(electionAttribute -> attributeId.equals(electionAttribute.getId()))
+				.collect(MoreCollectors.onlyElement());
+		final String template = contest.template();
+
+		return switch (template) {
+			case VOTES_TEMPLATE -> getCorrectnessInformationOptions(attribute);
+			case ELECTIONS_TEMPLATE -> getCorrectnessInformationListAndCandidates(contest.attributes(), attribute);
+			default -> throw new IllegalArgumentException(
+					String.format("Contests with template \"%s\" are not supported. [contestId: %s]", template, contest.id()));
+		};
+	}
+
+	/**
+	 * Returns the correctness information given an {@link ElectionAttributes} of a {@link Contest} with template {@value Contest#VOTES_TEMPLATE}. The
+	 * correctness information of an answer of a referendum-style question is as follows:
+	 * <ul>
+	 *     <li>for every answer: question identifier</li>
+	 * </ul>
+	 * <p>The question identifier is extracted from the alias of the {@link ElectionAttributes}.</p>
+	 *
+	 * @param attribute the given {@link ElectionAttributes}. Must be non-null.
+	 * @return the correctness information of an answer of a referendum-style question.
+	 */
+	private static String getCorrectnessInformationOptions(final ElectionAttributes attribute) {
+		checkNotNull(attribute);
+
+		final String questionIdentifier = attribute.getAlias().split(ALIAS_SPLIT_REGEX)[0];
+
+		return questionIdentifier;
+	}
+
+	/**
+	 * Returns the correctness information given an {@link ElectionAttributes} of a {@link Contest} with template {@value Contest#ELECTIONS_TEMPLATE}.
+	 * The correctness information of a list, candidate, empty or write-in position in an election is as follows:
+	 * <ul>
+	 *     <li>for a candidate, empty or write-in position: C|election identifier</li>
+	 *     <li>for a list: L|election identifier</li>
+	 * </ul>
+	 * <p>The election identifier is extracted from the alias of the {@link ElectionAttributes}.</p>
+	 * <p>If the attribute id of the {@link ElectionAttributes} with alias {@value ElectionAttributesAliasConstants#ALIAS_CANDIDATES} is in the
+	 * related list of the given attribute then it is a candidate, otherwise it is a list.</p>
+	 *
+	 * @param attributes the list of {@link ElectionAttributes} of the {@link Contest}. Must be non-null.
+	 * @param attribute  the given {@link ElectionAttributes}. Must be non-null.
+	 * @return the correctness information of a list, candidate, empty or write-in position in an election.
+	 */
+	private static String getCorrectnessInformationListAndCandidates(final List<ElectionAttributes> attributes, final ElectionAttributes attribute) {
+		checkNotNull(attributes);
+		checkNotNull(attribute);
+
+		final String electionIdentifier = attribute.getAlias().split(ALIAS_SPLIT_REGEX)[0];
+
+		final String candidatesAttributeId = attributes.stream()
+				.parallel()
+				.filter(electionAttribute -> ALIAS_CANDIDATES.equals(electionAttribute.getAlias()))
+				.collect(MoreCollectors.onlyElement())
+				.getId();
+		final boolean isCandidateAttribute = attribute.getRelated().contains(candidatesAttributeId);
+		final String prefix = isCandidateAttribute ? CORRECTNESS_INFORMATION_CANDIDATE_PREFIX : CORRECTNESS_INFORMATION_LIST_PREFIX;
+
+		return String.join(ALIAS_JOIN_DELIMITER, prefix, electionIdentifier);
 	}
 
 }

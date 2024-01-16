@@ -53,8 +53,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
@@ -454,15 +452,14 @@ public class SerializationTestData {
 				encryptedConfirmationKeyExponentiationProof);
 	}
 
-	public static SetupComponentVerificationDataPayload getRequestPayload(final Ballot ballot, final String electionEventId,
-			final String verificationCardSetId, final int chunkId) {
+	public static SetupComponentVerificationDataPayload getRequestPayload(final String electionEventId, final String verificationCardSetId,
+			final int chunkId) {
 
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
-
+		final int totalNumberOfVotingOptions = 67;
 		final ElGamalMultiRecipientCiphertext confirmationKey = getSinglePhiCiphertext();
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(confirmationKey.getGroup());
 		final ElGamalMultiRecipientCiphertext partialChoiceReturnCodes = ElGamalMultiRecipientCiphertext.create(confirmationKey.getGamma(),
-				gqGroupGenerator.genRandomGqElementVector(combinedCorrectnessInformation.getTotalNumberOfVotingOptions()));
+				gqGroupGenerator.genRandomGqElementVector(totalNumberOfVotingOptions));
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = getSingleElementPublicKey();
 		final List<SetupComponentVerificationData> setupComponentVerificationData = Arrays
 				.asList(new SetupComponentVerificationData("1ecb40f5bab5400e8166b63a04a0708d", verificationCardPublicKey, partialChoiceReturnCodes,
@@ -473,7 +470,7 @@ public class SerializationTestData {
 						));
 
 		final List<String> partialChoiceReturnCodesAllowList = IntStream.range(0,
-						setupComponentVerificationData.size() * combinedCorrectnessInformation.getTotalNumberOfVotingOptions())
+						setupComponentVerificationData.size() * totalNumberOfVotingOptions)
 				.mapToObj(String::valueOf)
 				.map(value -> value.getBytes(StandardCharsets.UTF_8))
 				.map(BaseEncodingFactory.createBase64()::base64Encode)

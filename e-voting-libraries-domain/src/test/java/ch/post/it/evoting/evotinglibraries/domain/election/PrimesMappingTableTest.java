@@ -244,14 +244,4 @@ class PrimesMappingTableTest {
 
 		assertEquals(actualVotingOption, primesMappingTableEntry.actualVotingOption());
 	}
-
-	@Test
-	@DisplayName("from valid entries, calling getCiVotingOptions behaves as expected.")
-	void getCiVotingOptionsHappyPath() {
-
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
-
-		final List<String> ciVotingOptions = assertDoesNotThrow(primesMappingTable::getCiVotingOptions);
-		assertEquals(List.of(CORRECTNESS_INFORMATION, CORRECTNESS_INFORMATION2, CORRECTNESS_INFORMATION3), ciVotingOptions);
-	}
 }

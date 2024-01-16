@@ -25,10 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -114,33 +114,23 @@ class BallotTest {
 	}
 
 	@Test
-	@DisplayName("built from a valid ballot json file, calling getEncodedVotingOptions returns the expected encoded voting options.")
-	void getEncodedVotingOptionsReturnsExpectedTest() throws IOException {
-
-		final Ballot ballot = getBallotFromResourceName(BALLOT_JSON);
-		final List<Integer> expected = Arrays.asList(7, 13, 19, 31, 37, 41, 59, 61, 71, 73, 79, 89);
-
-		assertEquals(expected, ballot.getEncodedVotingOptions());
-	}
-
-	@Test
 	@DisplayName("built from a valid ballot json file, calling getActualVotingOptions returns the expected actual voting options.")
 	void getActualVotingOptionsReturnsExpectedTest() throws IOException {
 
 		final Ballot ballot = getBallotFromResourceName(BALLOT_JSON);
 		final List<String> expected = List.of(
-				"ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572",
-				"ch_test|16ac94e3-0c72-3570-9df9-050ebb18a9cc",
-				"ch_test|fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
-				"ch_test|d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
-				"ch_test|e9da718b-469e-35d4-8d7d-d6329621e755",
-				"ch_test|ecdbcc43-396a-348f-a671-919abfff4e12",
-				"ch_test|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
-				"ch_test|562a2034-f9a8-3783-abf5-624ec5ac08be",
-				"ch_test|004e5a94-c242-3ba4-837b-131b5698eaa7",
-				"ch_test|65113930-4472-3aac-9cfd-162f501c78f5",
-				"ch_test|b4277282-00aa-3ccb-bdf2-4703ba2724e4",
-				"ch_test|e6467637-1921-3c4f-b669-88ba2f73a193");
+				"806f52e6-9d49-4906-b2a8-7c89dfdf53e2|3aa38c9e-6e93-3159-91e1-c3da90681572",
+				"806f52e6-9d49-4906-b2a8-7c89dfdf53e2|16ac94e3-0c72-3570-9df9-050ebb18a9cc",
+				"806f52e6-9d49-4906-b2a8-7c89dfdf53e2|fbed7bf6-a7ed-3812-bb0c-22e449aa4f96",
+				"16f99be5-0ce6-4a81-ae8b-1817ceecaebc|d7a1b387-a90c-31ca-bfc2-ad038a1d9816",
+				"16f99be5-0ce6-4a81-ae8b-1817ceecaebc|e9da718b-469e-35d4-8d7d-d6329621e755",
+				"16f99be5-0ce6-4a81-ae8b-1817ceecaebc|ecdbcc43-396a-348f-a671-919abfff4e12",
+				"b173aebb-7b2c-476a-97fa-c81d640e498a|d0f886b7-03a8-3d8a-9e7d-4c9bfa02ddc6",
+				"b173aebb-7b2c-476a-97fa-c81d640e498a|562a2034-f9a8-3783-abf5-624ec5ac08be",
+				"b173aebb-7b2c-476a-97fa-c81d640e498a|004e5a94-c242-3ba4-837b-131b5698eaa7",
+				"1129f74b-1e49-4636-9731-84dba618bec6|65113930-4472-3aac-9cfd-162f501c78f5",
+				"1129f74b-1e49-4636-9731-84dba618bec6|b4277282-00aa-3ccb-bdf2-4703ba2724e4",
+				"1129f74b-1e49-4636-9731-84dba618bec6|e6467637-1921-3c4f-b669-88ba2f73a193");
 
 		assertEquals(expected, ballot.getActualVotingOptions());
 	}
@@ -168,6 +158,28 @@ class BallotTest {
 	}
 
 	@Test
+	@DisplayName("built from a valid ballot json file, calling getCorrectnessInformation returns the expected correctness information.")
+	void getCorrectnessInformationReturnsExpectedTest() throws IOException {
+
+		final Ballot ballot = getBallotFromResourceName(BALLOT_JSON);
+		final List<String> expected = List.of(
+				"806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+				"806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+				"806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
+				"16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+				"16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+				"16f99be5-0ce6-4a81-ae8b-1817ceecaebc",
+				"b173aebb-7b2c-476a-97fa-c81d640e498a",
+				"b173aebb-7b2c-476a-97fa-c81d640e498a",
+				"b173aebb-7b2c-476a-97fa-c81d640e498a",
+				"1129f74b-1e49-4636-9731-84dba618bec6",
+				"1129f74b-1e49-4636-9731-84dba618bec6",
+				"1129f74b-1e49-4636-9731-84dba618bec6");
+
+		assertEquals(expected, ballot.getCorrectnessInformation());
+	}
+
+	@Test
 	@DisplayName("built from a listAndCandidates ballot, calling getActualVotingOptions returns the expected actual voting options.")
 	void getActualVotingOptionsListAndCandidatesReturnsExpectedTest() {
 
@@ -175,7 +187,7 @@ class BallotTest {
 		final List<String> expected = List.of(
 				"majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
 				"majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
-				"1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+				"majorz_test|1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
 				"majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
 				// lists
 				"nrw_test|244ab111-a5d4-4090-bed3-79f850a27fa1",
@@ -204,12 +216,12 @@ class BallotTest {
 				"nrw_test|04998ee9-33ce-4aae-beec-5fa4159e1ec0|0",
 				"nrw_test|25d225ee-2a75-49ac-b8f5-18a1be37f574|0",
 				"nrw_test|ff671047-7e0f-4198-974f-0041a55f1c70|0",
-				"4ea3eb45-4872-3418-81d9-1e928937fc1b",
-				"d2838d83-b21e-3758-b3db-428094b8c39f",
-				"c2275508-2e7e-33e7-8fb8-4aaa48979288",
-				"0e08a1c6-62d3-3e54-8642-6792536ba039",
-				"899e6604-8374-370d-961c-e1537d2f7d53",
-				"1a6ea144-5fe6-376a-a659-aa8d72bb2ad8"
+				"nrw_test|4ea3eb45-4872-3418-81d9-1e928937fc1b",
+				"nrw_test|d2838d83-b21e-3758-b3db-428094b8c39f",
+				"nrw_test|c2275508-2e7e-33e7-8fb8-4aaa48979288",
+				"nrw_test|0e08a1c6-62d3-3e54-8642-6792536ba039",
+				"nrw_test|899e6604-8374-370d-961c-e1537d2f7d53",
+				"nrw_test|1a6ea144-5fe6-376a-a659-aa8d72bb2ad8"
 		);
 
 		assertEquals(expected, ballot.getActualVotingOptions());
@@ -261,6 +273,19 @@ class BallotTest {
 		);
 
 		assertEquals(expected, ballot.getSemanticInformation());
+	}
+
+	@Test
+	@DisplayName("built from a listAndCandidates ballot, calling getCorrectnessInformation returns the expected correctness information.")
+	void getCorrectnessInformationListAndCandidatesReturnsExpectedTest() {
+
+		final Ballot ballot = genBallot();
+		final List<String> expected = new ArrayList<>();
+		expected.addAll(IntStream.range(0, 4).mapToObj(i -> "C|majorz_test").toList());
+		expected.addAll(IntStream.range(0, 5).mapToObj(i -> "L|nrw_test").toList());
+		expected.addAll(IntStream.range(0, 26).mapToObj(i -> "C|nrw_test").toList());
+
+		assertEquals(expected, ballot.getCorrectnessInformation());
 	}
 
 	@Test

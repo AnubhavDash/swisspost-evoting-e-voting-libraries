@@ -35,8 +35,6 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
-import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
-import ch.post.it.evoting.evotinglibraries.domain.election.CombinedCorrectnessInformation;
 
 @DisplayName("A SetupComponentVerificationDataPayload")
 class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
@@ -44,22 +42,16 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 	private static final String ELECTION_EVENT_ID = "4b7a8f063b564dbf8e24420d3f52f54f";
 	private static final String VERIFICATION_CARD_SET_ID = "cbf8ac1c1bcf444da0ccf5d7e956153b";
 	private static final int CHUNK_ID = 1;
-	private static final String BALLOT_JSON = "ballot.json";
 
 	private static SetupComponentVerificationDataPayload requestPayload;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
 	static void setupAll() throws IOException {
-		final Ballot ballot = getBallotFromResourceName();
-		requestPayload = SerializationTestData.getRequestPayload(ballot, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, CHUNK_ID);
+		requestPayload = SerializationTestData.getRequestPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, CHUNK_ID);
 
 		// Create expected json.
 		rootNode = SerializationTestData.createRequestPayloadNode(requestPayload);
-	}
-
-	private static Ballot getBallotFromResourceName() throws IOException {
-		return mapper.readValue(SetupComponentVerificationDataPayloadTest.class.getClassLoader().getResource(BALLOT_JSON), Ballot.class);
 	}
 
 	@Test
@@ -95,7 +87,6 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 		private List<String> partialChoiceReturnCodesAllowList;
 		private GqGroup encryptionGroup;
 		private List<SetupComponentVerificationData> setupComponentVerificationData;
-		private CombinedCorrectnessInformation combinedCorrectnessInformation;
 
 		@BeforeEach
 		void setup() {
