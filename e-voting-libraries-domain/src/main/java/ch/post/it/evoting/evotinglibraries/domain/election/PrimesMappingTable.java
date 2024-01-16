@@ -163,16 +163,6 @@ public class PrimesMappingTable implements HashableList {
 		return pTable;
 	}
 
-	/**
-	 * @return the list of correctness information of the primes mapping table.
-	 */
-	@JsonIgnore
-	public List<String> getCiVotingOptions() {
-		return pTable.stream()
-				.map(PrimesMappingTableEntry::correctnessInformation)
-				.toList();
-	}
-
 	@Override
 	public List<Hashable> toHashableForm() {
 		return List.of(encryptionGroup, pTable);

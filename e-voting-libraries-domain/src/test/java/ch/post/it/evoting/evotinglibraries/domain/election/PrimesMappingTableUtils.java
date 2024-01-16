@@ -16,24 +16,18 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.election.Ballot.CORRECTNESS_INFORMATION_CANDIDATE_PREFIX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 public class PrimesMappingTableUtils {
-
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private PrimesMappingTableUtils() {
 		// Intentionally left blank.
@@ -110,7 +104,7 @@ public class PrimesMappingTableUtils {
 	 */
 	private static List<PrimesMappingTableEntry> genPrimesMappingTableEntriesWriteIns(
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-		final String correctnessInformation = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String correctnessInformation = String.join(ALIAS_JOIN_DELIMITER, CORRECTNESS_INFORMATION_CANDIDATE_PREFIX, "majorz_test");
 
 		return List.of(
 				// Candidates.
@@ -128,19 +122,19 @@ public class PrimesMappingTableUtils {
 						"NON_BLANK|Vier|Kandidat|Dagmar|1968-01-01", correctnessInformation),
 
 				// Blank.
-				new PrimesMappingTableEntry("1cde3adc-d3b8-3077-95b4-21ac2958a8fe", encodedVotingOptions.get(6),
+				new PrimesMappingTableEntry("majorz_test|1cde3adc-d3b8-3077-95b4-21ac2958a8fe", encodedVotingOptions.get(6),
 						"BLANK|EMPTY_CANDIDATE_POSITION-1", correctnessInformation),
-				new PrimesMappingTableEntry("79937431-0d8f-33ff-a445-3f7b757833ff", encodedVotingOptions.get(7),
+				new PrimesMappingTableEntry("majorz_test|79937431-0d8f-33ff-a445-3f7b757833ff", encodedVotingOptions.get(7),
 						"BLANK|EMPTY_CANDIDATE_POSITION-2", correctnessInformation),
-				new PrimesMappingTableEntry("3c0f7c01-4e81-34bf-aaa3-719a3e1f1a2a", encodedVotingOptions.get(8),
+				new PrimesMappingTableEntry("majorz_test|3c0f7c01-4e81-34bf-aaa3-719a3e1f1a2a", encodedVotingOptions.get(8),
 						"BLANK|EMPTY_CANDIDATE_POSITION-3", correctnessInformation),
 
 				// Write-ins.
-				new PrimesMappingTableEntry("WRITE_IN_1cde3adc-d3b8-3077-95b4-21ac2958a8fe", encodedVotingOptions.get(9),
+				new PrimesMappingTableEntry("majorz_test|2cde3adc-d3b8-3077-95b4-21ac2958a8fe", encodedVotingOptions.get(9),
 						"WRITE_IN|WRITE_IN_POSITION-1", correctnessInformation),
-				new PrimesMappingTableEntry("WRITE_IN_f71ffce9-78c9-3621-895b-aebcc0849ad1", encodedVotingOptions.get(10),
+				new PrimesMappingTableEntry("majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1", encodedVotingOptions.get(10),
 						"WRITE_IN|WRITE_IN_POSITION-2", correctnessInformation),
-				new PrimesMappingTableEntry("WRITE_IN_ef035c34-72be-3b97-a95b-7d72ffb28f8a", encodedVotingOptions.get(11),
+				new PrimesMappingTableEntry("majorz_test|ef035c34-72be-3b97-a95b-7d72ffb28f8a", encodedVotingOptions.get(11),
 						"WRITE_IN|WRITE_IN_POSITION-3", correctnessInformation)
 		);
 	}
@@ -149,10 +143,10 @@ public class PrimesMappingTableUtils {
 	 * @return a list of {@link PrimesMappingTableEntry} representing a vote. There are 12 options where 4 are blank.
 	 */
 	private static List<PrimesMappingTableEntry> genPrimesMappingTableEntriesVote(final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-		final String firstQuestionCorrectnessInformation = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String firstStandardQuestionCorrectnessInformation = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String secondStandardQuestionCorrectnessInformation = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final String firstTiebreakQuestionCorrectnessInformation = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String firstQuestionCorrectnessInformation = "806f52e6-9d49-4906-b2a8-7c89dfdf53e2";
+		final String firstStandardQuestionCorrectnessInformation = "16f99be5-0ce6-4a81-ae8b-1817ceecaebc";
+		final String secondStandardQuestionCorrectnessInformation = "b173aebb-7b2c-476a-97fa-c81d640e498a";
+		final String firstTiebreakQuestionCorrectnessInformation = "1129f74b-1e49-4636-9731-84dba618bec6";
 
 		return List.of(
 				// Standard ballot - question 1.
@@ -229,7 +223,7 @@ public class PrimesMappingTableUtils {
 
 	private static List<String> genCorrectnessInformation(final int size) {
 		return IntStream.range(0, size)
-				.mapToObj(i -> random.genRandomString(ID_LENGTH, base16Alphabet))
+				.mapToObj(i -> "1129f74b-1e49-4636-9731-84dba618bec6")
 				.toList();
 	}
 }

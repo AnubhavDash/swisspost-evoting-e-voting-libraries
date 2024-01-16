@@ -15,11 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
 import java.util.Collection;
@@ -37,8 +35,8 @@ import org.slf4j.LoggerFactory;
 import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.utils.Strings;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
@@ -46,7 +44,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
@@ -214,13 +211,11 @@ public final class ResultDeliveryMapper {
 
 		int currentWriteInIndex = 0;
 		for (final String actualSelectedVotingOption : listOfActualSelectedVotingOptionsPerVoter) {
+			ActualVotingOptionsValidation.validate(actualSelectedVotingOption);
 			final String[] identifications = actualSelectedVotingOption.split(ALIAS_SPLIT_REGEX);
-			final boolean isConcatenatedIdentification = identifications.length == 2 || identifications.length == 3;
-			checkState(identifications.length == 1 || isConcatenatedIdentification,
-					"The actual selected voting option is invalid. [actualSelectedVotingOption: %s]", actualSelectedVotingOption);
 
-			final Optional<String> generalIdentification = isConcatenatedIdentification ? Optional.of(identifications[0]) : Optional.empty();
-			final String answerIdentification = isConcatenatedIdentification ? identifications[1] : actualSelectedVotingOption;
+			final String generalIdentification = identifications[0];
+			final String answerIdentification = identifications[1];
 			final AnswerAdditionalInformation answerAdditionalInformation = getAnswerAdditionalInformation(contestType, domainOfInfluencesOfBallotBox,
 					generalIdentification, answerIdentification);
 
@@ -382,17 +377,17 @@ public final class ResultDeliveryMapper {
 	}
 
 	/**
-	 * @param generalIdentification represents the optional prefix of the actual voting option. If it is present, it must be either the vote
-	 *                              identification or the election identification.
+	 * @param generalIdentification represents the prefix of the actual voting option. It must be either the question identification or the election
+	 *                              identification.
 	 */
 	private static AnswerAdditionalInformation getAnswerAdditionalInformation(final ContestType contestType,
-			final List<String> domainOfInfluencesOfBallotBox, final Optional<String> generalIdentification, final String answerIdentification) {
+			final List<String> domainOfInfluencesOfBallotBox, final String generalIdentification, final String answerIdentification) {
 		final Optional<AnswerAdditionalInformation> optionalVoteAnswerAdditionalInformation =
 				contestType.getVoteInformation().stream().parallel()
 						.map(VoteInformationType::getVote)
 						// Keep votes if any of their answer (either standard, variant or tie-break) matches the voter selection.
 						.filter(vote -> vote.getBallot().stream()
-								.anyMatch(ballotType -> isVotingOptionPresentAsAnswer(generalIdentification, answerIdentification, ballotType, vote)))
+								.anyMatch(ballotType -> isVotingOptionPresentAsAnswer(generalIdentification, answerIdentification, ballotType)))
 						.map(vote -> new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.VOTE_IDENTIFICATION,
 								new IdentificationIds(vote.getDomainOfInfluence(), vote.getVoteIdentification()), null))
 						.findAny();
@@ -406,7 +401,7 @@ public final class ResultDeliveryMapper {
 			final String electionGroupIdentification = electionGroupBallot.getElectionGroupIdentification();
 			for (final ElectionInformationType electionInformation : electionGroupBallot.getElectionInformation()) {
 				final String electionIdentification = electionInformation.getElection().getElectionIdentification();
-				if (generalIdentification.isPresent() && !electionIdentification.equals(generalIdentification.get())) {
+				if (!electionIdentification.equals(generalIdentification)) {
 					// the answer does not belong to this election.
 					continue;
 				}
@@ -463,19 +458,30 @@ public final class ResultDeliveryMapper {
 	}
 
 	/**
-	 * @param generalIdentification represents the optional prefix of the actual voting option. If it is present, it must be either the vote
-	 *                              identification or the election identification.
+	 * @param generalIdentification represents the prefix of the actual voting option. It must be either the question identification or the election
+	 *                              identification.
 	 */
-	private static boolean isVotingOptionPresentAsAnswer(final Optional<String> generalIdentification, final String answerIdentification,
-			final BallotType ballotType, final VoteType vote) {
-		final String voteIdentification = vote.getVoteIdentification();
-		if (generalIdentification.isPresent() && !voteIdentification.equals(generalIdentification.get())) {
+	private static boolean isVotingOptionPresentAsAnswer(final String generalIdentification, final String answerIdentification,
+			final BallotType ballotType) {
+		final StandardBallotType standardBallot = ballotType.getStandardBallot();
+		final VariantBallotType variantBallot = ballotType.getVariantBallot();
+
+		final Optional<String> optionalStandardQuestionMatch = Streams.concat(
+						standardBallot != null ? Stream.of(standardBallot.getQuestionIdentification()) : Stream.empty(),
+						variantBallot != null ? variantBallot.getStandardQuestion().stream()
+								.map(StandardQuestionType::getQuestionIdentification) : Stream.empty())
+				.filter(generalIdentification::equals)
+				.findAny();
+		final Optional<String> optionalTiebreakQuestionMatch =
+				variantBallot != null ? variantBallot.getTieBreakQuestion().stream()
+						.map(TieBreakQuestionType::getQuestionIdentification)
+						.filter(generalIdentification::equals)
+						.findAny() : Optional.empty();
+
+		if (optionalStandardQuestionMatch.isEmpty() && optionalTiebreakQuestionMatch.isEmpty()) {
 			// the answer does not belong to this vote.
 			return false;
 		}
-
-		final StandardBallotType standardBallot = ballotType.getStandardBallot();
-		final VariantBallotType variantBallot = ballotType.getVariantBallot();
 
 		final Optional<StandardAnswerType> optionalStandardAnswerMatch = Streams.concat(
 						standardBallot != null ? standardBallot.getAnswer().stream() : Stream.empty(),
