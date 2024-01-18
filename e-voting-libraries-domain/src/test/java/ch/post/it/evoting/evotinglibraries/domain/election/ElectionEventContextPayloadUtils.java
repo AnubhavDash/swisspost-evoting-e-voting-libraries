@@ -58,23 +58,40 @@ public class ElectionEventContextPayloadUtils {
 	}
 
 	public static ElectionEventContextPayload genElectionEventContextPayload(final GqGroup encryptionGroup) {
+		final int maximumNumberOfSelections = 3;
+		final int maximumNumberOfWriteInsPlusOne = 1;
+		return genElectionEventContextPayload(encryptionGroup, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
+	}
+
+	public static ElectionEventContextPayload genElectionEventContextPayload(final GqGroup encryptionGroup, final int maximumNumberOfSelections,
+			final int maximumNumberOfWriteInsPlusOne) {
 		final String seed = "NE_20231124_TT05";
 		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(encryptionGroup, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		final int numberOfVerificationCardSets = 2;
 
-		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, genElectionEventContext(encryptionGroup, 2));
+		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes,
+				genElectionEventContext(encryptionGroup, numberOfVerificationCardSets, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
 	}
 
 	public static ElectionEventContext genElectionEventContext() {
 		return genElectionEventContext(encryptionGroup, 2);
 	}
 
-	public static ElectionEventContext genElectionEventContext(final GqGroup encryptionGroup, final int numberOfVerificationCardSets) {
+	public static ElectionEventContext genElectionEventContext(final GqGroup encryptionGroup, final int numberOfVerificationCardSets,
+			final int maximumNumberOfSelections, final int maximumNumberOfWriteInsPlusOne) {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> genVerificationCardSetContext(encryptionGroup))
 				.toList();
 
-		return genElectionEventContext(electionEventId, verificationCardSetContexts);
+		return genElectionEventContext(electionEventId, verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
+	}
+
+	public static ElectionEventContext genElectionEventContext(final GqGroup encryptionGroup, final int numberOfVerificationCardSets) {
+		final int maximumNumberOfSelections = 3;
+		final int maximumNumberOfWriteInsPlusOne = 1;
+
+		return genElectionEventContext(encryptionGroup, numberOfVerificationCardSets, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
 	}
 
 	public static ElectionEventContext genElectionEventContext(final String electionEventId) {
@@ -93,13 +110,20 @@ public class ElectionEventContextPayloadUtils {
 
 	public static ElectionEventContext genElectionEventContext(final String electionEventId,
 			final List<VerificationCardSetContext> verificationCardSetContexts) {
+		final int maximumNumberOfSelections = 3;
+		final int maximumNumberOfWriteInsPlusOne = 1;
+
+		return genElectionEventContext(electionEventId, verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
+	}
+
+	public static ElectionEventContext genElectionEventContext(final String electionEventId,
+			final List<VerificationCardSetContext> verificationCardSetContexts, final int maximumNumberOfSelections,
+			final int maximumNumberOfWriteInsPlusOne) {
 		final String electionEventAlias = electionEventId + "_alias";
 		final String electionEventDescription = electionEventId + "_description";
 		final LocalDateTime startTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 		final int maximumNumberOfVotingOptions = 30;
-		final int maximumNumberOfSelections = 3;
-		final int maximumNumberOfWriteInsPlusOne = 1;
 
 		return new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts,
 				startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);

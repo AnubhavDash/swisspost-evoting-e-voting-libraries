@@ -15,6 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -62,24 +64,26 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final String electionEventId = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
 	private static VerifyKeyGenerationSchnorrProofsAlgorithm verifyKeyGenerationSchnorrProofsAlgorithm;
-	private static int numberOfWriteInsPlusOne;
+	private static int maximumNumberOfSelections;
+	private static int maximumNumberOfWriteInsPlusOne;
 	private static VerifyKeyGenerationSchnorrProofsContext context;
 	private static VerifyKeyGenerationSchnorrProofsInput input;
 
 	@BeforeAll
 	static void setUpAll() {
-		numberOfWriteInsPlusOne = 2;
-		context = new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, numberOfWriteInsPlusOne);
+		maximumNumberOfSelections = 35;
+		maximumNumberOfWriteInsPlusOne = 2;
+		context = new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
 
-		final SetupComponentPublicKeys setupComponentPublicKeys = createSetupComponentPublicKeys(context.getMaximumNumberOfSelections(),
-				context.getMaximumNumberOfWriteInOptionsPlusOne(), numberOfWriteInsPlusOne);
+		final SetupComponentPublicKeys setupComponentPublicKeys = createSetupComponentPublicKeys(maximumNumberOfSelections,
+				maximumNumberOfWriteInsPlusOne);
 		input = new VerifyKeyGenerationSchnorrProofsInput(setupComponentPublicKeys);
 
 		verifyKeyGenerationSchnorrProofsAlgorithm = new VerifyKeyGenerationSchnorrProofsAlgorithm(VERIFY_CC_SCHNORR_PROOFS_ALGORITHM);
 	}
 
 	private static SetupComponentPublicKeys createSetupComponentPublicKeys(final int maximumNumberOfSelections,
-			final int maximumNumberOfWriteInOptionsPlusOne, final int numberOfWriteInsPlusOne) {
+			final int maximumNumberOfWriteInsPlusOne) {
 		final List<ControlComponentPublicKeys> controlComponentPublicKeys = IntStream.range(0, 4)
 				.mapToObj(j -> new ControlComponentPublicKeys(
 						j + 1, // due to zero indexing
@@ -90,16 +94,16 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 										zqGroupGenerator.genRandomZqElementMember()))
 								.collect(GroupVector.toGroupVector()),
 						// EL_pk and pi_ELpk
-						new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(maximumNumberOfWriteInOptionsPlusOne)),
-						IntStream.range(0, maximumNumberOfWriteInOptionsPlusOne)
+						new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(maximumNumberOfWriteInsPlusOne)),
+						IntStream.range(0, maximumNumberOfWriteInsPlusOne)
 								.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(),
 										zqGroupGenerator.genRandomZqElementMember()))
 								.collect(GroupVector.toGroupVector())))
 				.toList();
 		// EB_pk and pi_EB
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = new ElGamalMultiRecipientPublicKey(
-				gqGroupGenerator.genRandomGqElementVector(numberOfWriteInsPlusOne));
-		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = IntStream.range(0, numberOfWriteInsPlusOne)
+				gqGroupGenerator.genRandomGqElementVector(maximumNumberOfWriteInsPlusOne));
+		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = IntStream.range(0, maximumNumberOfWriteInsPlusOne)
 				.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
 				.collect(GroupVector.toGroupVector());
 
@@ -112,10 +116,10 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys = Streams.concat(
 						controlComponentPublicKeys.stream()
 								.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
-								.filter(ccmElectionPublicKey -> ccmElectionPublicKey.size() >= numberOfWriteInsPlusOne)
+								.filter(ccmElectionPublicKey -> ccmElectionPublicKey.size() >= maximumNumberOfWriteInsPlusOne)
 								.map(ccmElectionPublicKey ->
 										new ElGamalMultiRecipientPublicKey(
-												GroupVector.from(ccmElectionPublicKey.getKeyElements().subList(0, numberOfWriteInsPlusOne)))),
+												GroupVector.from(ccmElectionPublicKey.getKeyElements().subList(0, maximumNumberOfWriteInsPlusOne)))),
 						Stream.of(electoralBoardPublicKey))
 				.collect(GroupVector.toGroupVector());
 
@@ -131,9 +135,11 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 		void nullParametersThrows() {
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
-							() -> new VerifyKeyGenerationSchnorrProofsContext(null, electionEventId, numberOfWriteInsPlusOne)),
+							() -> new VerifyKeyGenerationSchnorrProofsContext(null, electionEventId, maximumNumberOfSelections,
+									maximumNumberOfWriteInsPlusOne)),
 					() -> assertThrows(NullPointerException.class,
-							() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, null, numberOfWriteInsPlusOne))
+							() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, null, maximumNumberOfSelections,
+									maximumNumberOfWriteInsPlusOne))
 			);
 		}
 
@@ -141,15 +147,62 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 		@DisplayName("invalid election event id throws FailedValidationException.")
 		void invalidElectionEventIdThrows() {
 			assertThrows(FailedValidationException.class,
-					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, "not UUID", numberOfWriteInsPlusOne));
+					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, "not UUID", maximumNumberOfSelections,
+							maximumNumberOfWriteInsPlusOne));
 		}
 
 		@Test
-		@DisplayName("negative number of write ins + 1 throws IllegalArgumentException.")
-		void invalidNumberOfWriteInsPlusOneThrows() {
+		@DisplayName("negative maximum number of selections throws IllegalArgumentException.")
+		void negativeMaximumNumberOfSelectionsPlusOneThrows() {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, -2));
-			assertEquals("The number of write-ins for this election + 1 must be strictly positive.", Throwables.getRootCause(exception).getMessage());
+					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, -2, maximumNumberOfWriteInsPlusOne));
+			assertEquals("The maximum number of selections must be strictly positive.", Throwables.getRootCause(exception).getMessage());
+		}
+
+		@Test
+		@DisplayName("null maximum number of selections throws IllegalArgumentException.")
+		void nullMaximumNumberOfSelectionsPlusOneThrows() {
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, 0, maximumNumberOfWriteInsPlusOne));
+			assertEquals("The maximum number of selections must be strictly positive.", Throwables.getRootCause(exception).getMessage());
+		}
+
+		@Test
+		@DisplayName("too big maximum number of selections throws IllegalArgumentException.")
+		void tooBigMaximumNumberOfSelectionsPlusOneThrows() {
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1,
+							maximumNumberOfWriteInsPlusOne));
+			final String expected = String.format("The maximum number of selections must be smaller or equal to phi. [psi_max: %s, phi: %s]",
+					MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+			assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+		}
+
+		@Test
+		@DisplayName("negative maximum number of write ins + 1 throws IllegalArgumentException.")
+		void negativeMaximumNumberOfWriteInsPlusOneThrows() {
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, maximumNumberOfSelections, -2));
+			assertEquals("The maximum number of write-ins + 1 must be strictly positive.", Throwables.getRootCause(exception).getMessage());
+		}
+
+		@Test
+		@DisplayName("null maximum number of write ins + 1 throws IllegalArgumentException.")
+		void nullMaximumNumberOfWriteInsPlusOneThrows() {
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, maximumNumberOfSelections, 0));
+			assertEquals("The maximum number of write-ins + 1 must be strictly positive.", Throwables.getRootCause(exception).getMessage());
+		}
+
+		@Test
+		@DisplayName("too big maximum number of write ins + 1 throws IllegalArgumentException.")
+		void tooBigMaximumNumberOfWriteInsPlusOneThrows() {
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, maximumNumberOfSelections,
+							MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 2));
+			final String expected = String.format("The maximum number of write-ins + 1 must be smaller or equal to mu. [delta: %s, mu: %s]",
+					MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 2, MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+			assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 		}
 	}
 
@@ -186,7 +239,7 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 		@DisplayName("different groups throws IllegalArgumentException.")
 		void differentGroupsThrows() {
 			final VerifyKeyGenerationSchnorrProofsContext otherGroupContext = new VerifyKeyGenerationSchnorrProofsContext(otherGqGroup,
-					electionEventId, numberOfWriteInsPlusOne);
+					electionEventId, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(otherGroupContext, input));
@@ -197,59 +250,30 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 		@DisplayName("different element size of CCR public keys and Schnorr proofs throws IllegalArgumentException.")
 		void differentElementSizeCCRThrows() {
 			final SetupComponentPublicKeys differentElementSizeSetupComponentPublicKeys = createSetupComponentPublicKeys(
-					context.getMaximumNumberOfSelections() + 1, context.getMaximumNumberOfWriteInOptionsPlusOne(), numberOfWriteInsPlusOne);
+					maximumNumberOfSelections + 1,
+					maximumNumberOfWriteInsPlusOne);
 			final VerifyKeyGenerationSchnorrProofsInput differentElementSizeInput = new VerifyKeyGenerationSchnorrProofsInput(
 					differentElementSizeSetupComponentPublicKeys);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(context, differentElementSizeInput));
 			assertEquals(
-					"The size of the CCRj Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections.",
+					"The size of the CCR Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections.",
 					Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test
 		@DisplayName("different element size of CCM public keys and Schnorr proofs throws IllegalArgumentException.")
 		void differentElementSizeCCMThrows() {
-			final SetupComponentPublicKeys differentElementSizeSetupComponentPublicKeys = createSetupComponentPublicKeys(
-					context.getMaximumNumberOfSelections(), context.getMaximumNumberOfWriteInOptionsPlusOne() + 1, numberOfWriteInsPlusOne);
+			final SetupComponentPublicKeys differentElementSizeSetupComponentPublicKeys = createSetupComponentPublicKeys(maximumNumberOfSelections,
+					maximumNumberOfWriteInsPlusOne + 1);
 			final VerifyKeyGenerationSchnorrProofsInput differentElementSizeInput = new VerifyKeyGenerationSchnorrProofsInput(
 					differentElementSizeSetupComponentPublicKeys);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(context, differentElementSizeInput));
 			assertEquals(
-					"The size of the CCMj election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.",
-					Throwables.getRootCause(exception).getMessage());
-		}
-
-		@Test
-		@DisplayName("different element size of EB public keys and Schnorr proofs throws IllegalArgumentException.")
-		void differentElementSizeEBThrows() {
-			final VerifyKeyGenerationSchnorrProofsContext differentElementSizeContext = new VerifyKeyGenerationSchnorrProofsContext(gqGroup,
-					electionEventId, numberOfWriteInsPlusOne + 1);
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(differentElementSizeContext, input));
-			assertEquals("The size of the electoral board public key and Schnorr proofs must be equal to the number of write-ins + 1.",
-					Throwables.getRootCause(exception).getMessage());
-		}
-
-		@Test
-		@DisplayName("invalid requires throws IllegalArgumentException.")
-		void invalidRequiresThrows() {
-			final int deltaBiggerThanMu = context.getMaximumNumberOfWriteInOptionsPlusOne() + 1;
-			final VerifyKeyGenerationSchnorrProofsInput invalidRequiresInput = new VerifyKeyGenerationSchnorrProofsInput(
-					createSetupComponentPublicKeys(context.getMaximumNumberOfSelections(), context.getMaximumNumberOfWriteInOptionsPlusOne(),
-							deltaBiggerThanMu));
-			final VerifyKeyGenerationSchnorrProofsContext invalidRequiresContext = new VerifyKeyGenerationSchnorrProofsContext(gqGroup,
-					electionEventId, deltaBiggerThanMu);
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(invalidRequiresContext, invalidRequiresInput));
-			assertEquals(String.format(
-							"The maximum supported number of write-ins + 1 must be between the number of write-ins + 1 and the maximum number of selections. [mu: %s, delta: %s, phi: %s]",
-							context.getMaximumNumberOfWriteInOptionsPlusOne(), deltaBiggerThanMu, context.getMaximumNumberOfSelections()),
+					"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.",
 					Throwables.getRootCause(exception).getMessage());
 		}
 
