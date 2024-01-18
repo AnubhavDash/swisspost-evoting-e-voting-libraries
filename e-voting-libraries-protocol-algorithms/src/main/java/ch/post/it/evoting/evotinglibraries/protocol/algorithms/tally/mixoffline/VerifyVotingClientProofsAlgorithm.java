@@ -99,8 +99,8 @@ public class VerifyVotingClientProofsAlgorithm {
 
 		// Require.
 		// N_E >= N_C >= 1 is ensured by the input builder.
-		// psi <= phi is ensured by the input builder.
-		// delta_hat <= delta <= phi is ensured by the input builder.
+		// psi <= psi_max is ensured by the input builder.
+		// delta_hat <= delta <= psi_max is ensured by the input builder.
 		// Distinctness of all verification card IDS ensured by the input builder.
 
 		// Operation.

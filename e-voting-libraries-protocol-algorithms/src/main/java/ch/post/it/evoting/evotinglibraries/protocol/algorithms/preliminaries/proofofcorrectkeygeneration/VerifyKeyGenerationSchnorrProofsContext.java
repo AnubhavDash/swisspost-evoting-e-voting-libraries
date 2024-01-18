@@ -28,30 +28,35 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  *
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
- *     <li>phi, the maximum number of selections. Strictly positive.</li>
- *     <li>mu, the maximum supported number of write-in options + 1. Strictly positive.</li>
- *     <li>delta, the number of write-ins for this election + 1. Strictly positive.</li>
  *     <li>ee, the election event ID. Not null and a valid UUID.</li>
+ *     <li>&psi;<sub>max</sub>, the maximum number of selections. In range (0, &phi;].</li>
+ *     <li>&delta;, the maximum number of write-ins + 1. In range (0, &mu;].</li>
  * </ul>
  */
 public class VerifyKeyGenerationSchnorrProofsContext {
 
 	private final GqGroup encryptionGroup;
 	private final int maximumNumberOfSelections;
-	private final int maximumNumberOfWriteInOptionsPlusOne;
-	private final int numberOfWriteInsPlusOne;
+	private final int maximumNumberOfWriteInsPlusOne;
 	private final String electionEventId;
 
-	public VerifyKeyGenerationSchnorrProofsContext(final GqGroup encryptionGroup, final String electionEventId, final int numberOfWriteInsPlusOne) {
+	public VerifyKeyGenerationSchnorrProofsContext(final GqGroup encryptionGroup, final String electionEventId, final int maximumNumberOfSelections,
+			final int maximumNumberOfWriteInsPlusOne) {
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
 
-		checkArgument(numberOfWriteInsPlusOne > 0, "The number of write-ins for this election + 1 must be strictly positive.");
+		checkArgument(maximumNumberOfSelections > 0, "The maximum number of selections must be strictly positive.");
+		checkArgument(maximumNumberOfSelections <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
+				"The maximum number of selections must be smaller or equal to phi. [psi_max: %s, phi: %s]", maximumNumberOfSelections,
+				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+		checkArgument(maximumNumberOfWriteInsPlusOne > 0, "The maximum number of write-ins + 1 must be strictly positive.");
+		checkArgument(maximumNumberOfWriteInsPlusOne <= MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1,
+				"The maximum number of write-ins + 1 must be smaller or equal to mu. [delta: %s, mu: %s]", maximumNumberOfWriteInsPlusOne,
+				MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
 
 		this.encryptionGroup = encryptionGroup;
-		this.maximumNumberOfSelections = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-		this.maximumNumberOfWriteInOptionsPlusOne = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
-		this.numberOfWriteInsPlusOne = numberOfWriteInsPlusOne;
+		this.maximumNumberOfSelections = maximumNumberOfSelections;
+		this.maximumNumberOfWriteInsPlusOne = maximumNumberOfWriteInsPlusOne;
 		this.electionEventId = electionEventId;
 	}
 
@@ -63,12 +68,8 @@ public class VerifyKeyGenerationSchnorrProofsContext {
 		return maximumNumberOfSelections;
 	}
 
-	public int getMaximumNumberOfWriteInOptionsPlusOne() {
-		return maximumNumberOfWriteInOptionsPlusOne;
-	}
-
-	public int getNumberOfWriteInsPlusOne() {
-		return numberOfWriteInsPlusOne;
+	public int getMaximumNumberOfWriteInsPlusOne() {
+		return maximumNumberOfWriteInsPlusOne;
 	}
 
 	public String getElectionEventId() {

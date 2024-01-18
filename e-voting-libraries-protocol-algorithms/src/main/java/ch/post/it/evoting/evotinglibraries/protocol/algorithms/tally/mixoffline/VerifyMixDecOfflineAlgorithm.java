@@ -98,7 +98,6 @@ public class VerifyMixDecOfflineAlgorithm {
 		checkArgument(c_init_1.getElementSize() == delta_hat, "The votes must have exactly the number of allowed write-ins + 1 elements.");
 
 		// Require.
-		final int delta = EL_pk.size();
 		// N_c_hat >= 2 assured by the VerifyMixDecInput
 		// delta_hat <= delta assured by VerifyMixDecInput
 		// delta <= mu assured by VerifyMixDecInput
@@ -110,11 +109,6 @@ public class VerifyMixDecOfflineAlgorithm {
 		}
 
 		// Operation.
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4_prime = EL_pk_1To4.stream()
-				.map(EL_pk_j -> GroupVector.from(EL_pk_j.getKeyElements().subList(0, delta)))
-				.map(ElGamalMultiRecipientPublicKey::new)
-				.collect(GroupVector.toGroupVector());
-
 		final VerificationResult shuffleVerif_1 = mixnet.verifyShuffle(c_init_1, c_mix.get(0), pi_mix.get(0), EL_pk);
 		shuffleVerif.add(shuffleVerif_1);
 
@@ -126,7 +120,7 @@ public class VerifyMixDecOfflineAlgorithm {
 		// The specification uses 1 indexing, but we are bound to 0 indexing
 		final List<Verifs> verifs = IntStream.rangeClosed(1, 3).parallel().mapToObj(j -> {
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeysToCombine = Streams.concat(
-					IntStream.range(j, 4).mapToObj(EL_pk_1To4_prime::get), Stream.of(EB_pk)).collect(GroupVector.toGroupVector());
+					IntStream.range(j, 4).mapToObj(EL_pk_1To4::get), Stream.of(EB_pk)).collect(GroupVector.toGroupVector());
 			final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamal.combinePublicKeys(publicKeysToCombine);
 
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_j_minus_1 = cAndPi_dec.get(j - 1).getCiphertexts();

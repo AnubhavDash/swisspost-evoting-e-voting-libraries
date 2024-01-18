@@ -243,17 +243,17 @@ public class VerifyVotingClientProofsInput {
 			final int N_C = confirmedVerificationCardIdsCopy.size();
 			final int N_E = verificationCardPublicKeysCopy.size();
 			final int psi = encryptedPartialChoiceReturnCodesCopy.get(0).size();
-			final int phi = choiceReturnCodesEncryptionPublicKey.size();
+			final int psi_max = choiceReturnCodesEncryptionPublicKey.size();
 			final int delta = electionPublicKey.size();
 			final int delta_hat = encryptedConfirmedVotesCopy.get(0).size();
 
 			// At least one confirmed vote is present (N_C >= 1) because confirmedVerificationCardIds is not empty.
 			checkArgument(N_E >= N_C, "N_E should be greater or equal to N_C. [N_E: %s, N_C: %s]", N_E, N_C);
 
-			checkArgument(psi <= phi, "psi should be smaller or equal to phi. [psi: %s, phi: %s]", psi, phi);
+			checkArgument(psi <= psi_max, "psi should be smaller or equal to psi_max. [psi: %s, psi_max: %s]", psi, psi_max);
 			checkArgument(delta_hat > 0, "delta_hat should be strictly greater than 0. [delta_hat: %s]", delta_hat);
 			checkArgument(delta_hat <= delta, "delta_hat should be smaller or equal to delta. [delta_hat: %s, delta: %s]", delta_hat, delta);
-			checkArgument(delta <= phi, "delta should be smaller or equal to phi. [delta: %s, phi: %s]", delta, phi);
+			checkArgument(delta <= psi_max, "delta should be smaller or equal to psi_max. [delta: %s, psi_max: %s]", delta, psi_max);
 
 			return new VerifyVotingClientProofsInput(encryptedVerifiableVotes, verificationCardPublicKeys, electionPublicKey,
 					choiceReturnCodesEncryptionPublicKey);
