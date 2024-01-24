@@ -253,7 +253,7 @@ public class VerifyVotingClientProofsInput {
 			checkArgument(psi <= psi_max, "psi should be smaller or equal to psi_max. [psi: %s, psi_max: %s]", psi, psi_max);
 			checkArgument(delta_hat > 0, "delta_hat should be strictly greater than 0. [delta_hat: %s]", delta_hat);
 			checkArgument(delta_hat <= delta, "delta_hat should be smaller or equal to delta. [delta_hat: %s, delta: %s]", delta_hat, delta);
-			checkArgument(delta <= psi_max, "delta should be smaller or equal to psi_max. [delta: %s, psi_max: %s]", delta, psi_max);
+			checkArgument(delta - 1 <= psi_max, "delta - 1 should be smaller or equal to psi_max. [delta: %s, psi_max: %s]", delta, psi_max);
 
 			return new VerifyVotingClientProofsInput(encryptedVerifiableVotes, verificationCardPublicKeys, electionPublicKey,
 					choiceReturnCodesEncryptionPublicKey);

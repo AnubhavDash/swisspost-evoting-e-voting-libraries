@@ -229,7 +229,8 @@
 					"ballotIdentification": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
 					"electionGroupIdentification": "",
 					"primarySecondaryType": "STANDARD",
-					"implicitlyEligibleCandidateIdentifications": []
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
 				},
 				{
 					"id": "A6C59D2CBF267CE1C30E77232DAEEEBB",
@@ -248,7 +249,8 @@
 					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
 					"electionGroupIdentification": "",
 					"primarySecondaryType": "STANDARD",
-					"implicitlyEligibleCandidateIdentifications": []
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
 				},
 				{
 					"id": "DAE71529AA44D8A02E6BACA737541169",
@@ -267,7 +269,8 @@
 					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
 					"electionGroupIdentification": "",
 					"primarySecondaryType": "STANDARD",
-					"implicitlyEligibleCandidateIdentifications": []
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
 				},
 				{
 					"id": "431A84A53ED84B160C5C2AE11A9C4E0B",
@@ -286,7 +289,8 @@
 					"ballotIdentification": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
 					"electionGroupIdentification": "",
 					"primarySecondaryType": "STANDARD",
-					"implicitlyEligibleCandidateIdentifications": []
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
 				}
 			]
 		}

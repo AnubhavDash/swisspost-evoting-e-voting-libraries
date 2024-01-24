@@ -46,7 +46,8 @@ public record Question(
 		String ballotIdentification,
 		String electionGroupIdentification,
 		PrimarySecondaryType primarySecondaryType,
-		List<String> implicitlyEligibleCandidateIdentifications) {
+		List<String> implicitlyEligibleCandidateIdentifications,
+		List<String> implicitlyDiscreetCandidateIdentifications) {
 
 	@JsonIgnore
 	public static final int QUESTION_MAX_VALUE_LOWER_BOUND = 1;
@@ -55,25 +56,23 @@ public record Question(
 	@JsonIgnore
 	public static final int QUESTION_NUMBER_MAX_LENGTH = 15;
 
-	public Question(final String id, final Integer max, final Integer min, final Integer accumulation, final boolean writeIn,
-			final List<String> blankAttributes, final List<String> writeInAttributes, final String attribute, final List<List<String>> fusions,
-			final String questionNumber, final boolean variantBallot, final String ballotIdentification, final String electionGroupIdentification,
-			final PrimarySecondaryType primarySecondaryType, final List<String> implicitlyEligibleCandidateIdentifications) {
-		this.id = validateUUID(id);
-		this.max = checkNotNull(max);
-		this.min = checkNotNull(min);
-		this.accumulation = checkNotNull(accumulation);
-		this.writeIn = writeIn;
-		this.blankAttributes = checkNotNull(blankAttributes).stream().map(Validations::validateUUID).toList();
-		this.writeInAttributes = checkNotNull(writeInAttributes).stream().map(Validations::validateUUID).toList();
-		this.attribute = validateUUID(attribute);
-		this.fusions = checkNotNull(fusions).stream().map(Preconditions::checkNotNull).map(List::copyOf).toList();
-		this.questionNumber = validateXsToken(questionNumber);
-		this.variantBallot = variantBallot;
-		this.ballotIdentification = validateXsToken(ballotIdentification);
-		this.electionGroupIdentification = checkNotNull(electionGroupIdentification).isEmpty() ? "" : validateXsToken(electionGroupIdentification);
-		this.primarySecondaryType = checkNotNull(primarySecondaryType);
-		this.implicitlyEligibleCandidateIdentifications = checkNotNull(implicitlyEligibleCandidateIdentifications).stream()
+	public Question {
+		validateUUID(id);
+		checkNotNull(max);
+		checkNotNull(min);
+		checkNotNull(accumulation);
+		blankAttributes = checkNotNull(blankAttributes).stream().map(Validations::validateUUID).toList();
+		writeInAttributes = checkNotNull(writeInAttributes).stream().map(Validations::validateUUID).toList();
+		validateUUID(attribute);
+		fusions = checkNotNull(fusions).stream().map(Preconditions::checkNotNull).map(List::copyOf).toList();
+		validateXsToken(questionNumber);
+		validateXsToken(ballotIdentification);
+		electionGroupIdentification = checkNotNull(electionGroupIdentification).isEmpty() ? "" : validateXsToken(electionGroupIdentification);
+		checkNotNull(primarySecondaryType);
+		implicitlyEligibleCandidateIdentifications = checkNotNull(implicitlyEligibleCandidateIdentifications).stream()
+				.map(Validations::validateUUID)
+				.toList();
+		implicitlyDiscreetCandidateIdentifications = checkNotNull(implicitlyDiscreetCandidateIdentifications).stream()
 				.map(Validations::validateUUID)
 				.toList();
 
@@ -87,7 +86,7 @@ public record Question(
 		checkArgument(accumulation.compareTo(0) > 0 && accumulation.compareTo(4) < 0,
 				"The accumulation must be either 1, 2 or 3. [accumulation: %s, questionId: %s]", accumulation, id);
 
-		checkArgument(hasNoDuplicates(this.blankAttributes), "The blank attributes must be unique. [questionId: %s]", id);
+		checkArgument(hasNoDuplicates(blankAttributes), "The blank attributes must be unique. [questionId: %s]", id);
 		checkArgument(!blankAttributes.isEmpty(), "There must be at least one blank attribute. [questionId: %s]", id);
 
 		checkArgument(hasNoDuplicates(writeInAttributes), "The write-in attributes must be unique. [questionId: %s]", id);
@@ -101,6 +100,12 @@ public record Question(
 
 		checkArgument(PrimarySecondaryType.SECONDARY.equals(primarySecondaryType) || implicitlyEligibleCandidateIdentifications.isEmpty(),
 				"For non secondary questions, the list of implicitly eligible candidates must be empty.");
+		checkArgument(PrimarySecondaryType.SECONDARY.equals(primarySecondaryType) || implicitlyDiscreetCandidateIdentifications.isEmpty(),
+				"For non secondary questions, the list of implicitly discreet candidates must be empty.");
+
+		final List<String> implicitlyEligibleCandidates = List.copyOf(implicitlyEligibleCandidateIdentifications);
+		checkArgument(implicitlyDiscreetCandidateIdentifications.stream().noneMatch(implicitlyEligibleCandidates::contains),
+				"A candidate cannot be both implicitly eligible and implicitly discreet.");
 	}
 
 	@JsonGetter("max")

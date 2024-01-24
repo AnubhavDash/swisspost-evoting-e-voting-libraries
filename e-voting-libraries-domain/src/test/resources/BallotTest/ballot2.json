@@ -808,7 +808,8 @@
 					"ballotIdentification": "-",
 					"electionGroupIdentification": "nrw_test",
 					"primarySecondaryType": "PRIMARY",
-					"implicitlyEligibleCandidateIdentifications": []
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
 				},
 				{
 					"id": "40A463472BD024B9D5BF2C356110FE5C",
@@ -827,7 +828,8 @@
 					"ballotIdentification": "-",
 					"electionGroupIdentification": "nrw_test",
 					"primarySecondaryType": "SECONDARY",
-					"implicitlyEligibleCandidateIdentifications": []
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
 				}
 			]
 		},
@@ -938,7 +940,8 @@
 					"ballotIdentification": "-",
 					"electionGroupIdentification": "",
 					"primarySecondaryType": "STANDARD",
-					"implicitlyEligibleCandidateIdentifications": []
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
 				}
 			]
 		}
