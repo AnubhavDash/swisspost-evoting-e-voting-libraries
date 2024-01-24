@@ -209,12 +209,12 @@ public class BallotUtils {
 		final List<Question> questions = List.of(
 				new Question("53F321AA9BA9A276174A5473BC8A7D6F", 1, 0, 1, false, List.of("FF2CE3ABAD5123A8D7409DE5400A1F6A"),
 						List.of(), "1F76BB600F6B742B7504E30C7D70E07F", List.of(), "-", false, "-", "nrw_test",
-						PrimarySecondaryType.STANDARD, List.of()),
+						PrimarySecondaryType.STANDARD, List.of(), List.of()),
 				new Question("4EA2DAC9C403FF9AE6620F59E1D7BAF2", 6, 1, 1, false,
 						List.of("54F39021E41FCE4BC8F3E628A879E7DE", "CA419868561833EC531DA652BFF60BAD", "56C4A9A11EF34F5F2248D81FEA0E71A2",
 								"2254507D41591634B9D119243099B532", "21B16FFF0D5CC545B42A3D584529C542", "22293330B603330EF0607F98EBEF5EDB"),
 						List.of(), "E44C4FA799E57540306C0671C481522F", List.of(), "-", false, "-", "nrw_test",
-						PrimarySecondaryType.STANDARD, List.of())
+						PrimarySecondaryType.STANDARD, List.of(), List.of())
 		);
 		return new Contest("2CA9ED291466C1AEDB68104DAD367285", "Beispielwahl mit Listen", "Beispielwahl mit Listen", "nrw_test",
 				"listsAndCandidates", true, options, attributes, questions);
@@ -253,7 +253,7 @@ public class BallotUtils {
 		final List<Question> questions = List.of(
 				new Question("B7AED89BCE41218A3F3AD677D9F491E4", 1, 1, 1, true, List.of("FC526C398951CFF4A0D1C30EF1329955"),
 						List.of("8159B5ABB5271E249DED5DA797E96FC8"), "C0D59666A6FCA8911863D5D398D41F45", List.of(), "-", false, "-", "majorz_test",
-						PrimarySecondaryType.STANDARD, List.of())
+						PrimarySecondaryType.STANDARD, List.of(), List.of())
 		);
 		return new Contest("E5BF13375E967AD15F8D7FAF31AEA288", "Beispielwahl mit Write-Ins", "Beispielwahl mit Write-Ins", "majorz_test",
 				"listsAndCandidates", true, options, attributes, questions);

@@ -115,7 +115,8 @@
 					"ballotIdentification": "-",
 					"electionGroupIdentification": "",
 					"primarySecondaryType": "STANDARD",
-					"implicitlyEligibleCandidateIdentifications": []
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
 				}
 			]
 		}

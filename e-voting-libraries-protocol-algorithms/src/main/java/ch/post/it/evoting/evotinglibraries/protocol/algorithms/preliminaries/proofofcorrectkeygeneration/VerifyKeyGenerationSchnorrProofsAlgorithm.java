@@ -81,8 +81,8 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 				"The size of the electoral board public key and Schnorr proofs must be equal to the maximum number of write-ins + 1.");
 
 		// Require.
-		checkArgument(delta <= psi_max,
-				"The maximum number of write-ins + 1 must be smaller or equal to the maximum number of selections. [delta: %s, psi_max: %s]",
+		checkArgument(delta - 1 <= psi_max,
+				"The maximum number of write-ins must be smaller or equal to the maximum number of selections. [delta: %s, psi_max: %s]",
 				delta, psi_max);
 
 		// Operation.
