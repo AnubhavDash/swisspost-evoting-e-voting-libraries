@@ -34,7 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
 /**
- * Regroups the input needed by the VerifyMixDecOnline<sub>j</sub> and VerifyMixDecOffline algorithms.
+ * Regroups the input needed by the VerifyMixDecOnline and VerifyMixDecOffline algorithms.
  *
  * <ul>
  *     <li>c<sub>init,j</sub>, the mix net initial ciphertexts. Not null.</li>
