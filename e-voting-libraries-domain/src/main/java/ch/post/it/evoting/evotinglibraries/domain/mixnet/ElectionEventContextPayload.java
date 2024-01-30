@@ -91,9 +91,9 @@ public class ElectionEventContextPayload implements SignedPayload {
 		this.electionEventContext = checkNotNull(electionEventContext);
 
 		checkArgument(!smallPrimes.isEmpty(), "The smallPrimes must not be empty.");
-		checkArgument(VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS == smallPrimes.size(),
+		checkArgument(VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS == smallPrimes.size(),
 				"There must be the correct number of smallPrimes. [expected: %s, actual: %s]",
-				VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS, smallPrimes.size());
+				VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS, smallPrimes.size());
 		checkArgument(encryptionGroup.equals(smallPrimes.getGroup()),
 				"The groups of the smallPrimes and the encryptionGroup must be equal.");
 

@@ -373,7 +373,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptions,
 						tooLongElectionPublicKey, ccmElectionPublicKeys, tooLongElectoralBoardPublicKey));
-		assertEquals("The election public key must not have more elements than the CCM election public keys.",
+		assertEquals("The election public key and the CCM election public keys must have the same size.",
 				Throwables.getRootCause(exception).getMessage());
 	}
 

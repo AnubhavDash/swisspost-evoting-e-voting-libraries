@@ -62,7 +62,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		final GqGroup group = context.getEncryptionGroup();
 		final String ee = context.getElectionEventId();
 		final int psi_max = context.getMaximumNumberOfSelections();
-		final int delta = context.getMaximumNumberOfWriteInsPlusOne();
+		final int delta_max = context.getMaximumNumberOfWriteInsPlusOne();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CCR = input.getCcrChoiceReturnCodesEncryptionPublicKeys();
@@ -75,15 +75,15 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		// Cross-checks.
 		checkArgument(pk_CCR.getElementSize() == psi_max,
 				"The size of the CCR Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections.");
-		checkArgument(EL_pk.getElementSize() == delta,
+		checkArgument(EL_pk.getElementSize() == delta_max,
 				"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.");
-		checkArgument(EB_pk.get(0).size() == delta,
+		checkArgument(EB_pk.get(0).size() == delta_max,
 				"The size of the electoral board public key and Schnorr proofs must be equal to the maximum number of write-ins + 1.");
 
 		// Require.
-		checkArgument(delta - 1 <= psi_max,
-				"The maximum number of write-ins must be smaller or equal to the maximum number of selections. [delta: %s, psi_max: %s]",
-				delta, psi_max);
+		checkArgument(delta_max - 1 <= psi_max,
+				"The maximum number of write-ins must be smaller or equal to the maximum number of selections. [delta_max: %s, psi_max: %s]",
+				delta_max, psi_max);
 
 		// Operation.
 		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(group, ee, NODE_IDS.size(), psi_max);
@@ -94,7 +94,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 			LOGGER.error("The CCR Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
 		}
 
-		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(group, ee, NODE_IDS.size(), delta);
+		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(group, ee, NODE_IDS.size(), delta_max);
 		final VerifyCCSchnorrProofsInput verifyCcmSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk, pi_ELpk, "SetupTallyCCM");
 		final boolean verifSchnorrCCM = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCcmSchnorrProofsContext,
 				verifyCcmSchnorrProofsInput);
@@ -102,7 +102,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 			LOGGER.error("The CCM Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
 		}
 
-		final VerifyCCSchnorrProofsContext verifyEBSchnorrProofsContext = new VerifyCCSchnorrProofsContext(group, ee, 1, delta);
+		final VerifyCCSchnorrProofsContext verifyEBSchnorrProofsContext = new VerifyCCSchnorrProofsContext(group, ee, 1, delta_max);
 		final VerifyCCSchnorrProofsInput verifyEBSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EB_pk, pi_EB, "SetupTallyEB");
 		final boolean verifSchnorrEB = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyEBSchnorrProofsContext, verifyEBSchnorrProofsInput);
 		if (!verifSchnorrEB) {

@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -171,10 +171,11 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 		@DisplayName("too big maximum number of selections throws IllegalArgumentException.")
 		void tooBigMaximumNumberOfSelectionsPlusOneThrows() {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1,
+					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1,
 							maximumNumberOfWriteInsPlusOne));
-			final String expected = String.format("The maximum number of selections must be smaller or equal to phi. [psi_max: %s, phi: %s]",
-					MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+			final String expected = String.format(
+					"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+					MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 			assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 		}
 
@@ -199,9 +200,10 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 		void tooBigMaximumNumberOfWriteInsPlusOneThrows() {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new VerifyKeyGenerationSchnorrProofsContext(gqGroup, electionEventId, maximumNumberOfSelections,
-							MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 2));
-			final String expected = String.format("The maximum number of write-ins + 1 must be smaller or equal to mu. [delta: %s, mu: %s]",
-					MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 2, MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+							MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2));
+			final String expected = String.format(
+					"The maximum number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+					MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 			assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 		}
 	}

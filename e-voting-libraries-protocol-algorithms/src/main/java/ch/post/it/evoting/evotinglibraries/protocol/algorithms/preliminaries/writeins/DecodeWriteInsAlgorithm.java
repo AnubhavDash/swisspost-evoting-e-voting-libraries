@@ -66,7 +66,7 @@ public class DecodeWriteInsAlgorithm {
 		final int l_w = VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 
 		// Require.
-		checkArgument(delta_hat <= psi + 1, "psi + 1 must be greater or equal to delta_hat. [psi: %s, delta_hat: %s]", psi, delta_hat);
+		checkArgument(delta_hat - 1 <= psi, "delta_hat - 1 must be smaller or equal to psi. [delta_hat: %s, psi: %s]", delta_hat, psi);
 
 		// Operation.
 

@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -29,8 +29,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
  *     <li>ee, the election event ID. Not null and a valid UUID.</li>
- *     <li>&psi;<sub>max</sub>, the maximum number of selections. In range (0, &phi;].</li>
- *     <li>&delta;, the maximum number of write-ins + 1. In range (0, &mu;].</li>
+ *     <li>&psi;<sub>max</sub>, the maximum number of selections. In range (0, &psi;<sub>sup</sub>].</li>
+ *     <li>&delta;<sub>max</sub>, the maximum number of write-ins + 1. In range (0, &delta;<sub>sup</sub>].</li>
  * </ul>
  */
 public class VerifyKeyGenerationSchnorrProofsContext {
@@ -46,13 +46,14 @@ public class VerifyKeyGenerationSchnorrProofsContext {
 		validateUUID(electionEventId);
 
 		checkArgument(maximumNumberOfSelections > 0, "The maximum number of selections must be strictly positive.");
-		checkArgument(maximumNumberOfSelections <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The maximum number of selections must be smaller or equal to phi. [psi_max: %s, phi: %s]", maximumNumberOfSelections,
-				MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+		checkArgument(maximumNumberOfSelections <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				maximumNumberOfSelections,
+				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		checkArgument(maximumNumberOfWriteInsPlusOne > 0, "The maximum number of write-ins + 1 must be strictly positive.");
-		checkArgument(maximumNumberOfWriteInsPlusOne <= MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1,
-				"The maximum number of write-ins + 1 must be smaller or equal to mu. [delta: %s, mu: %s]", maximumNumberOfWriteInsPlusOne,
-				MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+		checkArgument(maximumNumberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+				"The maximum number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+				maximumNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 
 		this.encryptionGroup = encryptionGroup;
 		this.maximumNumberOfSelections = maximumNumberOfSelections;

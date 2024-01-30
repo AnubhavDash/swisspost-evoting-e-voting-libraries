@@ -34,7 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
 /**
- * Regroups the input needed by the VerifyMixDecOnline<sub>j</sub> and VerifyMixDecOffline algorithms.
+ * Regroups the input needed by the VerifyMixDecOnline and VerifyMixDecOffline algorithms.
  *
  * <ul>
  *     <li>c<sub>init,j</sub>, the mix net initial ciphertexts. Not null.</li>
@@ -109,8 +109,8 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 				"The initial ciphertexts must not have more elements than the election public key.");
 		checkArgument(electionPublicKey.size() == electoralBoardPublicKey.size(),
 				"The election public key and the electoral board public key must have the same size.");
-		checkArgument(electionPublicKey.size() <= ccmElectionPublicKeys.getElementSize(),
-				"The election public key must not have more elements than the CCM election public keys.");
+		checkArgument(electionPublicKey.size() == ccmElectionPublicKeys.getElementSize(),
+				"The election public key and the CCM election public keys must have the same size.");
 		checkArgument(ccmElectionPublicKeys.size() == 4, "There must be exactly 4 CCM election public keys.");
 
 		// Cross group checks.
@@ -127,11 +127,8 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 
 		// Check election public key
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys = Streams.concat(
-				ccmElectionPublicKeys.stream()
-						.map(ccmElectionPublicKey ->
-								new ElGamalMultiRecipientPublicKey(
-										GroupVector.from(ccmElectionPublicKey.getKeyElements().subList(0, electoralBoardPublicKey.size())))),
-				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
+				ccmElectionPublicKeys.stream(), Stream.of(electoralBoardPublicKey)
+		).collect(GroupVector.toGroupVector());
 
 		checkArgument(electionPublicKey.equals(ElGamalFactory.createElGamal().combinePublicKeys(publicKeys)),
 				"Multiplication of the ccmElectionPublicKeys times the electoralBoardPublicKey must equal the electionPublicKey.");

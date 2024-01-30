@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,10 +51,10 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 class VerifyVotingClientProofsInputTest {
 
 	private static final SecureRandom SRAND = new SecureRandom();
-	private static final int PSI = SRAND.nextInt(2, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
-	private static final int PHI = PSI;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+	private static final int PSI = SRAND.nextInt(2, PSI_SUP + 1);
 	private static final int DELTA_HAT = 1;
-	private static final int DELTA = 2;
+	private static final int DELTA_MAX = 2;
 	private static final int N_C = 2;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
@@ -65,9 +65,9 @@ class VerifyVotingClientProofsInputTest {
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
-			gqGroupGenerator.genRandomGqElementVector(DELTA));
+			gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
-			gqGroupGenerator.genRandomGqElementVector(PHI));
+			gqGroupGenerator.genRandomGqElementVector(PSI_SUP));
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 	private final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 			zqGroupGenerator.genRandomZqElementMember());
@@ -220,7 +220,7 @@ class VerifyVotingClientProofsInputTest {
 		@DisplayName("electionPublicKey has different group")
 		void constructWithDifferentGroupElectionPublicKey() {
 			final ElGamalMultiRecipientPublicKey electionPublicKeyDifferent = new ElGamalMultiRecipientPublicKey(
-					gqGroupGeneratorDifferent.genRandomGqElementVector(DELTA));
+					gqGroupGeneratorDifferent.genRandomGqElementVector(DELTA_MAX));
 
 			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
 					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
@@ -237,7 +237,7 @@ class VerifyVotingClientProofsInputTest {
 		@DisplayName("choiceReturnCodesEncryptionPublicKey has different group")
 		void constructWithDifferentGroupChoiceReturnCodesEncryptionPublicKey() {
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKeyDifferent = new ElGamalMultiRecipientPublicKey(
-					gqGroupGeneratorDifferent.genRandomGqElementVector(PHI));
+					gqGroupGeneratorDifferent.genRandomGqElementVector(PSI_SUP));
 
 			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
 					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
@@ -255,7 +255,7 @@ class VerifyVotingClientProofsInputTest {
 		void constructWithDifferentSizeVerificationCardPublicKeys() {
 			final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysM1 = new HashMap<>();
 			verificationCardPublicKeysM1.put(contextIds1.verificationCardId(),
-					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA)));
+					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX)));
 
 			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
 					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)

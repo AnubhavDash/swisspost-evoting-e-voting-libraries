@@ -16,8 +16,10 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 import static java.util.function.Predicate.not;
 
 import java.util.ArrayList;
@@ -93,14 +95,17 @@ public class VerifyMixDecOfflineAlgorithm {
 		final ElGamalMultiRecipientPublicKey EL_pk = input.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4 = input.ccmElectionPublicKeys();
 		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
+		final int N_c_hat = c_init_1.size();
+		final int delta_max = EL_pk.size();
+		final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 
 		// Cross-check.
 		checkArgument(c_init_1.getElementSize() == delta_hat, "The votes must have exactly the number of allowed write-ins + 1 elements.");
 
 		// Require.
-		// N_c_hat >= 2 assured by the VerifyMixDecInput
-		// delta_hat <= delta assured by VerifyMixDecInput
-		// delta <= mu assured by VerifyMixDecInput
+		checkArgument(N_c_hat >= 2, "There must be at least two mixed votes. [N_c_hat: %s]", N_c_hat);
+		checkState(delta_hat <= delta_max, "The number of allowed write-ins plus one must be smaller or equal to the size of the election public key. [delta_hat: %s, delta_max: %s]", delta_hat, delta_max);
+		checkState(delta_max <= delta_sup, "The size of the election public key must be smaller or equal to the maximum supported number of write-ins plus one. [delta_max: %s, delta_sup: %s]", delta_max, delta_sup);
 
 		final List<VerificationResult> shuffleVerif = new ArrayList<>();
 		final List<VerificationResult> decryptVerif = new ArrayList<>();

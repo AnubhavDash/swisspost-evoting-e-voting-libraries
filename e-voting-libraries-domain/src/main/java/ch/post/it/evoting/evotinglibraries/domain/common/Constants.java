@@ -15,8 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.common;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-
 import java.util.Map;
 
 public final class Constants {
@@ -33,7 +31,6 @@ public final class Constants {
 	public static final int KEY_LENGTH = 3;
 	public static final int MIN_PASSWORD_LENGTH = 12;
 	public static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
-	public static final int OMEGA = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
 	public static final int SHORT_CHOICE_RETURN_CODE_LENGTH = 4;
 	public static final int SHORT_VOTE_CAST_RETURN_CODE_LENGTH = 8;
 	public static final int SIGNING_KEY_LENGTH = 1024;
