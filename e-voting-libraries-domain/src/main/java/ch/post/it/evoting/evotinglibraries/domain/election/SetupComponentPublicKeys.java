@@ -87,11 +87,7 @@ public record SetupComponentPublicKeys(List<ControlComponentPublicKeys> combined
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys = Streams.concat(
 						combinedControlComponentPublicKeys.stream()
-								.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
-								.filter(ccmElectionPublicKey -> ccmElectionPublicKey.size() >= maxNumberOfWriteInFields + 1)
-								.map(ccmElectionPublicKey ->
-										new ElGamalMultiRecipientPublicKey(
-												GroupVector.from(ccmElectionPublicKey.getKeyElements().subList(0, maxNumberOfWriteInFields + 1)))),
+								.map(ControlComponentPublicKeys::ccmjElectionPublicKey),
 						Stream.of(electoralBoardPublicKey))
 				.collect(GroupVector.toGroupVector());
 

@@ -154,7 +154,9 @@ class PrimesMappingTableTest {
 	@DisplayName("from too many entries, throws an IllegalArgumentException.")
 	void fromWithTooManyThrows() {
 
-		final GroupVector<PrimesMappingTableEntry, GqGroup> entries = IntStream.range(0, VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS + 1)
+		final GroupVector<PrimesMappingTableEntry, GqGroup> entries = IntStream.range(0,
+						VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS
+								+ 1)
 				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(0) + "i", smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION,
 						CORRECTNESS_INFORMATION))
 				.collect(GroupVector.toGroupVector());
@@ -162,8 +164,8 @@ class PrimesMappingTableTest {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> new PrimesMappingTable(GQ_GROUP, entries));
 
-		assertEquals(String.format("The primes mapping table cannot have more than omega elements. [omega: %s]",
-				VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS), Throwables.getRootCause(illegalArgumentException).getMessage());
+		assertEquals(String.format("The primes mapping table cannot have more than n_sup elements. [n_sup: %s]",
+				VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS), Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
 	@Test

@@ -16,9 +16,9 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -91,15 +91,15 @@ public record ElectionEventContext(String electionEventId,
 		checkArgument(allEqual(this.verificationCardSetContexts.stream()
 						.map(VerificationCardSetContext::getPrimesMappingTable), PrimesMappingTable::getEncryptionGroup),
 				"The primes mapping tables of all verification card set contexts must have the same encryption group.");
-		checkArgument(maximumNumberOfVotingOptions >= 0 && maximumNumberOfVotingOptions <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
-				"The maximum number of voting options must be greater than zero and smaller than the maximum number of possible voting options. [n_max: %s, omega: %s]",
-				maximumNumberOfVotingOptions, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
-		checkArgument(maximumNumberOfSelections >= 0 && maximumNumberOfSelections <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The maximum number of selections must be greater than zero and smaller than the maximum supported number of selectable voting options. [psi_max: %s, phi: %s]",
-				maximumNumberOfSelections, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
-		checkArgument(maximumNumberOfWriteInsPlusOne > 0 && maximumNumberOfWriteInsPlusOne <= MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1,
-				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller than the maximum supported number of write-ins + 1. [delta: %s, mu: %s]",
-				maximumNumberOfWriteInsPlusOne, MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+		checkArgument(maximumNumberOfVotingOptions >= 0 && maximumNumberOfVotingOptions <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
+				maximumNumberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
+		checkArgument(maximumNumberOfSelections >= 0 && maximumNumberOfSelections <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				maximumNumberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
+		checkArgument(maximumNumberOfWriteInsPlusOne > 0 && maximumNumberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+				maximumNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 	}
 
 	@Override

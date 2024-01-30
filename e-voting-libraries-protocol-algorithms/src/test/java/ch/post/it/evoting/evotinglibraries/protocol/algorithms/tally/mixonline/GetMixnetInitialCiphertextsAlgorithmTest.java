@@ -146,7 +146,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext, differentSizeVotesInput));
-		assertEquals("The ciphertexts must be of size number of allowed write-ins + 1.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("The ciphertexts must be of size number of write-ins + 1.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -159,7 +159,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(moreNumberOfWriteInsPlusOneContext,
 						getMixnetInitialCiphertextsInput));
-		assertEquals("The ciphertexts must be of size number of allowed write-ins + 1.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("The ciphertexts must be of size number of write-ins + 1.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -173,7 +173,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(context, tooShortEpkInput));
 		assertEquals(String.format(
-				"The election public key must have at least as many elements as the number of allowed write-ins + 1. [delta_hat: %s, delta: %s]",
+				"The election public key must have at least as many elements as the number of write-ins + 1. [delta_hat: %s, delta_max: %s]",
 				numberOfWriteInsPlusOne, numberOfWriteInsPlusOne - 1), exception.getMessage());
 	}
 

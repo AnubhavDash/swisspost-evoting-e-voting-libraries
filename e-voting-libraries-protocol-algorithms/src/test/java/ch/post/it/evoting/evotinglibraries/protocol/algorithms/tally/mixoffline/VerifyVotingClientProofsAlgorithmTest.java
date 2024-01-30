@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -59,10 +59,10 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
 class VerifyVotingClientProofsAlgorithmTest {
 
 	private static final SecureRandom SRAND = new SecureRandom();
-	private static final int PSI = SRAND.nextInt(2, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1);
-	private static final int PHI = PSI;
+	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+	private static final int PSI = SRAND.nextInt(2, PSI_SUP + 1);
 	private static final int DELTA_HAT = 1;
-	private static final int DELTA = 2;
+	private static final int DELTA_MAX = 2;
 	private static final int N_C = 2;
 	private final Random rand = RandomFactory.createRandom();
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
@@ -97,9 +97,9 @@ class VerifyVotingClientProofsAlgorithmTest {
 				new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA_HAT), elGamalGenerator.genRandomCiphertext(1),
 						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof));
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
-				gqGroupGenerator.genRandomGqElementVector(DELTA));
+				gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
-				gqGroupGenerator.genRandomGqElementVector(PHI));
+				gqGroupGenerator.genRandomGqElementVector(PSI_SUP));
 		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys = new HashMap<>();
 		verificationCardPublicKeys.put(contextIds1.verificationCardId(),
 				new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)));

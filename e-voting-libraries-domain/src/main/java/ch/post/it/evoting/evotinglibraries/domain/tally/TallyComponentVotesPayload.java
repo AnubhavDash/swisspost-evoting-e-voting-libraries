@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -121,8 +121,8 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		checkArgument(votes.size() == this.decodedWriteInVotes.size(), "There must be as many write-in voting options as votes.");
 
 		checkArgument(this.decodedWriteInVotes.stream()
-						.allMatch(decodedWriteInVote -> decodedWriteInVote.size() <= MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS),
-				"The number of write-in voting options must not exceed %s", MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS);
+						.allMatch(decodedWriteInVote -> decodedWriteInVote.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS),
+				"The number of write-in voting options must not exceed %s", MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS);
 	}
 
 	public String getElectionEventId() {

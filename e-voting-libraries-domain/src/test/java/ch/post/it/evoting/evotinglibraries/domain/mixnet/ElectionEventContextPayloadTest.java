@@ -16,7 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -67,7 +67,7 @@ class ElectionEventContextPayloadTest {
 
 		// Create payload.
 		seed = "NE_20231124_TT05";
-		smallPrimes = getSmallPrimeGroupMembers(encryptionGroup, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		smallPrimes = getSmallPrimeGroupMembers(encryptionGroup, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 		electionEventContext = genElectionEventContext();
 		electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext);

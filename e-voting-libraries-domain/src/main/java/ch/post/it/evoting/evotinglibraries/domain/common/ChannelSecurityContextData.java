@@ -40,8 +40,8 @@ public final class ChannelSecurityContextData {
 
 	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message (p, q, g, seed, <b>p</b>, n<sub>max</sub>, &psi;<sub>max</sub>, &delta;, {vcs, pTable,
-	 * N<sub>E</sub>}<sup>&forall;vcs</sup>).
+	 * @return The additional context data for the message (p, q, g, seed, <b>p</b>, n<sub>max</sub>, &psi;<sub>max</sub>, &delta;<sub>max</sub>,
+	 * {vcs, pTable, N<sub>E</sub>}<sup>&forall;vcs</sup>).
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */

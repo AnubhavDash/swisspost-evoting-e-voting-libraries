@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -71,8 +71,8 @@ public record Contest(
 				"The contest must not contain any duplicate option id. [contestId: %s]", id);
 		checkArgument(hasNoDuplicates(options.stream().map(ElectionOption::getAttribute).toList()),
 				"The contest must not contain any duplicate attribute id. [contestId: %s]", id);
-		checkArgument(options.size() <= MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
-				"The options must contain at most %s elements. [numberOfOptions: %s, contestId: %s]", MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
+		checkArgument(options.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+				"The options must contain at most %s elements. [numberOfOptions: %s, contestId: %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
 				options.size(), id);
 
 		checkNotNull(attributes);
@@ -84,8 +84,8 @@ public record Contest(
 		questions.forEach(Preconditions::checkNotNull);
 		checkArgument(hasNoDuplicates(questions.stream().map(Question::id).toList()),
 				"The contest must not contain any duplicate question id. [contestId: %s]", id);
-		checkArgument(questions.size() <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-				"The questions must contain at most %s elements. [numberOfOptions: %s, contestId: %s]", MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
+		checkArgument(questions.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
+				"The questions must contain at most %s elements. [numberOfOptions: %s, contestId: %s]", MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
 				options.size(), id);
 
 		checkArgument(template.equals(VOTES_TEMPLATE) || template.equals(ELECTIONS_TEMPLATE),

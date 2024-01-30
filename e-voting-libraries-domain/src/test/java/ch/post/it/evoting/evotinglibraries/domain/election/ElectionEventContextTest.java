@@ -15,9 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContext;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genVerificationCardSetContextWithIds;
@@ -135,22 +135,22 @@ class ElectionEventContextTest {
 						finishTime, negativeMaximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
 
 		final String expected = String.format(
-				"The maximum number of voting options must be greater than zero and smaller than the maximum number of possible voting options. [n_max: %s, omega: %s]",
-				negativeMaximumNumberOfVotingOptions, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
+				negativeMaximumNumberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
 	@DisplayName("with too big maximum number of voting options throws a IllegalArgumentException")
 	void constructWithTooBigMaximumNumberOfVotingOptionsThrows() {
-		final int tooBigMaximumNumberOfVotingOptions = MAXIMUM_NUMBER_OF_VOTING_OPTIONS + 1;
+		final int tooBigMaximumNumberOfVotingOptions = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
 						finishTime, tooBigMaximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
 
 		final String expected = String.format(
-				"The maximum number of voting options must be greater than zero and smaller than the maximum number of possible voting options. [n_max: %s, omega: %s]",
-				tooBigMaximumNumberOfVotingOptions, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
+				tooBigMaximumNumberOfVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -163,22 +163,22 @@ class ElectionEventContextTest {
 						finishTime, maximumNumberOfVotingOptions, negativeMaximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
 
 		final String expected = String.format(
-				"The maximum number of selections must be greater than zero and smaller than the maximum supported number of selectable voting options. [psi_max: %s, phi: %s]",
-				negativeMaximumNumberOfSelections, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				negativeMaximumNumberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
 	@DisplayName("with too big maximum number of selections throws a IllegalArgumentException")
 	void constructWithTooBigMaximumNumberOfSelectionsThrows() {
-		final int tooBigMaximumNumberOfSelections = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS + 1;
+		final int tooBigMaximumNumberOfSelections = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
 						finishTime, maximumNumberOfVotingOptions, tooBigMaximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
 
 		final String expected = String.format(
-				"The maximum number of selections must be greater than zero and smaller than the maximum supported number of selectable voting options. [psi_max: %s, phi: %s]",
-				tooBigMaximumNumberOfSelections, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				tooBigMaximumNumberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -191,8 +191,8 @@ class ElectionEventContextTest {
 						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, negativeMaximumNumberOfWriteInsPlusOne));
 
 		final String expected = String.format(
-				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller than the maximum supported number of write-ins + 1. [delta: %s, mu: %s]",
-				negativeMaximumNumberOfWriteInsPlusOne, MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+				negativeMaximumNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -205,22 +205,22 @@ class ElectionEventContextTest {
 						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, nullMaximumNumberOfWriteInsPlusOne));
 
 		final String expected = String.format(
-				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller than the maximum supported number of write-ins + 1. [delta: %s, mu: %s]",
-				nullMaximumNumberOfWriteInsPlusOne, MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+				nullMaximumNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
 	@DisplayName("with too big maximum number of write-ins + 1 throws a IllegalArgumentException")
 	void constructWithTooBigMaximumNumberOfWriteInsPlusOneThrows() {
-		final int tooBigMaximumNumberOfWriteInsPlusOne = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 2;
+		final int tooBigMaximumNumberOfWriteInsPlusOne = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
 						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, tooBigMaximumNumberOfWriteInsPlusOne));
 
 		final String expected = String.format(
-				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller than the maximum supported number of write-ins + 1. [delta: %s, mu: %s]",
-				tooBigMaximumNumberOfWriteInsPlusOne, MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1);
+				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
+				tooBigMaximumNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 

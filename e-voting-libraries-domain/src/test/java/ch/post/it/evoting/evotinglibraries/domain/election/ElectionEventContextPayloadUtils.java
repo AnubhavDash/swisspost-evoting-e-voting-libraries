@@ -16,7 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.time.LocalDateTime;
@@ -45,14 +45,16 @@ public class ElectionEventContextPayloadUtils {
 
 	public static ElectionEventContextPayload genElectionEventContextPayload(final String electionEventId) {
 		final String seed = "NE_20231124_TT05";
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(encryptionGroup, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(encryptionGroup,
+				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, genElectionEventContext(electionEventId));
 	}
 
 	public static ElectionEventContextPayload genElectionEventContextPayload() {
 		final String seed = "NE_20231124_TT05";
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(encryptionGroup, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(encryptionGroup,
+				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, genElectionEventContext());
 	}
@@ -66,7 +68,8 @@ public class ElectionEventContextPayloadUtils {
 	public static ElectionEventContextPayload genElectionEventContextPayload(final GqGroup encryptionGroup, final int maximumNumberOfSelections,
 			final int maximumNumberOfWriteInsPlusOne) {
 		final String seed = "NE_20231124_TT05";
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(encryptionGroup, MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimes = getSmallPrimeGroupMembers(encryptionGroup,
+				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 		final int numberOfVerificationCardSets = 2;
 
 		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes,

@@ -85,13 +85,13 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 
 		// Cross-check.
 		checkArgument(vcMap_j.isEmpty() || new ArrayList<>(vcMap_j.values()).get(0).size() == delta_hat,
-				"The ciphertexts must be of size number of allowed write-ins + 1.");
+				"The ciphertexts must be of size number of write-ins + 1.");
 
 		// Require.
-		final int delta = EL_pk.size();
-		checkArgument(delta_hat <= delta,
-				"The election public key must have at least as many elements as the number of allowed write-ins + 1. [delta_hat: %s, delta: %s]",
-				delta_hat, delta);
+		final int delta_max = EL_pk.size();
+		checkArgument(delta_hat <= delta_max,
+				"The election public key must have at least as many elements as the number of write-ins + 1. [delta_hat: %s, delta_max: %s]",
+				delta_hat, delta_max);
 
 		// Operation.
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j_ordered = order(vcMap_j);

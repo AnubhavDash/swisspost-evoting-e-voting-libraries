@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -77,10 +77,10 @@ class GetHashContextAlgorithmTest {
 		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 1);
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		final int electionPublicKeyLength = SECURE_RANDOM.nextInt(MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1) + 1;
+		final int electionPublicKeyLength = SECURE_RANDOM.nextInt(MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1) + 1;
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(electionPublicKeyLength);
 		final int choiceReturnCodesEncryptionPublicKeyLength =
-				SECURE_RANDOM.nextInt(electionPublicKeyLength, MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS) + 1;
+				SECURE_RANDOM.nextInt(electionPublicKeyLength, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(choiceReturnCodesEncryptionPublicKeyLength);
 	}
 

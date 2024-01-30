@@ -71,9 +71,9 @@ public class PrimesMappingTable implements HashableList {
 		checkArgument(encryptionGroup.equals(pTable.getGroup()),
 				"The primes mapping table encryption group must be equal to the group of the primes mapping table entries.");
 		checkArgument(!this.pTable.isEmpty(), "The primes mapping table cannot be empty.");
-		checkArgument(this.pTable.size() <= VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS,
-				"The primes mapping table cannot have more than omega elements. [omega: %s]",
-				VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS);
+		checkArgument(this.pTable.size() <= VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+				"The primes mapping table cannot have more than n_sup elements. [n_sup: %s]",
+				VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 	}
 
 	/**
@@ -84,7 +84,7 @@ public class PrimesMappingTable implements HashableList {
 	 * @throws NullPointerException     if the primes mapping table entries is null.
 	 * @throws IllegalArgumentException if the encoded or actual voting options of the primes mapping table entries contain duplicates, or if the
 	 *                                  given list of primes mapping table entries is empty or has more than
-	 *                                  {@value VotingOptionsConstants#MAXIMUM_NUMBER_OF_VOTING_OPTIONS} elements.
+	 *                                  {@value VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} elements.
 	 */
 	public static PrimesMappingTable from(final List<PrimesMappingTableEntry> primesMappingTableEntries) {
 		checkNotNull(primesMappingTableEntries);
