@@ -76,7 +76,7 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 
 		// Context.
 		final GqGroup encryptionGroup = context.encryptionGroup();
-		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
+		final int delta = context.numberOfAllowedWriteInsPlusOne();
 
 		// Input.
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j = input.encryptedConfirmedVotes();
@@ -84,14 +84,14 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 		final int N_C = vcMap_j.size();
 
 		// Cross-check.
-		checkArgument(vcMap_j.isEmpty() || new ArrayList<>(vcMap_j.values()).get(0).size() == delta_hat,
+		checkArgument(vcMap_j.isEmpty() || new ArrayList<>(vcMap_j.values()).get(0).size() == delta,
 				"The ciphertexts must be of size number of write-ins + 1.");
 
 		// Require.
 		final int delta_max = EL_pk.size();
-		checkArgument(delta_hat <= delta_max,
-				"The election public key must have at least as many elements as the number of write-ins + 1. [delta_hat: %s, delta_max: %s]",
-				delta_hat, delta_max);
+		checkArgument(delta <= delta_max,
+				"The election public key must have at least as many elements as the number of write-ins + 1. [delta: %s, delta_max: %s]",
+				delta, delta_max);
 
 		// Operation.
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j_ordered = order(vcMap_j);
@@ -99,7 +99,7 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 		final List<ElGamalMultiRecipientCiphertext> c_init_j = new ArrayList<>(vcMap_j_ordered.values());
 
 		if (N_C < 2) {
-			final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(encryptionGroup, delta_hat);
+			final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(encryptionGroup, delta);
 
 			final ZqElement oneExponent = ZqElement.create(1, ZqGroup.sameOrderAs(encryptionGroup));
 			final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(oneMessage, oneExponent, EL_pk);

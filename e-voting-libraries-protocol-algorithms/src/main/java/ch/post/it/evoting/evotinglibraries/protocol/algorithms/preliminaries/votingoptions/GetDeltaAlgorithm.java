@@ -23,24 +23,24 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
- * Implements the GetDeltaHat algorithm.
+ * Implements the GetDelta algorithm.
  */
-final class GetDeltaHatAlgorithm {
+final class GetDeltaAlgorithm {
 
 	private final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm;
 
-	GetDeltaHatAlgorithm(final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm) {
+	GetDeltaAlgorithm(final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm) {
 		this.getWriteInEncodedVotingOptionsAlgorithm = getWriteInEncodedVotingOptionsAlgorithm;
 	}
 
 	/**
 	 * @param primesMappingTable pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
 	 *                           p&#771;<sub>n-1</sub>, &#963;<sub>n-1</sub>, &#964;<sub>n-1</sub>)), the primes mapping table. Must be non-null.
-	 * @return &delta;&#770;, the number of allowed write-ins + 1
+	 * @return &delta;, the number of allowed write-ins + 1
 	 * @throws NullPointerException if the input is null.
 	 */
 	@SuppressWarnings("java:S117")
-	int getDeltaHat(final PrimesMappingTable primesMappingTable) {
+	int getDelta(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
 		// Operation.

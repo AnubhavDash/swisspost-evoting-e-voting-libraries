@@ -38,7 +38,7 @@ public class DecodeWriteInsAlgorithm {
 	/**
 	 * Instantiates a DecodeWriteInsAlgorithm object.
 	 *
-	 * @param isWriteInOptionAlgorithm the algorithm for deciding whether an option is a write-in.
+	 * @param isWriteInOptionAlgorithm           the algorithm for deciding whether an option is a write-in.
 	 * @param quadraticResidueToWriteInAlgorithm the algorithm for transforming a quadratic residue to a write-in.
 	 */
 	public DecodeWriteInsAlgorithm(final IsWriteInOptionAlgorithm isWriteInOptionAlgorithm,
@@ -57,19 +57,19 @@ public class DecodeWriteInsAlgorithm {
 
 		checkNotNull(decodeWriteInsInput);
 
+		// Input.
 		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = decodeWriteInsInput.getWriteInVotingOptions();
 		final GroupVector<PrimeGqElement, GqGroup> p_hat = decodeWriteInsInput.getSelectedEncodedVotingOptions();
 		final GroupVector<GqElement, GqGroup> w = decodeWriteInsInput.getEncodedWriteIns();
 		final int psi = p_hat.size();
-		final int delta_hat = p_w_tilde.size() + 1;
+		final int delta = p_w_tilde.size() + 1;
 
 		final int l_w = VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 
 		// Require.
-		checkArgument(delta_hat - 1 <= psi, "delta_hat - 1 must be smaller or equal to psi. [delta_hat: %s, psi: %s]", delta_hat, psi);
+		checkArgument(delta - 1 <= psi, "delta - 1 must be smaller or equal to psi. [delta: %s, psi: %s]", delta, psi);
 
 		// Operation.
-
 		final List<String> s_hat = new ArrayList<>();
 		int k = 0;
 		for (int i = 0; i < psi; i++) {

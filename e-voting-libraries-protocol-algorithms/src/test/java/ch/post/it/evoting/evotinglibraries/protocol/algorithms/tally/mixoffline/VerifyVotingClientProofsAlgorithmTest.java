@@ -61,7 +61,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 	private static final SecureRandom SRAND = new SecureRandom();
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int PSI = SRAND.nextInt(2, PSI_SUP + 1);
-	private static final int DELTA_HAT = 1;
+	private static final int DELTA = 1;
 	private static final int DELTA_MAX = 2;
 	private static final int N_C = 2;
 	private final Random rand = RandomFactory.createRandom();
@@ -76,7 +76,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, PSI, DELTA_HAT);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, PSI, DELTA);
 
 		final ContextIds contextIds1 = new ContextIds(getValidUUID(), getValidUUID(), getValidUUID());
 		final ContextIds contextIds2 = new ContextIds(contextIds1.electionEventId(), getValidUUID(), getValidUUID());
@@ -92,9 +92,9 @@ class VerifyVotingClientProofsAlgorithmTest {
 				zqGroupGenerator.genRandomZqElementVector(2));
 
 		final List<EncryptedVerifiableVote> encryptedVerifiableVotes = List.of(
-				new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA_HAT), elGamalGenerator.genRandomCiphertext(1),
+				new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),
-				new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA_HAT), elGamalGenerator.genRandomCiphertext(1),
+				new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof));
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
 				gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));

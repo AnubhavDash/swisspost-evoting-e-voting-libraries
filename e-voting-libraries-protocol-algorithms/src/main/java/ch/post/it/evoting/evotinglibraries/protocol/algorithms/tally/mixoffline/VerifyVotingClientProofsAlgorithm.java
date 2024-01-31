@@ -79,7 +79,7 @@ public class VerifyVotingClientProofsAlgorithm {
 		final String vcs = context.getVerificationCardSetId();
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
-		final int delta_hat = primesMappingTableAlgorithms.getDeltaHat(pTable);
+		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
 
 		// Input.
 		final List<String> vc_1 = input.getConfirmedVerificationCardIds();
@@ -94,13 +94,13 @@ public class VerifyVotingClientProofsAlgorithm {
 
 		// Cross-checks.
 		checkArgument(E2_1.get(0).size() == psi, "The size of each encrypted, partial Choice Return Code should be equal to psi. [psi: %s]", psi);
-		checkArgument(E1_1.get(0).size() == delta_hat, "The size of each encrypted, confirmed vote should be equal to delta_hat. [delta_hat: %s]",
-				delta_hat);
+		checkArgument(E1_1.get(0).size() == delta, "The size of each encrypted, confirmed vote should be equal to delta. [delta: %s]",
+				delta);
 
 		// Require.
 		// N_E >= N_C >= 1 is ensured by the input builder.
 		// psi <= psi_max is ensured by the input builder.
-		// delta_hat - 1 <= delta_max - 1 <= psi_max is ensured by the input builder.
+		// delta - 1 <= delta_max - 1 <= psi_max is ensured by the input builder.
 		// Distinctness of all verification card IDS ensured by the input builder.
 
 		// Operation.

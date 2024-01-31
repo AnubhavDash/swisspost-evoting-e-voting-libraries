@@ -26,26 +26,26 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 
-@DisplayName("A GetDeltaHatAlgorithm calling getDeltaHat")
-class GetDeltaHatAlgorithmTest {
+@DisplayName("A GetDeltaAlgorithm calling getDelta")
+class GetDeltaAlgorithmTest {
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
-	private static final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(GQ_GROUP);
+	private static final PrimesMappingTable PRIMES_MAPPING_TABLE = PrimesMappingTableUtils.genPrimesMappingTable(GQ_GROUP);
 
-	private static final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
-	private static final GetDeltaHatAlgorithm getDeltaHatAlgorithm = new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
+	private static final GetWriteInEncodedVotingOptionsAlgorithm GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM = new GetWriteInEncodedVotingOptionsAlgorithm();
+	private static final GetDeltaAlgorithm GET_DELTA_ALGORITHM = new GetDeltaAlgorithm(GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM);
 
 	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
 	void nullInputThrows() {
-		assertThrows(NullPointerException.class, () -> getDeltaHatAlgorithm.getDeltaHat(null));
+		assertThrows(NullPointerException.class, () -> GET_DELTA_ALGORITHM.getDelta(null));
 	}
 
 	@DisplayName("with valid inputs behaves as expected.")
 	@Test
 	void happyPath() {
 
-		final int deltaHat = getDeltaHatAlgorithm.getDeltaHat(primesMappingTable);
+		final int delta = GET_DELTA_ALGORITHM.getDelta(PRIMES_MAPPING_TABLE);
 
-		assertEquals(4, deltaHat);
+		assertEquals(4, delta);
 	}
 }

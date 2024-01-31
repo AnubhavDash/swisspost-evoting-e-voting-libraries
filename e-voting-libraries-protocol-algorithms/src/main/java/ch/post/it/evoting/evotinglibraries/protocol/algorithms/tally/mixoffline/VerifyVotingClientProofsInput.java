@@ -245,15 +245,15 @@ public class VerifyVotingClientProofsInput {
 			final int psi = encryptedPartialChoiceReturnCodesCopy.get(0).size();
 			final int psi_max = choiceReturnCodesEncryptionPublicKey.size();
 			final int delta_max = electionPublicKey.size();
-			final int delta_hat = encryptedConfirmedVotesCopy.get(0).size();
+			final int delta = encryptedConfirmedVotesCopy.get(0).size();
 
 			// At least one confirmed vote is present (N_C >= 1) because confirmedVerificationCardIds is not empty.
 			checkArgument(N_E >= N_C, "N_E should be greater or equal to N_C. [N_E: %s, N_C: %s]", N_E, N_C);
 
 			checkArgument(psi <= psi_max, "psi should be smaller or equal to psi_max. [psi: %s, psi_max: %s]", psi, psi_max);
-			checkArgument(delta_hat > 0, "delta_hat should be strictly greater than 0. [delta_hat: %s]", delta_hat);
-			checkArgument(delta_hat <= delta_max, "delta_hat - 1 should be smaller or equal to delta_max - 1. [delta_hat: %s, delta_max: %s]",
-					delta_hat,
+			checkArgument(delta > 0, "delta should be strictly greater than 0. [delta: %s]", delta);
+			checkArgument(delta <= delta_max, "delta - 1 should be smaller or equal to delta_max - 1. [delta: %s, delta_max: %s]",
+					delta,
 					delta_max);
 			checkArgument(delta_max - 1 <= psi_max, "delta_max - 1 should be smaller or equal to psi_max. [delta_max: %s, psi_max: %s]", delta_max,
 					psi_max);

@@ -125,10 +125,10 @@ public class DecodeWriteInsInput {
 					"The must be the same number of write-in voting options as the number of encoded write-ins.");
 
 			final int psi = selectedEncodedVotingOptions.size();
-			final int delta_hat = writeInVotingOptions.size() + 1;
+			final int delta = writeInVotingOptions.size() + 1;
 
-			checkArgument(1 <= delta_hat, "delta_hat must be strictly positive. [delta_hat: %s]", delta_hat);
-			checkArgument(delta_hat - 1 <= psi, "delta_hat - 1 must be smaller or equal to psi. [delta_hat: %s, psi: %s]", delta_hat, psi);
+			checkArgument(1 <= delta, "delta must be strictly positive. [delta: %s]", delta);
+			checkArgument(delta - 1 <= psi, "delta - 1 must be smaller or equal to psi. [delta: %s, psi: %s]", delta, psi);
 
 			return new DecodeWriteInsInput(writeInVotingOptions, selectedEncodedVotingOptions, encodedWriteIns);
 		}

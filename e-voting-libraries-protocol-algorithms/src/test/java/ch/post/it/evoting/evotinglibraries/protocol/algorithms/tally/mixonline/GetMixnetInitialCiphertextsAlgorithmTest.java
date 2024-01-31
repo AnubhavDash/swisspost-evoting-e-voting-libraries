@@ -173,7 +173,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(context, tooShortEpkInput));
 		assertEquals(String.format(
-				"The election public key must have at least as many elements as the number of write-ins + 1. [delta_hat: %s, delta_max: %s]",
+				"The election public key must have at least as many elements as the number of write-ins + 1. [delta: %s, delta_max: %s]",
 				numberOfWriteInsPlusOne, numberOfWriteInsPlusOne - 1), exception.getMessage());
 	}
 
