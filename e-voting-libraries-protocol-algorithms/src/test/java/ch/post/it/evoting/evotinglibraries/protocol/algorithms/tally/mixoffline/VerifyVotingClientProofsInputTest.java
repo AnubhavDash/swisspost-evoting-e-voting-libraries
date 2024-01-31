@@ -53,7 +53,7 @@ class VerifyVotingClientProofsInputTest {
 	private static final SecureRandom SRAND = new SecureRandom();
 	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 	private static final int PSI = SRAND.nextInt(2, PSI_SUP + 1);
-	private static final int DELTA_HAT = 1;
+	private static final int DELTA = 1;
 	private static final int DELTA_MAX = 2;
 	private static final int N_C = 2;
 	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
@@ -82,9 +82,9 @@ class VerifyVotingClientProofsInputTest {
 			rand.genRandomString(ID_LENGTH, base16Alphabet),
 			rand.genRandomString(ID_LENGTH, base16Alphabet));
 	private final List<EncryptedVerifiableVote> encryptedVerifiableVotes = List.of(
-			new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA_HAT), elGamalGenerator.genRandomCiphertext(1),
+			new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 					elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),
-			new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA_HAT), elGamalGenerator.genRandomCiphertext(1),
+			new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 					elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof));
 	private final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys = new HashMap<>();
 

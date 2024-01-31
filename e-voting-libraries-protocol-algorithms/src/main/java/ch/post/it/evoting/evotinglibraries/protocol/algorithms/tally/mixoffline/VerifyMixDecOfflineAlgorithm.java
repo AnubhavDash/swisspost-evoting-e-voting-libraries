@@ -81,7 +81,7 @@ public class VerifyMixDecOfflineAlgorithm {
 		// Context.
 		final String ee = context.electionEventId();
 		final String bb = context.ballotBoxId();
-		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
+		final int delta = context.numberOfAllowedWriteInsPlusOne();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_1 = input.initialCiphertexts();
@@ -100,12 +100,16 @@ public class VerifyMixDecOfflineAlgorithm {
 		final int delta_sup = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1;
 
 		// Cross-check.
-		checkArgument(c_init_1.getElementSize() == delta_hat, "The votes must have exactly the number of allowed write-ins + 1 elements.");
+		checkArgument(c_init_1.getElementSize() == delta, "The votes must have exactly the number of allowed write-ins + 1 elements.");
 
 		// Require.
 		checkArgument(N_c_hat >= 2, "There must be at least two mixed votes. [N_c_hat: %s]", N_c_hat);
-		checkState(delta_hat <= delta_max, "The number of allowed write-ins plus one must be smaller or equal to the size of the election public key. [delta_hat: %s, delta_max: %s]", delta_hat, delta_max);
-		checkState(delta_max <= delta_sup, "The size of the election public key must be smaller or equal to the maximum supported number of write-ins plus one. [delta_max: %s, delta_sup: %s]", delta_max, delta_sup);
+		checkState(delta <= delta_max,
+				"The number of allowed write-ins plus one must be smaller or equal to the size of the election public key. [delta: %s, delta_max: %s]",
+				delta, delta_max);
+		checkState(delta_max <= delta_sup,
+				"The size of the election public key must be smaller or equal to the maximum supported number of write-ins plus one. [delta_max: %s, delta_sup: %s]",
+				delta_max, delta_sup);
 
 		final List<VerificationResult> shuffleVerif = new ArrayList<>();
 		final List<VerificationResult> decryptVerif = new ArrayList<>();

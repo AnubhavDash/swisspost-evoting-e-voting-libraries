@@ -159,7 +159,7 @@ class ProcessPlaintextsAlgorithmTest {
 
 	@Test
 	@DisplayName("the number of elements in the decrypted votes not equal to number of allowed write-ins plus one throws an IllegalArgumentException")
-	void processPlaintextsWithDifferentPlaintextVotesElementSizeAndDeltaHatThrows() {
+	void processPlaintextsWithDifferentPlaintextVotesElementSizeAndDeltaThrows() {
 		final int n = plaintextVotes.size();
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> differentElementSizePlaintextVote = elGamalGenerator.genRandomMessageVector(n,
 				numberOfAllowedWriteInsPlusOne + 1);
@@ -167,7 +167,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> processPlaintextsAlgorithm.processPlaintexts(context, differentElementSizePlaintextVote));
 		assertEquals(String.format(
-				"The number of elements in the decrypted votes must be equal to the number of allowed write-ins plus one. [m_i_size: %s, delta_hat: %s]",
+				"The number of elements in the decrypted votes must be equal to the number of allowed write-ins plus one. [m_i_size: %s, delta: %s]",
 				numberOfAllowedWriteInsPlusOne + 1, numberOfAllowedWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
 	}
 

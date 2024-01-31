@@ -33,7 +33,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUti
 @DisplayName("A GetWriteInEncodedVotingOptionsAlgorithm calling getWriteInEncodedVotingOptions")
 class GetWriteInEncodedVotingOptionsAlgorithmTest {
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
-	private static final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
+	private static final GetWriteInEncodedVotingOptionsAlgorithm GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM = new GetWriteInEncodedVotingOptionsAlgorithm();
 
 	private static PrimesMappingTable primesMappingTable;
 
@@ -47,7 +47,7 @@ class GetWriteInEncodedVotingOptionsAlgorithmTest {
 	void nullInputThrows() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> getWriteInEncodedVotingOptionsAlgorithm.getWriteInEncodedVotingOptions(null))
+						() -> GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM.getWriteInEncodedVotingOptions(null))
 		);
 	}
 
@@ -55,7 +55,7 @@ class GetWriteInEncodedVotingOptionsAlgorithmTest {
 	@Test
 	void happyPath() {
 
-		final GroupVector<PrimeGqElement, GqGroup> writeInEncodedVotingOptions = getWriteInEncodedVotingOptionsAlgorithm.getWriteInEncodedVotingOptions(
+		final GroupVector<PrimeGqElement, GqGroup> writeInEncodedVotingOptions = GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM.getWriteInEncodedVotingOptions(
 				primesMappingTable);
 
 		assertEquals(3, writeInEncodedVotingOptions.size());

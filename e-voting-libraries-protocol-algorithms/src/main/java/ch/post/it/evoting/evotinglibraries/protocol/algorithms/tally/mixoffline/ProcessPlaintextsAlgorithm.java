@@ -86,15 +86,15 @@ public final class ProcessPlaintextsAlgorithm {
 		final String bb = context.ballotBoxId();
 		final PrimesMappingTable pTable = context.primesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
-		final int delta_hat = primesMappingTableAlgorithms.getDeltaHat(pTable);
+		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = plaintextVotes;
 
 		// Cross-check.
-		checkArgument(m.getElementSize() == delta_hat,
-				"The number of elements in the decrypted votes must be equal to the number of allowed write-ins plus one. [m_i_size: %s, delta_hat: %s]",
-				m.getElementSize(), delta_hat);
+		checkArgument(m.getElementSize() == delta,
+				"The number of elements in the decrypted votes must be equal to the number of allowed write-ins plus one. [m_i_size: %s, delta: %s]",
+				m.getElementSize(), delta);
 
 		// Require.
 		final int N_c_hat = m.size();
@@ -106,7 +106,7 @@ public final class ProcessPlaintextsAlgorithm {
 						List<String> decodedWriteInVotes) {
 		}
 
-		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(group, delta_hat);
+		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(group, delta);
 
 		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, List.of());
 
@@ -132,7 +132,7 @@ public final class ProcessPlaintextsAlgorithm {
 										ee, bb, tau_hat, tau_prime));
 					}
 
-					final GroupVector<GqElement, GqGroup> w_k = m_i.getElements().subVector(1, delta_hat);
+					final GroupVector<GqElement, GqGroup> w_k = m_i.getElements().subVector(1, delta);
 
 					final List<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsInput.Builder()
 							.setWriteInVotingOptions(p_w_tilde)

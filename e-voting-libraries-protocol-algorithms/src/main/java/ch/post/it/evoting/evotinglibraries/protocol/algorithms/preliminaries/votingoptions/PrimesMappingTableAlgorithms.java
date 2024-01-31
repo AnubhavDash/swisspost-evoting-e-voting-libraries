@@ -37,7 +37,7 @@ public final class PrimesMappingTableAlgorithms {
 	private final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm;
 	private final GetWriteInEncodedVotingOptionsAlgorithm getWriteInEncodedVotingOptionsAlgorithm;
 	private final GetPsiAlgorithm getPsiAlgorithm;
-	private final GetDeltaHatAlgorithm getDeltaHatAlgorithm;
+	private final GetDeltaAlgorithm getDeltaAlgorithm;
 
 	public PrimesMappingTableAlgorithms() {
 		this.getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
@@ -47,7 +47,7 @@ public final class PrimesMappingTableAlgorithms {
 		this.getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
 		this.getWriteInEncodedVotingOptionsAlgorithm = new GetWriteInEncodedVotingOptionsAlgorithm();
 		this.getPsiAlgorithm = new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
-		this.getDeltaHatAlgorithm = new GetDeltaHatAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
+		this.getDeltaAlgorithm = new GetDeltaAlgorithm(getWriteInEncodedVotingOptionsAlgorithm);
 	}
 
 	/**
@@ -118,9 +118,9 @@ public final class PrimesMappingTableAlgorithms {
 	/**
 	 * All validations are delegated to the called method.
 	 *
-	 * @see GetDeltaHatAlgorithm#getDeltaHat(PrimesMappingTable)
+	 * @see GetDeltaAlgorithm#getDelta(PrimesMappingTable)
 	 */
-	public int getDeltaHat(final PrimesMappingTable primesMappingTable) {
-		return getDeltaHatAlgorithm.getDeltaHat(primesMappingTable);
+	public int getDelta(final PrimesMappingTable primesMappingTable) {
+		return getDeltaAlgorithm.getDelta(primesMappingTable);
 	}
 }

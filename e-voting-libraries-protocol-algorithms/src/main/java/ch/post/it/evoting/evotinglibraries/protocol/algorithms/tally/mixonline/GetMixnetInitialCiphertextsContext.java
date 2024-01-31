@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  *
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
- *     <li>delta_hat, the number of allowed write-ins + 1 for this specific ballot box. Strictly positive.</li>
+ *     <li>&delta;, the number of allowed write-ins + 1 for this specific ballot box. Strictly positive.</li>
  * </ul>
  */
 public record GetMixnetInitialCiphertextsContext(GqGroup encryptionGroup, int numberOfAllowedWriteInsPlusOne) {
