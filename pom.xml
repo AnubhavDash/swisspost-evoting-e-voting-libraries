@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2023 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -19,36 +19,38 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.3.4.1</version>
+	<version>1.4.0.58</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
 	<description>Libraries used in the Swiss Post E-voting system</description>
 
 	<modules>
-		<module>domain</module>
-		<module>protocol-algorithms</module>
-		<module>xml</module>
-		<module>direct-trust</module>
+		<module>e-voting-libraries-domain</module>
+		<module>e-voting-libraries-protocol-algorithms</module>
+		<module>e-voting-libraries-xml</module>
+		<module>e-voting-libraries-direct-trust</module>
 	</modules>
 
 	<properties>
 
-		<java.version>17</java.version>
-		<maven.compiler.source>17</maven.compiler.source>
-		<maven.compiler.target>17</maven.compiler.target>
-		<maven.compiler.release>17</maven.compiler.release>
+		<java.version>21</java.version>
+		<maven.compiler.source>21</maven.compiler.source>
+		<maven.compiler.target>21</maven.compiler.target>
+		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-02-01T17:49:17+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-02-02T16:07:36+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>9.0.9</dependency-check-maven.version>
 		<maven-deploy-plugin.version>3.1.1</maven-deploy-plugin.version>
-		<maven-enforcer-plugin.requiredJavaVersion>[17.0.10]</maven-enforcer-plugin.requiredJavaVersion>
-		<maven-enforcer-plugin.requiredMavenVersion>[3.9.1]</maven-enforcer-plugin.requiredMavenVersion>
+		<maven-enforcer-plugin.requiredJavaVersion>[21.0.1]</maven-enforcer-plugin.requiredJavaVersion>
+		<maven-enforcer-plugin.requiredMavenVersion>[3.9.4]</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-enforcer-plugin.version>3.4.1</maven-enforcer-plugin.version>
 		<maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
+		<maven-javadoc-plugin.version>3.6.3</maven-javadoc-plugin.version>
+		<maven-source-plugin.version>3.3.0</maven-source-plugin.version>
 		<maven-surefire-plugin.version>3.2.5</maven-surefire-plugin.version>
 
 		<reproducible-build-maven-plugin.version>0.15.2</reproducible-build-maven-plugin.version>
@@ -60,12 +62,11 @@
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
 		<sonar-maven-plugin.version>3.10.0.2594</sonar-maven-plugin.version>
 
-		<crypto-primitives.version>1.3.3.1</crypto-primitives.version>
-		<crypto-primitives-domain.version>1.3.3.1</crypto-primitives-domain.version>
+		<crypto-primitives.version>1.4.0.9</crypto-primitives.version>
 		<guava.version>33.0.0-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.11</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.10.1</junit-jupiter.version>
-		<mockito.version>5.9.0</mockito.version>
+		<mockito.version>5.10.0</mockito.version>
 
 	</properties>
 
@@ -73,28 +74,35 @@
 		<dependencies>
 			<dependency>
 				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-				<artifactId>domain</artifactId>
+				<artifactId>e-voting-libraries-domain</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.evotinglibraries</groupId>
-				<artifactId>direct-trust</artifactId>
+				<artifactId>e-voting-libraries-direct-trust</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 				<artifactId>crypto-primitives</artifactId>
 				<version>${crypto-primitives.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
-				<artifactId>crypto-primitives-domain</artifactId>
-				<version>${crypto-primitives-domain.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>org.bouncycastle</groupId>
+						<artifactId>bcprov-jdk18on</artifactId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.cryptoprimitives</groupId>
 				<artifactId>crypto-primitives</artifactId>
 				<version>${crypto-primitives.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>org.bouncycastle</groupId>
+						<artifactId>bcprov-jdk18on</artifactId>
+					</exclusion>
+				</exclusions>
 				<classifier>tests</classifier>
 				<type>test-jar</type>
 				<scope>test</scope>
@@ -154,6 +162,19 @@
 								<Implementation-Version>${project.version}</Implementation-Version>
 							</manifestEntries>
 						</archive>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-source-plugin</artifactId>
+					<version>${maven-source-plugin.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-javadoc-plugin</artifactId>
+					<version>${maven-javadoc-plugin.version}</version>
+					<configuration>
+						<notimestamp>true</notimestamp>
 					</configuration>
 				</plugin>
 				<plugin>
@@ -225,6 +246,30 @@
 								</requireMavenVersion>
 							</rules>
 						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-source-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>attach-sources</id>
+						<goals>
+							<goal>jar</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>attach-javadocs</id>
+						<goals>
+							<goal>jar</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>
