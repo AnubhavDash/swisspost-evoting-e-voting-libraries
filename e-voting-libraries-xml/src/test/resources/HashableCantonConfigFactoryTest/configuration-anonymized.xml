@@ -14,7 +14,7 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<configuration xmlns="http://www.evoting.ch/xmlns/config/5">
+<configuration xmlns="http://www.evoting.ch/xmlns/config/6">
 	<header>
 		<fileDate>2023-03-24T11:51:26.186+01:00</fileDate>
 		<voterTotal>43</voterTotal>
