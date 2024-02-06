@@ -28,10 +28,6 @@ import java.nio.file.Path;
 import java.util.Locale;
 
 import javax.xml.XMLConstants;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBException;
-import jakarta.xml.bind.Marshaller;
-import jakarta.xml.bind.Unmarshaller;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParserFactory;
@@ -50,6 +46,11 @@ import javax.xml.validation.SchemaFactory;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Marshaller;
+import jakarta.xml.bind.Unmarshaller;
 
 public class XmlFileRepository<T> {
 
@@ -189,7 +190,7 @@ public class XmlFileRepository<T> {
 		try {
 			final SchemaFactory schemaFactory = SchemaFactory.newDefaultInstance();
 			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file");
+			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file,nested");
 
 			final URL schemaUrl = this.getClass().getResource(schemaResourceName);
 			return schemaFactory.newSchema(schemaUrl);
