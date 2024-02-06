@@ -31,9 +31,6 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 import javax.xml.XMLConstants;
-import jakarta.xml.bind.JAXBContext;
-import jakarta.xml.bind.JAXBException;
-import jakarta.xml.bind.Unmarshaller;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.Source;
@@ -47,6 +44,10 @@ import org.xml.sax.SAXException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
+
+import jakarta.xml.bind.JAXBContext;
+import jakarta.xml.bind.JAXBException;
+import jakarta.xml.bind.Unmarshaller;
 
 public abstract class XmlSigner<T> {
 
@@ -148,7 +149,7 @@ public abstract class XmlSigner<T> {
 		final SchemaFactory schemaFactory = SchemaFactory.newDefaultInstance();
 		try {
 			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file");
+			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file,nested");
 
 			return schemaFactory.newSchema(schemaUrl);
 		} catch (final SAXException e) {
