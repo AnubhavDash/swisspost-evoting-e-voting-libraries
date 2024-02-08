@@ -117,7 +117,7 @@ public final class VerificationCardSetContext implements HashableList {
 
 	@JsonIgnore
 	public int getNumberOfVotingOptions() {
-		return primesMappingTable.size();
+		return primesMappingTable.getNumberOfVotingOptions();
 	}
 
 	@Override

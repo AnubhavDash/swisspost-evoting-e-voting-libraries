@@ -65,7 +65,7 @@ final class GetEncodedVotingOptionsAlgorithm {
 
 		// Require.
 		final int m_prime = v_prime_vector.size();
-		final int n = primesMappingTable.size(); // Guaranteed to be strictly positive by the Object itself.
+		final int n = primesMappingTable.getNumberOfVotingOptions(); // Guaranteed to be strictly positive by the Object itself.
 		checkArgument(0 <= m_prime, "m' must be non-negative. [m': %s]",
 				m_prime); // Guaranteed to be true due to the fact a list size cannot be negative.
 		checkArgument(1 <= n, "n must be strictly positive. [n: %s]",

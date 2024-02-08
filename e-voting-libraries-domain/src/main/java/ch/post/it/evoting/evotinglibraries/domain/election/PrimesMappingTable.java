@@ -119,7 +119,7 @@ public class PrimesMappingTable implements HashableList {
 	 *
 	 * @return the number of elements in this primes mapping table.
 	 */
-	public int size() {
+	public int getNumberOfVotingOptions() {
 		return pTable.size();
 	}
 

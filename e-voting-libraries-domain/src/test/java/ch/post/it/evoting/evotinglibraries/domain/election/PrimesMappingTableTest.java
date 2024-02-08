@@ -104,7 +104,7 @@ class PrimesMappingTableTest {
 	@Test
 	@DisplayName("from a non-null entry, behaves as expected.")
 	void addBehavesAsExpected() {
-		assertEquals(DESIRED_NUMBER_OF_PRIMES, PrimesMappingTable.from(primesMappingTableEntries).size());
+		assertEquals(DESIRED_NUMBER_OF_PRIMES, PrimesMappingTable.from(primesMappingTableEntries).getNumberOfVotingOptions());
 	}
 
 	@Test
