@@ -1,0 +1,274 @@
+/*
+ * (c) Copyright 2024 Swiss Post Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package ch.post.it.evoting.evotinglibraries.domain.validations;
+
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateDateFromDateTo;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCSWithPrefix;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+
+class ValidationsTest {
+
+	@Nested
+	@DisplayName("Calling hasNoDuplicates with")
+	class HasNoDuplicates {
+
+		@Test
+		@DisplayName("a null input throws a NullPointerException.")
+		void nullListThrows() {
+			assertThrows(NullPointerException.class, () -> hasNoDuplicates(null));
+			final List<String> nullList = Stream.of("element", null).toList();
+			assertThrows(NullPointerException.class, () -> hasNoDuplicates(nullList));
+		}
+
+		@Test
+		@DisplayName("an input with duplicates returns false.")
+		void collectionWithDuplicatesReturnsFalse() {
+			final List<String> duplicateList = List.of("element", "duplicate", "duplicate");
+			assertFalse(hasNoDuplicates(duplicateList));
+		}
+
+		@Test
+		@DisplayName("an input without duplicates returns true.")
+		void collectionWithoutDuplicatesReturnsTrue() {
+			assertTrue(hasNoDuplicates(List.of("element 1", "element 2")));
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateUUID with")
+	class ValidateUUID {
+
+		private static final Random random = RandomFactory.createRandom();
+
+		@Test
+		@DisplayName("a null input string throws a NullPointerException.")
+		void nullStringThrows() {
+			assertThrows(NullPointerException.class, () -> validateUUID(null));
+		}
+
+		@Test
+		@DisplayName("an invalid input string throws a FailedValidationException.")
+		void invalidStringThrows() {
+			assertThrows(FailedValidationException.class, () -> validateUUID("toValidate"));
+		}
+
+		@Test
+		@DisplayName("a valid input string does not throw.")
+		void validStringDoesNotThrow() {
+			assertDoesNotThrow(() -> validateUUID(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())));
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateBase64Encoded with")
+	class ValidateBase64 {
+
+		@Test
+		@DisplayName("a null input string throws a NullPointerException.")
+		void nullStringThrows() {
+			assertThrows(NullPointerException.class, () -> validateBase64Encoded(null));
+		}
+
+		@Test
+		@DisplayName("an invalid input string throws a FailedValidationException.")
+		void invalidStringThrows() {
+			final String invalidString = "$$";
+			assertThrows(FailedValidationException.class, () -> validateBase64Encoded(invalidString));
+		}
+
+		@Test
+		@DisplayName("a valid input string does not throw.")
+		void validStringDoesNotThrow() {
+			final String validString = "QmFzZTY0RXhhbXBsZVN0cmluZw==";
+			assertDoesNotThrow(() -> validateBase64Encoded(validString));
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateNonBlankUCS with")
+	class ValidateUCSTest {
+
+		@Test
+		@DisplayName("a null input string throws a NullPointerException.")
+		void nullStringThrows() {
+			assertThrows(NullPointerException.class, () -> validateNonBlankUCS(null));
+		}
+
+		@Test
+		@DisplayName("a blank string throws a FailedValidationException")
+		void blankStringThrows() {
+			assertThrows(IllegalArgumentException.class, () -> validateNonBlankUCS(""));
+			assertThrows(IllegalArgumentException.class, () -> validateNonBlankUCS(" "));
+			assertThrows(IllegalArgumentException.class, () -> validateNonBlankUCS("\t"));
+		}
+
+		@Test
+		@DisplayName("an invalid input string throws a FailedValidationException.")
+		void invalidStringThrows() {
+			final String invalidString = "invalidString\uDFFF";
+			assertThrows(FailedValidationException.class, () -> validateNonBlankUCS(invalidString));
+		}
+
+		@Test
+		@DisplayName("a valid input string does not throw.")
+		void validStringDoesNotThrow() {
+			final String validString = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()*+,-./:;<=>?@€äöüàéè";
+			final String validatedString = assertDoesNotThrow(() -> validateNonBlankUCS(validString));
+			assertEquals(validString, validatedString);
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateNonBlankUCSWithPrefix with")
+	class validateNonBlankUCSWithPrefixTest {
+
+		private final String prefix = "prefix_";
+		private final String validString = prefix + "validString";
+
+		@Test
+		@DisplayName("null input throws NullPointerException")
+		void nullStringThrows() {
+			assertThrows(NullPointerException.class, () -> validateNonBlankUCSWithPrefix(null, prefix));
+		}
+
+		@Test
+		@DisplayName("null prefix throws NullPointerException")
+		void nullPrefixThrows() {
+			assertThrows(NullPointerException.class, () -> validateNonBlankUCSWithPrefix(validString, null));
+		}
+
+		@Test
+		@DisplayName("string not starting with prefix throws successfully")
+		void notStartingWithPrefixThrows() {
+			assertThrows(IllegalArgumentException.class, () -> validateNonBlankUCSWithPrefix(validString, "wrong_"));
+
+		}
+
+		@Test
+		@DisplayName("valid parameters does not throw")
+		void validParamsDoesNotThrow() {
+			final String validatedString = assertDoesNotThrow(() -> validateNonBlankUCSWithPrefix(validString, prefix));
+			assertEquals(validString, validatedString);
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateXsToken with")
+	class validateXsTokenTest {
+
+		private final String validString = "valid_token";
+
+		@Test
+		@DisplayName("null string throws NullPointerException")
+		void nullStringThrows() {
+			assertThrows(NullPointerException.class, () -> validateXsToken(null));
+		}
+
+		@Test
+		@DisplayName("wrong length token throws FailedValidationException")
+		void wrongLengthTokenThrows() {
+			assertThrows(FailedValidationException.class, () -> validateXsToken(""));
+			assertThrows(FailedValidationException.class, () -> validateXsToken("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+		}
+
+		@Test
+		@DisplayName("valid parameter does not throw")
+		void validParamDoesNotThrow() {
+			final String validatedString = assertDoesNotThrow(() -> validateXsToken(validString));
+			assertEquals(validString, validatedString);
+		}
+
+	}
+
+	@Nested
+	@DisplayName("Calling validatePartialUUID with")
+	class validatePartialUUIDTest {
+
+		private final String validString = "23232323";
+		private final int minExpectedLength = 3;
+
+		@Test
+		@DisplayName("null string throws NullPointerException")
+		void nullStringThrows() {
+			assertThrows(NullPointerException.class, () -> validatePartialUUID(null, minExpectedLength));
+		}
+
+		@Test
+		@DisplayName("invalid min expected length throws IllegalArgumentException")
+		void invalidMinExpectedLengthThrows() {
+			assertThrows(IllegalArgumentException.class, () -> validatePartialUUID(validString, 0));
+			assertThrows(IllegalArgumentException.class, () -> validatePartialUUID(validString, -1));
+		}
+
+		@Test
+		@DisplayName("valid parameters does not throw")
+		void validParamsDoesNotThrow() {
+			final String validatedString = assertDoesNotThrow(() -> validatePartialUUID(validString, minExpectedLength));
+			assertEquals(validString, validatedString);
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateDateFromDateTo with")
+	class validateDateFromDateToTest {
+
+		private final LocalDateTime from = LocalDateTime.now();
+		private final LocalDateTime to = from.plusDays(1);
+
+		@Test
+		@DisplayName("null parameters throws NullPointerException")
+		void nullParamsThrows() {
+			assertThrows(NullPointerException.class, () -> validateDateFromDateTo(null, to));
+			assertThrows(NullPointerException.class, () -> validateDateFromDateTo(from, null));
+		}
+
+		@Test
+		@DisplayName("from after to throws IllegalArgumentException")
+		void fromAfterToThrows() {
+			assertThrows(IllegalArgumentException.class, () -> validateDateFromDateTo(to, from));
+		}
+
+		@Test
+		@DisplayName("valid parameters does not throw")
+		void validParamsDoesNotThrow() {
+			assertDoesNotThrow(() -> validateDateFromDateTo(from, to));
+		}
+	}
+
+}
