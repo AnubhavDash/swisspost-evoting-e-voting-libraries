@@ -30,11 +30,11 @@ import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicK
  *
  * <ul>
  *     <li>pk<sub>CCR</sub>, the CCR Choice Return Codes encryption public keys. Not null.</li>
- *     <li>π<sub>pkCCR</sub>, the CCR Schnorr proofs of knowledge. Not null.</li>
+ *     <li>&pi;<sub>pkCCR</sub>, the CCR Schnorr proofs of knowledge. Not null.</li>
  *     <li>EL<sub>pk</sub>, the CCM election public keys. Not null.</li>
- *     <li>π<sub>ELpk</sub>, the CCM Schnorr proofs of knowledge. Not null.</li>
+ *     <li>&pi;<sub>ELpk</sub>, the CCM Schnorr proofs of knowledge. Not null.</li>
  *     <li>EB<sub>pk</sub>, the electoral board public key. Not Null.</li>
- *     <li>π<sub>EB</sub>, the electoral board Schnorr proofs of knowledge. Not Null.</li>
+ *     <li>&pi;<sub>EB</sub>, the electoral board Schnorr proofs of knowledge. Not Null.</li>
  * </ul>
  */
 public class VerifyKeyGenerationSchnorrProofsInput {

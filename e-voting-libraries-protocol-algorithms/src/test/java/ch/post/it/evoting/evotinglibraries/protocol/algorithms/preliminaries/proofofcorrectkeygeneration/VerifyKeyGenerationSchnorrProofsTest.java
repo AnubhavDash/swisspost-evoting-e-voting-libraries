@@ -275,7 +275,7 @@ class VerifyKeyGenerationSchnorrProofsTest extends TestGroupSetup {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> verifyKeyGenerationSchnorrProofsAlgorithm.verifyKeyGenerationSchnorrProofs(context, differentElementSizeInput));
 			assertEquals(
-					"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.",
+					"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-ins + 1.",
 					Throwables.getRootCause(exception).getMessage());
 		}
 

@@ -34,95 +34,54 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 
 class DecodeWriteInsInputTest {
 
-	private DecodeWriteInsInput.Builder decodeWriteInsAlgorithmInputBuilder;
-	private GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions;
 	private GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions;
 	private GroupVector<GqElement, GqGroup> encodedWriteIns;
 
 	@BeforeEach
 	void setup() {
-		decodeWriteInsAlgorithmInputBuilder = new DecodeWriteInsInput.Builder();
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-		writeInVotingOptions = GroupVector.of(gqGroupGenerator.genSmallPrimeMember());
 		selectedEncodedVotingOptions = GroupVector.of(gqGroupGenerator.genSmallPrimeMember());
 		encodedWriteIns = gqGroupGenerator.genRandomGqElementVector(1);
 	}
 
 	@Test
-	@DisplayName("DecodeWriteInsAlgorithmInput.Builder calling build when writeInVotingOptions is null throws a NullPointerException")
-	void buildWhenWriteInVotingOptionsNullThrows() {
-		final DecodeWriteInsInput.Builder builder = decodeWriteInsAlgorithmInputBuilder.setEncodedWriteIns(encodedWriteIns)
-				.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions);
-		assertThrows(NullPointerException.class, builder::build);
+	@DisplayName("encodedWriteIns is null throws a NullPointerException")
+	void encodedWriteInsNullThrows() {
+		assertThrows(NullPointerException.class, () -> new DecodeWriteInsInput(selectedEncodedVotingOptions, null));
 	}
 
 	@Test
-	@DisplayName("DecodeWriteInsAlgorithmInput.Builder calling build when encodedWriteIns is null throws a NullPointerException")
-	void buildWhenEncodedWriteInsNullThrows() {
-		final DecodeWriteInsInput.Builder builder = decodeWriteInsAlgorithmInputBuilder.setWriteInVotingOptions(writeInVotingOptions)
-				.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions);
-		assertThrows(NullPointerException.class, builder::build);
+	@DisplayName("selectedEncodedVotingOptions is null throws a NullPointerException")
+	void selectedEncodedVotingOptionsNullThrows() {
+		assertThrows(NullPointerException.class, () -> new DecodeWriteInsInput(null, encodedWriteIns));
 	}
 
 	@Test
-	@DisplayName("DecodeWriteInsAlgorithmInput.Builder calling build when selectedEncodedVotingOptions is null throws a NullPointerException")
-	void buildWhenSelectedEncodedVotingOptionsNullThrows() {
-		final DecodeWriteInsInput.Builder builder = decodeWriteInsAlgorithmInputBuilder.setWriteInVotingOptions(writeInVotingOptions)
-				.setEncodedWriteIns(encodedWriteIns);
-		assertThrows(NullPointerException.class, builder::build);
+	@DisplayName("selectedEncodedVotingOptions is empty throws a IllegalArgumentException")
+	void selectedEncodedVotingOptionsEmptyThrows() {
+		final GroupVector<PrimeGqElement, GqGroup> emptySelectedEncodedVotingOptions = GroupVector.of();
+		assertThrows(IllegalArgumentException.class, () -> new DecodeWriteInsInput(emptySelectedEncodedVotingOptions, encodedWriteIns));
 	}
 
 	@Test
-	@DisplayName("DecodeWriteInsAlgorithmInput.Builder calling build when encodedWriteIns different group throws an IllegalArgumentException")
-	void buildWhenEncodedWriteInsDifferentGroupThrows() {
+	@DisplayName("encodedWriteIns different group throws an IllegalArgumentException")
+	void encodedWriteInsDifferentGroupThrows() {
 		final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(encodedWriteIns.getGroup());
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(differentGqGroup);
 		final GroupVector<GqElement, GqGroup> differentEncodedWriteIns = gqGroupGenerator.genRandomGqElementVector(1);
-		final DecodeWriteInsInput.Builder builder = decodeWriteInsAlgorithmInputBuilder.setWriteInVotingOptions(writeInVotingOptions)
-				.setEncodedWriteIns(differentEncodedWriteIns)
-				.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new DecodeWriteInsInput(selectedEncodedVotingOptions, differentEncodedWriteIns));
 		assertEquals("The group of the encoded write-in options must be equal to the group of selected encoded voting options.",
 				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
-	@DisplayName("DecodeWriteInsAlgorithmInput.Builder calling build when writeInVotingOptions different group throws an IllegalArgumentException")
-	void buildWhenWriteInVotingOptionsDifferentGroupThrows() {
-		final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(writeInVotingOptions.getGroup());
-		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(differentGqGroup);
-		final GroupVector<PrimeGqElement, GqGroup> differentWriteInVotingOptions = GroupVector.of(gqGroupGenerator.genSmallPrimeMember());
-		final DecodeWriteInsInput.Builder builder = decodeWriteInsAlgorithmInputBuilder.setWriteInVotingOptions(
-						differentWriteInVotingOptions)
-				.setEncodedWriteIns(encodedWriteIns)
-				.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals("The group of the write-in voting options must be equal to the group of selected encoded voting options.",
-				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("DecodeWriteInsAlgorithmInput.Builder calling build when encodedWriteIns different size than writeInVotingOptions throws an IllegalArgumentException")
-	void buildWhenEncodedWriteInsDifferentSizeThrows() {
-		encodedWriteIns = GroupVector.of();
-		final DecodeWriteInsInput.Builder builder = decodeWriteInsAlgorithmInputBuilder.setWriteInVotingOptions(writeInVotingOptions)
-				.setEncodedWriteIns(encodedWriteIns)
-				.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals("The must be the same number of write-in voting options as the number of encoded write-ins.",
-				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("DecodeWriteInsAlgorithmInput.Builder calling build when all fields correctly set returns a DecodeWriteInsAlgorithmInput")
-	void buildWhenValidReturns() {
-		final DecodeWriteInsInput.Builder builder = decodeWriteInsAlgorithmInputBuilder.setWriteInVotingOptions(writeInVotingOptions)
-				.setEncodedWriteIns(encodedWriteIns)
-				.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions);
-		final DecodeWriteInsInput decodeWriteInsInput = assertDoesNotThrow(builder::build);
-		assertEquals(writeInVotingOptions, decodeWriteInsInput.getWriteInVotingOptions());
-		assertEquals(encodedWriteIns, decodeWriteInsInput.getEncodedWriteIns());
-		assertEquals(selectedEncodedVotingOptions, decodeWriteInsInput.getSelectedEncodedVotingOptions());
+	@DisplayName("all fields correctly set returns a DecodeWriteInsAlgorithmInput")
+	void validParametersReturns() {
+		final DecodeWriteInsInput decodeWriteInsInput = assertDoesNotThrow(
+				() -> new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns));
+		assertEquals(encodedWriteIns, decodeWriteInsInput.encodedWriteIns());
+		assertEquals(selectedEncodedVotingOptions, decodeWriteInsInput.selectedEncodedVotingOptions());
 	}
 }

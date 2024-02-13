@@ -48,30 +48,45 @@ public class DecodeWriteInsAlgorithm {
 	}
 
 	/**
-	 * @param decodeWriteInsInput the inputs of the DecodeWriteIns as a {@link DecodeWriteInsInput}. Must be non-null.
+	 * @param context the {@link DecodeWriteInsContext}. Must be non-null.
+	 * @param input   the {@link DecodeWriteInsInput}. Must be non-null.
 	 * @return s&#770;, the vector of decoded write-ins.
 	 * @throws NullPointerException if the input is null.
 	 */
 	@SuppressWarnings("java:S117")
-	public List<String> decodeWriteIns(final DecodeWriteInsInput decodeWriteInsInput) {
+	public List<String> decodeWriteIns(final DecodeWriteInsContext context, final DecodeWriteInsInput input) {
+		checkNotNull(context);
+		checkNotNull(input);
 
-		checkNotNull(decodeWriteInsInput);
+		// Cross-group check.
+		checkArgument(context.writeInVotingOptions().isEmpty() || context.writeInVotingOptions().getGroup()
+						.equals(input.selectedEncodedVotingOptions().getGroup()),
+				"The context and input must have the same encryption group.");
+
+		// Context.
+		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = context.writeInVotingOptions();
+		final int psi = context.numberOfSelections();
+		final int delta = context.numberOfWriteInsPlusOne();
 
 		// Input.
-		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = decodeWriteInsInput.getWriteInVotingOptions();
-		final GroupVector<PrimeGqElement, GqGroup> p_hat = decodeWriteInsInput.getSelectedEncodedVotingOptions();
-		final GroupVector<GqElement, GqGroup> w = decodeWriteInsInput.getEncodedWriteIns();
-		final int psi = p_hat.size();
-		final int delta = p_w_tilde.size() + 1;
+		final GroupVector<PrimeGqElement, GqGroup> p_hat = input.selectedEncodedVotingOptions();
+		final GroupVector<GqElement, GqGroup> w = input.encodedWriteIns();
 
-		final int l_w = VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
-
-		// Require.
-		checkArgument(delta - 1 <= psi, "delta - 1 must be smaller or equal to psi. [delta: %s, psi: %s]", delta, psi);
+		// Cross-checks.
+		checkArgument(p_hat.size() == psi,
+				"The number of selected encoded voting options must be equal to the number of selections. [p_hat_size: %s, psi: %s]", p_hat.size(),
+				psi);
+		checkArgument(w.size() == delta - 1,
+				"The number of encoded write-ins must be equal to the number of write-ins. [w_size: %s, delta - 1: %s]", w.size(),
+				delta - 1);
 
 		// Operation.
 		final List<String> s_hat = new ArrayList<>();
+		if (delta == 1) {
+			return s_hat;
+		}
 		int k = 0;
+		final int l_w = VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 		for (int i = 0; i < psi; i++) {
 			final PrimeGqElement p_i_hat = p_hat.get(i);
 			if (isWriteInOptionAlgorithm.isWriteInOption(p_w_tilde, p_i_hat)) {

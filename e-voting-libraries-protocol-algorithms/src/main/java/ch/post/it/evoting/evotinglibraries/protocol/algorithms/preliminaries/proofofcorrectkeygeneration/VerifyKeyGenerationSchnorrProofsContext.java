@@ -36,9 +36,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 public class VerifyKeyGenerationSchnorrProofsContext {
 
 	private final GqGroup encryptionGroup;
+	private final String electionEventId;
 	private final int maximumNumberOfSelections;
 	private final int maximumNumberOfWriteInsPlusOne;
-	private final String electionEventId;
 
 	public VerifyKeyGenerationSchnorrProofsContext(final GqGroup encryptionGroup, final String electionEventId, final int maximumNumberOfSelections,
 			final int maximumNumberOfWriteInsPlusOne) {
@@ -48,8 +48,7 @@ public class VerifyKeyGenerationSchnorrProofsContext {
 		checkArgument(maximumNumberOfSelections > 0, "The maximum number of selections must be strictly positive.");
 		checkArgument(maximumNumberOfSelections <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
 				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
-				maximumNumberOfSelections,
-				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
+				maximumNumberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		checkArgument(maximumNumberOfWriteInsPlusOne > 0, "The maximum number of write-ins + 1 must be strictly positive.");
 		checkArgument(maximumNumberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
 				"The maximum number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
@@ -65,6 +64,10 @@ public class VerifyKeyGenerationSchnorrProofsContext {
 		return encryptionGroup;
 	}
 
+	public String getElectionEventId() {
+		return electionEventId;
+	}
+
 	public int getMaximumNumberOfSelections() {
 		return maximumNumberOfSelections;
 	}
@@ -73,7 +76,4 @@ public class VerifyKeyGenerationSchnorrProofsContext {
 		return maximumNumberOfWriteInsPlusOne;
 	}
 
-	public String getElectionEventId() {
-		return electionEventId;
-	}
 }

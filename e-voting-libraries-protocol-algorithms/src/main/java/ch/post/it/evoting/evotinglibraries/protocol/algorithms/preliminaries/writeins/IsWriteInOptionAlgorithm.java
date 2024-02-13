@@ -36,15 +36,20 @@ public class IsWriteInOptionAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	boolean isWriteInOption(final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions, final PrimeGqElement votingOption) {
-		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = checkNotNull(writeInVotingOptions);
-		final PrimeGqElement p_i_tilde = checkNotNull(votingOption);
-		final GqGroup group = p_i_tilde.getGroup();
+		checkNotNull(writeInVotingOptions);
+		checkNotNull(votingOption);
 
-		checkArgument(p_w_tilde.isEmpty() || group.equals(p_w_tilde.getGroup()),
-				"The group of the write-in voting options and of the voting option must be the same.");
+		// Cross-group check.
+		checkArgument(writeInVotingOptions.isEmpty() || writeInVotingOptions.getGroup().equals(votingOption.getGroup()),
+				"The context and input must have the same encryption group.");
+
+		// Context.
+		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = writeInVotingOptions;
+
+		// Input.
+		final PrimeGqElement p_i_tilde = votingOption;
 
 		// Operation.
-
 		return p_w_tilde.contains(p_i_tilde);
 	}
 }

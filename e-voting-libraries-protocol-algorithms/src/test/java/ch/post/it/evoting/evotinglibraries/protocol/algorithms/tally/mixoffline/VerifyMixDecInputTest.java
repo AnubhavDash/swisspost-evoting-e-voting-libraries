@@ -24,7 +24,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,7 +32,6 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
@@ -42,8 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
-import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 
 @DisplayName("A VerifyMixDecInput built with")
 class VerifyMixDecInputTest extends TestGroupSetup {
@@ -57,9 +53,6 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts;
 	private VerifiableShuffle verifiableShuffle;
 	private VerifiableDecryptions verifiableDecryptions;
-	private ElGamalMultiRecipientPublicKey electionPublicKey;
-	private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys;
-	private ElGamalMultiRecipientPublicKey electoralBoardPublicKey;
 
 	@BeforeEach
 	void setUp() {
@@ -69,27 +62,18 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(l));
 		verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
-		final SetupComponentPublicKeys setupComponentPublicKeys = verifyMixDecOnlineHelper.createSetupComponentPublicKeys(l);
-		electionPublicKey = setupComponentPublicKeys.electionPublicKey();
-		ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys().stream()
-				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
-				.collect(GroupVector.toGroupVector());
-		electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
 	}
 
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void validParams() {
 		final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts,
-				Collections.singletonList(verifiableShuffle), Collections.singletonList(verifiableDecryptions), electionPublicKey,
-				ccmElectionPublicKeys, electoralBoardPublicKey);
+				Collections.singletonList(verifiableShuffle), Collections.singletonList(verifiableDecryptions)
+		);
 
 		final List<GqGroup> gqGroups = Arrays.asList(initialCiphertexts.getGroup(),
 				verifyMixDecInput.precedingVerifiableShuffledVotes().get(0).shuffleArgument().getGroup(),
-				verifyMixDecInput.precedingVerifiableDecryptedVotes().get(0).getGroup(),
-				verifyMixDecInput.electionPublicKey().getGroup(),
-				verifyMixDecInput.ccmElectionPublicKeys().getGroup(),
-				verifyMixDecInput.electoralBoardPublicKey().getGroup());
+				verifyMixDecInput.precedingVerifiableDecryptedVotes().get(0).getGroup());
 		assertTrue(Validations.allEqual(gqGroups.stream(), Function.identity()));
 	}
 
@@ -101,17 +85,11 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class, () -> new VerifyMixDecInput(null, precedingVerifiableShuffledVotes,
-						precedingVerifiableDecryptedVotes, electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey)),
+						precedingVerifiableDecryptedVotes)),
 				() -> assertThrows(NullPointerException.class, () -> new VerifyMixDecInput(initialCiphertexts, null,
-						precedingVerifiableDecryptedVotes, electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey)),
+						precedingVerifiableDecryptedVotes)),
 				() -> assertThrows(NullPointerException.class, () -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
-						null, electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey)),
-				() -> assertThrows(NullPointerException.class, () -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
-						precedingVerifiableDecryptedVotes, null, ccmElectionPublicKeys, electoralBoardPublicKey)),
-				() -> assertThrows(NullPointerException.class, () -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
-						precedingVerifiableDecryptedVotes, electionPublicKey, null, electoralBoardPublicKey)),
-				() -> assertThrows(NullPointerException.class, () -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
-						precedingVerifiableDecryptedVotes, electionPublicKey, ccmElectionPublicKeys, null))
+						null))
 		);
 	}
 
@@ -122,8 +100,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, verifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The verifiable shuffles and verifiable decryptions lists must have the same size.",
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -135,8 +113,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(verifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The verifiable shuffles must not contain any null.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -147,8 +125,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(null);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The verifiable decryptions must not contain any null.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -166,8 +144,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, verifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The verifiable shuffles must all have the same group.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -182,8 +160,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, verifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The verifiable shuffles ciphertexts must all have the same element size.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -198,8 +176,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, verifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The verifiable shuffles ciphertexts vectors must all have the same size.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -218,8 +196,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The verifiable decryptions must all have the same group.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -237,8 +215,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The verifiable decryptions must all have the same element size.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -255,8 +233,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The verifiable decryptions proofs must all have the same size.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -269,8 +247,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherInitialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N + 1, l);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(otherInitialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(otherInitialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The initial ciphertexts vector and verifiable shuffles ciphertexts vector must have the same size.",
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -284,8 +262,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherInitialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l + 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(otherInitialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(otherInitialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The initial ciphertexts and verifiable shuffles ciphertexts must have the same element size.",
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -304,8 +282,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The initial ciphertexts vector and verifiable decryptions ciphertexts vector must have the same size.",
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -324,72 +302,10 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The initial ciphertexts and verifiable decryptions ciphertexts must have the same element size.",
 				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("initial ciphertexts greater than election public key throws IllegalArgumentException")
-	void intialCiphertextGreaterElectionPublicKeyThrows() {
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> tooLongInitialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l + 1);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l + 1);
-		final VerifiableShuffle tooLongVerifiableShuffle = new VerifiableShuffle(ciphertexts,
-				verifyMixDecOnlineHelper.createShuffleArgument(N, l + 1));
-		final DecryptionProof tooLongDecryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementVector(l + 1));
-		final VerifiableDecryptions tooLongVerifiableDecryptions = new VerifiableDecryptions(ciphertexts,
-				GroupVector.of(tooLongDecryptionProof, tooLongDecryptionProof));
-		final List<VerifiableShuffle> tooLongPrecedingVerifiableVotes = Collections.singletonList(tooLongVerifiableShuffle);
-		final List<VerifiableDecryptions> tooLongDecryptedVotes = Collections.singletonList(tooLongVerifiableDecryptions);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(tooLongInitialCiphertexts, tooLongPrecedingVerifiableVotes, tooLongDecryptedVotes, electionPublicKey,
-						ccmElectionPublicKeys, electoralBoardPublicKey));
-		assertEquals("The initial ciphertexts must not have more elements than the election public key.",
-				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("election public key and electoral board public key not having the same size throws IllegalArgumentException")
-	void electionElectoralBoardPublicKeyDifferentSizeThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptions = Collections.singletonList(this.verifiableDecryptions);
-		final ElGamalMultiRecipientPublicKey tooLongElectoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l + 1);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptions
-						, electionPublicKey, ccmElectionPublicKeys, tooLongElectoralBoardPublicKey));
-		assertEquals("The election public key and the electoral board public key must have the same size.",
-				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("election public key having more elements than the CCM election public keys throws IllegalArgumentException")
-	void electionPublicKeyMoreElementsThanCCMElectionPublicKeysThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptions = Collections.singletonList(this.verifiableDecryptions);
-		final ElGamalMultiRecipientPublicKey tooLongElectionPublicKey = elGamalGenerator.genRandomPublicKey(l + 1);
-		final ElGamalMultiRecipientPublicKey tooLongElectoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l + 1);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptions,
-						tooLongElectionPublicKey, ccmElectionPublicKeys, tooLongElectoralBoardPublicKey));
-		assertEquals("The election public key and the CCM election public keys must have the same size.",
-				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("number of CCM election public keys different 4 throws IllegalArgumentException")
-	void ccmElectionPublicKeysBadVectorSizeThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffles = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptions = Collections.singletonList(this.verifiableDecryptions);
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> tooFewCcmElectionPublicKeys = Stream.generate(
-						() -> elGamalGenerator.genRandomPublicKey(l))
-				.limit(3)
-				.collect(GroupVector.toGroupVector());
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffles, precedingVerifiableDecryptions, electionPublicKey,
-						tooFewCcmElectionPublicKeys, electoralBoardPublicKey));
-		assertEquals("There must be exactly 4 CCM election public keys.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -402,8 +318,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherInitialCiphertexts = otherElGamalGenerator.genRandomCiphertextVector(N, l);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(otherInitialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(otherInitialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The initial ciphertexts and verifiable shuffles must have the same group.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -422,73 +338,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
+				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
+				));
 		assertEquals("The initial ciphertexts and verifiable decryptions must have the same group.", Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("initial and election public key not having the same group throws IllegalArgumentException")
-	void initialCiphertextsElectionPublicKeyDifferentGroupThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(verifiableDecryptions);
-
-		final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGqGroup);
-		final ElGamalMultiRecipientPublicKey otherElectionPublicKey = otherElGamalGenerator.genRandomPublicKey(l);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						otherElectionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey));
-		assertEquals("The initial ciphertexts and election public key must have the same group.", Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("initial and CCM election public keys not having the same group throws IllegalArgumentException")
-	void initialCiphertextsCcmElectionPublicKeysDifferentGroupThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(verifiableDecryptions);
-
-		final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGqGroup);
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcmElectionPublicKey = Stream.generate(
-				() -> otherElGamalGenerator.genRandomPublicKey(l)).limit(4).collect(GroupVector.toGroupVector());
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, otherCcmElectionPublicKey, electoralBoardPublicKey));
-		assertEquals("The initial ciphertexts and CCM election public keys must have the same group.",
-				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("initial and electoral board public key not having the same group throws IllegalArgumentException")
-	void initialCiphertextsElectoralBoardPublicKeyDifferentGroupThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(verifiableDecryptions);
-
-		final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGqGroup);
-		final ElGamalMultiRecipientPublicKey otherElectoralBoardPublicKey = otherElGamalGenerator.genRandomPublicKey(l);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
-						electionPublicKey, ccmElectionPublicKeys, otherElectoralBoardPublicKey));
-		assertEquals("The initial ciphertexts and electoral board public key must have the same group.",
-				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("election public key not correctly constituted throws IllegalArgumentException")
-	void electionPublicKeyIncorrectlyConstitutedThrows() {
-		ElGamalMultiRecipientPublicKey differentElectionPublicKey;
-		do {
-			differentElectionPublicKey = elGamalGenerator.genRandomPublicKey(l);
-		} while (differentElectionPublicKey.equals(electionPublicKey));
-		final ElGamalMultiRecipientPublicKey badElectionPublicKey = differentElectionPublicKey;
-		final List<VerifiableShuffle> precedingVerifiableShuffles = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptions = Collections.singletonList(this.verifiableDecryptions);
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffles, precedingVerifiableDecryptions, badElectionPublicKey,
-						ccmElectionPublicKeys, electoralBoardPublicKey));
-		assertEquals("Multiplication of the ccmElectionPublicKeys times the electoralBoardPublicKey must equal the electionPublicKey.",
-				Throwables.getRootCause(exception).getMessage());
 	}
 }

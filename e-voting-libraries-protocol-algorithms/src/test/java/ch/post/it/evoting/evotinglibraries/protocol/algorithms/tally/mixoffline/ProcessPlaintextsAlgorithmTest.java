@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory.fromValue;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -36,8 +35,6 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -67,9 +64,6 @@ class ProcessPlaintextsAlgorithmTest {
 	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 	private static final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 	private static ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
 
@@ -94,7 +88,7 @@ class ProcessPlaintextsAlgorithmTest {
 		numberOfAllowedWriteInsPlusOne = secureRandom.nextInt(5) + 1;
 		final int numberOfSelectableVotingOptions = secureRandom.nextInt(120) + 1;
 		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
-		context = new ProcessPlaintextsContext(gqGroup, electionEventId, ballotBoxId, primesMappingTable);
+		context = new ProcessPlaintextsContext(gqGroup, primesMappingTable);
 
 		final int n = secureRandom.nextInt(4) + 2;
 		plaintextVotes = elGamalGenerator.genRandomMessageVector(n, numberOfAllowedWriteInsPlusOne);
@@ -116,7 +110,7 @@ class ProcessPlaintextsAlgorithmTest {
 				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)));
 
-		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, electionEventId, ballotBoxId, pTable);
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final ProcessPlaintextsOutput processPlaintextsOutput = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
@@ -147,13 +141,13 @@ class ProcessPlaintextsAlgorithmTest {
 	void processPlaintextsWithInputsOfDifferentGroupsThrows() {
 		final GqGroup otherGqGroup = GroupTestData.getDifferentGqGroup(gqGroup);
 		final PrimesMappingTable primesMappingTableFromOtherGroup = genPrimesMappingTable(otherGqGroup, 1);
-		final ProcessPlaintextsContext contextFromOtherGroup = new ProcessPlaintextsContext(otherGqGroup, electionEventId, ballotBoxId,
+		final ProcessPlaintextsContext contextFromOtherGroup = new ProcessPlaintextsContext(otherGqGroup,
 				primesMappingTableFromOtherGroup);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> processPlaintextsAlgorithm.processPlaintexts(contextFromOtherGroup, plaintextVotes));
 
-		assertEquals("The group of the plaintext votes must be equal to the encryption group.",
+		assertEquals("The context and input must have the same encryption group.",
 				Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -219,13 +213,13 @@ class ProcessPlaintextsAlgorithmTest {
 		final List<String> invalidVoteActualVO = primesMappingTableAlgorithms.getActualVotingOptions(pTable, invalidVoteEncodedVO);
 		final List<String> invalidVoteCI = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, invalidVoteActualVO);
 
-		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, electionEventId, ballotBoxId, pTable);
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
 		final String expected = String.format(
-				"A decrypted vote contains an invalid combination of voting options. [ee: %s, bb: %s, tau_hat: %s, tau_prime: %s]",
-				electionEventId, ballotBoxId, blankCorrectnessInformation, invalidVoteCI);
+				"A decrypted vote contains an invalid combination of voting options. [tau_hat: %s, tau_prime: %s]", blankCorrectnessInformation,
+				invalidVoteCI);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 }

@@ -32,7 +32,6 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -50,7 +49,6 @@ class GetMixnetInitialCiphertextsInputTest {
 	private ElGamalGenerator elGamalGenerator;
 	private String verificationCardId;
 	private Map<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes;
-	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientCiphertext encryptedVote;
 
 	@BeforeEach
@@ -62,16 +60,12 @@ class GetMixnetInitialCiphertextsInputTest {
 
 		encryptedConfirmedVotes = new HashMap<>();
 		encryptedConfirmedVotes.put(verificationCardId, encryptedVote);
-
-		electionPublicKey = elGamalGenerator.genRandomPublicKey(1);
 	}
 
 	@Test
 	@DisplayName("null parameters throws NullPointerException.")
 	void nullParametersThrows() {
-		assertThrows(NullPointerException.class, () -> new GetMixnetInitialCiphertextsInput(null, electionPublicKey));
-		assertThrows(NullPointerException.class,
-				() -> new GetMixnetInitialCiphertextsInput(encryptedConfirmedVotes, null));
+		assertThrows(NullPointerException.class, () -> new GetMixnetInitialCiphertextsInput(null));
 	}
 
 	@Test
@@ -80,12 +74,12 @@ class GetMixnetInitialCiphertextsInputTest {
 		final Map<String, ElGamalMultiRecipientCiphertext> nullKey = new HashMap<>();
 		nullKey.put(null, encryptedVote);
 		assertThrows(NullPointerException.class,
-				() -> new GetMixnetInitialCiphertextsInput(nullKey, electionPublicKey));
+				() -> new GetMixnetInitialCiphertextsInput(nullKey));
 
 		final Map<String, ElGamalMultiRecipientCiphertext> nullValue = new HashMap<>();
 		nullValue.put(verificationCardId, null);
 		assertThrows(NullPointerException.class,
-				() -> new GetMixnetInitialCiphertextsInput(nullValue, electionPublicKey));
+				() -> new GetMixnetInitialCiphertextsInput(nullValue));
 	}
 
 	@Test
@@ -95,7 +89,7 @@ class GetMixnetInitialCiphertextsInputTest {
 		invalidUUIDVotes.put("invalid UUID", encryptedVote);
 
 		assertThrows(FailedValidationException.class,
-				() -> new GetMixnetInitialCiphertextsInput(invalidUUIDVotes, electionPublicKey));
+				() -> new GetMixnetInitialCiphertextsInput(invalidUUIDVotes));
 	}
 
 	@Test
@@ -107,7 +101,7 @@ class GetMixnetInitialCiphertextsInputTest {
 		differentSizeVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentSizeEncryptedVote);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GetMixnetInitialCiphertextsInput(differentSizeVotes, electionPublicKey));
+				() -> new GetMixnetInitialCiphertextsInput(differentSizeVotes));
 		assertEquals("All vector elements must be the same size.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -122,14 +116,14 @@ class GetMixnetInitialCiphertextsInputTest {
 		differentGroupVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentGroupEncryptedVote);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new GetMixnetInitialCiphertextsInput(differentGroupVotes, electionPublicKey));
+				() -> new GetMixnetInitialCiphertextsInput(differentGroupVotes));
 		assertEquals("All elements must belong to the same group.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
 	@DisplayName("valid parameters has immutable encrypted confirmed votes.")
 	void immutableEncryptedConfirmedVotes() {
-		final GetMixnetInitialCiphertextsInput input = new GetMixnetInitialCiphertextsInput(encryptedConfirmedVotes, electionPublicKey);
+		final GetMixnetInitialCiphertextsInput input = new GetMixnetInitialCiphertextsInput(encryptedConfirmedVotes);
 		final Map<String, ElGamalMultiRecipientCiphertext> inputEncryptedConfirmedVotes = input.encryptedConfirmedVotes();
 		assertEquals(encryptedConfirmedVotes, inputEncryptedConfirmedVotes);
 
@@ -150,19 +144,17 @@ class GetMixnetInitialCiphertextsInputTest {
 	@DisplayName("empty encrypted confirmed votes does not throw.")
 	void emptyEncryptedConfirmedVotesDoesNotThrow() {
 		final GetMixnetInitialCiphertextsInput result = assertDoesNotThrow(
-				() -> new GetMixnetInitialCiphertextsInput(Map.of(), electionPublicKey));
+				() -> new GetMixnetInitialCiphertextsInput(Map.of()));
 
 		assertEquals(Map.of(), result.encryptedConfirmedVotes());
-		assertEquals(electionPublicKey, result.electionPublicKey());
 	}
 
 	@Test
 	@DisplayName("valid parameters does not throw.")
 	void validParametersDoesNotThrow() {
 		final GetMixnetInitialCiphertextsInput result = assertDoesNotThrow(
-				() -> new GetMixnetInitialCiphertextsInput(encryptedConfirmedVotes, electionPublicKey));
+				() -> new GetMixnetInitialCiphertextsInput(encryptedConfirmedVotes));
 
 		assertEquals(encryptedConfirmedVotes, result.encryptedConfirmedVotes());
-		assertEquals(electionPublicKey, result.electionPublicKey());
 	}
 }

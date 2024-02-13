@@ -44,8 +44,8 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 	/**
 	 * Verifies the CCR, CCM and Electoral Board Schnorr proofs of knowledge.
 	 *
-	 * @param context the context for the VerifyKeyGenerationSchnorrProofs algorithm. Must be non-null.
-	 * @param input   the input for the VerifyKeyGenerationSchnorrProofs algorithm. Must be non-null.
+	 * @param context the {@link VerifyKeyGenerationSchnorrProofsContext}. Must be non-null.
+	 * @param input   the {@link VerifyKeyGenerationSchnorrProofsInput}. Must be non-null.
 	 * @return true if all proofs are valid, false otherwise.
 	 */
 	@SuppressWarnings("java:S117")
@@ -59,7 +59,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 				"The context and input's public keys must have the same encryption group.");
 
 		// Context.
-		final GqGroup group = context.getEncryptionGroup();
+		final GqGroup p_q_g = context.getEncryptionGroup();
 		final String ee = context.getElectionEventId();
 		final int psi_max = context.getMaximumNumberOfSelections();
 		final int delta_max = context.getMaximumNumberOfWriteInsPlusOne();
@@ -76,17 +76,12 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		checkArgument(pk_CCR.getElementSize() == psi_max,
 				"The size of the CCR Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections.");
 		checkArgument(EL_pk.getElementSize() == delta_max,
-				"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-in options + 1.");
-		checkArgument(EB_pk.get(0).size() == delta_max,
+				"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-ins + 1.");
+		checkArgument(EB_pk.getElementSize() == delta_max,
 				"The size of the electoral board public key and Schnorr proofs must be equal to the maximum number of write-ins + 1.");
 
-		// Require.
-		checkArgument(delta_max - 1 <= psi_max,
-				"The maximum number of write-ins must be smaller or equal to the maximum number of selections. [delta_max: %s, psi_max: %s]",
-				delta_max, psi_max);
-
 		// Operation.
-		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(group, ee, NODE_IDS.size(), psi_max);
+		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ee, NODE_IDS.size(), psi_max);
 		final VerifyCCSchnorrProofsInput verifyCcrSchnorrProofsInput = new VerifyCCSchnorrProofsInput(pk_CCR, pi_pkCCR, "GenKeysCCR");
 		final boolean verifSchnorrCCR = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCcrSchnorrProofsContext,
 				verifyCcrSchnorrProofsInput);
@@ -94,7 +89,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 			LOGGER.error("The CCR Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
 		}
 
-		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(group, ee, NODE_IDS.size(), delta_max);
+		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ee, NODE_IDS.size(), delta_max);
 		final VerifyCCSchnorrProofsInput verifyCcmSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk, pi_ELpk, "SetupTallyCCM");
 		final boolean verifSchnorrCCM = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCcmSchnorrProofsContext,
 				verifyCcmSchnorrProofsInput);
@@ -102,7 +97,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 			LOGGER.error("The CCM Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
 		}
 
-		final VerifyCCSchnorrProofsContext verifyEBSchnorrProofsContext = new VerifyCCSchnorrProofsContext(group, ee, 1, delta_max);
+		final VerifyCCSchnorrProofsContext verifyEBSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ee, 1, delta_max);
 		final VerifyCCSchnorrProofsInput verifyEBSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EB_pk, pi_EB, "SetupTallyEB");
 		final boolean verifSchnorrEB = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyEBSchnorrProofsContext, verifyEBSchnorrProofsInput);
 		if (!verifSchnorrEB) {

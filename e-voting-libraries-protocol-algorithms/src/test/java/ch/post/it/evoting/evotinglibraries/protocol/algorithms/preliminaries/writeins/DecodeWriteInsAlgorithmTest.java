@@ -31,10 +31,20 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
 class DecodeWriteInsAlgorithmTest {
 
+	private static DecodeWriteInsContext context;
+	private static DecodeWriteInsInput input;
 	private static DecodeWriteInsAlgorithm decodeWriteInsAlgorithm;
 
 	@BeforeAll
 	public static void setupAll() {
+		final GqGroup gqGroup = GroupTestData.getGroupP59();
+		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = GroupVector.of(PrimeGqElement.PrimeGqElementFactory.fromValue(17, gqGroup));
+		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
+				PrimeGqElement.PrimeGqElementFactory.fromValue(17, gqGroup), PrimeGqElement.PrimeGqElementFactory.fromValue(41, gqGroup));
+		final GroupVector<GqElement, GqGroup> encodedWriteIns = GroupVector.of(GqElement.GqElementFactory.fromValue(BigInteger.valueOf(17), gqGroup));
+		context = new DecodeWriteInsContext(writeInVotingOptions, selectedEncodedVotingOptions.size(), encodedWriteIns.size() + 1);
+		input = new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns);
+
 		final IsWriteInOptionAlgorithm isWriteInOptionAlgorithm = new IsWriteInOptionAlgorithm();
 		final IntegerToWriteInAlgorithm integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
 		final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm = new QuadraticResidueToWriteInAlgorithm(
@@ -43,22 +53,13 @@ class DecodeWriteInsAlgorithmTest {
 	}
 
 	@Test
-	void decodeWriteInsWithNullArgumentThrows() {
-		assertThrows(NullPointerException.class, () -> decodeWriteInsAlgorithm.decodeWriteIns(null));
+	void decodeWriteInsWithNullArgumentsThrows() {
+		assertThrows(NullPointerException.class, () -> decodeWriteInsAlgorithm.decodeWriteIns(null, input));
+		assertThrows(NullPointerException.class, () -> decodeWriteInsAlgorithm.decodeWriteIns(context, null));
 	}
 
 	@Test
 	void decodeWriteInsWithValidArgumentDoesNotThrow() {
-		final GqGroup gqGroup = GroupTestData.getGroupP59();
-		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = GroupVector.of(PrimeGqElement.PrimeGqElementFactory.fromValue(17, gqGroup));
-		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
-				PrimeGqElement.PrimeGqElementFactory.fromValue(17, gqGroup), PrimeGqElement.PrimeGqElementFactory.fromValue(41, gqGroup));
-		final GroupVector<GqElement, GqGroup> encodedWriteIns = GroupVector.of(GqElement.GqElementFactory.fromValue(BigInteger.valueOf(17), gqGroup));
-		final DecodeWriteInsInput decodeWriteInsInput = new DecodeWriteInsInput.Builder()
-				.setWriteInVotingOptions(writeInVotingOptions)
-				.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions)
-				.setEncodedWriteIns(encodedWriteIns)
-				.build();
-		assertDoesNotThrow(() -> decodeWriteInsAlgorithm.decodeWriteIns(decodeWriteInsInput));
+		assertDoesNotThrow(() -> decodeWriteInsAlgorithm.decodeWriteIns(context, input));
 	}
 }

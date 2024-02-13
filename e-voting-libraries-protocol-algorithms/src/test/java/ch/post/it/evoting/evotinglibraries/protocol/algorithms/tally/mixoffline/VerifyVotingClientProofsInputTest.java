@@ -60,14 +60,8 @@ class VerifyVotingClientProofsInputTest {
 
 	private final Random rand = RandomFactory.createRandom();
 	private final GqGroup gqGroup = GroupTestData.getGqGroup();
-	private final GqGroup gqGroupDifferent = GroupTestData.getDifferentGqGroup(gqGroup);
-	private final GqGroupGenerator gqGroupGeneratorDifferent = new GqGroupGenerator(gqGroupDifferent);
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-	private final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
-			gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
-	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
-			gqGroupGenerator.genRandomGqElementVector(PSI_SUP));
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 	private final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 			zqGroupGenerator.genRandomZqElementMember());
@@ -99,18 +93,10 @@ class VerifyVotingClientProofsInputTest {
 	@Test
 	@DisplayName("Valid parameters do not throw")
 	void validParametersTest() {
+		final VerifyVotingClientProofsInput input = assertDoesNotThrow(
+				() -> new VerifyVotingClientProofsInput(encryptedVerifiableVotes, verificationCardPublicKeys));
 
-		final VerifyVotingClientProofsInput input = assertDoesNotThrow(() -> new VerifyVotingClientProofsInput.Builder()
-				.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
-				.setVerificationCardPublicKeys(verificationCardPublicKeys)
-				.setElectionPublicKey(electionPublicKey)
-				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.build());
-
-		assertEquals(input.getVerificationCardPublicKeys(), verificationCardPublicKeys, "Input verificationCardPublicKeys not equal");
-		assertEquals(input.getElectionPublicKey(), electionPublicKey, "Input electionPublicKey not equal");
-		assertEquals(input.getChoiceReturnCodesEncryptionPublicKey(), choiceReturnCodesEncryptionPublicKey,
-				"Input choiceReturnCodesEncryptionPublicKey not equal");
+		assertEquals(input.getVerificationCardPublicKeys(), verificationCardPublicKeys);
 	}
 
 	@Nested
@@ -120,9 +106,8 @@ class VerifyVotingClientProofsInputTest {
 		@Test
 		@DisplayName("all arguments are null")
 		void constructWithoutArguments() {
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder();
-
-			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+			final NullPointerException ex = assertThrows(NullPointerException.class,
+					() -> new VerifyVotingClientProofsInput(null, null));
 
 			assertNull(ex.getMessage());
 		}
@@ -130,13 +115,8 @@ class VerifyVotingClientProofsInputTest {
 		@Test
 		@DisplayName("encryptedVerifiableVotes is null")
 		void constructWithNullEncryptedVerifiableVotes() {
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
-					.setEncryptedVerifiableVotes(null)
-					.setVerificationCardPublicKeys(verificationCardPublicKeys)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
-
-			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+			final NullPointerException ex = assertThrows(NullPointerException.class,
+					() -> new VerifyVotingClientProofsInput(null, verificationCardPublicKeys));
 
 			assertNull(ex.getMessage());
 		}
@@ -144,41 +124,8 @@ class VerifyVotingClientProofsInputTest {
 		@Test
 		@DisplayName("verificationCardPublicKeys is null")
 		void constructWithNullVerificationCardPublicKeys() {
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
-					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
-					.setVerificationCardPublicKeys(null)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
-
-			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
-
-			assertNull(ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("electionPublicKey is null")
-		void constructWithNullElectionPublicKey() {
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
-					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
-					.setVerificationCardPublicKeys(verificationCardPublicKeys)
-					.setElectionPublicKey(null)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
-
-			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
-
-			assertNull(ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("choiceReturnCodesEncryptionPublicKey is null")
-		void constructWithNullChoiceReturnCodesEncryptionPublicKey() {
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
-					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
-					.setVerificationCardPublicKeys(verificationCardPublicKeys)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(null);
-
-			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+			final NullPointerException ex = assertThrows(NullPointerException.class,
+					() -> new VerifyVotingClientProofsInput(encryptedVerifiableVotes, null));
 
 			assertNull(ex.getMessage());
 		}
@@ -191,13 +138,9 @@ class VerifyVotingClientProofsInputTest {
 		@Test
 		@DisplayName("encryptedVerifiableVotes is empty")
 		void constructWithEmptyEncryptedVerifiableVotes() {
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
-					.setEncryptedVerifiableVotes(List.of())
-					.setVerificationCardPublicKeys(verificationCardPublicKeys)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
+			final List<EncryptedVerifiableVote> emptyEncryptedVerifiableVotes = List.of();
+			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+					() -> new VerifyVotingClientProofsInput(emptyEncryptedVerifiableVotes, verificationCardPublicKeys));
 
 			assertEquals("The list of encrypted verifiable votes must not be empty.", ex.getMessage());
 		}
@@ -205,49 +148,11 @@ class VerifyVotingClientProofsInputTest {
 		@Test
 		@DisplayName("verificationCardPublicKeys is empty")
 		void constructWithEmptyVerificationCardPublicKeys() {
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
-					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
-					.setVerificationCardPublicKeys(Map.of())
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
+			final Map<String, ElGamalMultiRecipientPublicKey> emptyVerificationCardPublicKeys = Map.of();
+			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+					() -> new VerifyVotingClientProofsInput(encryptedVerifiableVotes, emptyVerificationCardPublicKeys));
 
 			assertEquals("The map of verification card public keys must not be empty.", ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("electionPublicKey has different group")
-		void constructWithDifferentGroupElectionPublicKey() {
-			final ElGamalMultiRecipientPublicKey electionPublicKeyDifferent = new ElGamalMultiRecipientPublicKey(
-					gqGroupGeneratorDifferent.genRandomGqElementVector(DELTA_MAX));
-
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
-					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
-					.setVerificationCardPublicKeys(verificationCardPublicKeys)
-					.setElectionPublicKey(electionPublicKeyDifferent)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
-
-			assertEquals("All input must have the same group.", ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("choiceReturnCodesEncryptionPublicKey has different group")
-		void constructWithDifferentGroupChoiceReturnCodesEncryptionPublicKey() {
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKeyDifferent = new ElGamalMultiRecipientPublicKey(
-					gqGroupGeneratorDifferent.genRandomGqElementVector(PSI_SUP));
-
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
-					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
-					.setVerificationCardPublicKeys(verificationCardPublicKeys)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKeyDifferent);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
-
-			assertEquals("All input must have the same group.", ex.getMessage());
 		}
 
 		@Test
@@ -257,13 +162,8 @@ class VerifyVotingClientProofsInputTest {
 			verificationCardPublicKeysM1.put(contextIds1.verificationCardId(),
 					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX)));
 
-			final VerifyVotingClientProofsInput.Builder builder = new VerifyVotingClientProofsInput.Builder()
-					.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
-					.setVerificationCardPublicKeys(verificationCardPublicKeysM1)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
-
-			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
+			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+					() -> new VerifyVotingClientProofsInput(encryptedVerifiableVotes, verificationCardPublicKeysM1));
 
 			assertEquals(String.format("N_E should be greater or equal to N_C. [N_E: %s, N_C: %s]", verificationCardPublicKeysM1.size(), N_C),
 					ex.getMessage());

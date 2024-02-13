@@ -15,9 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 /**
@@ -25,13 +27,31 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  *
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
- *     <li>&delta;, the number of allowed write-ins + 1 for this specific ballot box. Strictly positive.</li>
+ *     <li>N<sub>E</sub>, the number of eligible voters. Strictly positive.</li>
+ *     <li>&delta;, the number of allowed write-ins + 1 for this specific ballot box. In range [1, &delta;<sub>sup</sub>].</li>
+ *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
  * </ul>
  */
-public record GetMixnetInitialCiphertextsContext(GqGroup encryptionGroup, int numberOfAllowedWriteInsPlusOne) {
+public record GetMixnetInitialCiphertextsContext(GqGroup encryptionGroup,
+												 int numberOfEligibleVoters,
+												 int numberOfWriteInsPlusOne,
+												 ElGamalMultiRecipientPublicKey electionPublicKey) {
 
 	public GetMixnetInitialCiphertextsContext {
 		checkNotNull(encryptionGroup);
-		checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly positive.");
+		checkNotNull(electionPublicKey);
+
+		checkArgument(numberOfEligibleVoters > 0, "The number of eligible voters must be strictly positive.");
+
+		checkArgument(numberOfWriteInsPlusOne > 0, "The number of write-ins + 1 must be strictly positive.");
+		checkArgument(numberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
+				"The number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta: %s, delta_sup: %s]",
+				numberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
+
+		checkArgument(encryptionGroup.equals(electionPublicKey.getGroup()), "The election public key's group must be equal to the encryption group.");
+		final int delta_max = electionPublicKey.size();
+		checkArgument(numberOfWriteInsPlusOne <= delta_max,
+				"The election public key must have at least as many elements as the number of write-ins + 1. [delta: %s, delta_max: %s]",
+				numberOfWriteInsPlusOne, delta_max);
 	}
 }

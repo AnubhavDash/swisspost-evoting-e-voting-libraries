@@ -112,8 +112,8 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne);
 
-		getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup, numberOfWriteInsPlusOne);
-		getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(listOfConfirmedVotes, electionPublicKey);
+		getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(gqGroup, 40, numberOfWriteInsPlusOne, electionPublicKey);
+		getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(listOfConfirmedVotes);
 	}
 
 	@Test
@@ -142,39 +142,11 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(listOfConfirmedVotes.size() + 1);
 		final Map<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = new HashMap<>();
 		differentSizeVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentSizeEncryptedVote);
-		final GetMixnetInitialCiphertextsInput differentSizeVotesInput = new GetMixnetInitialCiphertextsInput(differentSizeVotes, electionPublicKey);
+		final GetMixnetInitialCiphertextsInput differentSizeVotesInput = new GetMixnetInitialCiphertextsInput(differentSizeVotes);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext, differentSizeVotesInput));
 		assertEquals("The ciphertexts must be of size number of write-ins + 1.", Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("strictly greater number of write-ins + 1 than number of election public key elements throws IllegalArgumentException.")
-	void strictlyGreaterNumberOfWriteInsPlusOneThrows() {
-		final int moreNumberOfWriteInsPlusOne = electionPublicKey.size() + 1;
-		final GetMixnetInitialCiphertextsContext moreNumberOfWriteInsPlusOneContext = new GetMixnetInitialCiphertextsContext(
-				getMixnetInitialCiphertextsContext.encryptionGroup(), moreNumberOfWriteInsPlusOne);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(moreNumberOfWriteInsPlusOneContext,
-						getMixnetInitialCiphertextsInput));
-		assertEquals("The ciphertexts must be of size number of write-ins + 1.", Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("getMixnetInitialCiphertexts with number of write-ins plus one greater than election public key length throws an IllegalArgumentException")
-	void tooSmallElectionPublicKey() {
-		final GetMixnetInitialCiphertextsContext context = new GetMixnetInitialCiphertextsContext(
-				getMixnetInitialCiphertextsContext.encryptionGroup(), numberOfWriteInsPlusOne);
-		final ElGamalMultiRecipientPublicKey tooShortEpk = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne - 1);
-		final GetMixnetInitialCiphertextsInput tooShortEpkInput = new GetMixnetInitialCiphertextsInput(listOfConfirmedVotes, tooShortEpk);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(context, tooShortEpkInput));
-		assertEquals(String.format(
-				"The election public key must have at least as many elements as the number of write-ins + 1. [delta: %s, delta_max: %s]",
-				numberOfWriteInsPlusOne, numberOfWriteInsPlusOne - 1), exception.getMessage());
 	}
 
 	@Test
@@ -183,7 +155,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final Map<String, ElGamalMultiRecipientCiphertext> oneVote = Collections.singletonMap(
 				encryptedVerifiableVote1.contextIds().verificationCardId(),
 				encryptedVerifiableVote1.encryptedVote());
-		final GetMixnetInitialCiphertextsInput oneVoteInput = new GetMixnetInitialCiphertextsInput(oneVote, electionPublicKey);
+		final GetMixnetInitialCiphertextsInput oneVoteInput = new GetMixnetInitialCiphertextsInput(oneVote);
 		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = assertDoesNotThrow(
 				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext, oneVoteInput));
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts();

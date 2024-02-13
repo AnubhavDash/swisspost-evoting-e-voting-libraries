@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
-import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Collections;
@@ -24,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -33,15 +31,12 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *
  * <ul>
  *     <li>vcMap<sub>j</sub>, the key-value map of verification card ids to encrypted, confirmed votes. Not null.</li>
- *     <li>EL<sub>pk</sub>, the election public key.</li>
  * </ul>
  */
-public record GetMixnetInitialCiphertextsInput(Map<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes,
-											   ElGamalMultiRecipientPublicKey electionPublicKey) {
+public record GetMixnetInitialCiphertextsInput(Map<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes) {
 
 	public GetMixnetInitialCiphertextsInput {
 		checkNotNull(encryptedConfirmedVotes);
-		checkNotNull(electionPublicKey);
 
 		encryptedConfirmedVotes = Collections.unmodifiableMap(new LinkedHashMap<>(encryptedConfirmedVotes));
 		encryptedConfirmedVotes.keySet().forEach(Validations::validateUUID);
@@ -49,8 +44,5 @@ public record GetMixnetInitialCiphertextsInput(Map<String, ElGamalMultiRecipient
 
 		// The GroupVector constructor checks all ciphertexts have the same group and the same size.
 		GroupVector.from(encryptedConfirmedVotesList);
-
-		checkArgument(encryptedConfirmedVotesList.isEmpty() || encryptedConfirmedVotesList.get(0).getGroup().equals(electionPublicKey.getGroup()),
-				"The ciphertexts must have the same group as the election public key.");
 	}
 }

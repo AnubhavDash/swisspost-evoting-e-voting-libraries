@@ -21,55 +21,40 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Stream;
 
-import com.google.common.collect.Streams;
-
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
 /**
- * Regroups the input needed by the VerifyMixDecOnline and VerifyMixDecOffline algorithms.
+ * Represents the input values needed by the VerifyMixDecOnline and VerifyMixDecOffline algorithms.
  *
  * <ul>
  *     <li>c<sub>init,j</sub>, the mix net initial ciphertexts. Not null.</li>
- *     <li> The preceding verifiable shuffle:
+ *     <li>The preceding verifiable shuffle:
  *     		<ul>
  *     		    <li>{c<sub>mix,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding shuffled votes. Not null.</li>
- *     		    <li>{pi<sub>mix,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding shuffle proofs. Not null.</li>
+ *     		    <li>{&pi;<sub>mix,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding shuffle proofs. Not null.</li>
  *     		</ul>
  *     </li>
  *     <li>The preceding verifiable decryptions:
  *         <ul>
  *             <li>{c<sub>dec,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding partially decrypted votes. Not null.</li>
- *             <li>{pi<sub>dec,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding decryption proofs. Not null.</li>
+ *             <li>{&pi;<sub>dec,k</sub>}<sup>j-1</sup><sub>k=1</sub>, the preceding decryption proofs. Not null.</li>
  *         </ul>
  *     </li>
- *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
- *     <li>(EL<sub>pk,1</sub>,EL<sub>pk,2</sub>,EL<sub>pk,3</sub>,EL<sub>pk,4</sub>), CCM election public keys. Not null.</li>
- *     <li>EB<sub>pk</sub>, electoral board public key. Not null.</li>
  * </ul>
  */
 public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts,
 								List<VerifiableShuffle> precedingVerifiableShuffledVotes,
-								List<VerifiableDecryptions> precedingVerifiableDecryptedVotes,
-								ElGamalMultiRecipientPublicKey electionPublicKey,
-								GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
-								ElGamalMultiRecipientPublicKey electoralBoardPublicKey) {
+								List<VerifiableDecryptions> precedingVerifiableDecryptedVotes) {
 
 	public VerifyMixDecInput {
-
 		checkNotNull(initialCiphertexts);
 		checkNotNull(precedingVerifiableShuffledVotes);
 		checkNotNull(precedingVerifiableDecryptedVotes);
-		checkNotNull(electionPublicKey);
-		checkNotNull(ccmElectionPublicKeys);
-		checkNotNull(electoralBoardPublicKey);
 
 		checkArgument(!initialCiphertexts.isEmpty(), "The vector of initial ciphertexts must not be empty.");
 		checkArgument(!precedingVerifiableShuffledVotes.isEmpty(), "The list of verifiable shuffles must not be empty.");
@@ -105,34 +90,12 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 				"The initial ciphertexts vector and verifiable decryptions ciphertexts vector must have the same size.");
 		checkArgument(initialCiphertexts.getElementSize() == precedingVerifiableDecryptedVotes.get(0).getCiphertexts().getElementSize(),
 				"The initial ciphertexts and verifiable decryptions ciphertexts must have the same element size.");
-		checkArgument(initialCiphertexts.getElementSize() <= electionPublicKey.size(),
-				"The initial ciphertexts must not have more elements than the election public key.");
-		checkArgument(electionPublicKey.size() == electoralBoardPublicKey.size(),
-				"The election public key and the electoral board public key must have the same size.");
-		checkArgument(electionPublicKey.size() == ccmElectionPublicKeys.getElementSize(),
-				"The election public key and the CCM election public keys must have the same size.");
-		checkArgument(ccmElectionPublicKeys.size() == 4, "There must be exactly 4 CCM election public keys.");
 
 		// Cross group checks.
 		checkArgument(initialCiphertexts.getGroup().equals(precedingVerifiableShuffledVotes.get(0).shuffledCiphertexts().getGroup()),
 				"The initial ciphertexts and verifiable shuffles must have the same group.");
 		checkArgument(initialCiphertexts.getGroup().equals(precedingVerifiableDecryptedVotes.get(0).getGroup()),
 				"The initial ciphertexts and verifiable decryptions must have the same group.");
-		checkArgument(initialCiphertexts.getGroup().equals(electionPublicKey.getGroup()),
-				"The initial ciphertexts and election public key must have the same group.");
-		checkArgument(initialCiphertexts.getGroup().equals(ccmElectionPublicKeys.getGroup()),
-				"The initial ciphertexts and CCM election public keys must have the same group.");
-		checkArgument(initialCiphertexts.getGroup().equals(electoralBoardPublicKey.getGroup()),
-				"The initial ciphertexts and electoral board public key must have the same group.");
-
-		// Check election public key
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys = Streams.concat(
-				ccmElectionPublicKeys.stream(), Stream.of(electoralBoardPublicKey)
-		).collect(GroupVector.toGroupVector());
-
-		checkArgument(electionPublicKey.equals(ElGamalFactory.createElGamal().combinePublicKeys(publicKeys)),
-				"Multiplication of the ccmElectionPublicKeys times the electoralBoardPublicKey must equal the electionPublicKey.");
-
 	}
 
 }

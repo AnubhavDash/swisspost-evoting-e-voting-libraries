@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -38,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 class FactorizeAlgorithmTest {
 
 	private static FactorizeAlgorithm factorizeAlgorithm;
+	private static FactorizeContext factorizeContext;
 	private static GqGroup gqGroup;
 	private static GroupVector<PrimeGqElement, GqGroup> encodingPrimes;
 	private static GqElement x;
@@ -57,12 +59,14 @@ class FactorizeAlgorithmTest {
 
 		// Expected number of factors for message x (3 * 7 = 21).
 		psi = 2;
+
+		factorizeContext = new FactorizeContext(gqGroup, encodingPrimes, psi);
 	}
 
 	@Test
 	@DisplayName("valid parameters works as expected")
 	void factorizeTest() {
-		final GroupVector<PrimeGqElement, GqGroup> factors = factorizeAlgorithm.factorize(x, encodingPrimes, psi);
+		final GroupVector<PrimeGqElement, GqGroup> factors = factorizeAlgorithm.factorize(factorizeContext, x);
 		assertEquals(psi, factors.size());
 
 		final GroupVector<PrimeGqElement, GqGroup> expectedFactors = Stream.of(3, 7)
@@ -74,29 +78,32 @@ class FactorizeAlgorithmTest {
 	@Test
 	@DisplayName("any null parameters throws NullPointerException")
 	void factorizeNullParams() {
-		assertThrows(NullPointerException.class, () -> factorizeAlgorithm.factorize(null, encodingPrimes, psi));
-		assertThrows(NullPointerException.class, () -> factorizeAlgorithm.factorize(x, null, psi));
+		assertThrows(NullPointerException.class, () -> factorizeAlgorithm.factorize(null, x));
+		assertThrows(NullPointerException.class, () -> factorizeAlgorithm.factorize(factorizeContext, null));
 	}
 
 	@Test
 	@DisplayName("empty encoding primes throws IllegalArgumentException")
 	void factorizeEmptyEncodingPrimes() {
-		final GroupVector<PrimeGqElement, GqGroup> emptyList = GroupVector.from(Collections.emptyList());
+		final GroupVector<PrimeGqElement, GqGroup> emptyEncodingPrimes = GroupVector.from(Collections.emptyList());
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> factorizeAlgorithm.factorize(x, emptyList, psi));
-		assertEquals("The encoding primes must not be empty.", exception.getMessage());
+				() -> new FactorizeContext(gqGroup, emptyEncodingPrimes, psi));
+		assertEquals("There must be at least one encoded voting option.", exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("invalid psi throws IllegalArgumentException")
 	void factorizeInvalidPsi() {
 		final IllegalArgumentException illegalArgumentException1 = assertThrows(IllegalArgumentException.class,
-				() -> factorizeAlgorithm.factorize(x, encodingPrimes, 0));
-		assertEquals("Psi must be within the bounds [1, 120].", illegalArgumentException1.getMessage());
+				() -> new FactorizeContext(gqGroup, encodingPrimes, 0));
+		assertEquals("The number of selections must be strictly positive.", illegalArgumentException1.getMessage());
 
 		final IllegalArgumentException illegalArgumentException2 = assertThrows(IllegalArgumentException.class,
-				() -> factorizeAlgorithm.factorize(x, encodingPrimes, 121));
-		assertEquals("Psi must be within the bounds [1, 120].", illegalArgumentException2.getMessage());
+				() -> new FactorizeContext(gqGroup, encodingPrimes, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1));
+		final String expected = String.format(
+				"The number of selections must be smaller or equal to the maximum supported number of selections. [psi: %s, psi_sup: %s]",
+				MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
+		assertEquals(expected, illegalArgumentException2.getMessage());
 	}
 
 	@Test
@@ -106,8 +113,8 @@ class FactorizeAlgorithmTest {
 		listInvalidEncodingPrimes.add(encodingPrimes.get(0));
 		final GroupVector<PrimeGqElement, GqGroup> invalidEncodingPrimes = GroupVector.from(listInvalidEncodingPrimes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> factorizeAlgorithm.factorize(x, invalidEncodingPrimes, psi));
-		assertEquals("The encoding primes must not contain duplicates.", exception.getMessage());
+				() -> new FactorizeContext(gqGroup, invalidEncodingPrimes, psi));
+		assertEquals("The encoded voting options must not contain duplicates.", exception.getMessage());
 	}
 
 	@Test
@@ -117,8 +124,8 @@ class FactorizeAlgorithmTest {
 		final GqElement otherX = GqElementFactory.fromValue(BigInteger.valueOf(4), otherGqGroup);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> factorizeAlgorithm.factorize(otherX, encodingPrimes, psi));
-		assertEquals("The element x and the encoding primes must be part of the same group.", exception.getMessage());
+				() -> factorizeAlgorithm.factorize(factorizeContext, otherX));
+		assertEquals("The context and input must have the same encryption group.", exception.getMessage());
 	}
 
 	@Test
@@ -126,8 +133,9 @@ class FactorizeAlgorithmTest {
 	void factorizeImpossibleFactorization() {
 		final GqElement invalidX = GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup);
 
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> factorizeAlgorithm.factorize(invalidX, encodingPrimes, psi));
+		final FactorizeContext contextWithSmallSelection = new FactorizeContext(gqGroup, encodingPrimes, 1);
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> factorizeAlgorithm.factorize(contextWithSmallSelection, invalidX));
 		final String expectedMessage = String.format(
 				"The message x could not be factorized using the provided encoding primes. [x: %s, p_tilde: %s]",
 				invalidX, encodingPrimes);
@@ -137,10 +145,11 @@ class FactorizeAlgorithmTest {
 	@Test
 	@DisplayName("factorization not matching psi throws IllegalArgumentException")
 	void factorizeInvalidFactorization() {
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> factorizeAlgorithm.factorize(x, encodingPrimes, 3));
+		final FactorizeContext psiNotMatchingContext = new FactorizeContext(gqGroup, encodingPrimes, 3);
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> factorizeAlgorithm.factorize(psiNotMatchingContext, x));
 		final String errorMessage = String
-				.format("The actual number of prime factors does not match the expected number of factors psi. [expected: %d, found: %d]", 3, psi);
+				.format("The actual number of prime factors does not match the expected number of factors psi. [i: %s, psi: %s]", psi, 3);
 		assertEquals(errorMessage, exception.getMessage());
 	}
 }

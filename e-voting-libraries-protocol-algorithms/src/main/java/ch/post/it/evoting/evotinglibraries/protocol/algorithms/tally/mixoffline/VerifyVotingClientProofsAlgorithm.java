@@ -58,10 +58,10 @@ public class VerifyVotingClientProofsAlgorithm {
 	/**
 	 * Verifies the voting client proofs.
 	 *
-	 * @param context the context data. Must be non-null.
-	 * @param input   the input data. Must be non-null.
+	 * @param context the {@link VerifyVotingClientProofsContext}. Must be non-null.
+	 * @param input   the {@link VerifyVotingClientProofsInput}. Must be non-null.
 	 * @return true if the proofs are valid, false otherwise.
-	 * @throws NullPointerException if {@code VerifyVotingClientProofsContext} or {@code VerifyVotingClientProofsInput} is null.
+	 * @throws NullPointerException if the context or input are null.
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean verifyVotingClientProofs(final VerifyVotingClientProofsContext context, final VerifyVotingClientProofsInput input) {
@@ -69,7 +69,7 @@ public class VerifyVotingClientProofsAlgorithm {
 		checkNotNull(input);
 
 		// Cross-group check.
-		checkArgument(context.getEncryptionGroup().equals(input.getElectionPublicKey().getGroup()),
+		checkArgument(context.getEncryptionGroup().equals(input.getEncryptedConfirmedVotes().getGroup()),
 				"The context and the input must have the same group.");
 
 		// Context.
@@ -80,6 +80,9 @@ public class VerifyVotingClientProofsAlgorithm {
 		final PrimesMappingTable pTable = context.getPrimesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
+		final int N_E = context.getNumberOfEligibleVoters();
+		final ElGamalMultiRecipientPublicKey EL_pk = context.getElectionPublicKey();
+		final ElGamalMultiRecipientPublicKey pk_CCR = context.getChoiceReturnCodesEncryptionPublicKey();
 
 		// Input.
 		final List<String> vc_1 = input.getConfirmedVerificationCardIds();
@@ -89,28 +92,26 @@ public class VerifyVotingClientProofsAlgorithm {
 		final List<ExponentiationProof> pi_Exp_1 = input.getExponentiationProofs();
 		final List<PlaintextEqualityProof> pi_EqEnc_1 = input.getPlaintextEqualityProofs();
 		final Map<String, ElGamalMultiRecipientPublicKey> KMap = input.getVerificationCardPublicKeys();
-		final ElGamalMultiRecipientPublicKey EL_pk = input.getElectionPublicKey();
-		final ElGamalMultiRecipientPublicKey pk_CCR = input.getChoiceReturnCodesEncryptionPublicKey();
 
 		// Cross-checks.
 		checkArgument(E2_1.get(0).size() == psi, "The size of each encrypted, partial Choice Return Code should be equal to psi. [psi: %s]", psi);
 		checkArgument(E1_1.get(0).size() == delta, "The size of each encrypted, confirmed vote should be equal to delta. [delta: %s]",
 				delta);
+		checkArgument(KMap.size() == N_E, "The size of the KMap should be equal to the number of eligible voters. [KMap_size: %s, N_E: %s]",
+				KMap.size(), N_E);
 
 		// Require.
 		// N_E >= N_C >= 1 is ensured by the input builder.
-		// psi <= psi_max is ensured by the input builder.
-		// delta - 1 <= delta_max - 1 <= psi_max is ensured by the input builder.
 		// Distinctness of all verification card IDS ensured by the input builder.
 
 		// Operation.
-		final int N_C = vc_1.size();
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, p_q_g);
 		final GqElement pk_CCR_tilde = pk_CCR.stream().sequential().limit(psi).reduce(identity, GqElement::multiply);
 
 		record ClientVerifs(boolean verifyExp, boolean verifyEqEnc) {
 		}
 
+		final int N_C = vc_1.size();
 		final List<ClientVerifs> clientVerifs = IntStream.range(0, N_C).parallel()
 				.mapToObj(i -> {
 					final String vc_1_i = vc_1.get(i);

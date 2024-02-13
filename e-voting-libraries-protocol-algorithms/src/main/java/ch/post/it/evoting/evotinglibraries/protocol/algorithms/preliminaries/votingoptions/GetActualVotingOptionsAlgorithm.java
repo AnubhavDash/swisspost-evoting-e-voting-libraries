@@ -42,9 +42,9 @@ final class GetActualVotingOptionsAlgorithm {
 	 * @throws NullPointerException     if any input is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
-	 *                                      <li>the inputs don't have the same group.</li>
+	 *                                      <li>the context and input have different groups</li>
 	 *                                      <li>m' is negative</li>
-	 *                                      <li>n is strictly smaller than 1</li>
+	 *                                      <li>m' is strictly greater than n</li>
 	 *                                      <li>any v'<sub>i</sub>&notin; pTable</li>
 	 *                                      <li>any v'<sub>i</sub>=v'<sub>k</sub>, i&ne;k</li>
 	 *                                  </ul>
@@ -52,15 +52,17 @@ final class GetActualVotingOptionsAlgorithm {
 	@SuppressWarnings("java:S117")
 	List<String> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-		checkNotNull(encodedVotingOptions);
 		checkNotNull(primesMappingTable);
+		checkNotNull(encodedVotingOptions);
 
 		// Cross-group check.
 		checkArgument(encodedVotingOptions.isEmpty() || primesMappingTable.getEncryptionGroup().equals(encodedVotingOptions.getGroup()),
-				"The groups of the primes mapping table and the encoded voting options must be equal.");
+				"The context and input must have the same encryption group.");
+
+		// Context.
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
 
 		// Input.
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
 		final GroupVector<PrimeGqElement, GqGroup> p_tilde_prime_vector = encodedVotingOptions;
 
 		// Require.
@@ -68,9 +70,9 @@ final class GetActualVotingOptionsAlgorithm {
 		final int n = primesMappingTable.getNumberOfVotingOptions();
 		checkArgument(0 <= m_prime, "m' must be non-negative. [m': %s]",
 				m_prime); // Guaranteed to be true due to the fact a list size cannot be negative.
-		checkArgument(1 <= n, "n must be strictly positive. [n: %s]",
-				n); // Guaranteed to be true due to the fact a PrimesMappingTable object cannot contain an empty pTable.
+		checkArgument(m_prime <= n, "m' must be smaller or equal to n. [m': %s, n: %s]", m_prime, n);
 		checkArgument(p_tilde_prime_vector.stream()
+				.parallel()
 				.allMatch(p_tilde_i_prime -> pTable.stream()
 						.map(PrimesMappingTableEntry::encodedVotingOption)
 						.anyMatch(p_tilde_i_prime::equals)), "Each encoded voting option must be part of the pTable.");

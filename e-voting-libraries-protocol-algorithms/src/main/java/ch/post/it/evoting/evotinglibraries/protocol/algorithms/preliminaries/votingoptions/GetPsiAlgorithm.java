@@ -40,10 +40,13 @@ final class GetPsiAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	int getPsi(final PrimesMappingTable primesMappingTable) {
-		checkNotNull(primesMappingTable);
+
+		// Context.
+		final PrimesMappingTable pTable = checkNotNull(primesMappingTable);
 
 		// Operation.
-		final List<String> tau_hat_vector = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(primesMappingTable);
+		final List<String> tau_hat_vector = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(pTable);
+
 		return tau_hat_vector.size();
 	}
 }

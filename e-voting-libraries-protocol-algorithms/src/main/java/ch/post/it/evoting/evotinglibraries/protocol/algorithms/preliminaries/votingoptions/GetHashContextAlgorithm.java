@@ -59,34 +59,35 @@ public class GetHashContextAlgorithm {
 	}
 
 	/**
-	 * Gets the hash context for the given input.
+	 * Gets the hash context for the given arguments.
 	 * <p>
 	 * Recursively hashes the context information and then base64 encodes the result.
 	 * </p>
 	 *
 	 * @param encryptionGroup                      (p, q, g), the encryption group. Must be non-null.
-	 * @param electionEventId                      ee, the election event id. Must be non-null.
-	 * @param verificationCardSetId                vcs, the verification card set id. Must be non-null.
+	 * @param electionEventId                      ee, the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId                vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param primesMappingTable                   pTable, the primes mapping table. Must be non-null and defined for the encryption group.
 	 * @param electionPublicKey                    EL<sub>pk</sub>, the election public key. Must be non-null and defined for the encryption group.
-	 * @param choiceReturnCodesEncryptionPublicKey pk<sub>CCR</sub>, the choice return codes encryption public key
-	 * @return d  the hash context encoded in Base64.
+	 *                                             Must be non-null.
+	 * @param choiceReturnCodesEncryptionPublicKey pk<sub>CCR</sub>, the choice return codes encryption public key. Must be non-null.
+	 * @return {@code d}, the hash context encoded in Base64.
 	 * @throws NullPointerException      if any of the arguments is {@code null}.
 	 * @throws IllegalArgumentException  if
-	 *                                                                    <ul>
-	 *                                   <li>the primes mapping table's group and the encryption group are not identical</li>
-	 *                                   <li>the election public key's group and the encryption group are not identical</li>
-	 *                                   <li>the choice return codes encryption public key's group and the encryption group are not identical</li>
-	 *                                                                    </ul>
+	 *                                   <ul>
+	 *                                       <li>the primes mapping table's group and the encryption group are not identical</li>
+	 *                                       <li>the election public key's group and the encryption group are not identical</li>
+	 *                                       <li>the choice return codes encryption public key's group and the encryption group are not identical</li>
+	 *                                   </ul>
 	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
 	 */
 	@SuppressWarnings("java:S117")
-	public String getHashContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId, final
-	PrimesMappingTable primesMappingTable, final ElGamalMultiRecipientPublicKey electionPublicKey,
+	public String getHashContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
+			final PrimesMappingTable primesMappingTable, final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
 		checkNotNull(encryptionGroup);
 
-		// Input.
+		// Context.
 		final BigInteger p = encryptionGroup.getP();
 		final BigInteger q = encryptionGroup.getQ();
 		final GqElement g = encryptionGroup.getGenerator();

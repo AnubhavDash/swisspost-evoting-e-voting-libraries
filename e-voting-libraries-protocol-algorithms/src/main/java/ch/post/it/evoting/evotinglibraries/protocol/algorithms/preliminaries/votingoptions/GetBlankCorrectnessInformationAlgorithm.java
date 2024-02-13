@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
 
@@ -37,18 +38,24 @@ final class GetBlankCorrectnessInformationAlgorithm {
 	 * voting options.
 	 * @throws NullPointerException if the input is null.
 	 */
+	@SuppressWarnings("java:S117")
 	List<String> getBlankCorrectnessInformation(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
-		// Input.
+		// Context.
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
 
 		// Operation.
-		return pTable.stream()
+		final List<String> tau_hat_vector = pTable.stream()
+				.parallel()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
-				// The PrimesMappingTable constructor ensures there is always at least one blank voting option.
 				.map(PrimesMappingTableEntry::correctnessInformation)
 				.toList();
+
+		// The PrimesMappingTable constructor ensures there is always at least one blank voting option.
+		checkState(!tau_hat_vector.isEmpty(), "There must be at least one blank voting option.");
+
+		return tau_hat_vector;
 	}
 
 }

@@ -76,7 +76,9 @@ class GetActualVotingOptionsAlgorithmTest {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, biggerEncodedVotingOptions));
 
-		assertEquals("Each encoded voting option must be part of the pTable.", Throwables.getRootCause(illegalArgumentException).getMessage());
+		final String expected = String.format("m' must be smaller or equal to n. [m': %s, n: %s]", biggerEncodedVotingOptions.size(),
+				primesMappingTable.getNumberOfVotingOptions());
+		assertEquals(expected, Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
 	@DisplayName("with other group encoded voting options throws an IllegalArgumentException.")
@@ -90,7 +92,7 @@ class GetActualVotingOptionsAlgorithmTest {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, encodedVotingOptionsFromOtherGroup));
 
-		assertEquals("The groups of the primes mapping table and the encoded voting options must be equal.",
+		assertEquals("The context and input must have the same encryption group.",
 				Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 

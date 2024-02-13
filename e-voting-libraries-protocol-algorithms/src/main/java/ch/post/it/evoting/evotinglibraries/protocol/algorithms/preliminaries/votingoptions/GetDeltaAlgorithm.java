@@ -41,11 +41,13 @@ final class GetDeltaAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	int getDelta(final PrimesMappingTable primesMappingTable) {
-		checkNotNull(primesMappingTable);
+
+		// Context.
+		final PrimesMappingTable pTable = checkNotNull(primesMappingTable);
 
 		// Operation.
-		final GroupVector<PrimeGqElement, GqGroup> p_tilde_vector = getWriteInEncodedVotingOptionsAlgorithm.getWriteInEncodedVotingOptions(
-				primesMappingTable);
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde_vector = getWriteInEncodedVotingOptionsAlgorithm.getWriteInEncodedVotingOptions(pTable);
+
 		return p_tilde_vector.size() + 1;
 	}
 }

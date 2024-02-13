@@ -28,12 +28,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
@@ -42,22 +44,33 @@ class VerifyVotingClientProofsContextTest {
 
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
+	private final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
+	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
+	private final GqGroup differentGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
+	private final GqGroupGenerator differentGqGroupGenerator = new GqGroupGenerator(differentGroup);
+	private final int psi_max = 30;
+	private final int delta_max = 2;
 
-	private GqGroup encryptionGroup;
 	private String electionEventId;
 	private String verificationCardSetId;
 	private PrimesMappingTable pTable;
+	private int numberOfEligibleVoters;
+	private ElGamalMultiRecipientPublicKey electionPublicKey;
+	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
 	@BeforeEach
 	void setup() {
 		final int selectableVotingOptions = srand.nextInt(1, 30);
 		final int allowedWriteIns = srand.nextInt(2, 10);
-		encryptionGroup = GroupTestData.getLargeGqGroup();
 		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
 		pTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, selectableVotingOptions, allowedWriteIns);
+		numberOfEligibleVoters = 10;
+
+		electionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(delta_max));
+		choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(psi_max));
 	}
 
 	@Test
@@ -69,11 +82,17 @@ class VerifyVotingClientProofsContextTest {
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setPrimesMappingTable(pTable)
+				.setNumberOfEligibleVoters(numberOfEligibleVoters)
+				.setElectionPublicKey(electionPublicKey)
+				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build());
 
 		assertEquals(context.getElectionEventId(), electionEventId);
 		assertEquals(context.getVerificationCardSetId(), verificationCardSetId);
 		assertEquals(context.getPrimesMappingTable(), pTable);
+		assertEquals(context.getNumberOfEligibleVoters(), numberOfEligibleVoters);
+		assertEquals(context.getElectionPublicKey(), electionPublicKey);
+		assertEquals(context.getChoiceReturnCodesEncryptionPublicKey(), choiceReturnCodesEncryptionPublicKey);
 	}
 
 	@Nested
@@ -94,7 +113,10 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setPrimesMappingTable(pTable);
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -107,7 +129,10 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setPrimesMappingTable(pTable);
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -120,7 +145,10 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
-					.setPrimesMappingTable(pTable);
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -133,7 +161,58 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId);
+					.setVerificationCardSetId(verificationCardSetId)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
+
+			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+
+			assertNull(ex.getMessage());
+		}
+
+		@Test
+		@DisplayName("N_E is null")
+		void constructWithoutNumberOfEligibleVoters() {
+			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setPrimesMappingTable(pTable)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
+
+			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
+
+			assertEquals("The number of eligible voters must be strictly positive.", ex.getMessage());
+		}
+
+		@Test
+		@DisplayName("ELpk is null")
+		void constructWithoutElectionPublicKey() {
+			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
+
+			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+
+			assertNull(ex.getMessage());
+		}
+
+		@Test
+		@DisplayName("pkCCR is null")
+		void constructWithoutChoiceReturnCodesEncryptionPublicKey() {
+			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(electionPublicKey);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -153,7 +232,10 @@ class VerifyVotingClientProofsContextTest {
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(invalidElectionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setPrimesMappingTable(pTable);
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
@@ -174,7 +256,10 @@ class VerifyVotingClientProofsContextTest {
 					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(invalidVerificationCardSetId)
-					.setPrimesMappingTable(pTable);
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
@@ -189,15 +274,56 @@ class VerifyVotingClientProofsContextTest {
 		@Test
 		@DisplayName("encryptionGroup different from primesMappingTable entries' group")
 		void incompatibleEncryptionAndPrimesMappingTableGroups() {
-			final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
 			final VerifyVotingClientProofsContext.Builder invalidBuilder = new VerifyVotingClientProofsContext.Builder()
-					.setEncryptionGroup(differentGqGroup)
+					.setEncryptionGroup(differentGroup)
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
-					.setPrimesMappingTable(pTable);
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
 			assertEquals(
-					String.format("The primes mapping table's entries must belong to the encryption group. [encryptionGroup: %s]", differentGqGroup),
+					String.format("The primes mapping table's entries must belong to the encryption group. [encryptionGroup: %s]", differentGroup),
+					exception.getMessage());
+		}
+
+		@Test
+		@DisplayName("encryptionGroup different from ELpk group")
+		void incompatibleEncryptionAndElectionPublicKeyGroups() {
+			final ElGamalMultiRecipientPublicKey differentGroupELpk = new ElGamalMultiRecipientPublicKey(
+					differentGqGroupGenerator.genRandomGqElementVector(delta_max));
+			final VerifyVotingClientProofsContext.Builder invalidBuilder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(differentGroupELpk)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
+			assertEquals(
+					String.format("The election public key must belong to the encryption group. [encryptionGroup: %s]", encryptionGroup),
+					exception.getMessage());
+		}
+
+		@Test
+		@DisplayName("encryptionGroup different from pkCCR group")
+		void incompatibleEncryptionAndChoiceReturnCodesEncryptionPublicKeyGroups() {
+			final ElGamalMultiRecipientPublicKey differentGroupPkCCR = new ElGamalMultiRecipientPublicKey(
+					differentGqGroupGenerator.genRandomGqElementVector(psi_max));
+			final VerifyVotingClientProofsContext.Builder invalidBuilder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setPrimesMappingTable(pTable)
+					.setNumberOfEligibleVoters(numberOfEligibleVoters)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(differentGroupPkCCR);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
+			assertEquals(
+					String.format("The Choice Return Codes encryption public key must belong to the encryption group. [encryptionGroup: %s]",
+							encryptionGroup),
 					exception.getMessage());
 		}
 	}

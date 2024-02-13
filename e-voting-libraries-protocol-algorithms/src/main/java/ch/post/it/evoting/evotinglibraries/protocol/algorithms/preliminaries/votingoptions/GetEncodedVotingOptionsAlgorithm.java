@@ -45,7 +45,7 @@ final class GetEncodedVotingOptionsAlgorithm {
 	 * @throws IllegalArgumentException  if
 	 *                                   <ul>
 	 *                                       <li>m' is negative</li>
-	 *                                       <li>n is strictly smaller than 1</li>
+	 *                                       <li>m' is strictly greater than n</li>
 	 *                                       <li>any v'<sub>i</sub>&notin; pTable</li>
 	 *                                       <li>any v'<sub>i</sub>=v'<sub>k</sub>, i&ne;k</li>
 	 *                                   </ul>
@@ -57,9 +57,11 @@ final class GetEncodedVotingOptionsAlgorithm {
 		checkNotNull(primesMappingTable);
 		checkNotNull(actualVotingOptions);
 
-		// Input.
+		// Context.
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
-		final List<String> v_prime_vector = actualVotingOptions.stream().parallel()
+
+		// Input.
+		final List<String> v_prime_vector = actualVotingOptions.stream()
 				.map(ActualVotingOptionsValidation::validate)
 				.toList();
 
@@ -68,9 +70,9 @@ final class GetEncodedVotingOptionsAlgorithm {
 		final int n = primesMappingTable.getNumberOfVotingOptions(); // Guaranteed to be strictly positive by the Object itself.
 		checkArgument(0 <= m_prime, "m' must be non-negative. [m': %s]",
 				m_prime); // Guaranteed to be true due to the fact a list size cannot be negative.
-		checkArgument(1 <= n, "n must be strictly positive. [n: %s]",
-				n); // Guaranteed to be true due to the fact a PrimesMappingTable object cannot contain an empty pTable.
+		checkArgument(m_prime <= n, "m' must be smaller or equal to n. [m': %s, n: %s]", m_prime, n);
 		checkArgument(v_prime_vector.stream()
+				.parallel()
 				.allMatch(v_i_prime -> pTable.stream()
 						.map(PrimesMappingTableEntry::actualVotingOption)
 						.anyMatch(v_i_prime::equals)), "Each actual voting option must be part of the pTable.");

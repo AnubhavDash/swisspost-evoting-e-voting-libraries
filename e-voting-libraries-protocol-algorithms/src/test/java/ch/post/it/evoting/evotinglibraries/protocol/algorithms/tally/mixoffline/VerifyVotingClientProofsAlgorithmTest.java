@@ -80,11 +80,18 @@ class VerifyVotingClientProofsAlgorithmTest {
 
 		final ContextIds contextIds1 = new ContextIds(getValidUUID(), getValidUUID(), getValidUUID());
 		final ContextIds contextIds2 = new ContextIds(contextIds1.electionEventId(), getValidUUID(), getValidUUID());
+		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
+				gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
+				gqGroupGenerator.genRandomGqElementVector(PSI_SUP));
 		verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(contextIds1.electionEventId())
 				.setVerificationCardSetId(contextIds1.verificationCardSetId())
 				.setPrimesMappingTable(primesMappingTable)
+				.setNumberOfEligibleVoters(2)
+				.setElectionPublicKey(electionPublicKey)
+				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build();
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementMember());
@@ -96,22 +103,13 @@ class VerifyVotingClientProofsAlgorithmTest {
 						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),
 				new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof));
-		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
-				gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
-				gqGroupGenerator.genRandomGqElementVector(PSI_SUP));
 		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys = new HashMap<>();
 		verificationCardPublicKeys.put(contextIds1.verificationCardId(),
 				new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)));
 		verificationCardPublicKeys.put(contextIds2.verificationCardId(),
 				new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)));
 
-		verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
-				.setEncryptedVerifiableVotes(encryptedVerifiableVotes)
-				.setVerificationCardPublicKeys(verificationCardPublicKeys)
-				.setElectionPublicKey(electionPublicKey)
-				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.build();
+		verifyVotingClientProofsInput = new VerifyVotingClientProofsInput(encryptedVerifiableVotes, verificationCardPublicKeys);
 
 		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof, new GetHashContextAlgorithm(),
 				new PrimesMappingTableAlgorithms());

@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -29,14 +28,9 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
  * Tests of ProcessPlaintextsContext.
@@ -45,11 +39,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 class ProcessPlaintextsContextTest {
 
 	private static final SecureRandom secureRandom = new SecureRandom();
-	private static final Random random = RandomFactory.createRandom();
 	private static final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private PrimesMappingTable primesMappingTable;
 
 	@BeforeEach
@@ -64,23 +54,8 @@ class ProcessPlaintextsContextTest {
 	void processPlaintextsContextWithNullParametersThrows() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
-						() -> new ProcessPlaintextsContext(null, electionEventId, ballotBoxId, primesMappingTable)),
-				() -> assertThrows(NullPointerException.class, () ->
-						new ProcessPlaintextsContext(gqGroup, null, ballotBoxId, primesMappingTable)),
-				() -> assertThrows(NullPointerException.class,
-						() -> new ProcessPlaintextsContext(gqGroup, electionEventId, null, primesMappingTable)),
-				() -> assertThrows(NullPointerException.class, () -> new ProcessPlaintextsContext(gqGroup, electionEventId, ballotBoxId, null))
-		);
-	}
-
-	@Test
-	@DisplayName("invalid UUID throws FailedValidationException")
-	void processPlaintextsContextWithInvalidUUIDThrows() {
-		assertAll(
-				() -> assertThrows(FailedValidationException.class,
-						() -> new ProcessPlaintextsContext(gqGroup, "invalid UUID", ballotBoxId, primesMappingTable)),
-				() -> assertThrows(FailedValidationException.class, () ->
-						new ProcessPlaintextsContext(gqGroup, electionEventId, "invalid UUID", primesMappingTable))
+						() -> new ProcessPlaintextsContext(null, primesMappingTable)),
+				() -> assertThrows(NullPointerException.class, () -> new ProcessPlaintextsContext(gqGroup, null))
 		);
 	}
 
@@ -91,7 +66,7 @@ class ProcessPlaintextsContextTest {
 		final PrimesMappingTable primesMappingTableFromOtherGroup = genPrimesMappingTable(otherGqGroup, 1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ProcessPlaintextsContext(gqGroup, electionEventId, ballotBoxId, primesMappingTableFromOtherGroup));
+				() -> new ProcessPlaintextsContext(gqGroup, primesMappingTableFromOtherGroup));
 
 		assertEquals("The primes mapping table's entries must belong to the encryption group.",
 				Throwables.getRootCause(exception).getMessage());

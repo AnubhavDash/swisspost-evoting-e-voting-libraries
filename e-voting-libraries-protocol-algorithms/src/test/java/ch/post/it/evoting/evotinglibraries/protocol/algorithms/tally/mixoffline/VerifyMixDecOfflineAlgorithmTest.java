@@ -24,6 +24,8 @@ import static org.mockito.Mockito.spy;
 
 import java.security.SecureRandom;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -71,6 +73,7 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 	private VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 	private VerifyMixDecOfflineContext context;
 	private VerifyMixDecInput input;
+	private int l;
 
 	@BeforeEach
 	void setup() {
@@ -83,15 +86,7 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 
 		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
-		final int l = RANDOM.nextInt(5) + 1;
-		context = new VerifyMixDecOfflineContext(gqGroup, electionEventId, ballotBoxId, l);
-
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
-		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
-		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
-				zqGroupGenerator.genRandomZqElementVector(l));
-		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
+		l = RANDOM.nextInt(5) + 1;
 		final SetupComponentPublicKeys setupComponentPublicKeys = verifyMixDecOnlineHelper.createSetupComponentPublicKeys(l);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys()
@@ -99,9 +94,18 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
+		context = new VerifyMixDecOfflineContext(gqGroup, electionEventId, ballotBoxId, l, electionPublicKey, ccmElectionPublicKeys,
+				electoralBoardPublicKey);
+
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
+		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
+		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementVector(l));
+		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
 		input = new VerifyMixDecInput(initialCiphertexts, Arrays.asList(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),
-				Arrays.asList(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions), electionPublicKey,
-				ccmElectionPublicKeys, electoralBoardPublicKey);
+				Arrays.asList(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions)
+		);
 	}
 
 	@Test
@@ -116,7 +120,7 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 	void verifyMixDecOfflineWithBadNumberOfInitialCiphertextsThrows() {
 		final VerifyMixDecInput tooLongInitialCiphertextsInput = spy(input);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> tooLongInitialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N,
-				context.numberOfAllowedWriteInsPlusOne() + 1);
+				context.numberOfWriteInsPlusOne() + 1);
 		doReturn(tooLongInitialCiphertexts).when(tooLongInitialCiphertextsInput).initialCiphertexts();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, tooLongInitialCiphertextsInput));
@@ -135,13 +139,34 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 	}
 
 	@Test
+	@DisplayName("initial ciphertexts greater than election public key throws IllegalArgumentException")
+	void intialCiphertextGreaterElectionPublicKeyThrows() {
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> tooLongInitialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l + 1);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l + 1);
+		final VerifiableShuffle tooLongVerifiableShuffle = new VerifiableShuffle(ciphertexts,
+				verifyMixDecOnlineHelper.createShuffleArgument(N, l + 1));
+		final DecryptionProof tooLongDecryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementVector(l + 1));
+		final VerifiableDecryptions tooLongVerifiableDecryptions = new VerifiableDecryptions(ciphertexts,
+				GroupVector.of(tooLongDecryptionProof, tooLongDecryptionProof));
+		final List<VerifiableShuffle> tooLongPrecedingVerifiableVotes = Collections.singletonList(tooLongVerifiableShuffle);
+		final List<VerifiableDecryptions> tooLongDecryptedVotes = Collections.singletonList(tooLongVerifiableDecryptions);
+		final VerifyMixDecInput inputTooLongCiphertext = new VerifyMixDecInput(tooLongInitialCiphertexts, tooLongPrecedingVerifiableVotes,
+				tooLongDecryptedVotes);
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, inputTooLongCiphertext));
+		assertEquals("The votes must have exactly the number of allowed write-ins + 1 elements.",
+				Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
 	@DisplayName("with valid parameters does not throw")
 	void verifyMixDecOfflineValidParametersDoesNotThrow() {
 		final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
 		final ElGamalGenerator largeElGamalGenerator = new ElGamalGenerator(largeGqGroup);
 		final ZqGroupGenerator largeZqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(largeGqGroup));
 		final VerifyMixDecHelper largeVerifyMixDecHelper = new VerifyMixDecHelper(largeGqGroup);
-		final int l = context.numberOfAllowedWriteInsPlusOne();
+		final int l = context.numberOfWriteInsPlusOne();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = largeElGamalGenerator.genRandomCiphertextVector(N, l);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = largeElGamalGenerator.genRandomCiphertextVector(N, l);
 		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, largeVerifyMixDecHelper.createShuffleArgument(N, l));
@@ -155,11 +180,11 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
-		input = new VerifyMixDecInput(initialCiphertexts, Arrays.asList(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),
-				Arrays.asList(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions), electionPublicKey,
-				ccmElectionPublicKeys, electoralBoardPublicKey);
 		context = new VerifyMixDecOfflineContext(largeGqGroup, context.electionEventId(), context.ballotBoxId(),
-				context.numberOfAllowedWriteInsPlusOne());
+				context.numberOfWriteInsPlusOne(), electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
+		input = new VerifyMixDecInput(initialCiphertexts, Arrays.asList(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),
+				Arrays.asList(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions)
+		);
 
 		assertDoesNotThrow(() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, input));
 	}

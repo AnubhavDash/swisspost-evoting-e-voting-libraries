@@ -17,6 +17,7 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.List;
 
@@ -28,8 +29,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsInput;
 
 /**
@@ -78,15 +81,15 @@ public final class ProcessPlaintextsAlgorithm {
 
 		// Cross-group check.
 		checkArgument(context.encryptionGroup().equals(plaintextVotes.getGroup()),
-				"The group of the plaintext votes must be equal to the encryption group.");
+				"The context and input must have the same encryption group.");
 
 		// Context.
-		final GqGroup group = context.encryptionGroup();
-		final String ee = context.electionEventId();
-		final String bb = context.ballotBoxId();
+		final GqGroup p_q_g = context.encryptionGroup();
 		final PrimesMappingTable pTable = context.primesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, List.of());
+		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = primesMappingTableAlgorithms.getWriteInEncodedVotingOptions(pTable);
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = plaintextVotes;
@@ -106,39 +109,29 @@ public final class ProcessPlaintextsAlgorithm {
 						List<String> decodedWriteInVotes) {
 		}
 
-		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(group, delta);
-
-		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, List.of());
+		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(p_q_g, delta);
 
 		final List<String> tau_hat = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
-
-		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = primesMappingTableAlgorithms.getWriteInEncodedVotingOptions(pTable);
 
 		final List<Selected> selectedVotingOptionsList = m.stream()
 				.filter(m_i -> !m_i.equals(one_vector))
 				.parallel()
 				.map(m_i -> {
 					final GqElement phi_i_0 = m_i.get(0);
-					final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(phi_i_0, p_tilde, psi);
+					final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(new FactorizeContext(p_q_g, p_tilde, psi),
+							phi_i_0);
 
 					final List<String> v_k_hat = primesMappingTableAlgorithms.getActualVotingOptions(pTable, p_k_hat);
 
 					final List<String> tau_prime = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, v_k_hat);
 
-					if (!tau_hat.equals(tau_prime)) {
-						throw new IllegalStateException(
-								String.format(
-										"A decrypted vote contains an invalid combination of voting options. [ee: %s, bb: %s, tau_hat: %s, tau_prime: %s]",
-										ee, bb, tau_hat, tau_prime));
-					}
+					checkState(tau_hat.equals(tau_prime),
+							"A decrypted vote contains an invalid combination of voting options. [tau_hat: %s, tau_prime: %s]", tau_hat, tau_prime);
 
 					final GroupVector<GqElement, GqGroup> w_k = m_i.getElements().subVector(1, delta);
 
-					final List<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsInput.Builder()
-							.setWriteInVotingOptions(p_w_tilde)
-							.setSelectedEncodedVotingOptions(p_k_hat)
-							.setEncodedWriteIns(w_k)
-							.build());
+					final List<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsContext(p_w_tilde, psi, delta),
+							new DecodeWriteInsInput(p_k_hat, w_k));
 
 					return new Selected(p_k_hat, v_k_hat, s_k_hat);
 				}).toList();

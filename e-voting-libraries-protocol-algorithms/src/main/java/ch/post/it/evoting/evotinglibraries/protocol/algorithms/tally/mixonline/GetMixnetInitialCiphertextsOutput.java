@@ -28,8 +28,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
  * Regroups the output values produced by the GetMixnetInitialCiphertexts algorithm.
  *
  * <ul>
- *     <li>hvc<sub>j</sub>, the CCM<sub>j</sub> hash of the encrypted, confirmed votes. Must be non-null and a valid Base64 encoded String of size {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#BASE64_ENCODED_HASH_OUTPUT_LENGTH}.</li>
- *     <li>c<sub>init,j</sub>, the Mix net initial ciphertexts.</li>
+ *     <li>hvc<sub>j</sub>, the CCM<sub>j</sub> hash of the encrypted, confirmed votes. Not null and a valid Base64 encoded String of size {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#BASE64_ENCODED_HASH_OUTPUT_LENGTH}.</li>
+ *     <li>c<sub>init,j</sub>, the mix net initial ciphertexts. Not null.</li>
  * </ul>
  */
 public record GetMixnetInitialCiphertextsOutput(String encryptedConfirmedVotesHash,

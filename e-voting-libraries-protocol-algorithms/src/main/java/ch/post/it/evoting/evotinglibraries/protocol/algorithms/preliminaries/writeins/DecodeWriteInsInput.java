@@ -24,113 +24,23 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 /**
- * Contains the inputs of the DecodeWriteIns algorithm. The inputs are:
+ * Regroups the input values needed by the DecodeWriteIns algorithm.
  * <ul>
- *     <li>p&#771;<sub>w</sub>, the write-in voting options</li>
- *     <li>p&#770;, the selected encoded voting options</li>
- *     <li>w, the list of encoded write-ins</li>
+ *     <li>p&#770;, the selected encoded voting options. Not null.</li>
+ *     <li>w, the list of encoded write-ins. Not null.</li>
  * </ul>
  */
-public class DecodeWriteInsInput {
+public record DecodeWriteInsInput(GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions,
+								  GroupVector<GqElement, GqGroup> encodedWriteIns) {
 
-	private final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions;
-	private final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions;
-	private final GroupVector<GqElement, GqGroup> encodedWriteIns;
+	public DecodeWriteInsInput {
+		checkNotNull(selectedEncodedVotingOptions);
+		checkNotNull(encodedWriteIns);
 
-	private DecodeWriteInsInput(final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions,
-			final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions, final GroupVector<GqElement, GqGroup> encodedWriteIns) {
+		checkArgument(!selectedEncodedVotingOptions.isEmpty(), "The selected encoded voting options must not be empty.");
+		final GqGroup group = selectedEncodedVotingOptions.getGroup();
 
-		this.writeInVotingOptions = writeInVotingOptions;
-		this.selectedEncodedVotingOptions = selectedEncodedVotingOptions;
-		this.encodedWriteIns = encodedWriteIns;
-	}
-
-	/**
-	 * @return p&#771;<sub>w</sub>, the write-in voting options.
-	 */
-	public GroupVector<PrimeGqElement, GqGroup> getWriteInVotingOptions() {
-		return writeInVotingOptions;
-	}
-
-	/**
-	 * @return p&#770;, the selected encoded voting options.
-	 */
-	public GroupVector<PrimeGqElement, GqGroup> getSelectedEncodedVotingOptions() {
-		return selectedEncodedVotingOptions;
-	}
-
-	/**
-	 * @return w, the list of encoded write-ins.
-	 */
-	public GroupVector<GqElement, GqGroup> getEncodedWriteIns() {
-		return encodedWriteIns;
-	}
-
-	/**
-	 * Builder performing input validations before constructing a {@link DecodeWriteInsInput}.
-	 */
-	public static class Builder {
-
-		private GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions;
-		private GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions;
-		private GroupVector<GqElement, GqGroup> encodedWriteIns;
-
-		/**
-		 * @param writeInVotingOptions p&#771;<sub>w</sub>, the write-in voting options. Must be non-null.
-		 * @return the Builder that did the method call.
-		 * @throws NullPointerException if the input is null.
-		 */
-		public Builder setWriteInVotingOptions(final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions) {
-			this.writeInVotingOptions = checkNotNull(writeInVotingOptions);
-			return this;
-		}
-
-		/**
-		 * @param selectedEncodedVotingOptions p&#770;, the selected encoded voting options. Must be non-null.
-		 * @return the Builder that did the method call.
-		 * @throws NullPointerException if the input is null.
-		 */
-		public Builder setSelectedEncodedVotingOptions(
-				final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions) {
-			this.selectedEncodedVotingOptions = checkNotNull(selectedEncodedVotingOptions);
-			return this;
-		}
-
-		/**
-		 * @param encodedWriteIns w, the list of encoded write-ins. Must be non-null.
-		 * @return the Builder that did the method call.
-		 * @throws NullPointerException if the input is null.
-		 */
-		public Builder setEncodedWriteIns(final GroupVector<GqElement, GqGroup> encodedWriteIns) {
-			this.encodedWriteIns = checkNotNull(encodedWriteIns);
-			return this;
-		}
-
-		/**
-		 * @return a validated DecodedWriteInsAlgorithmInput.
-		 */
-		public DecodeWriteInsInput build() {
-			checkNotNull(writeInVotingOptions);
-			checkNotNull(selectedEncodedVotingOptions);
-			checkNotNull(encodedWriteIns);
-
-			checkArgument(!selectedEncodedVotingOptions.isEmpty(), "The selected encoded voting options must not be empty.");
-			final GqGroup group = selectedEncodedVotingOptions.getGroup();
-
-			checkArgument(encodedWriteIns.isEmpty() || encodedWriteIns.getGroup().equals(group),
-					"The group of the encoded write-in options must be equal to the group of selected encoded voting options.");
-			checkArgument(writeInVotingOptions.isEmpty() || writeInVotingOptions.getGroup().equals(group),
-					"The group of the write-in voting options must be equal to the group of selected encoded voting options.");
-			checkArgument(writeInVotingOptions.size() == encodedWriteIns.size(),
-					"The must be the same number of write-in voting options as the number of encoded write-ins.");
-
-			final int psi = selectedEncodedVotingOptions.size();
-			final int delta = writeInVotingOptions.size() + 1;
-
-			checkArgument(1 <= delta, "delta must be strictly positive. [delta: %s]", delta);
-			checkArgument(delta - 1 <= psi, "delta - 1 must be smaller or equal to psi. [delta: %s, psi: %s]", delta, psi);
-
-			return new DecodeWriteInsInput(writeInVotingOptions, selectedEncodedVotingOptions, encodedWriteIns);
-		}
+		checkArgument(encodedWriteIns.isEmpty() || encodedWriteIns.getGroup().equals(group),
+				"The group of the encoded write-in options must be equal to the group of selected encoded voting options.");
 	}
 }

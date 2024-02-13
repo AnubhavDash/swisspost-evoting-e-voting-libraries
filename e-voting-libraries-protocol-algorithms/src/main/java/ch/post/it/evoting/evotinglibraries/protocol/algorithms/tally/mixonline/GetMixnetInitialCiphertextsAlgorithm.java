@@ -66,32 +66,31 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 	@SuppressWarnings("java:S117")
 	public GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertexts(final GetMixnetInitialCiphertextsContext context,
 			final GetMixnetInitialCiphertextsInput input) {
-
 		checkNotNull(context);
 		checkNotNull(input);
 
 		// Cross-group check.
-		checkArgument(context.encryptionGroup().equals(input.electionPublicKey().getGroup()),
+		checkArgument(input.encryptedConfirmedVotes().isEmpty() ||
+						new ArrayList<>(input.encryptedConfirmedVotes().values()).get(0).getGroup().equals(context.encryptionGroup()),
 				"The context and input must have the same encryption group.");
 
 		// Context.
-		final GqGroup encryptionGroup = context.encryptionGroup();
-		final int delta = context.numberOfAllowedWriteInsPlusOne();
+		final GqGroup p_q_g = context.encryptionGroup();
+		final int N_E = context.numberOfEligibleVoters();
+		final int delta = context.numberOfWriteInsPlusOne();
+		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 
 		// Input.
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j = input.encryptedConfirmedVotes();
-		final ElGamalMultiRecipientPublicKey EL_pk = input.electionPublicKey();
-		final int N_C = vcMap_j.size();
 
 		// Cross-check.
 		checkArgument(vcMap_j.isEmpty() || new ArrayList<>(vcMap_j.values()).get(0).size() == delta,
 				"The ciphertexts must be of size number of write-ins + 1.");
 
 		// Require.
-		final int delta_max = EL_pk.size();
-		checkArgument(delta <= delta_max,
-				"The election public key must have at least as many elements as the number of write-ins + 1. [delta: %s, delta_max: %s]",
-				delta, delta_max);
+		final int N_C = vcMap_j.size();
+		checkArgument(N_E >= N_C,
+				"The number of eligible voters must be greater or equal to the number of confirmed votes. [N_E: %s, N_C: %s]", N_E, N_C);
 
 		// Operation.
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j_ordered = order(vcMap_j);
@@ -99,9 +98,9 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 		final List<ElGamalMultiRecipientCiphertext> c_init_j = new ArrayList<>(vcMap_j_ordered.values());
 
 		if (N_C < 2) {
-			final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(encryptionGroup, delta);
+			final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(p_q_g, delta);
 
-			final ZqElement oneExponent = ZqElement.create(1, ZqGroup.sameOrderAs(encryptionGroup));
+			final ZqElement oneExponent = ZqElement.create(1, ZqGroup.sameOrderAs(p_q_g));
 			final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(oneMessage, oneExponent, EL_pk);
 
 			c_init_j.add(E_trivial);

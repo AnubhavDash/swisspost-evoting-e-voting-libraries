@@ -78,7 +78,9 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, biggerActualVotingOptions));
 
-		assertEquals("Each actual voting option must be part of the pTable.", Throwables.getRootCause(illegalArgumentException).getMessage());
+		final String expected = String.format("m' must be smaller or equal to n. [m': %s, n: %s]", biggerActualVotingOptions.size(),
+				primesMappingTable.getNumberOfVotingOptions());
+		assertEquals(expected, Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
 	@DisplayName("with invalid xs:token actual voting options throws a FailedValidationException.")
