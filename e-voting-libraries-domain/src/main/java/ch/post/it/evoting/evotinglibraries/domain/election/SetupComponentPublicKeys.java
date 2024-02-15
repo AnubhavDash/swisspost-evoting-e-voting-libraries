@@ -102,8 +102,12 @@ public record SetupComponentPublicKeys(List<ControlComponentPublicKeys> combined
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
-		return List.of(HashableList.from(combinedControlComponentPublicKeys), electoralBoardPublicKey, electoralBoardSchnorrProofs,
-				electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+	public List<Hashable> toHashableForm() {
+		return List.of(
+				HashableList.from(combinedControlComponentPublicKeys),
+				electoralBoardPublicKey,
+				electoralBoardSchnorrProofs,
+				electionPublicKey,
+				choiceReturnCodesEncryptionPublicKey);
 	}
 }

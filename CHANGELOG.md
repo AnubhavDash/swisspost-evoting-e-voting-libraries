@@ -2,10 +2,35 @@
 
 ## Release 1.4.0
 
-The following functionalities and improvements are included in release 1.4.0.
+Release 1.4.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+We want to thank the experts for their high-quality, constructive remarks:
+
+* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
+* Aleksander Essex (Western University Canada)
+* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+The following functionalities and improvements are included in release 1.4.0:
 
 * Integrate the crypto-primitives-domain library inside the domain module. Prior to this integration, the library existed in its separate repository
   and had an associated CHANGELOG.md file. (See below: "Change log from the previous crypto-primitives-domain repository".)
+* Abort the ProcessPlaintexts algorithm in case of invalid votes (feedback from Thomas Haines, Olivier Pereira, and Vanessa Teague).
+* Improved the distinction of context and input variables in all algorithms (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Extended the primes mapping table and implemented the new algorithms operating on it.
+* Implemented the refactored key generation Schnorr proof algorithms.
+* Implemented the GetHashContext algorithm.
+* Added consistency check of the encryption groups in the ElectionEventContextPayload and ElectionEventContext
+* Refactored the validations of various objects.
+* Fixed an incorrect minimum grace period.
+* Fixed a failing generation of the eCH-0110.xml for write-in only elections.
+* Improved the consistent serialization of elements in Base64 instead of Base16.
+* Added the printing component to the direct trust keystores.
+* Centralized the keystore validator in the evoting-librairies.
+* Centralized system specification constants.
+* Improved the validation of the extended authentication factor.
+* Updated to evoting-config version 6.
+* Made the output tally files evoting-decrypt, eCH-0222 and eCH-0110 compatible to primary / secondary elections.
+* Fixed minor errors and inconsistencies.
+* Updated dependencies and third-party libraries.
 
 ## Release 1.3.4
 

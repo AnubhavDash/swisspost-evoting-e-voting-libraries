@@ -66,7 +66,12 @@ public class VerifyMixDecOfflineAlgorithm {
 	 * @param input   the input to be verified. Must be non-null.
 	 * @return {@code true} if the input proofs verify, {@code false} otherwise.
 	 * @throws NullPointerException if {@code context} or {@code input} is null.
-	 * @throws IllegalArgumentException if the {@code context} and the {@code input} have different groups.
+     * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>The {@code context} and the {@code input} have different groups.</li>
+     *                                      <li>The initial ciphertexts' element size does not match the number of allowed write-ins + 1.</li>
+	 *                                      <li>There are less than two votes.</li>
+	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean verifyMixDecOffline(final VerifyMixDecOfflineContext context, final VerifyMixDecInput input) {

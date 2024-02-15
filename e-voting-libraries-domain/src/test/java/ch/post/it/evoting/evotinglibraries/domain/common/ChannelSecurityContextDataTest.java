@@ -58,8 +58,8 @@ class ChannelSecurityContextDataTest {
 		@DisplayName("with null values throws.")
 		@Test
 		void nullValues() {
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVoteHash(nodeId, null, ballotBoxId));
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVoteHash(nodeId, electionEventId, null));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, null, ballotBoxId));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, null));
 		}
 
 		@DisplayName("with an invalid node id throws.")
@@ -68,7 +68,7 @@ class ChannelSecurityContextDataTest {
 			final int invalidNodeId = -1;
 
 			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-					() -> ChannelSecurityContextData.controlComponentVoteHash(-1, electionEventId, ballotBoxId));
+					() -> ChannelSecurityContextData.controlComponentVotesHash(-1, electionEventId, ballotBoxId));
 
 			assertEquals(String.format(NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, invalidNodeId),
 					Throwables.getRootCause(illegalArgumentException).getMessage());
@@ -80,7 +80,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentVoteHash(nodeId, invalidElectionEventId, ballotBoxId));
+					() -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, invalidElectionEventId, ballotBoxId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
@@ -93,7 +93,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidBallotBoxId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentVoteHash(nodeId, electionEventId, invalidBallotBoxId));
+					() -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, invalidBallotBoxId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
@@ -104,7 +104,7 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentVoteHash(nodeId, electionEventId, ballotBoxId));
+					() -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, ballotBoxId));
 
 			assertNotNull(hashable);
 		}

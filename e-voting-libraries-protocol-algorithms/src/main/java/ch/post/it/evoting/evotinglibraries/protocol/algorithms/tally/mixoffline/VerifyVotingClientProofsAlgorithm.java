@@ -61,7 +61,13 @@ public class VerifyVotingClientProofsAlgorithm {
 	 * @param input   the {@link VerifyVotingClientProofsInput}. Must be non-null.
 	 * @return true if the proofs are valid, false otherwise.
 	 * @throws NullPointerException if the context or input are null.
-	 * @throws IllegalArgumentException if context and input have different groups.
+     * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>the {@code context} and the {@code input} have different groups.</li>
+	 *                                      <li>one of the encrypted partial Choice Return Codes' size is not equal to &psi;.</li>
+	 *                                      <li>one of the encrypted confirmed vote's size is not equal to &delta;.</li>
+     *                                      <li>the size of the KMap differs from the number of eligible voters.</li>
+	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean verifyVotingClientProofs(final VerifyVotingClientProofsContext context, final VerifyVotingClientProofsInput input) {

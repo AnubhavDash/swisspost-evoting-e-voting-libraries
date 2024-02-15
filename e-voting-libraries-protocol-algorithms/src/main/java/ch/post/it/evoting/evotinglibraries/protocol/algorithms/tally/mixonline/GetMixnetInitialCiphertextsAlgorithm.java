@@ -61,7 +61,12 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 	 * @param input   the {@link GetMixnetInitialCiphertextsInput}. Must be non-null.
 	 * @return the mix net initial ciphertexts.
 	 * @throws NullPointerException     if any parameter is null.
-	 * @throws IllegalArgumentException if the context and input do not have the same encryption group.
+     * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>the {@code context} and the {@code input} have different groups.</li>
+	 *                                      <li>the encrypted vote size is not equal to &delta;.</li>
+     *                                      <li>the number of confirmed votes is larger than the number of eligible voters.</li>
+	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
 	public GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertexts(final GetMixnetInitialCiphertextsContext context,

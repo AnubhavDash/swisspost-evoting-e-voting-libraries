@@ -65,6 +65,7 @@ public final class ProcessPlaintextsAlgorithm {
 	 * @return (L<sub>votes</sub>, L<sub>decodedVotes</sub>, L<sub>writeIns</sub>) - the list of all selected encoded voting options, the list of all
 	 * selected decoded voting options and the list of all decoded write-in votes as a {@link ProcessPlaintextsOutput}.
 	 * @throws NullPointerException     if any of the inputs is null.
+     * @throws IllegalStateException    if a plaintext vote contains an invalid combination of voting options.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the plaintext votes group is not equal to the context's encryption group.</li>

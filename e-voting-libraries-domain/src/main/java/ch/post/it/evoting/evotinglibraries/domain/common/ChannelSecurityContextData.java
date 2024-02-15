@@ -63,7 +63,7 @@ public final class ChannelSecurityContextData {
 	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( pk<sub>CCRj</sub> , EL<sub>pk,j</sub> , πEL<sub>pk,j</sub> , πEL<sub>pkCCR,j</sub>).
+	 * @return The additional context data for the message ( pk<sub>CCRj</sub>, EL<sub>pk,j</sub>, π<sub>ELpk,j</sub>, π<sub>ELpkCCR,j</sub>).
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
@@ -390,13 +390,12 @@ public final class ChannelSecurityContextData {
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( { vc<sub>j,i</sub>, E1<sub>j,i</sub>, E&#771;1<sub>j,i</sub>, E2<sub>j,i</sub>,
-	 * &pi;<sub>Exp,j,i</sub>, &pi;<sub>EqEnc,j,i</sub> }<sup>N_E-1</sup><sub>id=0</sub> ).
+	 * @return The additional context data for the message hvc<sub>j</sub>.
 	 * @throws NullPointerException      if any input id is null.
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
-	public static Hashable controlComponentVoteHash(final int nodeId, final String electionEventId, final String ballotBoxId) {
+	public static Hashable controlComponentVotesHash(final int nodeId, final String electionEventId, final String ballotBoxId) {
 
 		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
@@ -413,7 +412,8 @@ public final class ChannelSecurityContextData {
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message c<sub>init,1</sub>.
+	 * @return The additional context data for the message ( { vc<sub>j,i</sub>, E1<sub>j,i</sub>, E&#771;1<sub>j,i</sub>, E2<sub>j,i</sub>,
+	 * &pi;<sub>Exp,j,i</sub>, &pi;<sub>EqEnc,j,i</sub> }<sup>N_E-1</sup><sub>id=0</sub> ).
 	 * @throws NullPointerException      if any input id is null.
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
