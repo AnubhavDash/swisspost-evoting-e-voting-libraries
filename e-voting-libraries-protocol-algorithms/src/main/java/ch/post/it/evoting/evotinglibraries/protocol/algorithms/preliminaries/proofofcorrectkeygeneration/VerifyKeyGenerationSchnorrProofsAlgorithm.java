@@ -47,6 +47,14 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 	 * @param context the {@link VerifyKeyGenerationSchnorrProofsContext}. Must be non-null.
 	 * @param input   the {@link VerifyKeyGenerationSchnorrProofsInput}. Must be non-null.
 	 * @return true if all proofs are valid, false otherwise.
+	 * @throws NullPointerException     if the context or input is null.
+	 * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>the context and the input do not have the same group</li>
+	 *                                      <li>the size of the CCR Choice Return Codes encryption keys is not equal to the maximum number of selections</li>
+	 *                                      <li>the size of the CCM election public keys is not equal to the maximum number of write-ins + 1</li>
+	 *                                      <li>the size of the electoral board public key is not equal to the maximum number of write-ins + 1</li>
+	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean verifyKeyGenerationSchnorrProofs(final VerifyKeyGenerationSchnorrProofsContext context,

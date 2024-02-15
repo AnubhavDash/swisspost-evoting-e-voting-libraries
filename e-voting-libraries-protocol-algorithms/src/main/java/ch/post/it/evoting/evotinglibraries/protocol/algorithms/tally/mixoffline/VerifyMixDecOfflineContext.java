@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -58,7 +59,7 @@ public record VerifyMixDecOfflineContext(GqGroup encryptionGroup,
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(electoralBoardPublicKey);
 
-		checkArgument(numberOfWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly positive.");
+		checkArgument(numberOfWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be strictly positive.");
 		checkArgument(numberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
 				"The number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta: %s, delta_sup: %s]",
 				numberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
@@ -68,7 +69,7 @@ public record VerifyMixDecOfflineContext(GqGroup encryptionGroup,
 				"The election public key and the electoral board public key must have the same size.");
 		checkArgument(electionPublicKey.size() == ccmElectionPublicKeys.getElementSize(),
 				"The election public key and the CCM election public keys must have the same size.");
-		checkArgument(ccmElectionPublicKeys.size() == 4, "There must be exactly 4 CCM election public keys.");
+		checkArgument(ccmElectionPublicKeys.size() == NODE_IDS.size(), "There must be exactly %s CCM election public keys.", NODE_IDS.size());
 		checkArgument(electionPublicKey.size() >= numberOfWriteInsPlusOne,
 				"The election public key must have at least delta elements. [delta_max: %s, delta: %s]", electionPublicKey.size(),
 				numberOfWriteInsPlusOne);

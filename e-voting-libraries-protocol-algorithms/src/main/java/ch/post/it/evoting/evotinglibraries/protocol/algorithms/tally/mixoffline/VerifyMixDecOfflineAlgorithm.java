@@ -66,6 +66,7 @@ public class VerifyMixDecOfflineAlgorithm {
 	 * @param input   the input to be verified. Must be non-null.
 	 * @return {@code true} if the input proofs verify, {@code false} otherwise.
 	 * @throws NullPointerException if {@code context} or {@code input} is null.
+	 * @throws IllegalArgumentException if the {@code context} and the {@code input} have different groups.
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean verifyMixDecOffline(final VerifyMixDecOfflineContext context, final VerifyMixDecInput input) {
@@ -131,8 +132,8 @@ public class VerifyMixDecOfflineAlgorithm {
 			final List<String> i_aux_j = List.of(ee, bb, "MixDecOnline", integerToString(j + 1)); // 0-indexing
 
 			final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_vector.get(j);
-			final VerifiableDecryptions cAndPi_dec_j = c_dec_pi_dec.get(j);
-			final VerificationResult decryptVerif_j = zeroKnowledgeProof.verifyDecryptions(c_mix_j, EL_pk_j, cAndPi_dec_j, i_aux_j);
+			final VerifiableDecryptions c_dec_j_pi_dec_j = c_dec_pi_dec.get(j);
+			final VerificationResult decryptVerif_j = zeroKnowledgeProof.verifyDecryptions(c_mix_j, EL_pk_j, c_dec_j_pi_dec_j, i_aux_j);
 
 			return new Verifs(shuffleVerif_j, decryptVerif_j);
 		}).toList();
