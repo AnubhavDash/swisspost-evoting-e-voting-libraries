@@ -69,7 +69,6 @@ public class GetHashContextAlgorithm {
 	 * @param verificationCardSetId                vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param primesMappingTable                   pTable, the primes mapping table. Must be non-null and defined for the encryption group.
 	 * @param electionPublicKey                    EL<sub>pk</sub>, the election public key. Must be non-null and defined for the encryption group.
-	 *                                             Must be non-null.
 	 * @param choiceReturnCodesEncryptionPublicKey pk<sub>CCR</sub>, the choice return codes encryption public key. Must be non-null.
 	 * @return {@code d}, the hash context encoded in Base64.
 	 * @throws NullPointerException      if any of the arguments is {@code null}.
