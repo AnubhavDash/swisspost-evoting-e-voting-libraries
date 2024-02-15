@@ -30,7 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
  *     <li>p&#771;, the encoded voting options. Not null.</li>
- *     <li>&psi;, the number of selections. In range (0, &psi;<sub>sup</sub>].</li>
+ *     <li>&psi;, the number of selections. In range [1, &psi;<sub>sup</sub>].</li>
  * </ul>
  */
 public record FactorizeContext(GqGroup encryptionGroup, GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions, int numberOfSelections) {
@@ -45,7 +45,7 @@ public record FactorizeContext(GqGroup encryptionGroup, GroupVector<PrimeGqEleme
 		checkArgument(encodedVotingOptions.getGroup().equals(encryptionGroup),
 				"The encoded voting options' group must be the same as the encryption group.");
 
-		checkArgument(numberOfSelections > 0, "The number of selections must be strictly positive.");
+		checkArgument(numberOfSelections >= 1, "The number of selections must be strictly positive.");
 		checkArgument(numberOfSelections <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
 				"The number of selections must be smaller or equal to the maximum supported number of selections. [psi: %s, psi_sup: %s]",
 				numberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);

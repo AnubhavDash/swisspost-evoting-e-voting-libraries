@@ -45,8 +45,8 @@ final class GetActualVotingOptionsAlgorithm {
 	 *                                      <li>the context and input have different groups</li>
 	 *                                      <li>m' is negative</li>
 	 *                                      <li>m' is strictly greater than n</li>
-	 *                                      <li>any v'<sub>i</sub>&notin; pTable</li>
-	 *                                      <li>any v'<sub>i</sub>=v'<sub>k</sub>, i&ne;k</li>
+	 *                                      <li>any v'<sub>i</sub> &notin; pTable</li>
+	 *                                      <li>any v'<sub>i</sub> = v'<sub>k</sub>, i&ne;k</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -67,16 +67,18 @@ final class GetActualVotingOptionsAlgorithm {
 
 		// Require.
 		final int m_prime = p_tilde_prime_vector.size();
-		final int n = primesMappingTable.getNumberOfVotingOptions();
-		checkArgument(0 <= m_prime, "m' must be non-negative. [m': %s]",
+		final int n = pTable.size();
+		checkArgument(0 <= m_prime, "The size of the encoded voting options must be greater than or equal to zero. [m': %s]",
 				m_prime); // Guaranteed to be true due to the fact a list size cannot be negative.
-		checkArgument(m_prime <= n, "m' must be smaller or equal to n. [m': %s, n: %s]", m_prime, n);
+		checkArgument(m_prime <= n,
+				"The size of the encoded voting options must be smaller or equal to the size of the primes mapping table. [m': %s, n: %s]", m_prime,
+				n);
 		checkArgument(p_tilde_prime_vector.stream()
 				.parallel()
-				.allMatch(p_tilde_i_prime -> pTable.stream()
+				.allMatch(p_i_tilde_prime -> pTable.stream()
 						.map(PrimesMappingTableEntry::encodedVotingOption)
-						.anyMatch(p_tilde_i_prime::equals)), "Each encoded voting option must be part of the pTable.");
-		checkArgument(hasNoDuplicates(p_tilde_prime_vector), "Each encoded voting option must be distinct.");
+						.anyMatch(p_i_tilde_prime::equals)), "Each encoded voting option must be part of the pTable.");
+		checkArgument(hasNoDuplicates(p_tilde_prime_vector), "All encoded voting options must be distinct.");
 
 		// Operation.
 		if (m_prime == 0) {

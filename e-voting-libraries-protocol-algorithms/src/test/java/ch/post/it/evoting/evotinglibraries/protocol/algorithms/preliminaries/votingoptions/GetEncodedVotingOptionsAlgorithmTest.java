@@ -78,7 +78,9 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, biggerActualVotingOptions));
 
-		final String expected = String.format("m' must be smaller or equal to n. [m': %s, n: %s]", biggerActualVotingOptions.size(),
+		final String expected = String.format(
+				"The size of the actual voting options must be smaller or equal to the size of the primes mapping table. [m': %s, n: %s]",
+				biggerActualVotingOptions.size(),
 				primesMappingTable.getNumberOfVotingOptions());
 		assertEquals(expected, Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
@@ -119,7 +121,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		final IllegalArgumentException illegalArgumentException2 = assertThrows(IllegalArgumentException.class,
 				() -> getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, actualVotingOptionsNotSubset2));
 
-		assertEquals("Each actual voting option must be distinct.", Throwables.getRootCause(illegalArgumentException2).getMessage());
+		assertEquals("All actual voting options must be distinct.", Throwables.getRootCause(illegalArgumentException2).getMessage());
 	}
 
 	@DisplayName("with empty encoded voting options returns all actual voting options.")

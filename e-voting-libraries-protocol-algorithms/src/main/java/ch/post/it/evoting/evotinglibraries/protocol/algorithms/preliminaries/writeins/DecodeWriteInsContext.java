@@ -32,10 +32,10 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
  *     <li>&delta;, the number of allowed write-ins + 1 for this specific ballot box. In range [1, &delta;<sub>sup</sub>].</li>
  * </ul>
  */
-public record DecodeWriteInsContext(GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions, int numberOfSelections, int numberOfWriteInsPlusOne) {
+public record DecodeWriteInsContext(GroupVector<PrimeGqElement, GqGroup> encodedWriteInVotingOptions, int numberOfSelections, int numberOfWriteInsPlusOne) {
 
 	public DecodeWriteInsContext {
-		checkNotNull(writeInVotingOptions);
+		checkNotNull(encodedWriteInVotingOptions);
 
 		checkArgument(numberOfSelections > 0, "The number of selections must be strictly positive.");
 		checkArgument(numberOfSelections <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
@@ -49,9 +49,9 @@ public record DecodeWriteInsContext(GroupVector<PrimeGqElement, GqGroup> writeIn
 		checkArgument(numberOfWriteInsPlusOne - 1 <= numberOfSelections, "delta - 1 must be smaller or equal to psi. [delta: %s, psi: %s]",
 				numberOfWriteInsPlusOne, numberOfSelections);
 
-		checkArgument(writeInVotingOptions.size() == numberOfWriteInsPlusOne - 1,
+		checkArgument(encodedWriteInVotingOptions.size() == numberOfWriteInsPlusOne - 1,
 				"The number of encoded write-in voting options must be equal to the number of write-ins. [p_w_tilde_size: %s, delta - 1: %s]",
-				writeInVotingOptions.size(), numberOfWriteInsPlusOne - 1);
+				encodedWriteInVotingOptions.size(), numberOfWriteInsPlusOne - 1);
 	}
 }
 

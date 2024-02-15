@@ -39,7 +39,7 @@ public class FactorizeAlgorithm {
 	 *
 	 * @param context            the {@link FactorizeContext}. Must be non-null.
 	 * @param elementToFactorize the element to factorize. Must be non-null.
-	 * @return a group vector of size &psi; containing the prime factors, picked from p&#771;, of message {@code x}.
+	 * @return a group vector of size &psi; containing the prime factors of message {@code x}, picked from p&#771;.
 	 */
 	@SuppressWarnings("java:S117")
 	public GroupVector<PrimeGqElement, GqGroup> factorize(final FactorizeContext context, final GqElement elementToFactorize) {

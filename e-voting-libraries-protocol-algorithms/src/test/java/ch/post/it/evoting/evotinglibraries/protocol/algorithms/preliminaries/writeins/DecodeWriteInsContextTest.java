@@ -48,7 +48,7 @@ class DecodeWriteInsContextTest {
 	}
 
 	@Test
-	@DisplayName("writeInVotingOptions is null throws a NullPointerException")
+	@DisplayName("encodedWriteInVotingOptions is null throws a NullPointerException")
 	void writeInVotingOptionsNullThrows() {
 		assertThrows(NullPointerException.class, () -> new DecodeWriteInsContext(null, numberOfSelections, numberOfWriteInsPlusOne));
 	}
@@ -103,7 +103,7 @@ class DecodeWriteInsContextTest {
 	}
 
 	@Test
-	@DisplayName("writeInVotingOptions size and numberOfWriteInsPlusOne - 1 different throws a IllegalArgumentException")
+	@DisplayName("encodedWriteInVotingOptions size and numberOfWriteInsPlusOne - 1 different throws a IllegalArgumentException")
 	void writeInVotingOptionsSizeAndNumberOfWriteInsDifferentThrows() {
 		final GroupVector<PrimeGqElement, GqGroup> differentSizeWriteInVotingOptions = GroupVector.of();
 

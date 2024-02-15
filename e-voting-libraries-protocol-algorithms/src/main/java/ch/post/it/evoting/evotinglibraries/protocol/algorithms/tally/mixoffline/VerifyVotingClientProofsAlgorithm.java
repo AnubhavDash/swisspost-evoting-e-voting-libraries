@@ -19,7 +19,6 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToStr
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -62,6 +61,7 @@ public class VerifyVotingClientProofsAlgorithm {
 	 * @param input   the {@link VerifyVotingClientProofsInput}. Must be non-null.
 	 * @return true if the proofs are valid, false otherwise.
 	 * @throws NullPointerException if the context or input are null.
+	 * @throws IllegalArgumentException if context and input have different groups.
 	 */
 	@SuppressWarnings("java:S117")
 	public boolean verifyVotingClientProofs(final VerifyVotingClientProofsContext context, final VerifyVotingClientProofsInput input) {
@@ -102,10 +102,10 @@ public class VerifyVotingClientProofsAlgorithm {
 
 		// Require.
 		// N_E >= N_C >= 1 is ensured by the input builder.
-		// Distinctness of all verification card IDS ensured by the input builder.
+		// Distinctness of all verification card IDs is ensured by the input builder.
 
 		// Operation.
-		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, p_q_g);
+		final GqElement identity = p_q_g.getIdentity();
 		final GqElement pk_CCR_tilde = pk_CCR.stream().sequential().limit(psi).reduce(identity, GqElement::multiply);
 
 		record ClientVerifs(boolean verifyExp, boolean verifyEqEnc) {

@@ -67,16 +67,18 @@ final class GetEncodedVotingOptionsAlgorithm {
 
 		// Require.
 		final int m_prime = v_prime_vector.size();
-		final int n = primesMappingTable.getNumberOfVotingOptions(); // Guaranteed to be strictly positive by the Object itself.
-		checkArgument(0 <= m_prime, "m' must be non-negative. [m': %s]",
+		final int n = pTable.size();
+		checkArgument(0 <= m_prime, "The size of the actual voting options must be greater than or equal to zero. [m': %s]",
 				m_prime); // Guaranteed to be true due to the fact a list size cannot be negative.
-		checkArgument(m_prime <= n, "m' must be smaller or equal to n. [m': %s, n: %s]", m_prime, n);
+		checkArgument(m_prime <= n,
+				"The size of the actual voting options must be smaller or equal to the size of the primes mapping table. [m': %s, n: %s]", m_prime,
+				n);
 		checkArgument(v_prime_vector.stream()
 				.parallel()
 				.allMatch(v_i_prime -> pTable.stream()
 						.map(PrimesMappingTableEntry::actualVotingOption)
 						.anyMatch(v_i_prime::equals)), "Each actual voting option must be part of the pTable.");
-		checkArgument(hasNoDuplicates(v_prime_vector), "Each actual voting option must be distinct.");
+		checkArgument(hasNoDuplicates(v_prime_vector), "All actual voting options must be distinct.");
 
 		// Operation.
 		if (m_prime == 0) {

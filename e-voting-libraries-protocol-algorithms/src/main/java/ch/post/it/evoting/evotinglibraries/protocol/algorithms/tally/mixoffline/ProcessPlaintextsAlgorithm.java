@@ -67,8 +67,7 @@ public final class ProcessPlaintextsAlgorithm {
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
-	 *                                      <li>the plaintext votes group or the primes mapping table group or the write-in voting options group
-	 *                                      are not equal to the encryption group.</li>
+	 *                                      <li>the plaintext votes group is not equal to the context's encryption group.</li>
 	 *                                      <li>the number of elements in the decrypted votes is not equal to the number of allowed write-ins + 1.</li>
 	 *                                      <li>there are one or zero votes.</li>
 	 *                                  </ul>

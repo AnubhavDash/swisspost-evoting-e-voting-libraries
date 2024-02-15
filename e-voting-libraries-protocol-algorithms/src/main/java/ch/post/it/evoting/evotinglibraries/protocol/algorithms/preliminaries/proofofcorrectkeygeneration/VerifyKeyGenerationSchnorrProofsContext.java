@@ -29,8 +29,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
  *     <li>ee, the election event ID. Not null and a valid UUID.</li>
- *     <li>&psi;<sub>max</sub>, the maximum number of selections. In range (0, &psi;<sub>sup</sub>].</li>
- *     <li>&delta;<sub>max</sub>, the maximum number of write-ins + 1. In range (0, &delta;<sub>sup</sub>].</li>
+ *     <li>&psi;<sub>max</sub>, the maximum number of selections. In range [1, &psi;<sub>sup</sub>].</li>
+ *     <li>&delta;<sub>max</sub>, the maximum number of write-ins + 1. In range [1, &delta;<sub>sup</sub>].</li>
  * </ul>
  */
 public class VerifyKeyGenerationSchnorrProofsContext {
@@ -45,11 +45,11 @@ public class VerifyKeyGenerationSchnorrProofsContext {
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
 
-		checkArgument(maximumNumberOfSelections > 0, "The maximum number of selections must be strictly positive.");
+		checkArgument(maximumNumberOfSelections >= 1, "The maximum number of selections must be strictly positive.");
 		checkArgument(maximumNumberOfSelections <= MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS,
 				"The maximum number of selections must be smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
 				maximumNumberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
-		checkArgument(maximumNumberOfWriteInsPlusOne > 0, "The maximum number of write-ins + 1 must be strictly positive.");
+		checkArgument(maximumNumberOfWriteInsPlusOne >= 1, "The maximum number of write-ins + 1 must be strictly positive.");
 		checkArgument(maximumNumberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
 				"The maximum number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
 				maximumNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);

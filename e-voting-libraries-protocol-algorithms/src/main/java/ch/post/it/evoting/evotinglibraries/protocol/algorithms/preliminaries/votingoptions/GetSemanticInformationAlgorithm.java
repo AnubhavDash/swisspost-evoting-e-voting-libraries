@@ -32,8 +32,8 @@ final class GetSemanticInformationAlgorithm {
 	/**
 	 * @param primesMappingTable pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
 	 *                           p&#771;<sub>n-1</sub>, &#963;<sub>n-1</sub>, &#964;<sub>n-1</sub>)), the primes mapping table. Must be non-null.
-	 * @return &#40;sigma<sub>0</sub>, ..., sigma<sub>m-1</sub>&#41;, the list of semantic information.
-	 * @throws NullPointerException if any input is null.
+	 * @return &#40;&#963;<sub>0</sub>, ..., &#963;<sub>n-1</sub>&#41;, the list of semantic information.
+	 * @throws NullPointerException if the input is null.
 	 */
 	List<String> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
