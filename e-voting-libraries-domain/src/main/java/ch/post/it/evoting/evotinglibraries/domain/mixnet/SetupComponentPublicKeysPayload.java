@@ -113,7 +113,10 @@ public class SetupComponentPublicKeysPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
-		return List.of(encryptionGroup, HashableString.from(electionEventId), setupComponentPublicKeys);
+	public List<Hashable> toHashableForm() {
+		return List.of(
+				encryptionGroup,
+				HashableString.from(electionEventId),
+				setupComponentPublicKeys);
 	}
 }
