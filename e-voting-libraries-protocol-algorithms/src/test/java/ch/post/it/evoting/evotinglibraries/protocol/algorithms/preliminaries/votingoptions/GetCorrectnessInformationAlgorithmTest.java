@@ -94,7 +94,7 @@ class GetCorrectnessInformationAlgorithmTest {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, duplicatedActualVotingOptions));
 
-		assertEquals("Each actual voting option must be distinct.", Throwables.getRootCause(illegalArgumentException).getMessage());
+		assertEquals("All actual voting options must be distinct.", Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
 	@DisplayName("with valid inputs behaves as expected.")
