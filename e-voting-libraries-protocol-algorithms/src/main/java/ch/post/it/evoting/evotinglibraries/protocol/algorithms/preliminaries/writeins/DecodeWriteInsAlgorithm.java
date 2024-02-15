@@ -59,12 +59,12 @@ public class DecodeWriteInsAlgorithm {
 		checkNotNull(input);
 
 		// Cross-group check.
-		checkArgument(context.writeInVotingOptions().isEmpty() || context.writeInVotingOptions().getGroup()
+		checkArgument(context.encodedWriteInVotingOptions().isEmpty() || context.encodedWriteInVotingOptions().getGroup()
 						.equals(input.selectedEncodedVotingOptions().getGroup()),
 				"The context and input must have the same encryption group.");
 
 		// Context.
-		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = context.writeInVotingOptions();
+		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = context.encodedWriteInVotingOptions();
 		final int psi = context.numberOfSelections();
 		final int delta = context.numberOfWriteInsPlusOne();
 

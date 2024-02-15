@@ -28,26 +28,26 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 public class IsWriteInOptionAlgorithm {
 
 	/**
-	 * @param writeInVotingOptions p&#771;<sub>w</sub>, the write-in voting options. Must be non-null.
-	 * @param votingOption         p&#771;<sub>i</sub>, the voting option. Must be non-null.
+	 * @param encodedWriteInVotingOptions p&#771;<sub>w</sub>, the encoded write-in voting options. Must be non-null.
+	 * @param encodedVotingOption         p&#771;<sub>i</sub>, an encoded voting option. Must be non-null.
 	 * @return true if the voting option is a write-in, false otherwise.
 	 * @throws NullPointerException     if any input is null.
-	 * @throws IllegalArgumentException if the group of the voting option is not equal to the group of the write-in voting options.
+	 * @throws IllegalArgumentException if the group of the encoded voting option is not equal to the group of the encoded write-in voting options.
 	 */
 	@SuppressWarnings("java:S117")
-	boolean isWriteInOption(final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions, final PrimeGqElement votingOption) {
-		checkNotNull(writeInVotingOptions);
-		checkNotNull(votingOption);
+	boolean isWriteInOption(final GroupVector<PrimeGqElement, GqGroup> encodedWriteInVotingOptions, final PrimeGqElement encodedVotingOption) {
+		checkNotNull(encodedWriteInVotingOptions);
+		checkNotNull(encodedVotingOption);
 
 		// Cross-group check.
-		checkArgument(writeInVotingOptions.isEmpty() || writeInVotingOptions.getGroup().equals(votingOption.getGroup()),
+		checkArgument(encodedWriteInVotingOptions.isEmpty() || encodedWriteInVotingOptions.getGroup().equals(encodedVotingOption.getGroup()),
 				"The context and input must have the same encryption group.");
 
 		// Context.
-		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = writeInVotingOptions;
+		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = encodedWriteInVotingOptions;
 
 		// Input.
-		final PrimeGqElement p_i_tilde = votingOption;
+		final PrimeGqElement p_i_tilde = encodedVotingOption;
 
 		// Operation.
 		return p_w_tilde.contains(p_i_tilde);
