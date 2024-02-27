@@ -23,27 +23,49 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
+import java.math.BigInteger;
+import java.net.URL;
 import java.security.SecureRandom;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.MockedStatic;
+import org.mockito.Mockito;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("GetHashContextAlgorithm calling")
@@ -160,12 +182,79 @@ class GetHashContextAlgorithmTest {
 
 	@Test
 	@DisplayName("getHashContext with valid arguments returns a Base64 encoded string")
-	void setGetHashContextWithValidArgumentsReturns() {
+	void getHashContextWithValidArgumentsReturns() {
 		final String result = assertDoesNotThrow(
 				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
 						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 		assertEquals(BASE64_ENCODED_HASH_OUTPUT_LENGTH, result.length());
 		assertDoesNotThrow(() -> base64.base64Decode(result));
+	}
+
+	@ParameterizedTest
+	@MethodSource("jsonFileArgumentProvider")
+	@DisplayName("getHashContext with specific values returns expected output")
+	void getHashContextWithSpecificValues(final GqGroup gqGroup, final String electionEventId, final String verificationCardSetId,
+			final PrimesMappingTable primesMappingTable, final ElGamalMultiRecipientPublicKey electionPublicKey,
+			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey, final String hash, final String description) {
+		assertEquals(hash,
+				getHashContextAlgorithm.getHashContext(gqGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey,
+						choiceReturnCodesEncryptionPublicKey), String.format("assertion failed for: %s", description));
+	}
+
+	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+		final URL url = GetHashContextAlgorithmTest.class.getResource("/getHashContext/get-hash-context.json");
+		final List<TestParameters> parametersList = Arrays.asList(DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+
+		return parametersList.stream().parallel().map(testParameters -> {
+			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
+				mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(testParameters.getSecurityLevel());
+
+				// Context.
+				final JsonData context = testParameters.getContext();
+				final BigInteger p = context.get("p", BigInteger.class);
+				final BigInteger q = context.get("q", BigInteger.class);
+				final BigInteger g = context.get("g", BigInteger.class);
+				final GqGroup gqGroup = new GqGroup(p, q, g);
+
+				final String electionEventId = context.get("ee", String.class);
+				final String verificationCardSetId = context.get("vcs", String.class);
+
+				final JsonData pTableData = context.getJsonData("pTable");
+				if (!pTableData.jsonNode().isArray()) {
+					throw new IllegalStateException("pTable must be an array");
+				}
+				final ArrayNode nodes = (ArrayNode) pTableData.jsonNode();
+				final List<PrimesMappingTableEntry> primesMappingTableEntries = new ArrayList<>();
+				for (final JsonNode node : nodes) {
+					final JsonData nodeData = new JsonData(node);
+					final String v = nodeData.get("v", String.class);
+					final PrimeGqElement pTilde = PrimeGqElement.PrimeGqElementFactory.fromValue(nodeData.get("pTilde", Integer.class), gqGroup);
+					final String sigma = nodeData.get("sigma", String.class);
+					final String tau = nodeData.get("tau", String.class);
+					primesMappingTableEntries.add(new PrimesMappingTableEntry(v, pTilde, sigma, tau));
+				}
+				final PrimesMappingTable pTable = PrimesMappingTable.from(primesMappingTableEntries);
+
+				final BigInteger[] electionPublicKeyElements = context.get("ELpk", BigInteger[].class);
+				final GroupVector<GqElement, GqGroup> electionPublicKeyVector = Arrays.stream(electionPublicKeyElements)
+						.map(bi -> GqElement.GqElementFactory.fromValue(bi, gqGroup))
+						.collect(GroupVector.toGroupVector());
+				final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(electionPublicKeyVector);
+
+				final BigInteger[] ccrEncryptionPublicKeyElements = context.get("pkCCR", BigInteger[].class);
+				final GroupVector<GqElement, GqGroup> ccrEncryptionPublicKeyVector = Arrays.stream(ccrEncryptionPublicKeyElements)
+						.map(bi -> GqElement.GqElementFactory.fromValue(bi, gqGroup))
+						.collect(GroupVector.toGroupVector());
+				final ElGamalMultiRecipientPublicKey ccrEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(ccrEncryptionPublicKeyVector);
+
+				// Output.
+				final JsonData output = testParameters.getOutput();
+				final String hash = output.jsonNode().asText();
+
+				return Arguments.of(gqGroup, electionEventId, verificationCardSetId, pTable, electionPublicKey, ccrEncryptionPublicKey, hash,
+						testParameters.getDescription());
+			}
+		});
 	}
 }
