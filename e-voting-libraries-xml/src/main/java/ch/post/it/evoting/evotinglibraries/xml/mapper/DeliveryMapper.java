@@ -247,23 +247,21 @@ public interface DeliveryMapper {
 						.flatMap(Collection::stream)
 						// filter only ballot boxes having the specific counting circle identification
 						.filter(countingCircleType -> countingCircleType.getCountingCircleIdentification().equals(countingCircleIdentification))
-						// flat map to have all domain of influences of the counting circle identification
+						// map to have all domain of influences of the counting circle identification for each ballot box
 						.map(ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.CountingCircleType::getDomainOfInfluence)
-						.flatMap(Collection::stream)
-						// keep only the first domain of influence
-						.findFirst()
-						.map(domainOfInfluenceType -> {
+						.map(List::getFirst)
+						.mapToInt(domainOfInfluenceType -> {
 							// get the first vote
 							if (!domainOfInfluenceType.getVote().isEmpty()) {
-								return domainOfInfluenceType.getVote().get(0).getBallot().size();
+								return domainOfInfluenceType.getVote().getFirst().getBallot().size();
 							}
 							// get the first election
 							if (!domainOfInfluenceType.getElectionGroup().isEmpty()) {
-								return domainOfInfluenceType.getElectionGroup().get(0).getBallot().size();
+								return domainOfInfluenceType.getElectionGroup().getFirst().getBallot().size();
 							}
 							return 0;
 						})
-						.orElse(0));
+						.sum());
 
 		return new VotingCardsInformationType()
 				.withCountOfReceivedValidVotingCardsTotal(countOfReceivedValidVotingCardsTotal)
