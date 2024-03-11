@@ -1,35 +1,10 @@
 # Changelog
 
-## Release 1.4.0
+## Release 1.3.5
 
-Release 1.4.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
-We want to thank the experts for their high-quality, constructive remarks:
+Release 1.3.5 is a minor maintenance patch containing the following changes:
 
-* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
-* Aleksander Essex (Western University Canada)
-* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
-
-The following functionalities and improvements are included in release 1.4.0:
-
-* Integrate the crypto-primitives-domain library inside the domain module. Prior to this integration, the library existed in its separate repository
-  and had an associated CHANGELOG.md file. (See below: "Change log from the previous crypto-primitives-domain repository".)
-* Abort the ProcessPlaintexts algorithm in case of invalid votes (feedback from Thomas Haines, Olivier Pereira, and Vanessa Teague).
-* Improved the distinction of context and input variables in all algorithms (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
-* Extended the primes mapping table and implemented the new algorithms operating on it.
-* Implemented the refactored key generation Schnorr proof algorithms.
-* Implemented the GetHashContext algorithm.
-* Added consistency check of the encryption groups in the ElectionEventContextPayload and ElectionEventContext
-* Refactored the validations of various objects.
-* Fixed an incorrect minimum grace period.
-* Fixed a failing generation of the eCH-0110.xml for write-in only elections.
-* Improved the consistent serialization of elements in Base64 instead of Base16.
-* Added the printing component to the direct trust keystores.
-* Centralized the keystore validator in the evoting-librairies.
-* Centralized system specification constants.
-* Improved the validation of the extended authentication factor.
-* Updated to evoting-config version 6.
-* Made the output tally files evoting-decrypt, eCH-0222 and eCH-0110 compatible to primary / secondary elections.
-* Fixed minor errors and inconsistencies.
+* Small improvements in the class ResultDeliveryMapper.java and XmlUtils.java to reduce Sonar code smells.
 * Updated dependencies and third-party libraries.
 
 ## Release 1.3.4
@@ -52,8 +27,7 @@ Release 1.3.3 is a minor maintenance patch containing the following changes:
 
 ## Release 1.3.2
 
-The following functionalities and improvements are included in release 1.3.2. Release 1.3.1 was an internal release and hence does not have a separate
-changelog.
+The following functionalities and improvements are included in release 1.3.2. Release 1.3.1 was an internal release and hence does not have a separate changelog.
 
 * Moved the KeystoreValidator to e-voting libraries and added validations.
 * Fixed bugs in the eCH-0110 and eCH-0222 XML generation.
@@ -61,117 +35,10 @@ changelog.
 
 ## Release 1.3.0
 
-Initial release of the e-voting libraries repository. For consistency with the e-voting software release, we align the version to the current version
-of the e-voting software.
+Initial release of the e-voting librairies repository. For consistency with the e-voting software release, we align the version to the current version of the e-voting software.
 The most important features are the following:
 
 * Regrouped the XML parsing operations.
 * Extracted the implementation of the protocol algorithms shared by the e-voting system and the verifier.
 * Implemented the GetActualVotingOptions, GetEncodedVotingOptions, and GetSemanticInformation according to the pseudo-code specification.
 
-
-
-# Change log from the previous crypto-primitives-domain repository
-
-## Crypto-primitives-domain Release 1.3.2
-
-Release 1.3.2 is a minor maintenance patch containing the following changes:
-
-* Added the electionEventId instance field to the hashable form method in SetupComponentPublicKeysPayload (resolves issue [#YWH-PGM2323-171 / #35](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/48) on GitLab
-* Updated dependencies and third-party libraries.
-
-## Crypto-primitives-domain Release 1.3.1
-
-The following functionalities and improvements are included in release 1.3.1:
-
-* Improved the performance when converting Hexadecimals to BigIntegers.
-* Reduced the size of some payloads by switching the encoding from Base16 to Base64.
-* Enforced the number of small primes in the encryption parameters payload.
-* Moved the partialUUID validator into crypto-primitives domain.
-* Added the questionNumber, variantBallot and ballot identification field to the question object.
-* Changed the date format to local date time.
-* Updated dependencies and third-party libraries.
-
----
-
-## Crypto-primitives-domain Release 1.3.0
-
-The following functionalities and improvements are included in release 1.3.0:
-
-* Added the semantic information to the primes mapping table.
-* Concatenated the election identifier to the actual voting options to distinguish duplicate candidate identifiers.
-* Improved the duplicate checks in the VoterInitialCodesPayload and the VerificationCardSetSecretKeyPayload.
-* Augmented the information in the ElectionEventContext and VerificationCardSetContext.
-* Changed the validateUUID method to accept lower case and upper case Base16.
-* Updated dependencies and third-party libraries.
-
----
-
-## Crypto-primitives-domain Release 1.2.1
-
-The following functionalities and improvements are included in release 1.2.1:
-
-* Updated dependencies and third-party libraries.
-
----
-
-## Crypto-primitives-domain Release 1.2
-
-The following functionalities and improvements are included in release 1.2:
-
-* Added caching to the encryption group serialization / deserialization.
-* Added a new participant "CANTON" to the direct trust keystores.
-* Implemented the getCorrectnessInformationSelections and getCorrectnessInformationVotingOptions methods.
-* Streamlined the handling of timezones in databases.
-* Updated dependencies and third-party libraries.
-
----
-
-## Crypto-primitives-domain Release 1.1
-
-The following functionalities and improvements are included in release 1.1:
-
-* Ensure that the PrimesMappingTable does not contain more than OMEGA (1200 entries).
-* Integrate the QuadraticResidueToWriteIn and IntegerToWriteIn in the ProcessPlaintexts algorithm.
-* Add the list of write-in options to the CombinedCorrectnessInformation object.
-
----
-
-## Crypto-primitives-domain Release 1.0
-
-The following functionalities and improvements are included in release 1.0:
-
-* Refactored the encryptionParametersPayload object.
-* Added the key generation Schnorr proofs to the ElectionEventContextPayload.
-* Removed the optional keyword from the VerifiableShuffle in the TallyComponentShufflePayload.
-* Added the PrimesMappingTable.
-* Removed unused classes after the removal of the old orchestrator.
-* Updated third-party libraries.
-
----
-
-## Crypto-primitives-domain Release 0.15
-
-The following functionalities and improvements are included in release 0.15:
-
-* Added new mixnet objects.
-* Added additional validations on domain objects.
-* Upgraded library to Java 17.
-
----
-
-## Crypto-primitives-domain Release 0.14
-
-The following functionalities and improvements are included in release 0.14:
-
-* Added classes to serialize ElGamalMultiRecipient key pairs.
-* Improved the validateUUID method.
-
----
-
-## Crypto-primitives-domain Release 0.13
-
-The following functionalities and improvements are included in release 0.13:
-
-* Refactored the CombinedCorrectnessInformation object and GetEncodedVotingOptions method.
-* Included the electionEventID and ballotBoxID in the Mix net payload objects.
