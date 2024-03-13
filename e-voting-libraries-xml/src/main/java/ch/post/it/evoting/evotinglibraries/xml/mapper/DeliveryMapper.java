@@ -336,7 +336,8 @@ public interface DeliveryMapper {
 				.flatMap(Collection::stream)
 				.filter(electionGroup -> electionGroup.getElectionGroupIdentification().equals(electionGroupType.getElectionGroupIdentification()))
 				.map(ElectionGroupType::getBallot)
-				.collect(MoreCollectors.onlyElement());
+				.flatMap(Collection::stream)
+				.toList();
 
 		record ElectionResultTypeExtended(ElectionResultType electionResultType,
 										  Map<Boolean, List<BallotElectionTypeExtended>> ballotElectionTypeExtended) {
