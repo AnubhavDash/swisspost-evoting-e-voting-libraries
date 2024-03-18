@@ -38,7 +38,9 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 
 public final class KeystoreFilesCreator {
 
-	private static final Random random = RandomFactory.createRandom();
+	private static final Random RANDOM = RandomFactory.createRandom();
+	public static final String KEYSTORE_PASSWORD_STRING = RANDOM.genRandomString(20, Base64Alphabet.getInstance());
+	private static final char[] KEYSTORE_PASSWORD = KEYSTORE_PASSWORD_STRING.toCharArray();
 
 	private KeystoreFilesCreator() {
 		// utility class should not be instantiated
@@ -46,27 +48,26 @@ public final class KeystoreFilesCreator {
 
 	public static void create(final String keystoreLocation, final String keystorePasswordLocation, final String alias) {
 		try {
-			final String password = random.genRandomString(20, Base64Alphabet.getInstance());
-			final KeyStore keystore = createKeystore(password, alias);
+			final KeyStore keystore = createKeystore(alias);
 
 			try (final FileOutputStream fosPassword = new FileOutputStream(keystorePasswordLocation);
 					final FileOutputStream fosKeystore = new FileOutputStream(keystoreLocation)) {
 
-				fosPassword.write(password.getBytes(StandardCharsets.UTF_8));
-				keystore.store(fosKeystore, password.toCharArray());
+				fosPassword.write(KEYSTORE_PASSWORD_STRING.getBytes(StandardCharsets.UTF_8));
+				keystore.store(fosKeystore, KEYSTORE_PASSWORD);
 			}
 		} catch (final Exception e) {
 			throw new RuntimeException(e);
 		}
 	}
 
-	private static KeyStore createKeystore(final String password, final String alias)
+	private static KeyStore createKeystore(final String alias)
 			throws KeyStoreException, IOException, NoSuchAlgorithmException, CertificateException {
 
-		final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate();
+		final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate(alias);
 		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
-		keyStore.load(null, password.toCharArray());
-		keyStore.setKeyEntry(alias, keyAndCertificate.privateKey(), "".toCharArray(), new Certificate[] { keyAndCertificate.certificate() });
+		keyStore.load(null, KEYSTORE_PASSWORD);
+		keyStore.setKeyEntry(alias, keyAndCertificate.privateKey(), KEYSTORE_PASSWORD, new Certificate[] { keyAndCertificate.certificate() });
 
 		createEntriesForOtherComponents(keyStore, alias);
 
@@ -77,9 +78,9 @@ public final class KeystoreFilesCreator {
 		Stream.of(Alias.values())
 				.filter(alias -> !alias.get().equals(excludedAlias) && !alias.get().equals(Alias.VERIFIER.get()))
 				.forEach(alias -> {
-					final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate();
+					final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate(alias.get());
 					try {
-						keyStore.setKeyEntry(alias.get(), keyAndCertificate.privateKey(), "".toCharArray(),
+						keyStore.setKeyEntry(alias.get(), keyAndCertificate.privateKey(), KEYSTORE_PASSWORD,
 								new Certificate[] { keyAndCertificate.certificate() });
 					} catch (final KeyStoreException e) {
 						throw new RuntimeException(e);
@@ -87,11 +88,16 @@ public final class KeystoreFilesCreator {
 				});
 	}
 
-	static KeysAndCert generatePrivateKeyAndCertificate() {
+	static KeysAndCert generatePrivateKeyAndCertificate(final String alias) {
 		final SignatureFactory factory = SignatureFactory.getInstance();
 		final GenKeysAndCert digitalSignatures = factory.createGenKeysAndCert(
-				AuthorityInformation.builder().setCountry("dummy-C").setCommonName("dummy-Cn").setOrganisation("dummy-O").setLocality("dummy-L")
-						.setState("dummy-St").build());
+				AuthorityInformation.builder()
+						.setCountry("dummy-C")
+						.setCommonName(alias)
+						.setOrganisation("DT_SG_20130620_TT01")
+						.setLocality("dummy-L")
+						.setState("dummy-St")
+						.build());
 		return digitalSignatures.genKeysAndCert(now(), now().plusDays(1));
 	}
 }
