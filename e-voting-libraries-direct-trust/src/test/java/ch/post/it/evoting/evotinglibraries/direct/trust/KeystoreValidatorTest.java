@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.direct.trust;
 
+import static ch.post.it.evoting.evotinglibraries.direct.trust.KeystoreFilesCreator.KEYSTORE_PASSWORD_STRING;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -56,7 +57,7 @@ class KeystoreValidatorTest {
 				Files.readString(Paths.get(keystorePasswordLocation)).toCharArray());
 
 		// when
-		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias).isVerified();
+		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias, KEYSTORE_PASSWORD_STRING.toCharArray()).isVerified();
 
 		// then
 		assertTrue(isValid);
@@ -76,7 +77,7 @@ class KeystoreValidatorTest {
 		keyStore.deleteEntry(Alias.VOTING_SERVER.get());
 
 		// when
-		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias).isVerified();
+		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias, KEYSTORE_PASSWORD_STRING.toCharArray()).isVerified();
 
 		// then
 		assertFalse(isValid);
@@ -99,7 +100,30 @@ class KeystoreValidatorTest {
 		keyStore.setCertificateEntry(alias.get(), certificate);
 
 		// when
-		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias).isVerified();
+		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias, KEYSTORE_PASSWORD_STRING.toCharArray()).isVerified();
+
+		// then
+		assertFalse(isValid);
+	}
+
+	@Test
+	@DisplayName("a keystore with an invalid password returns false")
+	void invalidKeystoreWithInvalidPassword() throws KeyStoreException, IOException, CertificateException, NoSuchAlgorithmException {
+		// given
+		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.p12").toString();
+		final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
+		final Alias alias = Alias.CONTROL_COMPONENT_1;
+		KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, alias.get());
+		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
+		keyStore.load(Files.newInputStream(Paths.get(keystoreLocation)),
+				Files.readString(Paths.get(keystorePasswordLocation)).toCharArray());
+
+		final Certificate certificate = keyStore.getCertificate(alias.get());
+		keyStore.deleteEntry(alias.get());
+		keyStore.setCertificateEntry(alias.get(), certificate);
+
+		// when
+		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias, "kvd".toCharArray()).isVerified();
 
 		// then
 		assertFalse(isValid);
@@ -111,13 +135,15 @@ class KeystoreValidatorTest {
 		// given
 		final Alias alias = Alias.CONTROL_COMPONENT_1;
 		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
+		final char[] keystorePassword = KEYSTORE_PASSWORD_STRING.toCharArray();
 
 		// when -> then
-		assertThrows(IllegalArgumentException.class, () -> KeystoreValidator.validateKeystore(keyStore, alias));
+		assertThrows(IllegalArgumentException.class,
+				() -> KeystoreValidator.validateKeystore(keyStore, alias, keystorePassword));
 	}
 
 	@Test
-	void invalidKeystoreWithProtectedPrivateKey()
+	void invalidKeystoreWithProtectedPrivateKeyWithDifferentPassword()
 			throws KeyStoreException, IOException, CertificateException, NoSuchAlgorithmException, UnrecoverableKeyException {
 		// given
 		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.p12").toString();
@@ -129,12 +155,12 @@ class KeystoreValidatorTest {
 				Files.readString(Paths.get(keystorePasswordLocation)).toCharArray());
 
 		final Certificate certificate = keyStore.getCertificate(alias.get());
-		final Key key = keyStore.getKey(alias.get(), "".toCharArray());
+		final Key key = keyStore.getKey(alias.get(), KEYSTORE_PASSWORD_STRING.toCharArray());
 		keyStore.deleteEntry(alias.get());
 		keyStore.setKeyEntry(alias.get(), key, "pw".toCharArray(), new Certificate[] { certificate });
 
 		// when
-		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias).isVerified();
+		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias, KEYSTORE_PASSWORD_STRING.toCharArray()).isVerified();
 
 		// then
 		assertFalse(isValid);
@@ -148,7 +174,7 @@ class KeystoreValidatorTest {
 		keyStore.load(null, "".toCharArray());
 
 		// when
-		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias).isVerified();
+		final boolean isValid = KeystoreValidator.validateKeystore(keyStore, alias, KEYSTORE_PASSWORD_STRING.toCharArray()).isVerified();
 
 		// then
 		assertFalse(isValid);
