@@ -20,7 +20,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 
@@ -37,8 +36,7 @@ public record ElectionEvent(String id,
 							String alias,
 							LocalDateTime dateFrom,
 							LocalDateTime dateTo,
-							Integer gracePeriod,
-							Identifier administrationBoard) {
+							Integer gracePeriod) {
 
 	public ElectionEvent {
 		validateUUID(id);
@@ -47,7 +45,6 @@ public record ElectionEvent(String id,
 		validateXsToken(alias);
 		validateDateFromDateTo(dateFrom, dateTo);
 		validate(gracePeriod);
-		checkNotNull(administrationBoard);
 	}
 
 	@JsonGetter("gracePeriod")
@@ -63,7 +60,6 @@ public record ElectionEvent(String id,
 		private LocalDateTime dateFrom;
 		private LocalDateTime dateTo;
 		private Integer gracePeriod;
-		private Identifier administrationBoard;
 
 		public ElectionEventBuilder setId(final String id) {
 			this.id = id;
@@ -100,13 +96,8 @@ public record ElectionEvent(String id,
 			return this;
 		}
 
-		public ElectionEventBuilder setAdministrationBoard(final Identifier administrationBoard) {
-			this.administrationBoard = administrationBoard;
-			return this;
-		}
-
 		public ElectionEvent build() {
-			return new ElectionEvent(id, defaultTitle, defaultDescription, alias, dateFrom, dateTo, gracePeriod, administrationBoard);
+			return new ElectionEvent(id, defaultTitle, defaultDescription, alias, dateFrom, dateTo, gracePeriod);
 		}
 	}
 }
