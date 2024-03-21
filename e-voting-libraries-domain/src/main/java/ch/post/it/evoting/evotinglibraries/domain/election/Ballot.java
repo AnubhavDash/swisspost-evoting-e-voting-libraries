@@ -295,9 +295,7 @@ public record Ballot(String id,
 	private static String getCorrectnessInformationOptions(final ElectionAttributes attribute) {
 		checkNotNull(attribute);
 
-		final String questionIdentifier = attribute.getAlias().split(ALIAS_SPLIT_REGEX)[0];
-
-		return questionIdentifier;
+		return attribute.getAlias().split(ALIAS_SPLIT_REGEX)[0];
 	}
 
 	/**
