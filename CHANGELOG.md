@@ -1,5 +1,17 @@
 # Changelog
 
+## Release 1.4.1
+
+Release 1.4.1 is a minor maintenance patch containing the following changes:
+
+* Strengthened the keystore validations.
+* Created specific JSON test values for the GetHashContext Algorithm.
+* Fixed a bug in the calculation of the eCH-0110 field countOfReceivedValidVotingCardsTotal.
+* Removed unused code related to the admin board functionality.
+* Added additional validations of the control component payloads.
+* Added additional unit tests to the ProcessPlaintextsAlgorithm.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.4.0
 
 Release 1.4.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
