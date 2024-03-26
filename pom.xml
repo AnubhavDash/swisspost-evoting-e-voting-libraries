@@ -62,7 +62,7 @@
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
 		<sonar-maven-plugin.version>3.10.0.2594</sonar-maven-plugin.version>
 
-		<crypto-primitives.version>1.4.1.0-b1</crypto-primitives.version>
+		<crypto-primitives.version>1.4.1.0-b2</crypto-primitives.version>
 		<guava.version>33.0.0-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.11</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.10.2</junit-jupiter.version>
