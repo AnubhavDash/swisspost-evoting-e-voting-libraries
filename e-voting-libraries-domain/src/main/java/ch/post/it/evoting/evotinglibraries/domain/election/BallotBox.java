@@ -57,11 +57,6 @@ public record BallotBox(String id,
 		checkNotNull(electoralBoard);
 	}
 
-	@JsonGetter("test")
-	public String getTest() {
-		return String.valueOf(test);
-	}
-
 	@JsonGetter("gracePeriod")
 	public String getGracePeriod() {
 		return String.valueOf(gracePeriod);
