@@ -149,7 +149,7 @@ public class ElectionEventContextPayloadGenerator {
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusDays(5);
-		final boolean testBallotBox = Math.random() < 0.5;
+		final boolean testBallotBox = true;
 		final int gracePeriod = 900;
 
 		return new VerificationCardSetContext.Builder()
