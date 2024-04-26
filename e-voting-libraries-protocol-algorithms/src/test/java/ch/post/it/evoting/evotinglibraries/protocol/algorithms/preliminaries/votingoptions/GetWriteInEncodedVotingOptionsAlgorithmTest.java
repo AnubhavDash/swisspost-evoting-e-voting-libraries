@@ -26,20 +26,19 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 @DisplayName("A GetWriteInEncodedVotingOptionsAlgorithm calling getWriteInEncodedVotingOptions")
 class GetWriteInEncodedVotingOptionsAlgorithmTest {
-	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
 	private static final GetWriteInEncodedVotingOptionsAlgorithm GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM = new GetWriteInEncodedVotingOptionsAlgorithm();
 
 	private static PrimesMappingTable primesMappingTable;
 
 	@BeforeAll
 	static void setUp() {
-		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(GQ_GROUP);
+		primesMappingTable = primesMappingTableGenerator.generate();
 	}
 
 	@DisplayName("with any null input throws a NullPointerException.")

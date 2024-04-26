@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 /**
  * Tests of GetSemanticInformationAlgorithm.
@@ -41,6 +41,7 @@ class GetSemanticInformationAlgorithmTest {
 			"BLANK|EMPTY_CANDIDATE_POSITION-1");
 
 	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 	private static GetSemanticInformationAlgorithm getSemanticInformationAlgorithm;
 	private static PrimesMappingTable primesMappingTable;
 
@@ -48,7 +49,7 @@ class GetSemanticInformationAlgorithmTest {
 	static void setUp() {
 		getSemanticInformationAlgorithm = new GetSemanticInformationAlgorithm();
 
-		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, semanticInformation);
+		primesMappingTable = primesMappingTableGenerator.generate(semanticInformation);
 	}
 
 	@DisplayName("with any null input throws a NullPointerException.")

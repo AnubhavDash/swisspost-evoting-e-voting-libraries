@@ -13,17 +13,31 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package ch.post.it.evoting.evotinglibraries.domain.election;
+package ch.post.it.evoting.evotinglibraries.domain.election.generators;
 
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.math.BigInteger;
 import java.util.List;
 
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.election.Ballot;
+import ch.post.it.evoting.evotinglibraries.domain.election.Contest;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributes;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.Identifier;
+import ch.post.it.evoting.evotinglibraries.domain.election.PrimarySecondaryType;
+import ch.post.it.evoting.evotinglibraries.domain.election.Question;
 
-public class BallotUtils {
+public class BallotGenerator {
+
+	private static final Random random = RandomFactory.createRandom();
+	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	/**
 	 * Creates a Ballot with 36 voting options in total:
@@ -32,7 +46,21 @@ public class BallotUtils {
 	 *
 	 * @return the {@link Ballot}.
 	 */
-	public static Ballot genBallot() {
+	public Ballot generate() {
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotId = random.genRandomString(ID_LENGTH, base16Alphabet);
+
+		return generate(electionEventId, ballotId);
+	}
+
+	/**
+	 * Creates a Ballot with 36 voting options in total:
+	 * <li>One election with write-ins with 4 voting options.</li>
+	 * <li>One election with lists with 32 voting options.</li>
+	 *
+	 * @return the {@link Ballot}.
+	 */
+	public Ballot generate(final String electionEventId, final String ballotId) {
 		final int numberOfVotingOptions = 36;
 		final List<String> encodedVotingOptions = getSmallPrimeGroupMembers(GroupTestData.getLargeGqGroup(),
 				numberOfVotingOptions).stream()
@@ -43,8 +71,8 @@ public class BallotUtils {
 				genWriteInsContest(encodedVotingOptions.subList(0, 4)),
 				genListsContest(encodedVotingOptions.subList(4, 36))
 		);
-		return new Ballot("B28C4A1E019724CCA0522C64665DBD5D", "ballot_CH_Testurne", "ballot_7228df42-9812-3434-a123-7af149a88672", "ballot", "LOCKED",
-				new Identifier("332CC7B43E8F2674B664430FF9D13FDA"), contests);
+		return new Ballot(ballotId, "ballot_CH_Testurne", "ballot_7228df42-9812-3434-a123-7af149a88672", "ballot", "LOCKED",
+				new Identifier(electionEventId), contests);
 	}
 
 	/**
@@ -54,7 +82,7 @@ public class BallotUtils {
 	 * @param encodedVotingOptions the primes for every option.
 	 * @return the {@link Contest}.
 	 */
-	public static Contest genListsContest(final List<String> encodedVotingOptions) {
+	private Contest genListsContest(final List<String> encodedVotingOptions) {
 		final List<ElectionOption> options = List.of(
 				new ElectionOption("A80C7DB0B001102E6B130265412C7383", "12A865C8D59D6708A1E732294ED7237F",
 						"NON_BLANK|Partei 01|Partei 01|Partei 01|Partei 01",
@@ -226,7 +254,7 @@ public class BallotUtils {
 	 * @param encodedVotingOptions the primes for every option.
 	 * @return the {@link Contest}.
 	 */
-	public static Contest genWriteInsContest(final List<String> encodedVotingOptions) {
+	private Contest genWriteInsContest(final List<String> encodedVotingOptions) {
 		final List<ElectionOption> options = List.of(
 				new ElectionOption("6E3ACFF82BE3E2BA6F65CA5B093BCFED", "A64F7E171C0CF05AABF31045C507B10D", "NON_BLANK|Rot|Doris|Doris|1961-11-29",
 						encodedVotingOptions.get(0)),

@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.BallotUtils.genBallot;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -43,9 +42,10 @@ import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
 import com.google.common.base.Throwables;
 import com.google.common.collect.MoreCollectors;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.BallotGenerator;
 
 @DisplayName("A ballot")
 class BallotTest {
@@ -58,6 +58,10 @@ class BallotTest {
 
 	private static List<ElectionOption> electionOptions;
 	private static List<ElectionOption> electionOptions2;
+
+	private final Random random = RandomFactory.createRandom();
+	private final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private final BallotGenerator ballotGenerator = new BallotGenerator();
 
 	@BeforeAll
 	static void setUpAll() throws IOException {
@@ -94,7 +98,7 @@ class BallotTest {
 	@Test
 	@DisplayName("getActualVotingOptions and getSemanticInformation return the same order of voting options.")
 	void getActualVotingCorrectMappingSemanticInformationTest() {
-		final Ballot ballot = genBallot();
+		final Ballot ballot = ballotGenerator.generate();
 		final List<String> expected = ballot.getSemanticInformation();
 
 		final List<String> actual = new ArrayList<>();
@@ -183,7 +187,7 @@ class BallotTest {
 	@DisplayName("built from a listAndCandidates ballot, calling getActualVotingOptions returns the expected actual voting options.")
 	void getActualVotingOptionsListAndCandidatesReturnsExpectedTest() {
 
-		final Ballot ballot = genBallot();
+		final Ballot ballot = ballotGenerator.generate();
 		final List<String> expected = List.of(
 				"majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
 				"majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
@@ -231,7 +235,7 @@ class BallotTest {
 	@DisplayName("built from a listAndCandidates ballot, calling getSemanticInformation returns the expected semantic information.")
 	void getSemanticInformationListAndCandidatesReturnsExpectedTest() {
 
-		final Ballot ballot = genBallot();
+		final Ballot ballot = ballotGenerator.generate();
 		final List<String> expected = List.of(
 				"NON_BLANK|Rot|Doris|Doris|1961-11-29",
 				"NON_BLANK|Gelb|Henry|Henry|1954-11-29",
@@ -279,7 +283,7 @@ class BallotTest {
 	@DisplayName("built from a listAndCandidates ballot, calling getCorrectnessInformation returns the expected correctness information.")
 	void getCorrectnessInformationListAndCandidatesReturnsExpectedTest() {
 
-		final Ballot ballot = genBallot();
+		final Ballot ballot = ballotGenerator.generate();
 		final List<String> expected = new ArrayList<>();
 		expected.addAll(IntStream.range(0, 4).mapToObj(i -> "C|majorz_test").toList());
 		expected.addAll(IntStream.range(0, 5).mapToObj(i -> "L|nrw_test").toList());
@@ -291,10 +295,8 @@ class BallotTest {
 	@Test
 	@DisplayName("calling getAttributeAlias throws Exception upon missing element and upon multiple matching elements.")
 	void getActualVotingOptionThrows() {
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
-		final String attribute1 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
-		final String attribute2 = RandomFactory.createRandom().genRandomString(ID_LENGTH, base16Alphabet);
+		final String attribute1 = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String attribute2 = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		final List<ElectionAttributes> attributes = List.of(
 				new ElectionAttributes(attribute1, "ignored", Collections.emptyList(), true),

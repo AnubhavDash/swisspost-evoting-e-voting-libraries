@@ -16,14 +16,14 @@
 
 package ch.post.it.evoting.evotinglibraries.domain.mixnet.generators;
 
+import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
-import java.security.SecureRandom;
 import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -33,35 +33,41 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 
 public class ControlComponentVotesHashPayloadGenerator {
 
+	private static final Hash hash = createHash();
 	private static final Random random = RandomFactory.createRandom();
-	private static final SecureRandom secureRandom = new SecureRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String encryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
-	private static final byte[] randomBytes = new byte[10];
+	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-	public static ControlComponentVotesHashPayload generate(final int nodeId) {
-
-		// Generate random bytes for signature content and create payload signature.
-		secureRandom.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
-
-		return new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, nodeId, encryptedConfirmedVotesHash, signature);
+	public List<ControlComponentVotesHashPayload> generate() {
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		
+		return generate(electionEventId, ballotBoxId);
 	}
 
-	public static ControlComponentVotesHashPayload generate(final String electionEventId, final String ballotBoxId, final int nodeId) {
-
-		// Generate random bytes for signature content and create payload signature.
-		secureRandom.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
-
-		return new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, nodeId, encryptedConfirmedVotesHash, signature);
-	}
-
-	public static List<ControlComponentVotesHashPayload> generate(final String electionEventId, final String ballotBoxId) {
+	public List<ControlComponentVotesHashPayload> generate(final String electionEventId, final String ballotBoxId) {
+		final String encryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
 		return NODE_IDS.stream()
-				.map(nodeId -> generate(electionEventId, ballotBoxId, nodeId))
+				.map(nodeId -> generate(nodeId, electionEventId, ballotBoxId, encryptedConfirmedVotesHash))
 				.toList();
+	}
+
+	public ControlComponentVotesHashPayload generate(final int nodeId) {
+		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String encryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
+
+		return generate(nodeId, electionEventId, ballotBoxId, encryptedConfirmedVotesHash);
+	}
+
+	public ControlComponentVotesHashPayload generate(final int nodeId, final String electionEventId, final String ballotBoxId,
+			final String encryptedConfirmedVotesHash) {
+		final ControlComponentVotesHashPayload controlComponentVotesHashPayload = new ControlComponentVotesHashPayload(electionEventId, ballotBoxId,
+				nodeId, encryptedConfirmedVotesHash);
+
+		final byte[] payloadHash = hash.recursiveHash(controlComponentVotesHashPayload);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
+		controlComponentVotesHashPayload.setSignature(signature);
+
+		return controlComponentVotesHashPayload;
 	}
 }

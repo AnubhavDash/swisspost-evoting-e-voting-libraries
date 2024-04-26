@@ -32,7 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A GetEncodedVotingOptionsAlgorithm calling getEncodedVotingOptions")
@@ -49,6 +49,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 			"1-4");
 
 	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 	private static final int desiredNumberOfPrimes = 3;
 	private static GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
 	private static GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
@@ -59,7 +60,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
 		encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
 
-		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(actualVotingOptions, encodedVotingOptions);
+		primesMappingTable = primesMappingTableGenerator.generate(actualVotingOptions, encodedVotingOptions);
 	}
 
 	@DisplayName("with any null input throws a NullPointerException.")

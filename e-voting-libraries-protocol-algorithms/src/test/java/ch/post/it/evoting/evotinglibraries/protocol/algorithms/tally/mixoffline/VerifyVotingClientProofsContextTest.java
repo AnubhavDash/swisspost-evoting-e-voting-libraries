@@ -29,7 +29,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -37,17 +36,19 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class VerifyVotingClientProofsContextTest {
 
-	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
+	private final Random random = RandomFactory.createRandom();
+	private final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 	private final GqGroup differentGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
 	private final GqGroupGenerator differentGqGroupGenerator = new GqGroupGenerator(differentGroup);
+	private final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(encryptionGroup);
 	private final int psi_max = 30;
 	private final int delta_max = 2;
 
@@ -62,11 +63,10 @@ class VerifyVotingClientProofsContextTest {
 	void setup() {
 		final int selectableVotingOptions = srand.nextInt(1, 30);
 		final int allowedWriteIns = srand.nextInt(2, 10);
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-		electionEventId = rand.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = rand.genRandomString(ID_LENGTH, base16Alphabet);
-		pTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, selectableVotingOptions, allowedWriteIns);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		pTable = primesMappingTableGenerator.generate(selectableVotingOptions, allowedWriteIns);
 		numberOfEligibleVoters = 10;
 
 		electionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(delta_max));

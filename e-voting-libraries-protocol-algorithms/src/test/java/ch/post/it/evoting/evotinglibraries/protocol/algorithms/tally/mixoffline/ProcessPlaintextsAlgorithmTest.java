@@ -17,7 +17,6 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline
 
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory.fromValue;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -54,6 +53,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
@@ -93,6 +93,7 @@ class ProcessPlaintextsAlgorithmTest {
 	private static final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
 	private static final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 
 	private static ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
 
@@ -116,7 +117,8 @@ class ProcessPlaintextsAlgorithmTest {
 	void setup() {
 		numberOfAllowedWriteInsPlusOne = secureRandom.nextInt(5) + 1;
 		final int numberOfSelectableVotingOptions = secureRandom.nextInt(120) + 1;
-		final PrimesMappingTable primesMappingTable = genPrimesMappingTable(gqGroup, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
+		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(numberOfSelectableVotingOptions,
+				numberOfAllowedWriteInsPlusOne);
 		context = new ProcessPlaintextsContext(gqGroup, primesMappingTable);
 
 		final int n = secureRandom.nextInt(4) + 2;
@@ -130,7 +132,7 @@ class ProcessPlaintextsAlgorithmTest {
 
 		final int numberOfSelectableVotingOptions = 2;
 		final int numberOfAllowedWriteInsPlusOne = 1;
-		final PrimesMappingTable pTable = genPrimesMappingTable(encodedVotingOptions, numberOfSelectableVotingOptions,
+		final PrimesMappingTable pTable = primesMappingTableGenerator.generate(encodedVotingOptions, numberOfSelectableVotingOptions,
 				numberOfAllowedWriteInsPlusOne);
 		final List<String> actualVotingOptions = pTable.getPTable().stream().map(PrimesMappingTableEntry::actualVotingOption).toList();
 
@@ -169,14 +171,14 @@ class ProcessPlaintextsAlgorithmTest {
 	@MethodSource("writeInsProvider")
 	@DisplayName("valid decoded write-ins does not throw")
 	void processPlaintextsWithValidDecodedWriteIns(final String writeIn) {
-		final PrimesMappingTable pTable = genPrimesMappingTable(gqGroup);
+		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
-		final GqElement writeIn1 = writeInToQuadraticResidue("WriteIn 1", gqGroup); // Election with write-ins - "WriteIn 1"
-		final GqElement writeIn2 = writeInToQuadraticResidue("WriteIn 2", gqGroup); // Election with write-ins - "WriteIn 2"
-		final GqElement writeIn3 = writeInToQuadraticResidue("WriteIn 3", gqGroup); // Election with write-ins - "WriteIn 3"
+		final GqElement writeIn1 = writeInToQuadraticResidue("WriteIn 1"); // Election with write-ins - "WriteIn 1"
+		final GqElement writeIn2 = writeInToQuadraticResidue("WriteIn 2"); // Election with write-ins - "WriteIn 2"
+		final GqElement writeIn3 = writeInToQuadraticResidue("WriteIn 3"); // Election with write-ins - "WriteIn 3"
 		final GqElement validVote1 = encodedVotingOptions.get(9) // Write-in
 				.multiply(encodedVotingOptions.get(10)) // Write-in
 				.multiply(encodedVotingOptions.get(11)) // Write-in
@@ -191,7 +193,7 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(encodedVotingOptions.get(15)) // Variant ballot - standard question 1 - YES answer
 				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
 				.multiply(encodedVotingOptions.get(22)); // Variant ballot - tiebreak question 1 - NO answer
-		final GqElement writeInWithDash = writeInToQuadraticResidue(writeIn, gqGroup);
+		final GqElement writeInWithDash = writeInToQuadraticResidue(writeIn);
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote1, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, writeInWithDash, writeIn2, writeIn3)));
@@ -200,13 +202,13 @@ class ProcessPlaintextsAlgorithmTest {
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
-		assertEquals(writeIn, output.getSelectedDecodedWriteInVotes().get(1).get(0));
+		assertEquals(writeIn, output.getSelectedDecodedWriteInVotes().get(1).getFirst());
 	}
 
 	@Test
 	@DisplayName("write-ins longer than the maximum write-in length are truncated")
 	void processPlaintextsWithWriteInsLongerThanMaximumLength() {
-		final PrimesMappingTable pTable = genPrimesMappingTable(gqGroup);
+		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
@@ -232,7 +234,7 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
 				.multiply(encodedVotingOptions.get(21)); // Variant ballot - tiebreak question 1 - YES answer
 		final String maximumLengthWriteIn = RandomFactory.createRandom().genRandomString(MAXIMUM_WRITE_IN_OPTION_LENGTH, LatinAlphabet.getInstance());
-		final GqElement tooLongWriteInResidue = writeInToQuadraticResidue(maximumLengthWriteIn + "a", gqGroup);
+		final GqElement tooLongWriteInResidue = writeInToQuadraticResidue(maximumLengthWriteIn + "a");
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote1, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, tooLongWriteInResidue, writeIn2, writeIn3)));
@@ -240,19 +242,19 @@ class ProcessPlaintextsAlgorithmTest {
 		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
-		assertEquals(maximumLengthWriteIn, output.getSelectedDecodedWriteInVotes().get(1).get(0));
+		assertEquals(maximumLengthWriteIn, output.getSelectedDecodedWriteInVotes().get(1).getFirst());
 	}
 
 	@RepeatedTest(100)
 	@DisplayName("random write-ins processes the plaintexts correctly")
 	void processPlaintextsWithRandomWrite() {
-		final PrimesMappingTable pTable = genPrimesMappingTable(gqGroup);
+		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
 		final GqElement one = gqGroup.getIdentity();
-		;
+
 		final GqElement validVote1 = encodedVotingOptions.get(9) // Write-in
 				.multiply(encodedVotingOptions.get(10)) // Write-in
 				.multiply(encodedVotingOptions.get(11)) // Write-in
@@ -290,7 +292,8 @@ class ProcessPlaintextsAlgorithmTest {
 	@DisplayName("inputs from different groups throws an IllegalArgumentException")
 	void processPlaintextsWithInputsOfDifferentGroupsThrows() {
 		final GqGroup otherGqGroup = GroupTestData.getDifferentGqGroup(gqGroup);
-		final PrimesMappingTable primesMappingTableFromOtherGroup = genPrimesMappingTable(otherGqGroup, 1);
+		final PrimesMappingTableGenerator otherGqGroupPrimesMappingTableGenerator = new PrimesMappingTableGenerator(otherGqGroup);
+		final PrimesMappingTable primesMappingTableFromOtherGroup = otherGqGroupPrimesMappingTableGenerator.generate(1);
 		final ProcessPlaintextsContext contextFromOtherGroup = new ProcessPlaintextsContext(otherGqGroup,
 				primesMappingTableFromOtherGroup);
 
@@ -328,7 +331,7 @@ class ProcessPlaintextsAlgorithmTest {
 	}
 
 	static Stream<Arguments> invalidFactorizationProvider() {
-		final PrimesMappingTable pTable = genPrimesMappingTable(gqGroup);
+		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
@@ -350,14 +353,18 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(gqGroup.getGenerator());
 
 		return Stream.of(
-				Arguments.of(tooFewFactorsVote, String.format("The actual number of prime factors does not match the expected number of factors psi. [i: %s, psi: %s]",
-						6, primesMappingTableAlgorithms.getPsi(pTable))),
-				Arguments.of(tooManyFactorsVote, String.format("The actual number of prime factors does not match the expected number of factors psi. [i: %s, psi: %s]",
-						8, primesMappingTableAlgorithms.getPsi(pTable))),
-				Arguments.of(duplicateFactorsVote, String.format("The actual number of prime factors does not match the expected number of factors psi. [i: %s, psi: %s]",
-						6, primesMappingTableAlgorithms.getPsi(pTable))),
-				Arguments.of(remainderVote, String.format("The message x could not be factorized using the provided encoding primes. [x: %s, p_tilde: %s]", remainderVote,
-						encodedVotingOptions))
+				Arguments.of(tooFewFactorsVote,
+						String.format("The actual number of prime factors does not match the expected number of factors psi. [i: %s, psi: %s]",
+								6, primesMappingTableAlgorithms.getPsi(pTable))),
+				Arguments.of(tooManyFactorsVote,
+						String.format("The actual number of prime factors does not match the expected number of factors psi. [i: %s, psi: %s]",
+								8, primesMappingTableAlgorithms.getPsi(pTable))),
+				Arguments.of(duplicateFactorsVote,
+						String.format("The actual number of prime factors does not match the expected number of factors psi. [i: %s, psi: %s]",
+								6, primesMappingTableAlgorithms.getPsi(pTable))),
+				Arguments.of(remainderVote,
+						String.format("The message x could not be factorized using the provided encoding primes. [x: %s, p_tilde: %s]", remainderVote,
+								encodedVotingOptions))
 		);
 	}
 
@@ -365,7 +372,7 @@ class ProcessPlaintextsAlgorithmTest {
 	@MethodSource("invalidFactorizationProvider")
 	@DisplayName("vote where the product of primes misses a prime factor throws an IllegalStateException")
 	void processPlaintextsWithMissingFactors(final GqElement invalidVote, final String errorMessage) {
-		final PrimesMappingTable pTable = genPrimesMappingTable(gqGroup);
+		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
@@ -397,14 +404,14 @@ class ProcessPlaintextsAlgorithmTest {
 	@Test
 	@DisplayName("invalid combination of voting options throws an IllegalStateException")
 	void processPlaintextsInvalidVoteThrows() {
-		final PrimesMappingTable pTable = genPrimesMappingTable(gqGroup);
+		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
-		final GqElement writeIn1 = writeInToQuadraticResidue("WriteIn 1", gqGroup); // Election with write-ins - "WriteIn 1"
-		final GqElement writeIn2 = writeInToQuadraticResidue("WriteIn 2", gqGroup); // Election with write-ins - "WriteIn 2"
-		final GqElement writeIn3 = writeInToQuadraticResidue("WriteIn 3", gqGroup); // Election with write-ins - "WriteIn 3"
+		final GqElement writeIn1 = writeInToQuadraticResidue("WriteIn 1"); // Election with write-ins - "WriteIn 1"
+		final GqElement writeIn2 = writeInToQuadraticResidue("WriteIn 2"); // Election with write-ins - "WriteIn 2"
+		final GqElement writeIn3 = writeInToQuadraticResidue("WriteIn 3"); // Election with write-ins - "WriteIn 3"
 		final GqElement validVote = encodedVotingOptions.get(9) // Write-in
 				.multiply(encodedVotingOptions.get(10)) // Write-in
 				.multiply(encodedVotingOptions.get(11)) // Write-in
@@ -440,7 +447,7 @@ class ProcessPlaintextsAlgorithmTest {
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
-	private GqElement writeInToQuadraticResidue(final String s, final GqGroup gqGroup) {
+	private GqElement writeInToQuadraticResidue(final String s) {
 		final LatinAlphabet ALatin = LatinAlphabet.getInstance();
 
 		final BigInteger a = BigInteger.valueOf(ALatin.size());
