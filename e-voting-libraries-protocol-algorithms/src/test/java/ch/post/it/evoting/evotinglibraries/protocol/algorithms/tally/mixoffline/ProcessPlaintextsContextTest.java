@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils.genPrimesMappingTable;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,6 +30,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 /**
  * Tests of ProcessPlaintextsContext.
@@ -40,13 +40,14 @@ class ProcessPlaintextsContextTest {
 
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 	private PrimesMappingTable primesMappingTable;
 
 	@BeforeEach
 	void setup() {
 		final int numberOfAllowedWriteInsPlusOne = secureRandom.nextInt(5) + 1;
 		final int numberOfSelectableVotingOptions = secureRandom.nextInt(120) + 1;
-		primesMappingTable = genPrimesMappingTable(gqGroup, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
+		primesMappingTable = primesMappingTableGenerator.generate(numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
 	}
 
 	@Test
@@ -63,7 +64,8 @@ class ProcessPlaintextsContextTest {
 	@DisplayName("inputs from different groups throws an IllegalArgumentException")
 	void processPlaintextsContextWithInputsOfDifferentGroupsThrows() {
 		final GqGroup otherGqGroup = GroupTestData.getDifferentGqGroup(gqGroup);
-		final PrimesMappingTable primesMappingTableFromOtherGroup = genPrimesMappingTable(otherGqGroup, 1);
+		final PrimesMappingTableGenerator otherGroupPrimesMappingTableGenerator = new PrimesMappingTableGenerator(otherGqGroup);
+		final PrimesMappingTable primesMappingTableFromOtherGroup = otherGroupPrimesMappingTableGenerator.generate(1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ProcessPlaintextsContext(gqGroup, primesMappingTableFromOtherGroup));

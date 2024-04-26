@@ -33,7 +33,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -49,7 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 
@@ -64,11 +63,13 @@ class VerifyVotingClientProofsAlgorithmTest {
 	private static final int DELTA = 1;
 	private static final int DELTA_MAX = 2;
 	private static final int N_C = 2;
-	private final Random rand = RandomFactory.createRandom();
+	private final Random random = RandomFactory.createRandom();
+	private final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
+	private final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 	private final ZeroKnowledgeProof mockZeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
 	private VerifyVotingClientProofsContext verifyVotingClientProofsContext;
 	private VerifyVotingClientProofsInput verifyVotingClientProofsInput;
@@ -76,10 +77,18 @@ class VerifyVotingClientProofsAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, PSI, DELTA);
+		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(PSI, DELTA);
 
-		final ContextIds contextIds1 = new ContextIds(getValidUUID(), getValidUUID(), getValidUUID());
-		final ContextIds contextIds2 = new ContextIds(contextIds1.electionEventId(), getValidUUID(), getValidUUID());
+		final ContextIds contextIds1 = new ContextIds(
+				random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet)
+		);
+		final ContextIds contextIds2 = new ContextIds(
+				contextIds1.electionEventId(),
+				random.genRandomString(ID_LENGTH, base16Alphabet),
+				random.genRandomString(ID_LENGTH, base16Alphabet)
+		);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
 				gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
@@ -146,11 +155,5 @@ class VerifyVotingClientProofsAlgorithmTest {
 		when(mockZeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
 		when(mockZeroKnowledgeProof.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(false);
 		assertFalse(verifyVotingClientProofsAlgorithm.verifyVotingClientProofs(verifyVotingClientProofsContext, verifyVotingClientProofsInput));
-	}
-
-	private String getValidUUID() {
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
-		return rand.genRandomString(ID_LENGTH, base16Alphabet);
 	}
 }

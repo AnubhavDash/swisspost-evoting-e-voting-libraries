@@ -21,15 +21,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 @DisplayName("A GetDeltaAlgorithm calling getDelta")
 class GetDeltaAlgorithmTest {
-	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
-	private static final PrimesMappingTable PRIMES_MAPPING_TABLE = PrimesMappingTableUtils.genPrimesMappingTable(GQ_GROUP);
+	private static final PrimesMappingTable PRIMES_MAPPING_TABLE = new PrimesMappingTableGenerator().generate();
 
 	private static final GetWriteInEncodedVotingOptionsAlgorithm GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM = new GetWriteInEncodedVotingOptionsAlgorithm();
 	private static final GetDeltaAlgorithm GET_DELTA_ALGORITHM = new GetDeltaAlgorithm(GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM);

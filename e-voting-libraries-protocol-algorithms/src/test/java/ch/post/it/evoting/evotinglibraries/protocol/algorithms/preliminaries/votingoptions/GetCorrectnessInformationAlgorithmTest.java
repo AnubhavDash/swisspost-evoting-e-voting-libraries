@@ -32,7 +32,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 @DisplayName("A GetCorrectnessInformationAlgorithm calling getCorrectnessInformation")
 class GetCorrectnessInformationAlgorithmTest {
@@ -54,14 +54,15 @@ class GetCorrectnessInformationAlgorithmTest {
 			"CorrectnessInformation4",
 			"CorrectnessInformation5",
 			"CorrectnessInformation6");
-	private static final GqGroup GQ_GROUP = GroupTestData.getGroupP59();
+	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 	private static final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm = new GetCorrectnessInformationAlgorithm();
 
 	private static PrimesMappingTable primesMappingTable;
 
 	@BeforeAll
 	static void setUp() {
-		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(GQ_GROUP, actualVotingOptions, correctnessInformation);
+		primesMappingTable = primesMappingTableGenerator.generate(actualVotingOptions, correctnessInformation);
 	}
 
 	@DisplayName("with any null input throws a NullPointerException.")

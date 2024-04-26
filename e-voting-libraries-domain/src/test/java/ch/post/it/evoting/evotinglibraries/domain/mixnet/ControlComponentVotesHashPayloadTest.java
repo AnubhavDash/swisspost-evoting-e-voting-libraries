@@ -44,6 +44,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("A ControlComponentVotesHashPayload")
 class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 	private static final Base64Alphabet base64Alphabet = Base64Alphabet.getInstance();
+	private static final ControlComponentVotesHashPayloadGenerator controlComponentVotesHashPayloadGenerator = new ControlComponentVotesHashPayloadGenerator();
 	private static final int nodeId = 1;
 	private static String electionEventId;
 	private static String ballotBoxId;
@@ -55,7 +56,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 	@BeforeAll
 	static void setUpAll() throws JsonProcessingException {
 
-		controlComponentVotesHashPayload = ControlComponentVotesHashPayloadGenerator.generate(nodeId);
+		controlComponentVotesHashPayload = controlComponentVotesHashPayloadGenerator.generate(nodeId);
 
 		electionEventId = controlComponentVotesHashPayload.getElectionEventId();
 		ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();

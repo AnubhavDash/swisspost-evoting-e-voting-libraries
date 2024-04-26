@@ -18,25 +18,15 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vo
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.List;
-import java.util.stream.IntStream;
-
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 @DisplayName("A GetPsiAlgorithm calling getPsi")
 class GetPsiAlgorithmTest {
-	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
-	private static final PrimesMappingTable primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(GQ_GROUP);
+	private static final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate();
 
 	private static final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
 	private static final GetPsiAlgorithm getPsiAlgorithm = new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);

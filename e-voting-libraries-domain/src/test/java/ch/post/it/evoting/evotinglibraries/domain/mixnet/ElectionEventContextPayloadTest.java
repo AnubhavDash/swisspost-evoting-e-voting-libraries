@@ -15,9 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContextPayloadUtils.genElectionEventContext;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -41,21 +38,20 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 class ElectionEventContextPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Hash hash = HashFactory.createHash();
-	private static final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
-	private static final Random random = RandomFactory.createRandom();
+	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
+	private static GqGroup encryptionGroup;
 	private static String seed;
 	private static GroupVector<PrimeGqElement, GqGroup> smallPrimes;
 	private static ElectionEventContext electionEventContext;
@@ -66,11 +62,11 @@ class ElectionEventContextPayloadTest {
 	static void setupAll() throws JsonProcessingException {
 
 		// Create payload.
-		seed = "NE_20231124_TT05";
-		smallPrimes = getSmallPrimeGroupMembers(encryptionGroup, MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
-
-		electionEventContext = genElectionEventContext();
-		electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext);
+		electionEventContextPayload = electionEventContextPayloadGenerator.generate();
+		encryptionGroup = electionEventContextPayload.getEncryptionGroup();
+		seed = electionEventContextPayload.getSeed();
+		smallPrimes = electionEventContextPayload.getSmallPrimes();
+		electionEventContext = electionEventContextPayload.getElectionEventContext();
 
 		final byte[] payloadHash = hash.recursiveHash(electionEventContextPayload);
 

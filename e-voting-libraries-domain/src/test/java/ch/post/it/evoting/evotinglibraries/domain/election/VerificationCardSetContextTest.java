@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -34,18 +35,19 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("Constructing a VerificationCardSetContext with")
 class VerificationCardSetContextTest {
 
-	private static final Random random = RandomFactory.createRandom();
+	private static final Random random = createRandom();
+	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 	private static String verificationCardSetAlias;
 	private static String verificationCardSetDescription;
 	private static String ballotBoxId;
@@ -59,8 +61,6 @@ class VerificationCardSetContextTest {
 
 	@BeforeAll
 	static void setupAll() {
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
 		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetAlias = random.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetDescription = random.genRandomString(ID_LENGTH, base16Alphabet);
@@ -70,7 +70,7 @@ class VerificationCardSetContextTest {
 		testBallotBox = Math.random() < 0.5;
 		numberOfVotingCards = 10;
 		gracePeriod = 900;
-		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(gqGroup, 2);
+		primesMappingTable = primesMappingTableGenerator.generate(2);
 	}
 
 	@Test

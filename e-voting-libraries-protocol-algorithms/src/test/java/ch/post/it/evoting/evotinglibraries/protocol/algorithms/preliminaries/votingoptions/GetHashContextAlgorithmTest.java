@@ -48,7 +48,6 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
@@ -64,15 +63,17 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableUtils;
+import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("GetHashContextAlgorithm calling")
 class GetHashContextAlgorithmTest {
 
-	private static final Random RANDOM = RandomFactory.createRandom();
-	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+	private static final Random random = RandomFactory.createRandom();
+	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final SecureRandom secureRandom = new SecureRandom();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
 
 	private static GetHashContextAlgorithm getHashContextAlgorithm;
 
@@ -90,19 +91,17 @@ class GetHashContextAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		encryptionGroup = GroupTestData.getGqGroup();
-		electionEventId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = RANDOM.genRandomString(ID_LENGTH, base16Alphabet);
-
-		primesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(encryptionGroup, 1);
+		primesMappingTable = primesMappingTableGenerator.generate(1);
+		encryptionGroup = primesMappingTable.getEncryptionGroup();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		final int electionPublicKeyLength = SECURE_RANDOM.nextInt(MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1) + 1;
+		final int electionPublicKeyLength = secureRandom.nextInt(MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1) + 1;
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(electionPublicKeyLength);
 		final int choiceReturnCodesEncryptionPublicKeyLength =
-				SECURE_RANDOM.nextInt(electionPublicKeyLength, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
+				secureRandom.nextInt(electionPublicKeyLength, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(choiceReturnCodesEncryptionPublicKeyLength);
 	}
 
@@ -144,7 +143,8 @@ class GetHashContextAlgorithmTest {
 	@DisplayName("getHashContext with the primes mapping table group different from the encryption group throws an IllegalArgumentException")
 	void getHashContextWithBadPrimeMappingTableGroupThrows() {
 		final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
-		final PrimesMappingTable differentGroupPrimesMappingTable = PrimesMappingTableUtils.genPrimesMappingTable(differentGqGroup, 1);
+		final PrimesMappingTableGenerator differentGroupPrimesMappingTableGenerator = new PrimesMappingTableGenerator(differentGqGroup);
+		final PrimesMappingTable differentGroupPrimesMappingTable = differentGroupPrimesMappingTableGenerator.generate(1);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId,
