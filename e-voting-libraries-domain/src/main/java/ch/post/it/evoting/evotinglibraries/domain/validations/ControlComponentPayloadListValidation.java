@@ -29,6 +29,10 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlCompone
 
 public class ControlComponentPayloadListValidation {
 
+	private ControlComponentPayloadListValidation() {
+		// static usage only.
+	}
+
 	/**
 	 * Validates the consistency of a list of payloads.
 	 * <ul>
