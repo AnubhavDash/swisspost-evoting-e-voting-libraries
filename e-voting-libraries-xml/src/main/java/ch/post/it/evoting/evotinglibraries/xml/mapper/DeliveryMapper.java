@@ -403,12 +403,6 @@ public interface DeliveryMapper {
 						.withTotal(countOfReceivedBallotsTotal.subtract(countOfUnaccountedBallots)));
 	}
 
-	private BigInteger getCountOfUnaccountedBlankBallots(final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
-		return BigInteger.valueOf(ballotElectionTypesExtended.stream().parallel()
-				.filter(BallotElectionTypeExtended::isBlank)
-				.count());
-	}
-
 	private ElectionResultType mapToElectionResultType(final ElectionInformationType electionInformationType,
 			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
 		final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType election = electionInformationType.getElection();

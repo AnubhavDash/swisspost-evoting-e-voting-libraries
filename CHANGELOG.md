@@ -1,5 +1,14 @@
 # Changelog
 
+## Release 1.4.2
+
+Release 1.4.2 is a minor maintenance patch containing the following changes:
+
+* Fixed an issue with an incorrect conversion of the test and gracePeriod attributes in the ballot box object.
+* Added additional unit tests and refactored the generation of synthetic test data.
+* Removed an unused xmlSigner class.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.4.1
 
 Release 1.4.1 is a minor maintenance patch containing the following changes:
