@@ -15,6 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -36,10 +38,13 @@ import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -84,6 +89,16 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 	}
 
 	@ParameterizedTest()
+	@MethodSource("cycleArgumentProvider")
+	@DisplayName("cycle gives initial value")
+	void cycle(final GqGroup p_q_g, final String expected) {
+		final ZqElement x = writeInToInteger(p_q_g, expected);
+		final String actual = integerToWriteInAlgorithm.integerToWriteIn(x);
+
+		assertEquals(expected, actual);
+	}
+
+	@ParameterizedTest()
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("real values gives expected result")
 	void verifyIntegerToWriteInWithRealValues(final ZqElement x, final String expected, final String description) {
@@ -121,4 +136,42 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 		});
 	}
 
+	private static Stream<Arguments> cycleArgumentProvider() {
+		final GqGroup p_q_g = GroupTestData.getLargeGqGroup();
+		return Stream.of(
+				Arguments.of(p_q_g, "A"),
+				Arguments.of(p_q_g, "094781"),
+				Arguments.of(p_q_g, "273#banana"),
+				Arguments.of(p_q_g, "965#Homer Simpson"),
+				Arguments.of(p_q_g,
+						"383#Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut ")
+		);
+	}
+
+	protected static ZqElement writeInToInteger(final GqGroup encryptionGroup, final String writeIn) {
+		// Context.
+		final GqGroup p_q_g = checkNotNull(encryptionGroup);
+
+		// Input.
+		final String s = checkNotNull(writeIn);
+
+		// Require.
+		final Alphabet A_latin = LatinAlphabet.getInstance();
+		final BigInteger a = BigInteger.valueOf(A_latin.size());
+		final BigInteger s_length = BigInteger.valueOf(s.length());
+		checkArgument(a.pow(s_length.intValue()).compareTo(p_q_g.getQ()) < 0, "The exponential form of a to s_length must be smaller than q.");
+		checkArgument(s_length.intValue() > 0, "The character string length must be greater than 0.");
+		checkArgument(!s.startsWith(A_latin.get(0)), "The character string must not start with rank 0 character. [rank 0 character: %s]",
+				A_latin.get(0));
+
+		// Operation.
+		BigInteger x = BigInteger.ZERO;
+		for (int i = 0; i < s.length(); i++) {
+			final char c = s.charAt(i);
+			final BigInteger b = BigInteger.valueOf(A_latin.indexOf(String.valueOf(c)));
+			x = x.multiply(a).add(b);
+		}
+
+		return ZqElement.create(x, ZqGroup.sameOrderAs(p_q_g));
+	}
 }
