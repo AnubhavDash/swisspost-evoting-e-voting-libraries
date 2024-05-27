@@ -15,6 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.io.UncheckedIOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,23 +34,32 @@ public class EncryptionGroupUtils {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptionGroupUtils.class);
 
-	private static final Map<String, GqGroup> ENCRYPTION_GROUPS = new ConcurrentHashMap<>();
+	private static final Map<String, EncryptionGroup> ENCRYPTION_GROUPS = new ConcurrentHashMap<>();
 
 	private EncryptionGroupUtils() {
-	  //intentionally left blank
-    }
+		//intentionally left blank
+	}
 
 	public static GqGroup getEncryptionGroup(final ObjectMapper mapper, final JsonNode encryptionGroupNode) {
 
 		final String key = encryptionGroupNode.get("p").asText();
 
-		return ENCRYPTION_GROUPS.computeIfAbsent(key, k -> {
+		final EncryptionGroup encryptionGroup = ENCRYPTION_GROUPS.computeIfAbsent(key, k -> {
 			try {
 				LOGGER.info("Instantiation of a new GqGroup. [p: {}]", key);
-				return mapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
+				return new EncryptionGroup(mapper.readValue(encryptionGroupNode.toString(), GqGroup.class), encryptionGroupNode);
 			} catch (final JsonProcessingException e) {
 				throw new UncheckedIOException("Failed to deserialize encryption group.", e);
 			}
 		});
+
+		// Sanity check in case q and/or g were manipulated in the payload.
+		checkState(encryptionGroup.jsonNode.equals(encryptionGroupNode), "The deserialized group does not match the received parameters.");
+
+		return encryptionGroup.gqGroup();
 	}
+
+	private record EncryptionGroup(GqGroup gqGroup, JsonNode jsonNode) {
+	}
+
 }

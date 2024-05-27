@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;
@@ -51,6 +52,8 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.utils.Strings;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -160,10 +163,16 @@ class ProcessPlaintextsAlgorithmTest {
 	static Stream<String> writeInsProvider() {
 		return Stream.of(
 				" # # # ",
+				"John Doe#Jane Doe",
+				"John Doe#John Doe",
+				"11#John Doe",
 				"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ #'(),-./¢ŠšŽžŒœŸÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ",
 				"// abc def",
 				"quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup))",
-				"                                               "
+				" ",
+				"                                               ",
+				// This should match the largest quadratic residue of the group.
+				"Îr3AÙATqÃÊÁCÇšEóÎ8Õ Ê8úŸJáqêý6ÔÔDäŠÌûVÔžH.UÐæÚÛCéëZ/àWYFæÃ¢ÝànoêçžöòÈNZJHÚ-ý,vÍüÆÄõNDÛâUÎéËêþöÙÙbjòŠdÂEãÕ 'òÎbÌÿ3nÇÊrÏØqçôóÏ#múwÙ3SõùâÎýYDŒJ-8ŠóHYUØv2ñnXoÈaroþqlŒAçxçöûTYÀþ4ÞeuÇIöÑñÇ(ÄY99çg1œ¢uÓÎZxHð¢ TÝcŽÕ4 0UsÄÕïsKsÀñÏöSMâNŒjÃ,JôvõaŸÌŽïXÚÈ¢ãóWqxzUKÌ0SvmÄûËXs)ÙKC#1¢ZÓOæãâdEÆÔNÿîÒÛñ9eMzÃïZ-ÿÑÀÏMèß1kÑCoD-ï)ñÎ'ßsyWÎÓkHðåúa8þóCËhRNÅœÊÞ)þþÈnDîíîljŠ(.tyð4sëüEhþÕsýg 4ÈÖõq9Ý(ÓâÖBËlŸbhIûì2íDzókêzàYßëF,Påp"
 		);
 	}
 
@@ -199,10 +208,37 @@ class ProcessPlaintextsAlgorithmTest {
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, writeInWithDash, writeIn2, writeIn3)));
 
 		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
+		final ProcessPlaintextsOutput output = assertDoesNotThrow(() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
+
+		assertEquals(Strings.truncate(writeIn, VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH),
+				output.getSelectedDecodedWriteInVotes().get(1).getFirst());
+	}
+
+	@Test
+	@DisplayName("dummy encoded write-ins give blank decoded write-ins")
+	void processPlaintextsWithEmptyEncodedWriteIns() {
+		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
+				.map(PrimesMappingTableEntry::encodedVotingOption)
+				.collect(GroupVector.toGroupVector());
+
+		final GqElement validVote2 = encodedVotingOptions.get(9) // Write-in
+				.multiply(encodedVotingOptions.get(10)) // Write-in
+				.multiply(encodedVotingOptions.get(11)) // Write-in
+				.multiply(encodedVotingOptions.get(12)) // Standard ballot - question 1 - YES answer
+				.multiply(encodedVotingOptions.get(15)) // Variant ballot - standard question 1 - YES answer
+				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
+				.multiply(encodedVotingOptions.get(22)); // Variant ballot - tiebreak question 1 - NO answer
+		final GqElement dummyWriteIn = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
+				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, dummyWriteIn, dummyWriteIn, dummyWriteIn)),
+				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, dummyWriteIn, dummyWriteIn, dummyWriteIn)));
+
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
-		assertEquals(writeIn, output.getSelectedDecodedWriteInVotes().get(1).getFirst());
+		assertEquals(List.of(" ", " ", " "), output.getSelectedDecodedWriteInVotes().getFirst());
 	}
 
 	@Test
@@ -305,8 +341,8 @@ class ProcessPlaintextsAlgorithmTest {
 	}
 
 	@Test
-	@DisplayName("the number of elements in the decrypted votes not equal to number of allowed write-ins plus one throws an IllegalArgumentException")
-	void processPlaintextsWithDifferentPlaintextVotesElementSizeAndDeltaThrows() {
+	@DisplayName("there is more write-ins than the number of allowed write-ins plus one throws an IllegalArgumentException")
+	void processPlaintextsWithMorePlaintextVotesElementSizeAndDeltaThrows() {
 		final int n = plaintextVotes.size();
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> differentElementSizePlaintextVote = elGamalGenerator.genRandomMessageVector(n,
 				numberOfAllowedWriteInsPlusOne + 1);
@@ -316,6 +352,23 @@ class ProcessPlaintextsAlgorithmTest {
 		assertEquals(String.format(
 				"The number of elements in the decrypted votes must be equal to the number of allowed write-ins plus one. [m_i_size: %s, delta: %s]",
 				numberOfAllowedWriteInsPlusOne + 1, numberOfAllowedWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("there is fewer write-ins than the number of allowed write-ins plus one throws an IllegalArgumentException")
+	void processPlaintextsWithLessPlaintextVotesElementSizeAndDeltaThrows() {
+		// Abort test if there is only one write-in.
+		assumeTrue(numberOfAllowedWriteInsPlusOne > 1);
+
+		final int n = plaintextVotes.size();
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> differentElementSizePlaintextVote = elGamalGenerator.genRandomMessageVector(n,
+				numberOfAllowedWriteInsPlusOne - 1);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> processPlaintextsAlgorithm.processPlaintexts(context, differentElementSizePlaintextVote));
+		assertEquals(String.format(
+				"The number of elements in the decrypted votes must be equal to the number of allowed write-ins plus one. [m_i_size: %s, delta: %s]",
+				numberOfAllowedWriteInsPlusOne - 1, numberOfAllowedWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -459,4 +512,5 @@ class ProcessPlaintextsAlgorithmTest {
 		}
 		return GqElement.GqElementFactory.fromSquareRoot(x, gqGroup);
 	}
+
 }
