@@ -15,8 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -60,7 +62,7 @@ public final class VerificationCardSetContext implements HashableList {
 			final PrimesMappingTable primesMappingTable
 	) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.verificationCardSetAlias = validateNonBlankUCS(verificationCardSetAlias);
+		this.verificationCardSetAlias = validateXsToken(verificationCardSetAlias);
 		this.verificationCardSetDescription = validateNonBlankUCS(verificationCardSetDescription);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		checkArgument(ballotBoxStartTime.isBefore(ballotBoxFinishTime) || ballotBoxStartTime.equals(ballotBoxFinishTime),
@@ -70,8 +72,7 @@ public final class VerificationCardSetContext implements HashableList {
 		this.testBallotBox = testBallotBox;
 		checkArgument(numberOfVotingCards > 0, "The number of voting cards must be strictly positive.");
 		this.numberOfVotingCards = numberOfVotingCards;
-		checkArgument(gracePeriod >= 0, "The grace period must be positive.");
-		this.gracePeriod = gracePeriod;
+		this.gracePeriod = validate(gracePeriod);
 		this.primesMappingTable = checkNotNull(primesMappingTable);
 	}
 

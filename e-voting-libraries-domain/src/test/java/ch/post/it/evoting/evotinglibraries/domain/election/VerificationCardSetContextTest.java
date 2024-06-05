@@ -17,6 +17,8 @@ package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.MAXIMUM_GRACE_PERIOD;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.MINIMUM_GRACE_PERIOD;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +42,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
+import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
 
 @DisplayName("Constructing a VerificationCardSetContext with")
 class VerificationCardSetContextTest {
@@ -163,9 +166,27 @@ class VerificationCardSetContextTest {
 
 	@ParameterizedTest
 	@MethodSource("getBlankArguments")
-	@DisplayName("blank value throws an IllegalArgumentException")
-	void blankValueThrows(final String verificationCardSetAlias, final String verificationCardSetDescription) {
+	@DisplayName("blank verification card set description throws an IllegalArgumentException")
+	void blankVerificationCardSetDescriptionThrows(final String verificationCardSetDescription) {
 		assertThrows(IllegalArgumentException.class,
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(gracePeriod)
+						.setPrimesMappingTable(primesMappingTable)::build);
+	}
+
+	@ParameterizedTest
+	@MethodSource("getBlankArguments")
+	@DisplayName("blank verification card set alias throws a FailedValidationException")
+	void blankVerificationCardSetAliasThrows(final String verificationCardSetAlias) {
+		assertThrows(FailedValidationException.class,
 				new VerificationCardSetContext.Builder()
 						.setVerificationCardSetId(verificationCardSetId)
 						.setVerificationCardSetAlias(verificationCardSetAlias)
@@ -181,12 +202,9 @@ class VerificationCardSetContextTest {
 
 	private static Stream<Arguments> getBlankArguments() {
 		return Stream.of(
-				Arguments.of(" \t", verificationCardSetDescription),
-				Arguments.of("\t", verificationCardSetDescription),
-				Arguments.of(" ", verificationCardSetDescription),
-				Arguments.of(verificationCardSetAlias, " \t"),
-				Arguments.of(verificationCardSetAlias, "\t"),
-				Arguments.of(verificationCardSetAlias, " ")
+				Arguments.of(" \t"),
+				Arguments.of("\t"),
+				Arguments.of(" ")
 		);
 	}
 
@@ -254,9 +272,8 @@ class VerificationCardSetContextTest {
 	}
 
 	@Test
-	@DisplayName("negative grace period throws an IllegalArgumentException")
-	void negativeGracePeriodThrows() {
-		final int negativeGracePeriod = -1;
+	@DisplayName("too small grace period throws an IllegalArgumentException")
+	void tooSmallGracePeriodThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				new VerificationCardSetContext.Builder()
 						.setVerificationCardSetId(verificationCardSetId)
@@ -267,9 +284,30 @@ class VerificationCardSetContextTest {
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
 						.setNumberOfVotingCards(numberOfVotingCards)
-						.setGracePeriod(negativeGracePeriod)
+						.setGracePeriod(MINIMUM_GRACE_PERIOD - 1)
 						.setPrimesMappingTable(primesMappingTable)::build);
-		assertEquals("The grace period must be positive.", Throwables.getRootCause(exception).getMessage());
+		final String expected = String.format("The grace period must be in the range [%s, %s]. [gracePeriod: %s]", MINIMUM_GRACE_PERIOD,
+				MAXIMUM_GRACE_PERIOD, MINIMUM_GRACE_PERIOD - 1);
+		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
+	@Test
+	@DisplayName("too big grace period throws an IllegalArgumentException")
+	void tooBigGracePeriodThrows() {
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				new VerificationCardSetContext.Builder()
+						.setVerificationCardSetId(verificationCardSetId)
+						.setVerificationCardSetAlias(verificationCardSetAlias)
+						.setVerificationCardSetDescription(verificationCardSetDescription)
+						.setBallotBoxId(ballotBoxId)
+						.setBallotBoxStartTime(ballotBoxStartTime)
+						.setBallotBoxFinishTime(ballotBoxFinishTime)
+						.setTestBallotBox(testBallotBox)
+						.setNumberOfVotingCards(numberOfVotingCards)
+						.setGracePeriod(GracePeriodValidation.MAXIMUM_GRACE_PERIOD + 1)
+						.setPrimesMappingTable(primesMappingTable)::build);
+		final String expected = String.format("The grace period must be in the range [%s, %s]. [gracePeriod: %s]", MINIMUM_GRACE_PERIOD,
+				MAXIMUM_GRACE_PERIOD, MAXIMUM_GRACE_PERIOD + 1);
+		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+	}
 }

@@ -33,7 +33,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -120,8 +122,9 @@ class VerifyVotingClientProofsAlgorithmTest {
 
 		verifyVotingClientProofsInput = new VerifyVotingClientProofsInput(encryptedVerifiableVotes, verificationCardPublicKeys);
 
-		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof, new GetHashContextAlgorithm(),
-				new PrimesMappingTableAlgorithms());
+		final PrimesMappingTableAlgorithms primesMappingTableAlgorithms = new PrimesMappingTableAlgorithms();
+		verifyVotingClientProofsAlgorithm = new VerifyVotingClientProofsAlgorithm(mockZeroKnowledgeProof, new GetHashContextAlgorithm(
+				BaseEncodingFactory.createBase64(), HashFactory.createHash(), primesMappingTableAlgorithms), primesMappingTableAlgorithms);
 	}
 
 	@Test

@@ -126,7 +126,11 @@ public class ElectionEventContextPayloadGenerator {
 		final String electionEventDescription = electionEventId + "_description";
 		final LocalDateTime startTime = LocalDateTime.now().minusDays(1);
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
-		final int maximumNumberOfVotingOptions = 30;
+		final int maximumNumberOfVotingOptions = verificationCardSetContexts.stream()
+				.map(VerificationCardSetContext::getPrimesMappingTable)
+				.map(PrimesMappingTable::getNumberOfVotingOptions)
+				.max(Integer::compareTo)
+				.orElse(0);
 
 		return new ElectionEventContext(
 				electionEventId,

@@ -58,7 +58,7 @@ class DecodeWriteInsInputTest {
 	}
 
 	@Test
-	@DisplayName("selectedEncodedVotingOptions is empty throws a IllegalArgumentException")
+	@DisplayName("selectedEncodedVotingOptions is empty throws an IllegalArgumentException")
 	void selectedEncodedVotingOptionsEmptyThrows() {
 		final GroupVector<PrimeGqElement, GqGroup> emptySelectedEncodedVotingOptions = GroupVector.of();
 		assertThrows(IllegalArgumentException.class, () -> new DecodeWriteInsInput(emptySelectedEncodedVotingOptions, encodedWriteIns));

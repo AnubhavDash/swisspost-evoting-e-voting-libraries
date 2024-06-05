@@ -119,12 +119,18 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with blank election event alias or description throws a IllegalArgumentException")
-	void constructWithBlankAliasOrDescriptionThrows() {
+	@DisplayName("with blank election event alias throws a FailedValidationException")
+	void constructWithBlankAliasThrows() {
 		final String blank = " \t";
-		assertThrows(IllegalArgumentException.class,
+		assertThrows(FailedValidationException.class,
 				() -> new ElectionEventContext(electionEventId, blank, electionEventDescription, verificationCardSetContexts, startTime,
 						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+	}
+
+	@Test
+	@DisplayName("with blank election event description throws an IllegalArgumentException")
+	void constructWithBlankDescriptionThrows() {
+		final String blank = " \t";
 		assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, blank, verificationCardSetContexts, startTime,
 						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
@@ -143,7 +149,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with negative maximum number of voting options throws a IllegalArgumentException")
+	@DisplayName("with negative maximum number of voting options throws an IllegalArgumentException")
 	void constructWithNegativeMaximumNumberOfVotingOptionsThrows() {
 		final int negativeMaximumNumberOfVotingOptions = -2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -157,7 +163,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with too big maximum number of voting options throws a IllegalArgumentException")
+	@DisplayName("with too big maximum number of voting options throws an IllegalArgumentException")
 	void constructWithTooBigMaximumNumberOfVotingOptionsThrows() {
 		final int tooBigMaximumNumberOfVotingOptions = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -171,7 +177,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with negative maximum number of selections throws a IllegalArgumentException")
+	@DisplayName("with negative maximum number of selections throws an IllegalArgumentException")
 	void constructWithNegativeMaximumNumberOfSelectionsThrows() {
 		final int negativeMaximumNumberOfSelections = -2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -185,7 +191,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with too big maximum number of selections throws a IllegalArgumentException")
+	@DisplayName("with too big maximum number of selections throws an IllegalArgumentException")
 	void constructWithTooBigMaximumNumberOfSelectionsThrows() {
 		final int tooBigMaximumNumberOfSelections = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -199,7 +205,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with negative maximum number of write-ins + 1 throws a IllegalArgumentException")
+	@DisplayName("with negative maximum number of write-ins + 1 throws an IllegalArgumentException")
 	void constructWithNegativeMaximumNumberOfWriteInsPlusOneThrows() {
 		final int negativeMaximumNumberOfWriteInsPlusOne = -2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -213,7 +219,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with null maximum number of write-ins + 1 throws a IllegalArgumentException")
+	@DisplayName("with null maximum number of write-ins + 1 throws an IllegalArgumentException")
 	void constructWithNullMaximumNumberOfWriteInsPlusOneThrows() {
 		final int nullMaximumNumberOfWriteInsPlusOne = 0;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -227,7 +233,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with too big maximum number of write-ins + 1 throws a IllegalArgumentException")
+	@DisplayName("with too big maximum number of write-ins + 1 throws an IllegalArgumentException")
 	void constructWithTooBigMaximumNumberOfWriteInsPlusOneThrows() {
 		final int tooBigMaximumNumberOfWriteInsPlusOne = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

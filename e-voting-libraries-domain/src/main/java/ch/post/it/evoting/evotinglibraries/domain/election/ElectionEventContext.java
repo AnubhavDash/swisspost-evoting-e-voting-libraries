@@ -22,18 +22,21 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 public record ElectionEventContext(String electionEventId,
 								   String electionEventAlias,
@@ -56,7 +59,7 @@ public record ElectionEventContext(String electionEventId,
 			final int maximumNumberOfWriteInsPlusOne) {
 
 		this.electionEventId = validateUUID(electionEventId);
-		this.electionEventAlias = validateNonBlankUCS(electionEventAlias);
+		this.electionEventAlias = validateXsToken(electionEventAlias);
 		this.electionEventDescription = validateNonBlankUCS(electionEventDescription);
 		this.verificationCardSetContexts = checkNotNull(verificationCardSetContexts).stream()
 				.map(Preconditions::checkNotNull)
@@ -100,6 +103,34 @@ public record ElectionEventContext(String electionEventId,
 		checkArgument(maximumNumberOfWriteInsPlusOne > 0 && maximumNumberOfWriteInsPlusOne <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1,
 				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
 				maximumNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
+		checkArgument(maximumNumberOfVotingOptions == this.verificationCardSetContexts.stream()
+				.parallel()
+				.map(VerificationCardSetContext::getPrimesMappingTable)
+				.map(PrimesMappingTable::getNumberOfVotingOptions)
+				.max(Integer::compareTo)
+				.orElse(0), "The maximum number of voting options is not correct.");
+		checkArgument(maximumNumberOfSelections == this.verificationCardSetContexts.stream()
+				.parallel()
+				.map(VerificationCardSetContext::getPrimesMappingTable)
+				.map(primesMappingTable -> primesMappingTable.getPTable().stream()
+						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
+						.count())
+				.max(Long::compareTo)
+				.orElse(0L), "The maximum number of selections is not correct.");
+		checkArgument(maximumNumberOfWriteInsPlusOne == this.verificationCardSetContexts.stream()
+				.parallel()
+				.map(VerificationCardSetContext::getPrimesMappingTable)
+				.map(primesMappingTable -> primesMappingTable.getPTable().stream()
+						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
+						.count() + 1)
+				.max(Long::compareTo)
+				.orElse(0L), "The maximum number of write-ins + 1 is not correct.");
+	}
+
+	@JsonIgnore
+	public GqGroup encryptionGroup() {
+		// The primes mapping tables of the election event context all have the same group.
+		return verificationCardSetContexts.getFirst().getPrimesMappingTable().getEncryptionGroup();
 	}
 
 	@Override

@@ -212,7 +212,7 @@ class PrimesMappingTableTest {
 	}
 
 	@Test
-	@DisplayName("from valid entries, calling getPrimesMappingTableEntry with an invalid input throws a IllegalArgumentException.")
+	@DisplayName("from valid entries, calling getPrimesMappingTableEntry with an invalid input throws an IllegalArgumentException.")
 	void getPrimesMappingTableEntryInvalidActualVotingOptionFormatInputThrows() {
 
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);

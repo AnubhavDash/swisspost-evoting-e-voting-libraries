@@ -46,6 +46,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 @JsonPropertyOrder({ "encryptionGroup", "seed", "smallPrimes", "electionEventContext", "signature" })
 public class ElectionEventContextPayload implements SignedPayload {
 
+	// The encryptionGroup is included to simplify object deserialization, despite being redundant.
 	@JsonProperty
 	private final GqGroup encryptionGroup;
 
@@ -97,15 +98,14 @@ public class ElectionEventContextPayload implements SignedPayload {
 		checkArgument(encryptionGroup.equals(smallPrimes.getGroup()),
 				"The groups of the smallPrimes and the encryptionGroup must be equal.");
 
-		// check for ascending order of the primes
+		// check for ascending order of the primes.
 		final boolean isStrictlyAscending = IntStream.range(0, smallPrimes.size() - 1)
 				.allMatch(i -> smallPrimes.get(i).getValue().compareTo(smallPrimes.get(i + 1).getValue()) < 0);
 		checkArgument(isStrictlyAscending, "The elements of smallPrimes must be in ascending order.");
 
-		// The primes mapping tables of the election event context all have the same group
-		// Check that the encryption group is the same
-		checkArgument(encryptionGroup.equals(electionEventContext.verificationCardSetContexts().get(0).getPrimesMappingTable().getEncryptionGroup()),
-				"The encryption group and the verification card set contexts' primes mapping tables' groups must be the same.");
+		// Check that the encryption group is the same.
+		checkArgument(encryptionGroup.equals(electionEventContext.encryptionGroup()),
+				"The encryption group and the election event context's group must be the same.");
 	}
 
 	public GqGroup getEncryptionGroup() {

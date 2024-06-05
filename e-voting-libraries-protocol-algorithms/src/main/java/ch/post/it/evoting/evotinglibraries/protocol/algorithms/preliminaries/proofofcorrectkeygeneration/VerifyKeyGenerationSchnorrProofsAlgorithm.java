@@ -19,6 +19,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +29,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 
 /**
  * Implements the VerifyKeyGenerationSchnorrProofs algorithm.
@@ -36,41 +40,44 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifyKeyGenerationSchnorrProofsAlgorithm.class);
 
 	private final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm;
+	private final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm;
 
-	public VerifyKeyGenerationSchnorrProofsAlgorithm(final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm) {
+	public VerifyKeyGenerationSchnorrProofsAlgorithm(final VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm,
+			final GetHashElectionEventContextAlgorithm getHashElectionEventContextAlgorithm) {
 		this.verifyCCSchnorrProofsAlgorithm = verifyCCSchnorrProofsAlgorithm;
+		this.getHashElectionEventContextAlgorithm = getHashElectionEventContextAlgorithm;
 	}
 
 	/**
 	 * Verifies the CCR, CCM and Electoral Board Schnorr proofs of knowledge.
 	 *
-	 * @param context the {@link VerifyKeyGenerationSchnorrProofsContext}. Must be non-null.
-	 * @param input   the {@link VerifyKeyGenerationSchnorrProofsInput}. Must be non-null.
+	 * @param electionEventContext election event context, the {@link ElectionEventContext}. Must be non-null.
+	 * @param input                the {@link VerifyKeyGenerationSchnorrProofsInput}. Must be non-null.
 	 * @return true if all proofs are valid, false otherwise.
 	 * @throws NullPointerException     if the context or input is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
-	 *                                      <li>the context and the input do not have the same group</li>
-	 *                                      <li>the size of the CCR Choice Return Codes encryption keys is not equal to the maximum number of selections</li>
-	 *                                      <li>the size of the CCM election public keys is not equal to the maximum number of write-ins + 1</li>
-	 *                                      <li>the size of the electoral board public key is not equal to the maximum number of write-ins + 1</li>
+	 *                                      <li>the context and the input do not have the same group.</li>
+	 *                                      <li>the size of the CCR Choice Return Codes encryption keys is not equal to the maximum number of selections.</li>
+	 *                                      <li>the size of the CCM election public keys is not equal to the maximum number of write-ins + 1.</li>
+	 *                                      <li>the size of the electoral board public key is not equal to the maximum number of write-ins + 1.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public boolean verifyKeyGenerationSchnorrProofs(final VerifyKeyGenerationSchnorrProofsContext context,
+	public boolean verifyKeyGenerationSchnorrProofs(final ElectionEventContext electionEventContext,
 			final VerifyKeyGenerationSchnorrProofsInput input) {
-		checkNotNull(context);
+		checkNotNull(electionEventContext);
 		checkNotNull(input);
 
 		// Cross-group check.
-		checkArgument(context.getEncryptionGroup().equals(input.getCcrChoiceReturnCodesEncryptionPublicKeys().getGroup()),
+		checkArgument(electionEventContext.encryptionGroup().equals(input.getCcrChoiceReturnCodesEncryptionPublicKeys().getGroup()),
 				"The context and input's public keys must have the same encryption group.");
 
 		// Context.
-		final GqGroup p_q_g = context.getEncryptionGroup();
-		final String ee = context.getElectionEventId();
-		final int psi_max = context.getMaximumNumberOfSelections();
-		final int delta_max = context.getMaximumNumberOfWriteInsPlusOne();
+		final GqGroup p_q_g = electionEventContext.encryptionGroup();
+		final String ee = electionEventContext.electionEventId();
+		final int psi_max = electionEventContext.maximumNumberOfSelections();
+		final int delta_max = electionEventContext.maximumNumberOfWriteInsPlusOne();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CCR = input.getCcrChoiceReturnCodesEncryptionPublicKeys();
@@ -89,24 +96,27 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 				"The size of the electoral board public key and Schnorr proofs must be equal to the maximum number of write-ins + 1.");
 
 		// Operation.
-		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ee, NODE_IDS.size(), psi_max);
-		final VerifyCCSchnorrProofsInput verifyCcrSchnorrProofsInput = new VerifyCCSchnorrProofsInput(pk_CCR, pi_pkCCR, "GenKeysCCR");
+		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
+
+		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, NODE_IDS.size(), psi_max);
+		final VerifyCCSchnorrProofsInput verifyCcrSchnorrProofsInput = new VerifyCCSchnorrProofsInput(pk_CCR, pi_pkCCR, List.of(ee, "GenKeysCCR"));
 		final boolean verifSchnorrCCR = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCcrSchnorrProofsContext,
 				verifyCcrSchnorrProofsInput);
 		if (!verifSchnorrCCR) {
 			LOGGER.error("The CCR Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
 		}
 
-		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ee, NODE_IDS.size(), delta_max);
-		final VerifyCCSchnorrProofsInput verifyCcmSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk, pi_ELpk, "SetupTallyCCM");
+		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, NODE_IDS.size(), delta_max);
+		final VerifyCCSchnorrProofsInput verifyCcmSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk, pi_ELpk,
+				List.of(hContext, "SetupTallyCCM"));
 		final boolean verifSchnorrCCM = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCcmSchnorrProofsContext,
 				verifyCcmSchnorrProofsInput);
 		if (!verifSchnorrCCM) {
 			LOGGER.error("The CCM Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
 		}
 
-		final VerifyCCSchnorrProofsContext verifyEBSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ee, 1, delta_max);
-		final VerifyCCSchnorrProofsInput verifyEBSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EB_pk, pi_EB, "SetupTallyEB");
+		final VerifyCCSchnorrProofsContext verifyEBSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, 1, delta_max);
+		final VerifyCCSchnorrProofsInput verifyEBSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EB_pk, pi_EB, List.of(hContext, "SetupTallyEB"));
 		final boolean verifSchnorrEB = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyEBSchnorrProofsContext, verifyEBSchnorrProofsInput);
 		if (!verifSchnorrEB) {
 			LOGGER.error("The electoral board Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
