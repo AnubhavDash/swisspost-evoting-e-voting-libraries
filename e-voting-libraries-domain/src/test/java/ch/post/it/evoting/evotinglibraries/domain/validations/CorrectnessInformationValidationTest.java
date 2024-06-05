@@ -69,7 +69,7 @@ class CorrectnessInformationValidationTest {
 	}
 
 	@Test
-	@DisplayName("validate with a non xs-token identification throws an FailedValidationException")
+	@DisplayName("validate with a non xs-token identification throws a FailedValidationException")
 	void validateWithNonXsTokenThrows() {
 		final String nonTokenCorrectnessInformation = "L|%";
 		assertThrows(FailedValidationException.class,

@@ -47,6 +47,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
@@ -86,7 +87,8 @@ class GetHashContextAlgorithmTest {
 
 	@BeforeAll
 	static void setupAll() {
-		getHashContextAlgorithm = new GetHashContextAlgorithm();
+		getHashContextAlgorithm = new GetHashContextAlgorithm(BaseEncodingFactory.createBase64(), HashFactory.createHash(),
+				new PrimesMappingTableAlgorithms());
 	}
 
 	@BeforeEach

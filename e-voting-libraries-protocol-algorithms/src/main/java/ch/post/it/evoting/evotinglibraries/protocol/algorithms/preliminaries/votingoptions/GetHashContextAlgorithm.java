@@ -28,12 +28,10 @@ import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
-import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -44,18 +42,12 @@ public class GetHashContextAlgorithm {
 
 	private final Base64 base64;
 	private final Hash hash;
-	private final GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
-	private final GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
-	private final GetSemanticInformationAlgorithm getSemanticInformationAlgorithm;
-	private final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm;
+	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
 
-	public GetHashContextAlgorithm() {
-		base64 = BaseEncodingFactory.createBase64();
-		hash = HashFactory.createHash();
-		getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
-		getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
-		getSemanticInformationAlgorithm = new GetSemanticInformationAlgorithm();
-		getCorrectnessInformationAlgorithm = new GetCorrectnessInformationAlgorithm();
+	public GetHashContextAlgorithm(final Base64 base64, final Hash hash, final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+		this.base64 = base64;
+		this.hash = hash;
+		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
 	}
 
 	/**
@@ -107,13 +99,13 @@ public class GetHashContextAlgorithm {
 				Stream.of(from("EncryptionParameters"), HashableBigInteger.from(p), HashableBigInteger.from(q), g),
 				Stream.of(from("ElectionEventContext"), from(ee), from(vcs)),
 				Stream.of(from("ActualVotingOptions")),
-				getActualVotingOptionsAlgorithm.getActualVotingOptions(pTable, GroupVector.of()).stream().map(HashableString::from),
+				primesMappingTableAlgorithms.getActualVotingOptions(pTable, GroupVector.of()).stream().map(HashableString::from),
 				Stream.of(from("EncodedVotingOptions")),
-				getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(pTable, List.of()).toHashableForm().stream(),
+				primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, List.of()).toHashableForm().stream(),
 				Stream.of(from("SemanticInformation")),
-				getSemanticInformationAlgorithm.getSemanticInformation(pTable).stream().map(HashableString::from),
+				primesMappingTableAlgorithms.getSemanticInformation(pTable).stream().map(HashableString::from),
 				Stream.of(from("CorrectnessInformation")),
-				getCorrectnessInformationAlgorithm.getCorrectnessInformation(pTable, List.of()).stream().map(HashableString::from),
+				primesMappingTableAlgorithms.getCorrectnessInformation(pTable, List.of()).stream().map(HashableString::from),
 				Stream.of(from("ELpk")), EL_pk.toHashableForm().stream(),
 				Stream.of(from("pkCCR")), pk_CCR.toHashableForm().stream()
 		).collect(HashableList.toHashableList());

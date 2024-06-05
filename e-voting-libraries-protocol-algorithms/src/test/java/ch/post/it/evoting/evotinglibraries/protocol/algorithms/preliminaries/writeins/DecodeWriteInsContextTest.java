@@ -54,7 +54,7 @@ class DecodeWriteInsContextTest {
 	}
 
 	@Test
-	@DisplayName("numberOfSelections too small throws a IllegalArgumentException")
+	@DisplayName("numberOfSelections too small throws an IllegalArgumentException")
 	void numberOfSelectionsTooSmallThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new DecodeWriteInsContext(writeInVotingOptions, 0, numberOfWriteInsPlusOne));
@@ -62,7 +62,7 @@ class DecodeWriteInsContextTest {
 	}
 
 	@Test
-	@DisplayName("numberOfSelections too big throws a IllegalArgumentException")
+	@DisplayName("numberOfSelections too big throws an IllegalArgumentException")
 	void numberOfSelectionsTooBigThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new DecodeWriteInsContext(writeInVotingOptions, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1, numberOfWriteInsPlusOne));
@@ -73,7 +73,7 @@ class DecodeWriteInsContextTest {
 	}
 
 	@Test
-	@DisplayName("numberOfWriteInsPlusOne too small throws a IllegalArgumentException")
+	@DisplayName("numberOfWriteInsPlusOne too small throws an IllegalArgumentException")
 	void numberOfWriteInsTooSmallThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new DecodeWriteInsContext(writeInVotingOptions, numberOfSelections, 0));
@@ -81,7 +81,7 @@ class DecodeWriteInsContextTest {
 	}
 
 	@Test
-	@DisplayName("numberOfWriteInsPlusOne too big throws a IllegalArgumentException")
+	@DisplayName("numberOfWriteInsPlusOne too big throws an IllegalArgumentException")
 	void numberOfWriteInsTooBigThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new DecodeWriteInsContext(writeInVotingOptions, numberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2));
@@ -92,7 +92,7 @@ class DecodeWriteInsContextTest {
 	}
 
 	@Test
-	@DisplayName("numberOfWriteInsPlusOne - 1 bigger than numberOfSelections throws a IllegalArgumentException")
+	@DisplayName("numberOfWriteInsPlusOne - 1 bigger than numberOfSelections throws an IllegalArgumentException")
 	void numberOfWriteInsBiggerThanNumberOfSelectionsThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new DecodeWriteInsContext(writeInVotingOptions, numberOfWriteInsPlusOne - 2, numberOfWriteInsPlusOne));
@@ -103,7 +103,7 @@ class DecodeWriteInsContextTest {
 	}
 
 	@Test
-	@DisplayName("encodedWriteInVotingOptions size and numberOfWriteInsPlusOne - 1 different throws a IllegalArgumentException")
+	@DisplayName("encodedWriteInVotingOptions size and numberOfWriteInsPlusOne - 1 different throws an IllegalArgumentException")
 	void writeInVotingOptionsSizeAndNumberOfWriteInsDifferentThrows() {
 		final GroupVector<PrimeGqElement, GqGroup> differentSizeWriteInVotingOptions = GroupVector.of();
 

@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -27,19 +26,16 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  *
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
- *     <li>ee, the election event id. Not null and valid UUID.</li>
  *     <li>N<sub>V</sub>, the number of components to verify. Equal to 1 or the number of control components.</li>
  *     <li>N<sub>pk</sub>, the number of elements of the public key. Strictly positive.</li>
  * </ul>
  */
 public record VerifyCCSchnorrProofsContext(GqGroup encryptionGroup,
-										   String electionEventId,
 										   int numberOfComponentsToVerify,
 										   int numberOfElementsOfPublicKey) {
 
 	public VerifyCCSchnorrProofsContext {
 		checkNotNull(encryptionGroup);
-		validateUUID(electionEventId);
 
 		checkArgument(numberOfComponentsToVerify == 1 || numberOfComponentsToVerify == NODE_IDS.size(),
 				"The number of components to verify must be equal to 1 or %s. [numberOfComponentsToVerify: %s]", NODE_IDS.size(),

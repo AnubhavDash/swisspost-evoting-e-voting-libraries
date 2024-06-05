@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -73,14 +72,13 @@ public class VerifyCCSchnorrProofsAlgorithm {
 				"The context and input must have the same encryption group.");
 
 		// Context.
-		final String ee = context.electionEventId();
 		final int N_V = context.numberOfComponentsToVerify();
 		final int N_pk = context.numberOfElementsOfPublicKey();
 
 		// Input.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CC = input.ccPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_pkCC = input.ccSchnorrProofs();
-		final String i_aux = input.additionalInformation();
+		final List<String> i_aux = input.additionalInformation();
 
 		// Cross-checks.
 		checkArgument(pk_CC.size() == N_V,
@@ -95,19 +93,17 @@ public class VerifyCCSchnorrProofsAlgorithm {
 				// The specification uses 1 indexing, but we are bound to 0 indexing. The loop is equivalent to [1, N_V]
 				.parallel()
 				.mapToObj(j -> {
-					final List<String> i_aux_CC = new ArrayList<>(List.of(ee, i_aux));
-					if (N_V == NODE_IDS.size()) {
-						i_aux_CC.add(integerToString(j + 1)); // Due to zero indexing
-					}
+					final List<String> i_aux_j = new ArrayList<>(i_aux);
+					i_aux_j.add(integerToString(j + 1)); // Due to zero indexing
 					return IntStream.range(0, N_pk)
 							.parallel()
 							.mapToObj(i -> {
 								final SchnorrProof pi_pkCC_j_i = pi_pkCC.get(j).get(i);
 								final GqElement pk_CC_j_i = pk_CC.get(j).get(i);
-								final boolean verifSchnorrCC_j_i = zeroKnowledgeProof.verifySchnorrProof(pi_pkCC_j_i, pk_CC_j_i, i_aux_CC);
+								final boolean verifSchnorrCC_j_i = zeroKnowledgeProof.verifySchnorrProof(pi_pkCC_j_i, pk_CC_j_i, i_aux_j);
 								if (!verifSchnorrCC_j_i) {
-									LOGGER.error("The CC Schnorr proofs of knowledge are invalid. [j: {}, i: {}, i_aux_CC: {}]", j + 1, i,
-											i_aux_CC); // Due to zero indexing
+									LOGGER.error("The CC Schnorr proofs of knowledge are invalid. [j: {}, i: {}, i_aux_j: {}]", j + 1, i,
+											i_aux_j); // Due to zero indexing
 								}
 								return verifSchnorrCC_j_i;
 							});
