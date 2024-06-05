@@ -26,6 +26,7 @@
 	<description>Libraries used in the Swiss Post E-voting system</description>
 
 	<modules>
+		<module>e-voting-libraries-architecture</module>
 		<module>e-voting-libraries-domain</module>
 		<module>e-voting-libraries-protocol-algorithms</module>
 		<module>e-voting-libraries-xml</module>
@@ -62,6 +63,7 @@
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
 		<sonar-maven-plugin.version>3.11.0.3922</sonar-maven-plugin.version>
 
+		<archunit.version>1.3.0</archunit.version>
 		<crypto-primitives.version>1.5.0.0-b3</crypto-primitives.version>
 		<guava.version>33.2.0-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
@@ -128,6 +130,11 @@
 				<version>${mockito.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>com.tngtech.archunit</groupId>
+				<artifactId>archunit-junit5</artifactId>
+				<version>${archunit.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
