@@ -41,27 +41,27 @@ public interface HashableUtils {
 	}
 
 	static Hashable fromNullableString(final String value, final String tokenName) {
-		return fromNullable(value, tokenName, HashableString::from);
+		return HashableString.from(value != null ? value : NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
 	static Hashable fromNullableDate(final XMLGregorianCalendar value, final String tokenName) {
-		return fromNullable(value, tokenName, HashableUtils::fromDate);
+		return value != null ? fromDate(value) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
 	static Hashable fromNullableBoolean(final Boolean value, final String tokenName) {
-		return fromNullable(value, tokenName, v -> HashableString.from(v.toString()));
+		return HashableString.from(value != null ? value.toString() : NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
 	static Hashable fromNullableBigInteger(final BigInteger value, final String tokenName) {
-		return fromNullable(value, tokenName, HashableBigInteger::from);
+		return value != null ? HashableBigInteger.from(value) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
 	static Hashable fromNullableInteger(final Integer value, final String tokenName) {
-		return fromNullable(value, tokenName, HashableBigInteger::from);
+		return value != null ? HashableBigInteger.from(value) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
 	static Hashable fromNullableLong(final Long value, final String tokenName) {
-		return fromNullable(value, tokenName, v -> HashableBigInteger.from(BigInteger.valueOf(v)));
+		return value != null ? HashableBigInteger.from(BigInteger.valueOf(value)) : HashableString.from(NO_TOKENNAME_VALUE.formatted(tokenName));
 	}
 
 	static <T> Hashable fromNullable(final T value, final String tokenName, final Function<T, Hashable> function) {

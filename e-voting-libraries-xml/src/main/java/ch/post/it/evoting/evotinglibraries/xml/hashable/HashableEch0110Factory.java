@@ -15,11 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.hashable;
 
-import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0058Factory.fromHeader;
-import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0155Factory.fromContestInformation;
-import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableEch0155Factory.fromCountingCircle;
 import static com.google.common.base.Preconditions.checkArgument;
-import static com.google.common.base.Preconditions.checkState;
 
 import ch.ech.xmlns.ech_0110._4.BallotResultType;
 import ch.ech.xmlns.ech_0110._4.CandidateInformationType;
@@ -48,7 +44,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 public interface HashableEch0110Factory {
 	static Hashable fromDelivery(final Delivery delivery) {
 		return HashableList.of(
-				fromHeader(delivery.getDeliveryHeader()),
+				HashableEch0058Factory.fromHeader(delivery.getDeliveryHeader()),
 				fromEventResultDelivery(delivery.getResultDelivery()),
 				HashableUtils.fromNullableBigInteger(delivery.getMinorVersion(), "minorVersion")
 		);
@@ -59,11 +55,9 @@ public interface HashableEch0110Factory {
 
 		return HashableList.of(
 				fromReportingBody(resultDelivery.getReportingBody()),
-				fromContestInformation(resultDelivery.getContestInformation()),
+				HashableEch0155Factory.fromContestInformation(resultDelivery.getContestInformation()),
 				resultDelivery.getCountingCircleResults().stream().map(HashableEch0110Factory::fromCountingCircleResults)
 						.collect(HashableList.toHashableList())
-				// raw data is not supported.
-				// extensions are not supported.
 		);
 	}
 
@@ -77,24 +71,20 @@ public interface HashableEch0110Factory {
 
 	private static Hashable fromCountingCircleResults(final CountingCircleResultsType countingCircleResults) {
 		return HashableList.of(
-				fromCountingCircle(countingCircleResults.getCountingCircle()),
+				HashableEch0155Factory.fromCountingCircle(countingCircleResults.getCountingCircle()),
 				fromVotingCardsInformation(countingCircleResults.getVotingCardsInformation()),
-				HashableUtils.fromNullableCollection(countingCircleResults.getVoteResults(), "voteResults",
-						voteResults -> voteResults.stream().map(HashableEch0110Factory::fromVoteResults).collect(HashableList.toHashableList())),
-				HashableUtils.fromNullableCollection(countingCircleResults.getElectionGroupResults(), "electionGroupResults",
-						electionGroupResults -> electionGroupResults.stream().map(HashableEch0110Factory::fromElectionGroupResults)
-						.collect(HashableList.toHashableList()))
+				countingCircleResults.getVoteResults().stream().map(HashableEch0110Factory::fromVoteResults).collect(HashableList.toHashableList()),
+				countingCircleResults.getElectionGroupResults().stream().map(HashableEch0110Factory::fromElectionGroupResults)
+						.collect(HashableList.toHashableList())
 		);
 	}
 
 	private static Hashable fromVotingCardsInformation(final VotingCardsInformationType votingCardsInformation) {
 		return HashableList.of(
-				HashableUtils.fromNullableCollection(votingCardsInformation.getReceivedValidVotingCards(), "receivedValidVotingCards",
-						receivedValidVotingCards -> receivedValidVotingCards.stream().map(HashableEch0155Factory::fromVotingCard)
-								.collect(HashableList.toHashableList())),
-				HashableUtils.fromNullableCollection(votingCardsInformation.getReceivedInvalidVotingCards(), "receivedInvalidVotingCards",
-						receivedInvalidVotingCards -> receivedInvalidVotingCards.stream().map(HashableEch0155Factory::fromVotingCard)
-								.collect(HashableList.toHashableList())),
+				votingCardsInformation.getReceivedValidVotingCards().stream().map(HashableEch0155Factory::fromVotingCard)
+						.collect(HashableList.toHashableList()),
+				votingCardsInformation.getReceivedInvalidVotingCards().stream().map(HashableEch0155Factory::fromVotingCard)
+						.collect(HashableList.toHashableList()),
 				HashableBigInteger.from(votingCardsInformation.getCountOfReceivedValidVotingCardsTotal()),
 				HashableBigInteger.from(votingCardsInformation.getCountOfReceivedInvalidVotingCardsTotal()),
 				votingCardsInformation.getSubTotalInfo().stream().map(HashableEch0110Factory::fromVotingCardResultsDetail)
@@ -123,9 +113,8 @@ public interface HashableEch0110Factory {
 	private static Hashable fromCountOfVotersInformation(final CountOfVotersInformationType countOfVotersInformation) {
 		return HashableList.of(
 				HashableBigInteger.from(countOfVotersInformation.getCountOfVotersTotal()),
-				HashableUtils.fromNullableCollection(countOfVotersInformation.getSubtotalInfo(), "subtotalInfo",
-						subtotalInfo -> subtotalInfo.stream().map(HashableEch0110Factory::fromCountOfVotersInformationSubtotalInfo)
-						.collect(HashableList.toHashableList()))
+				countOfVotersInformation.getSubtotalInfo().stream().map(HashableEch0110Factory::fromCountOfVotersInformationSubtotalInfo)
+						.collect(HashableList.toHashableList())
 		);
 	}
 
@@ -140,11 +129,6 @@ public interface HashableEch0110Factory {
 
 	private static Hashable fromBallotResult(final BallotResultType ballotResult) {
 		final boolean isStandard = ballotResult.getStandardBallot() != null;
-		final boolean isVariant = ballotResult.getVariantBallot() != null;
-
-		checkState(isStandard ^ isVariant, "BallotResult must be either standard or variant. [ballotIdentification=%s, ballotPosition=%s]",
-				ballotResult.getBallotIdentification(), ballotResult.getBallotPosition());
-
 		return HashableList.of(
 				HashableString.from(ballotResult.getBallotIdentification()),
 				HashableUtils.fromNullableString(ballotResult.getBallotGroup(), "ballotGroup"),
@@ -165,9 +149,8 @@ public interface HashableEch0110Factory {
 	private static Hashable fromResultDetail(final ResultDetailType resultDetail) {
 		return HashableList.of(
 				HashableBigInteger.from(resultDetail.getTotal()),
-				HashableUtils.fromNullableCollection(resultDetail.getSubTotalInfo(), "subTotalInfo",
-						subTotalInfo -> subTotalInfo.stream().map(HashableEch0110Factory::fromResultDetailSubtotalInfo)
-						.collect(HashableList.toHashableList()))
+				resultDetail.getSubTotalInfo().stream().map(HashableEch0110Factory::fromResultDetailSubtotalInfo)
+						.collect(HashableList.toHashableList())
 		);
 	}
 
@@ -181,8 +164,8 @@ public interface HashableEch0110Factory {
 	private static Hashable fromStandardBallotResult(final StandardBallotResultType standardBallot) {
 		return HashableList.of(
 				HashableString.from(standardBallot.getQuestionIdentification()),
-				HashableUtils.fromNullable(standardBallot.getAnswerType(), "answerType", HashableEch0155Factory::fromAnswerInformation),
-				HashableUtils.fromNullable(standardBallot.getQuestion(), "question", HashableEch0155Factory::fromBallotQuestion),
+				HashableEch0155Factory.fromAnswerInformation(standardBallot.getAnswerType()),
+				HashableEch0155Factory.fromBallotQuestion(standardBallot.getQuestion()),
 				fromResultDetail(standardBallot.getCountOfAnswerYes()),
 				fromResultDetail(standardBallot.getCountOfAnswerNo()),
 				fromResultDetail(standardBallot.getCountOfAnswerInvalid()),
@@ -194,16 +177,15 @@ public interface HashableEch0110Factory {
 		return HashableList.of(
 				variantBallotResult.getQuestionInformation().stream().map(HashableEch0110Factory::fromStandardBallotResult)
 						.collect(HashableList.toHashableList()),
-				HashableUtils.fromNullableCollection(variantBallotResult.getTieBreak(), "tieBreak",
-						tieBreak -> tieBreak.stream().map(HashableEch0110Factory::fromTieBreak).collect(HashableList.toHashableList()))
+				variantBallotResult.getTieBreak().stream().map(HashableEch0110Factory::fromTieBreak).collect(HashableList.toHashableList())
 		);
 	}
 
 	private static Hashable fromTieBreak(final VariantBallotResultType.TieBreak tieBreak) {
 		return HashableList.of(
 				HashableString.from(tieBreak.getQuestionIdentification()),
-				HashableUtils.fromNullable(tieBreak.getAnswerType(), "answerType", HashableEch0155Factory::fromAnswerInformation),
-				HashableUtils.fromNullable(tieBreak.getTieBreakQuestion(), "tieBreakQuestion", HashableEch0155Factory::fromTieBreakQuestion),
+				HashableEch0155Factory.fromAnswerInformation(tieBreak.getAnswerType()),
+				HashableEch0155Factory.fromTieBreakQuestion(tieBreak.getTieBreakQuestion()),
 				fromResultDetail(tieBreak.getCountOfAnswerInvalid()),
 				fromResultDetail(tieBreak.getCountOfAnswerEmpty()),
 				tieBreak.getCountInFavourOf().stream().map(HashableEch0110Factory::fromCountInFavourOf).collect(HashableList.toHashableList())
@@ -221,7 +203,7 @@ public interface HashableEch0110Factory {
 		return HashableList.of(
 				HashableUtils.fromNullableString(electionGroupResults.getElectionGroupIdentification(), "electionGroupIdentification"),
 				HashableString.from(electionGroupResults.getDomainOfInfluenceIdentification()),
-				HashableUtils.fromNullable(electionGroupResults.getElectionGroupDescription(), "electionGroupDescription", HashableEch0155Factory::fromElectionGroupDescription),
+				HashableEch0155Factory.fromElectionGroupDescription(electionGroupResults.getElectionGroupDescription()),
 				HashableUtils.fromNullableBigInteger(electionGroupResults.getElectionGroupPosition(), "electionGroupPosition"),
 				fromCountOfVotersInformation(electionGroupResults.getCountOfVotersInformation()),
 				fromResultDetail(electionGroupResults.getCountOfReceivedBallotsTotal()),
@@ -229,56 +211,43 @@ public interface HashableEch0110Factory {
 				fromResultDetail(electionGroupResults.getCountOfUnaccountedBallots()),
 				fromResultDetail(electionGroupResults.getCountOfUnaccountedBlankBallots()),
 				fromResultDetail(electionGroupResults.getCountOfUnaccountedInvalidBallots()),
-				HashableUtils.fromNullableCollection(electionGroupResults.getElectionResults(), "electionResults",
-						electionResults -> electionResults.stream().map(HashableEch0110Factory::fromElectionResult)
-						.collect(HashableList.toHashableList()))
+				electionGroupResults.getElectionResults().stream().map(HashableEch0110Factory::fromElectionResult)
+						.collect(HashableList.toHashableList())
 		);
 	}
 
 	private static Hashable fromElectionResult(final ElectionResultType electionResult) {
 		final boolean isMajoral = electionResult.getMajoralElection() != null;
-		final boolean isProportional = electionResult.getProportionalElection() != null;
-
-		checkState(isMajoral ^ isProportional, "ElectionResult must be either majoral or proportional. [election=%s]",
-				electionResult.getElection().getElectionIdentification());
-
 		return HashableList.of(
 				HashableEch0155Factory.fromElection(electionResult.getElection()),
 				isMajoral ?
 						fromMajoralElection(electionResult.getMajoralElection()) :
 						fromProportionalElection(electionResult.getProportionalElection()),
-				HashableUtils.fromNullableCollection(electionResult.getElectedCandidate(), "electedCandidate",
-						electedCandidate -> electedCandidate.stream().map(HashableEch0110Factory::fromElectedCandidate)
-						.collect(HashableList.toHashableList()))
+				electionResult.getElectedCandidate().stream().map(HashableEch0110Factory::fromElectedCandidate)
+						.collect(HashableList.toHashableList())
 				// caveat: extensions not supported
+
 		);
 	}
 
 	private static Hashable fromMajoralElection(final ElectionResultType.MajoralElection majoralElection) {
 		return HashableList.of(
 				majoralElection.getCandidate().stream().map(HashableEch0110Factory::fromCandidateResult).collect(HashableList.toHashableList()),
-				HashableUtils.fromNullable(majoralElection.getCountOfInvalidVotesTotal(), "countOfInvalidVotesTotal",
-						HashableEch0110Factory::fromResultDetail),
-				HashableUtils.fromNullable(majoralElection.getCountOfBlankVotesTotal(), "countOfBlankVotesTotal",
-						HashableEch0110Factory::fromResultDetail),
 				HashableUtils.fromNullable(majoralElection.getCountOfIndividualVotesTotal(), "countOfIndividualVotesTotal",
-						HashableEch0110Factory::fromResultDetail)
+						HashableEch0110Factory::fromResultDetail),
+				HashableUtils.fromNullable(majoralElection.getCountOfBlankVotesTotal(), "countOfBlankVotesTotal", HashableEch0110Factory::fromResultDetail),
+				HashableUtils.fromNullable(majoralElection.getCountOfInvalidVotesTotal(), "countOfInvalidVotesTotal", HashableEch0110Factory::fromResultDetail)
 		);
 	}
 
 	private static Hashable fromCandidateResult(final CandidateResultType candidateResult) {
-		final boolean hasCandidateInformation = candidateResult.getCandidateInformation() != null;
 		final boolean isWriteIn = candidateResult.getWriteIn() != null;
-
-		checkState(hasCandidateInformation ^ isWriteIn, "CandidateResult must have either candidate information or must be write-in.");
-
 		return HashableList.of(
-				hasCandidateInformation ?
+				!isWriteIn ?
 						fromCandidateInformation(candidateResult.getCandidateInformation()) :
 						HashableString.from(candidateResult.getWriteIn()),
-				HashableUtils.fromNullableCollection(candidateResult.getListResults(), "listResults",
-						listResults -> listResults.stream().map(HashableEch0110Factory::fromCandidateListResults)
-								.collect(HashableList.toHashableList())),
+				candidateResult.getListResults().stream().map(HashableEch0110Factory::fromCandidateListResults)
+						.collect(HashableList.toHashableList()),
 				HashableBigInteger.from(candidateResult.getCountOfVotesTotal())
 		);
 	}
@@ -290,7 +259,7 @@ public interface HashableEch0110Factory {
 				HashableString.from(candidateInformation.getFamilyName()),
 				HashableUtils.fromNullableString(candidateInformation.getFirstName(), "firstName"),
 				HashableString.from(candidateInformation.getCallName()),
-				HashableUtils.fromNullable(candidateInformation.getCandidateText(), "candidateText", HashableEch0155Factory::fromCandidateTextInformation),
+				HashableEch0155Factory.fromCandidateTextInformation(candidateInformation.getCandidateText()),
 				HashableString.from(Boolean.toString(candidateInformation.isOfficialCandidateYesNo()))
 		);
 	}
@@ -334,12 +303,7 @@ public interface HashableEch0110Factory {
 	}
 
 	private static Hashable fromElectedCandidate(final ElectionResultType.ElectedCandidate electedCandidate) {
-		final boolean hasCandidate = electedCandidate.getCandidate() != null;
-		final boolean isWriteIn = electedCandidate.getWriteIn() != null;
-
-		checkState(hasCandidate ^ isWriteIn, "ElectedCandidate must have either candidate or write-in.");
-
-		return hasCandidate ?
+		return electedCandidate.getWriteIn() == null ?
 				HashableEch0155Factory.fromCandidate(electedCandidate.getCandidate()) :
 				HashableString.from(electedCandidate.getWriteIn());
 	}
