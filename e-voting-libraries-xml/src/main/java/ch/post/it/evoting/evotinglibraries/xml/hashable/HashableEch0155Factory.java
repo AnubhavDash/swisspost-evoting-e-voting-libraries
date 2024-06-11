@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.xml.hashable;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
 
@@ -53,17 +54,13 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
 interface HashableEch0155Factory {
 
-	static Hashable fromAnswerInformation(
-			@Nullable
-			final AnswerInformationType answerInformation) {
-
-		return HashableUtils.fromNullable(answerInformation, "answerInformation", ait ->
-				HashableList.of(
-						HashableUtils.fromNullableBigInteger(ait.getAnswerType(), "answer"),
-						ait.getAnswerOptionIdentification().stream()
-								.map(HashableEch0155Factory::fromAnswerOptionIdentification)
-								.collect(toHashableList())
-				));
+	static Hashable fromAnswerInformation(final AnswerInformationType answerInformation) {
+		return HashableList.of(
+				HashableUtils.fromNullableBigInteger(answerInformation.getAnswerType(), "answer"),
+				HashableUtils.fromNullableCollection(answerInformation.getAnswerOptionIdentification(), "answerOptionIdentification",
+						answerOptionIdentification -> answerOptionIdentification.stream().map(HashableEch0155Factory::fromAnswerOptionIdentification)
+								.collect(toHashableList()))
+				);
 	}
 
 	static Hashable fromAnswerOptionIdentification(final AnswerOptionIdentificationType answerOptionIdentification) {
@@ -76,7 +73,7 @@ interface HashableEch0155Factory {
 		);
 	}
 
-	static Hashable fromAnswerTextInformation(final AnswerOptionIdentificationType.AnswerTextInformation answerTextInformation) {
+	private static Hashable fromAnswerTextInformation(final AnswerOptionIdentificationType.AnswerTextInformation answerTextInformation) {
 		return HashableList.of(
 				HashableString.from(answerTextInformation.getLanguage()),
 				HashableUtils.fromNullableString(answerTextInformation.getAnswerTextShort(), "answerTextShort"),
@@ -90,7 +87,7 @@ interface HashableEch0155Factory {
 				.collect(toHashableList());
 	}
 
-	static Hashable fromBallotDescriptionInfo(final BallotDescriptionInformationType.BallotDescriptionInfo ballotDescriptionInfo) {
+	private static Hashable fromBallotDescriptionInfo(final BallotDescriptionInformationType.BallotDescriptionInfo ballotDescriptionInfo) {
 		return HashableList.of(
 				HashableString.from(ballotDescriptionInfo.getLanguage()),
 				HashableUtils.fromNullableString(ballotDescriptionInfo.getBallotDescriptionLong(), "ballotDescriptionLong"),
@@ -98,17 +95,11 @@ interface HashableEch0155Factory {
 		);
 	}
 
-	static Hashable fromBallotQuestion(
-			@Nullable
-			final BallotQuestionType ballotQuestion) {
-
-		return HashableUtils.fromNullable(ballotQuestion, "ballotQuestion",
-				bq -> bq.getBallotQuestionInfo().stream()
-						.map(HashableEch0155Factory::fromBallotQuestionInfo)
-						.collect(toHashableList()));
+	static Hashable fromBallotQuestion(final BallotQuestionType ballotQuestion) {
+		return ballotQuestion.getBallotQuestionInfo().stream().map(HashableEch0155Factory::fromBallotQuestionInfo).collect(toHashableList());
 	}
 
-	static Hashable fromBallotQuestionInfo(final BallotQuestionType.BallotQuestionInfo ballotQuestionInfo) {
+	private static Hashable fromBallotQuestionInfo(final BallotQuestionType.BallotQuestionInfo ballotQuestionInfo) {
 		return HashableList.of(
 				HashableString.from(ballotQuestionInfo.getLanguage()),
 				HashableUtils.fromNullableString(ballotQuestionInfo.getBallotQuestionTitle(), "ballotQuestionTitle"),
@@ -116,7 +107,7 @@ interface HashableEch0155Factory {
 		);
 	}
 
-	static Hashable fromCandidateTextInfo(final CandidateTextInformationType.CandidateTextInfo candidateTextInfo) {
+	private static Hashable fromCandidateTextInfo(final CandidateTextInformationType.CandidateTextInfo candidateTextInfo) {
 		return HashableList.of(
 				HashableString.from(candidateTextInfo.getLanguage()),
 				HashableString.from(candidateTextInfo.getCandidateText())
@@ -125,6 +116,11 @@ interface HashableEch0155Factory {
 
 	static Hashable fromCandidate(final CandidateType candidate) {
 		final boolean isSwiss = candidate.getSwiss() != null;
+		final boolean isForeigner = candidate.getForeigner() != null;
+
+		checkState(isSwiss ^ isForeigner, "Candidate must be either Swiss or Foreigner [candidateIdentification=%s]",
+				candidate.getCandidateIdentification());
+
 		return HashableList.of(
 				HashableUtils.fromNullable(candidate.getVn(), "vn", vn -> HashableBigInteger.from(BigInteger.valueOf(vn))),
 				HashableString.from(candidate.getCandidateIdentification()),
@@ -134,9 +130,7 @@ interface HashableEch0155Factory {
 				HashableString.from(candidate.getFamilyName()),
 				HashableUtils.fromNullableString(candidate.getFirstName(), "firstName"),
 				HashableString.from(candidate.getCallName()),
-				candidate.getCandidateText().getCandidateTextInfo().stream()
-						.map(HashableEch0155Factory::fromCandidateTextInfo)
-						.collect(toHashableList()),
+				HashableUtils.fromNullable(candidate.getCandidateText(), "candidateText", HashableEch0155Factory::fromCandidateTextInformation),
 				HashableUtils.fromDate(candidate.getDateOfBirth()),
 				HashableString.from(candidate.getSex()),
 				HashableUtils.fromNullable(candidate.getOccupationalTitle(),
@@ -144,9 +138,9 @@ interface HashableEch0155Factory {
 						occupationalTitle -> occupationalTitle.getOccupationalTitleInfo().stream()
 								.map(HashableEch0155Factory::fromOccupationalTitleInfo)
 								.collect(toHashableList())),
-				HashableEch0010Factory.fromPersonMailAddress(candidate.getContactAddress()),
-				fromPoliticalAddressInfo(candidate.getPoliticalAddress()),
-				HashableEch0010Factory.fromAddressInformation(candidate.getDwellingAddress()),
+				HashableUtils.fromNullable(candidate.getContactAddress(), "contactAddress", HashableEch0010Factory::fromPersonMailAddress),
+				HashableUtils.fromNullable(candidate.getPoliticalAddress(), "politicalAddress", HashableEch0155Factory::fromPoliticalAddressInfo),
+				HashableUtils.fromNullable(candidate.getDwellingAddress(), "dwellingAddress", HashableEch0010Factory::fromAddressInformation),
 				isSwiss ?
 						fromCandidateSwiss(candidate.getSwiss()) :
 						fromCandidateForeigner(candidate.getForeigner()),
@@ -155,58 +149,59 @@ interface HashableEch0155Factory {
 				HashableUtils.fromNullableString(candidate.getLanguageOfCorrespondence(), "languageOfCorrespondance"),
 				HashableUtils.fromNullableBoolean(candidate.isIncumbentYesNo(), "incumbentYesNo"),
 				HashableUtils.fromNullableString(candidate.getCandidateReference(), "candidateReference"),
-				fromRoleInformation(candidate.getRole()),
-				fromPartyAffiliation(candidate.getPartyAffiliation())
+				HashableUtils.fromNullable(candidate.getRole(), "role", HashableEch0155Factory::fromRoleInformation),
+				HashableUtils.fromNullable(candidate.getPartyAffiliation(), "partyAffiliation", HashableEch0155Factory::fromPartyAffiliation)
 		);
 	}
 
-	static Hashable fromOccupationalTitleInfo(final OccupationalTitleInformationType.OccupationalTitleInfo occupationalTitleInfo) {
+	private static Hashable fromOccupationalTitleInfo(final OccupationalTitleInformationType.OccupationalTitleInfo occupationalTitleInfo) {
 		return HashableList.of(
 				HashableString.from(occupationalTitleInfo.getLanguage()),
 				HashableString.from(occupationalTitleInfo.getOccupationalTitle())
 		);
 	}
 
-	static Hashable fromPoliticalAddressInfo(final PoliticalAddressInfoType politicalAddressInfo) {
+	private static Hashable fromPoliticalAddressInfo(final PoliticalAddressInfoType politicalAddressInfo) {
 		return HashableList.of(
 				HashableEch0010Factory.fromSwissAddressInformation(politicalAddressInfo.getPoliticalAddress()),
 				HashableBigInteger.from(BigInteger.valueOf(politicalAddressInfo.getMunicipalityId()))
 		);
 	}
 
-	static Hashable fromCandidateSwiss(final CandidateType.Swiss swissCandidate) {
-		return swissCandidate.getOrigin().stream().collect(HashableUtils.stringsToHashableList());
+	private static Hashable fromCandidateSwiss(final CandidateType.Swiss swissCandidate) {
+		return HashableUtils.fromNullableCollection(swissCandidate.getOrigin(), "origin",
+				origin -> origin.stream().collect(HashableUtils.stringsToHashableList()));
 	}
 
-	static Hashable fromCandidateForeigner(final CandidateType.Foreigner foreignCandidate) {
+	private static Hashable fromCandidateForeigner(final CandidateType.Foreigner foreignCandidate) {
 		return HashableList.of(
-				HashableUtils.fromNullableString(foreignCandidate.getResidencePermit(), "residencePermit"),
+				HashableString.from(foreignCandidate.getResidencePermit()),
 				HashableEch0010Factory.fromSwissAddressInformation(foreignCandidate.getDwellingAddress()),
 				HashableUtils.fromDate(foreignCandidate.getInCantonSince()),
 				HashableEch0008Factory.fromCountry(foreignCandidate.getNationality())
 		);
 	}
 
-	static Hashable fromRoleInformation(final RoleInformationType roleInformation) {
+	private static Hashable fromRoleInformation(final RoleInformationType roleInformation) {
 		return roleInformation.getRoleInfo().stream()
 				.map(HashableEch0155Factory::fromRoleInfo)
 				.collect(toHashableList());
 	}
 
-	static Hashable fromRoleInfo(final RoleInformationType.RoleInfo roleInfo) {
+	private static Hashable fromRoleInfo(final RoleInformationType.RoleInfo roleInfo) {
 		return HashableList.of(
 				HashableString.from(roleInfo.getLanguage()),
 				HashableString.from(roleInfo.getRole())
 		);
 	}
 
-	static Hashable fromPartyAffiliation(final PartyAffiliationformationType partyAffiliationformation) {
-		return partyAffiliationformation.getPartyAffiliationInfo().stream()
+	private static Hashable fromPartyAffiliation(final PartyAffiliationformationType partyAffiliationInformation) {
+		return partyAffiliationInformation.getPartyAffiliationInfo().stream()
 				.map(HashableEch0155Factory::fromPartyAffiliationInfo)
 				.collect(toHashableList());
 	}
 
-	static Hashable fromPartyAffiliationInfo(final PartyAffiliationformationType.PartyAffiliationInfo partyAffiliationInfo) {
+	private static Hashable fromPartyAffiliationInfo(final PartyAffiliationformationType.PartyAffiliationInfo partyAffiliationInfo) {
 		return HashableList.of(
 				HashableString.from(partyAffiliationInfo.getLanguage()),
 				HashableString.from(partyAffiliationInfo.getPartyAffiliationShort()),
@@ -216,40 +211,35 @@ interface HashableEch0155Factory {
 
 	static Hashable fromContestInformation(final ContestType contestInformation) {
 		return HashableList.of(
-				fromContestIdentification(contestInformation.getContestIdentification()),
+				HashableString.from(contestInformation.getContestIdentification()),
 				HashableUtils.fromDate(contestInformation.getContestDate()),
 				HashableUtils.fromNullable(contestInformation.getContestDescription(), "contestDescription", HashableEch0155Factory::fromContestDescription),
 				HashableUtils.fromNullable(contestInformation.getEVotingPeriod(), "eVotingPeriod", HashableEch0155Factory::fromEvotingPeriod)
 		);
 	}
 
-	static Hashable fromContestDescription(final ContestDescriptionInformationType contestDescription) {
+	private static Hashable fromContestDescription(final ContestDescriptionInformationType contestDescription) {
 		return contestDescription.getContestDescriptionInfo().stream()
 				.map(HashableEch0155Factory::fromContestDescriptionInformation)
 				.collect(toHashableList());
 	}
 
-	static Hashable fromContestDescriptionInformation(final ContestDescriptionInformationType.ContestDescriptionInfo contestDescriptionInformation) {
+	private static Hashable fromContestDescriptionInformation(final ContestDescriptionInformationType.ContestDescriptionInfo contestDescriptionInformation) {
 		return HashableList.of(
 				HashableString.from(contestDescriptionInformation.getLanguage()),
 				HashableString.from(contestDescriptionInformation.getContestDescription())
 		);
 	}
 
-	static Hashable fromEvotingPeriod(final EVotingPeriodType eVotingPeriod) {
+	private static Hashable fromEvotingPeriod(final EVotingPeriodType eVotingPeriod) {
 		return HashableList.of(
 				HashableUtils.fromDate(eVotingPeriod.getEVotingPeriodFrom()),
 				HashableUtils.fromDate(eVotingPeriod.getEVotingPeriodTill())
 		);
 	}
 
-	static Hashable fromCandidateTextInformation(
-			@Nullable
-			final CandidateTextInformationType candidateTextInformation) {
-		return HashableUtils.fromNullable(candidateTextInformation, "candidateTextInformation",
-				cti -> cti.getCandidateTextInfo().stream()
-						.map(HashableEch0155Factory::fromCandidateTextInfo)
-						.collect(toHashableList()));
+	static Hashable fromCandidateTextInformation(final CandidateTextInformationType candidateTextInformation) {
+		return candidateTextInformation.getCandidateTextInfo().stream().map(HashableEch0155Factory::fromCandidateTextInfo).collect(toHashableList());
 	}
 
 	static Hashable fromDomainOfInfluence(final DomainOfInfluenceType domainOfInfluence) {
@@ -263,33 +253,33 @@ interface HashableEch0155Factory {
 
 	static Hashable fromCountingCircle(final CountingCircleType countingCircle) {
 		return HashableList.of(
-				HashableUtils.fromNullable(countingCircle.getCountingCircleId(), "countingCircleId", HashableEch0155Factory::fromCountingCircleId),
+				HashableUtils.fromNullableString(countingCircle.getCountingCircleId(), "countingCircleId"),
 				HashableUtils.fromNullableString(countingCircle.getCountingCircleName(), "countingCircleName")
 		);
 	}
 
 	static Hashable fromVote(final VoteType vote) {
 		return HashableList.of(
-				fromVoteIdentification(vote.getVoteIdentification()),
+				HashableString.from(vote.getVoteIdentification()),
 				HashableString.from(vote.getDomainOfInfluenceIdentification()),
 				HashableUtils.fromNullable(vote.getVoteDescription(), "voteDescription", HashableEch0155Factory::fromVoteDescription)
 		);
 	}
 
-	static Hashable fromVoteDescription(final VoteDescriptionInformationType voteDescription) {
+	private static Hashable fromVoteDescription(final VoteDescriptionInformationType voteDescription) {
 		return voteDescription.getVoteDescriptionInfo().stream()
 				.map(HashableEch0155Factory::fromVoteDescriptionInfo)
 				.collect(toHashableList());
 	}
 
-	static Hashable fromVoteDescriptionInfo(final VoteDescriptionInformationType.VoteDescriptionInfo voteDescriptionInfo) {
+	private static Hashable fromVoteDescriptionInfo(final VoteDescriptionInformationType.VoteDescriptionInfo voteDescriptionInfo) {
 		return HashableList.of(
 				HashableString.from(voteDescriptionInfo.getLanguage()),
 				HashableString.from(voteDescriptionInfo.getVoteDescription())
 		);
 	}
 
-	static Hashable fromElectionDescriptionInfo(final ElectionDescriptionInformationType.ElectionDescriptionInfo electionDescriptionInfo) {
+	private static Hashable fromElectionDescriptionInfo(final ElectionDescriptionInformationType.ElectionDescriptionInfo electionDescriptionInfo) {
 		return HashableList.of(
 				HashableString.from(electionDescriptionInfo.getLanguage()),
 				HashableUtils.fromNullableString(electionDescriptionInfo.getElectionDescriptionShort(), "electionDescriptionShort"),
@@ -302,17 +292,22 @@ interface HashableEch0155Factory {
 				HashableString.from(electionType.getElectionIdentification()),
 				HashableBigInteger.from(electionType.getTypeOfElection()),
 				HashableUtils.fromNullableBigInteger(electionType.getElectionPosition(), "electionPosition"),
-				electionType.getElectionDescription().getElectionDescriptionInfo().stream()
-						.map(HashableEch0155Factory::fromElectionDescriptionInfo)
-						.collect(toHashableList()),
+				HashableUtils.fromNullable(electionType.getElectionDescription(), "electionDescription",
+						HashableEch0155Factory::fromElectionDescription),
 				HashableBigInteger.from(electionType.getNumberOfMandates()),
-				electionType.getReferencedElection().stream()
-						.map(HashableEch0155Factory::fromReferencedElectionInformation)
-						.collect(toHashableList())
+				HashableUtils.fromNullableCollection(electionType.getReferencedElection(), "referencedElection",
+						referencedElection -> referencedElection.stream().map(HashableEch0155Factory::fromReferencedElectionInformation)
+								.collect(toHashableList()))
 		);
 	}
 
-	static Hashable fromReferencedElectionInformation(final ReferencedElectionInformationType referencedElectionInformation) {
+	private static Hashable fromElectionDescription(final ElectionDescriptionInformationType electionDescriptionInformation) {
+		return electionDescriptionInformation.getElectionDescriptionInfo().stream()
+				.map(HashableEch0155Factory::fromElectionDescriptionInfo)
+				.collect(toHashableList());
+	}
+
+	private static Hashable fromReferencedElectionInformation(final ReferencedElectionInformationType referencedElectionInformation) {
 		return HashableList.of(
 				HashableString.from(referencedElectionInformation.getReferencedElection()),
 				HashableBigInteger.from(referencedElectionInformation.getElectionRelation())
@@ -325,9 +320,8 @@ interface HashableEch0155Factory {
 				HashableUtils.fromNullable(votingCard.getVotingPersonIdentification(),
 						"votingPersonIdentification",
 						HashableEch0155Factory::fromVotingPersonIdentification),
-				votingCard.getDomainOfInfluence().stream()
-						.map(HashableEch0155Factory::fromDomainOfInfluence)
-						.collect(toHashableList()),
+				HashableUtils.fromNullableCollection(votingCard.getDomainOfInfluence(), "domainOfInfluence",
+						domainOfInfluence -> domainOfInfluence.stream().map(HashableEch0155Factory::fromDomainOfInfluence).collect(toHashableList())),
 				HashableUtils.fromNullableBigInteger(votingCard.getVoterType(), "voterType"),
 				HashableUtils.fromNullableBigInteger(votingCard.getVotingChannel(), "votingChannel"),
 				HashableUtils.fromNullableDate(votingCard.getDateOfVoting(), "dateOfVoting"),
@@ -337,13 +331,12 @@ interface HashableEch0155Factory {
 		);
 	}
 
-	static Hashable fromVotingPersonIdentification(final VotingPersonIdentificationType votingPersonIdentification) {
+	private static Hashable fromVotingPersonIdentification(final VotingPersonIdentificationType votingPersonIdentification) {
 		return HashableList.of(
 				HashableUtils.fromNullable(votingPersonIdentification.getVn(), "vn", vn -> HashableBigInteger.from(BigInteger.valueOf(vn))),
 				HashableEch0044Factory.fromNamedPersonId(votingPersonIdentification.getLocalPersonId()),
-				votingPersonIdentification.getOtherPersonId().stream()
-						.map(HashableEch0044Factory::fromNamedPersonId)
-						.collect(toHashableList()),
+				HashableUtils.fromNullableCollection(votingPersonIdentification.getOtherPersonId(), "otherPersonId",
+						otherPersonId -> otherPersonId.stream().map(HashableEch0044Factory::fromNamedPersonId).collect(toHashableList())),
 				HashableUtils.fromNullableString(votingPersonIdentification.getOfficialName(), "officialName"),
 				HashableUtils.fromNullableString(votingPersonIdentification.getFirstName(), "firstName"),
 				HashableUtils.fromNullableString(votingPersonIdentification.getSex(), "sex"),
@@ -351,13 +344,9 @@ interface HashableEch0155Factory {
 		);
 	}
 
-	static Hashable fromElectionGroupDescription(
-			@Nullable
-			final ElectionGroupDescriptionType electionGroupDescription) {
-		return HashableUtils.fromNullable(electionGroupDescription, "electionGroupDescription",
-				egd -> egd.getElectionDescriptionInfo().stream()
-						.map(HashableEch0155Factory::fromElectionDescriptionInfo)
-						.collect(toHashableList()));
+	static Hashable fromElectionGroupDescription(final ElectionGroupDescriptionType electionGroupDescription) {
+		return electionGroupDescription.getElectionDescriptionInfo().stream().map(HashableEch0155Factory::fromElectionDescriptionInfo)
+				.collect(toHashableList());
 	}
 
 	static Hashable fromListDescriptionInfo(final ListDescriptionInformationType.ListDescriptionInfo listDescriptionInfo) {
@@ -368,15 +357,11 @@ interface HashableEch0155Factory {
 		);
 	}
 
-	static Hashable fromTieBreakQuestion(
-			@Nullable
-			final TieBreakQuestionType tieBreakQuestion) {
-		return HashableUtils.fromNullable(tieBreakQuestion, "tieBreakQuestion", tbq -> tbq.getTieBreakQuestionInfo().stream()
-				.map(HashableEch0155Factory::fromTieBreakQuestionInfo)
-				.collect(toHashableList()));
+	static Hashable fromTieBreakQuestion(final TieBreakQuestionType tieBreakQuestion) {
+		return tieBreakQuestion.getTieBreakQuestionInfo().stream().map(HashableEch0155Factory::fromTieBreakQuestionInfo).collect(toHashableList());
 	}
 
-	static Hashable fromTieBreakQuestionInfo(final TieBreakQuestionType.TieBreakQuestionInfo tieBreakQuestionInfo) {
+	private static Hashable fromTieBreakQuestionInfo(final TieBreakQuestionType.TieBreakQuestionInfo tieBreakQuestionInfo) {
 		return HashableList.of(
 				HashableString.from(tieBreakQuestionInfo.getLanguage()),
 				HashableUtils.fromNullableString(tieBreakQuestionInfo.getTieBreakQuestionTitle(), "tieBreakQuestionTitle"),
@@ -385,43 +370,4 @@ interface HashableEch0155Factory {
 		);
 	}
 
-	static Hashable fromIdentifier(final String identifier) {
-		return HashableString.from(identifier);
-	}
-
-	static Hashable fromContestIdentification(final String contestIdentification) {
-		return fromIdentifier(contestIdentification);
-	}
-
-	static Hashable fromCountingCircleId(final String countingCircleId) {
-		return fromIdentifier(countingCircleId);
-	}
-
-	static Hashable fromVoteIdentification(final String voteIdentification) {
-		return fromIdentifier(voteIdentification);
-	}
-
-	static Hashable fromBallotIdentification(final String ballotIdentification) {
-		return fromIdentifier(ballotIdentification);
-	}
-
-	static Hashable fromQuestionId(final String questionIdentification) {
-		return fromIdentifier(questionIdentification);
-	}
-
-	static Hashable fromElectionIdentification(final String electionGroupIdentification) {
-		return fromIdentifier(electionGroupIdentification);
-	}
-
-	static Hashable fromListIdentification(final String listIdentification) {
-		return fromIdentifier(listIdentification);
-	}
-
-	static Hashable fromWriteIn(final String writeIn) {
-		return HashableString.from(writeIn);
-	}
-
-	static Hashable fromCandidateReferenceOnPosition(final String candidateReferenceOnPosition) {
-		return HashableString.from(candidateReferenceOnPosition);
-	}
 }
