@@ -741,7 +741,7 @@ public interface DeliveryMapper {
 					final List<String> unchangedBallotChoices = buildUnchangedBallotChoices(chosenListId, listTypes, emptyListTypeListIdentification,
 							emptyListCandidateListIdentifications, numberOfMandates).stream()
 							// remove empty positions (we can ignore them for defining the property of changed/unchanged ballot).
-							.filter(entry -> !entry.equals(emptyListCandidateListIdentifications.get(0)))
+							.filter(entry -> !emptyListCandidateListIdentifications.contains(entry))
 							// Sort lexicographically for lists comparison, ignoring permutations.
 							.sorted()
 							.toList();
@@ -749,7 +749,7 @@ public interface DeliveryMapper {
 					final List<String> currentBallotChoices = Stream.concat(chosenWriteInsCandidateValues.stream(),
 									Stream.concat(chosenCandidateListIdentifications.stream(), chosenCandidateIdentifications.stream()))
 							// remove empty positions (we can ignore them for defining the property of changed/unchanged ballot).
-							.filter(entry -> !entry.equals(emptyListCandidateListIdentifications.get(0)))
+							.filter(entry -> !emptyListCandidateListIdentifications.contains(entry))
 							// Sort lexicographically for lists comparison, ignoring permutations.
 							.sorted()
 							.toList();
@@ -909,20 +909,18 @@ public interface DeliveryMapper {
 					if (currentList.getListIdentification().equals(emptyList.getListIdentification())) {
 						// Case empty list
 
-						final CandidatePositionType emptyListFirstCandidatePosition = emptyList.getCandidatePosition().get(0);
-						final String emptyListCandidateListIdentification = emptyListFirstCandidatePosition.getCandidateListIdentification();
-						final String emptyListCandidateIdentification = emptyListFirstCandidatePosition.getCandidateIdentification();
+						final List<String> emptyListCandidateListIdentification = emptyList.getCandidatePosition().stream().map(CandidatePositionType::getCandidateListIdentification).toList();
+						final List<String> emptyListCandidateIdentification = emptyList.getCandidatePosition().stream().map(CandidatePositionType::getCandidateIdentification).toList();
 
 						final BallotElectionType ballotElectionType = ballotElectionTypeExtended.ballotElectionType;
 						final List<String> chosenCandidateIdentifications = ballotElectionType.getChosenCandidateIdentification().stream()
 								.parallel()
-								.filter(chosenCandidateIdentification -> !chosenCandidateIdentification.equals(emptyListCandidateIdentification))
+								.filter(chosenCandidateIdentification -> !emptyListCandidateIdentification.contains(chosenCandidateIdentification))
 								.toList();
 
 						final List<String> chosenCandidateListIdentifications = ballotElectionType.getChosenCandidateListIdentification().stream()
 								.parallel()
-								.filter(chosenCandidateListIdentification -> !chosenCandidateListIdentification.equals(
-										emptyListCandidateListIdentification))
+								.filter(chosenCandidateListIdentification -> !emptyListCandidateListIdentification.contains(chosenCandidateListIdentification))
 								.toList();
 
 						final boolean candidatesChosenWithoutList =
