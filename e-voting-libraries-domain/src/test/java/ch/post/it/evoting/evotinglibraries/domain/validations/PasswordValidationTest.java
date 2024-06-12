@@ -15,9 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -31,6 +34,18 @@ class PasswordValidationTest {
 	@DisplayName("a null password throws a NullPointerException.")
 	void nullPasswordThrowsNullPointerException() {
 		assertThrows(NullPointerException.class, () -> PasswordValidation.validate(null, "testPassword"));
+	}
+
+	@Test
+	@DisplayName("a null password identifier throws a NullPointerException.")
+	void nullPasswordIdentifierThrowsNullPointerException() {
+		assertThrows(NullPointerException.class, () -> PasswordValidation.validate("password".toCharArray(), null));
+	}
+
+	@Test
+	@DisplayName("a null charset throws a NullPointerException.")
+	void nullCharsetThrowsNullPointerException() {
+		assertThrows(NullPointerException.class, () -> PasswordValidation.validate("password".toCharArray(), "testPassword", null));
 	}
 
 	@Test
@@ -48,7 +63,8 @@ class PasswordValidationTest {
 		final char[] noUpperCasePW = "password_eb1_nouppercase".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> PasswordValidation.validate(noUpperCasePW, "noUppercasePassword"));
-		assertEquals("The noUppercasePassword password must contain at least one upper case letter.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("The noUppercasePassword password must contain at least one upper case letter.",
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -57,7 +73,8 @@ class PasswordValidationTest {
 		final char[] noLowerCasePW = "PASSWORD_EB1_NOLOWERCASE".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> PasswordValidation.validate(noLowerCasePW, "noLowercasePassword"));
-		assertEquals("The noLowercasePassword password must contain at least one lower case letter.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("The noLowercasePassword password must contain at least one lower case letter.",
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -66,7 +83,8 @@ class PasswordValidationTest {
 		final char[] noSpecialCharPW = "PasswordEB1NoSpecialChar".toCharArray();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> PasswordValidation.validate(noSpecialCharPW, "noSpecialCharacterPassword"));
-		assertEquals("The noSpecialCharacterPassword password must contain at least one special character.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("The noSpecialCharacterPassword password must contain at least one special character.",
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -76,5 +94,14 @@ class PasswordValidationTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> PasswordValidation.validate(noDigitPW, "noDigitPassword"));
 		assertEquals("The noDigitPassword password must contain at least one digit.", Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("a valid password encoded in ISO-8859-1 returns the encoded password in UTF-8.")
+	void validISO88591PasswordReturnsUTF8EncodedPassword() {
+		final char[] ISO88591Password = "<kÃ\u0087ÃªeÃ¢JBÂ¦Ã°Ã²Ã\u0098OÃ\u009CÃ\u0090[ÃµÃ©dÃ¼9Ã§?Â¤Â¥,5Ã\u009A2Â¢`Â¼Â®}x7%Ã¤Ã\u009FÂ·Ã¾Ã¥Ã¸Ã\u0099ÂªÃ\u008BY>,}NMÃ¾f+Ã\u0083Ã¿(>Â¼Ã±Ã\u0088Ã¢Ã£".toCharArray();
+
+		final char[] expected = "<kÇêeâJB¦ðòØOÜÐ[õédü9ç?¤¥,5Ú2¢`¼®}x7%äß·þåøÙªËY>,}NMþf+Ãÿ(>¼ñÈâã".toCharArray();
+		assertArrayEquals(expected, PasswordValidation.validate(ISO88591Password, "ISO-8859-1Password", StandardCharsets.ISO_8859_1));
 	}
 }
