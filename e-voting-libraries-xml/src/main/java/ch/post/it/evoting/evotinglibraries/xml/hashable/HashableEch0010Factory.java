@@ -35,7 +35,7 @@ interface HashableEch0010Factory {
 		);
 	}
 
-	static Hashable fromPersonMailAddressInfo(final PersonMailAddressInfoType personMailAddressInfo) {
+	private static Hashable fromPersonMailAddressInfo(final PersonMailAddressInfoType personMailAddressInfo) {
 		return HashableList.of(
 				HashableUtils.fromNullableString(personMailAddressInfo.getMrMrs(), "mrMrs"),
 				HashableUtils.fromNullableString(personMailAddressInfo.getTitle(), "title"),
@@ -67,7 +67,7 @@ interface HashableEch0010Factory {
 		);
 	}
 
-	static Hashable fromCountry(final CountryType country) {
+	private static Hashable fromCountry(final CountryType country) {
 		return HashableList.of(
 				HashableUtils.fromNullableInteger(country.getCountryId(), "countryId"),
 				HashableUtils.fromNullableString(country.getCountryIdISO2(), "countryIdISO2"),
