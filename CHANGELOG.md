@@ -1,5 +1,32 @@
 # Changelog
 
+## Release 1.4.3
+
+Release 1.4.3 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+
+We want to thank the experts for their high-quality, constructive remarks:
+
+* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
+* Aleksander Essex (Western University Canada)
+* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+The following functionalities and improvements are included in release 1.4.3:
+
+* Extended the tests of the ProcessPlaintextsAlgorithm.
+* Implemented the GetHashElectionEventContext algorithm to ensure that the control components and the verifier agree on the election event context (feedback from Thomas Haines).
+* Removed the JSON serialization of the encryption group in the election event context to avoid redundancy. 
+* Implemented stricter validation of ElectionEventContext and VerificationCardSetContext objects. 
+* Added generator of synthetic test data for unit tests. 
+* Simplified the VerifyCCSchnorrProofs algorithm (feedback from Rolf Haenni, Reto Koenig, Philipp Locher).
+* Allowed more flexible auxiliary objects in the VerifyCCSchnorrProofs and VerifyKeyGenerationSchnorrProofs algorithm. 
+* Streamlined the invocation of primes mapping table algorithms in GetHashContext algorithm. 
+* Removed duplication in the electionEventContextPayload algorithm. 
+* Refactored the instantiation of primes mapping table algorithms and getEncryptionGroup methods.
+* Added versions in the XsdConstants.
+* Fixed minor bugs in the calculation of some of the eCH-0110 fields.
+* Fixed a bug with the password length check for certain encodings.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.4.2
 
 Release 1.4.2 is a minor maintenance patch containing the following changes:
@@ -23,12 +50,7 @@ Release 1.4.1 is a minor maintenance patch containing the following changes:
 
 ## Release 1.4.0
 
-Release 1.4.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
-We want to thank the experts for their high-quality, constructive remarks:
-
-* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
-* Aleksander Essex (Western University Canada)
-* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+Release 1.4.0 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
 
 The following functionalities and improvements are included in release 1.4.0:
 
