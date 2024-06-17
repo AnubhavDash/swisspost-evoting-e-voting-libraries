@@ -20,7 +20,7 @@ rem   set <tool>.version=<tool-version>
 rem *****************************************************************************
 
 SETLOCAL
-set maven.version=3.9.6
+set maven.version=3.9.7
 set ant.version=1.7.0
 set java.version=jdk21.0.3_9
 set eclipse.version=4.2.2-2.0.0
