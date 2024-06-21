@@ -36,6 +36,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -73,7 +74,7 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 
 		// Generate random bytes for signature content and create payload signature.
 		secureRandom.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(ImmutableByteArray.from(randomBytes));
 
 		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(GroupVector.from(ciphertexts),
 				SerializationTestData.createShuffleArgument());

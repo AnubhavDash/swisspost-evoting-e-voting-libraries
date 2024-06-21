@@ -20,9 +20,11 @@ import java.time.LocalDateTime;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -54,6 +56,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ExponentiationProofMixI
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.GqElementMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.GqGroupMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.HadamardArgumentMixIn;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.ImmutableByteArrayMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.MultiExponentiationArgumentMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.PlaintextEqualityProofMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.PrimeGqElementMixIn;
@@ -111,8 +114,11 @@ public class DomainObjectMapper {
 				.addMixIn(MultiExponentiationArgument.Builder.class, MultiExponentiationArgumentMixIn.MultiExponentiationArgumentBuilderMixIn.class)
 				.addMixIn(SingleValueProductArgument.Builder.class, SingleValueProductArgumentMixIn.SingleValueProductArgumentBuilderMixIn.class)
 				.addMixIn(ZeroArgument.Builder.class, ZeroArgumentMixIn.ZeroArgumentBuilderMixIn.class)
+				// Collections.
+				.addMixIn(ImmutableByteArray.class, ImmutableByteArrayMixIn.class)
 				.disable(MapperFeature.USE_GETTERS_AS_SETTERS)
 				.addModule(newJavaTimeModule())
+				.addModule(newImmutableByteArray())
 				.build()
 				.registerModule(new Jdk8Module());
 	}
@@ -121,6 +127,13 @@ public class DomainObjectMapper {
 		final JavaTimeModule module = new JavaTimeModule();
 		module.addSerializer(LocalDateTime.class, new LocalDateTimeSerializer());
 		module.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer());
+		return module;
+	}
+
+	private static SimpleModule newImmutableByteArray() {
+		final SimpleModule module = new SimpleModule();
+		module.addSerializer(ImmutableByteArray.class, new ImmutableByteArraySerializer());
+		module.addDeserializer(ImmutableByteArray.class, new ImmutableByteArrayDeserializer());
 		return module;
 	}
 

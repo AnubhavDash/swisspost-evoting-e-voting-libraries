@@ -187,7 +187,6 @@ public final class KeystoreValidator {
 								final String commonName = IETFUtils.valueToString(commonNameRDN.getFirst().getValue());
 								checkState(commonName.equals(aliasComponentName));
 							} catch (final KeyStoreException ignored) {
-								return;
 							} catch (final CertificateEncodingException e) {
 								throw new IllegalStateException(e);
 							}

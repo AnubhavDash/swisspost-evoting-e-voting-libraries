@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 public class PrimeGroupElementSerializer extends JsonSerializer<PrimeGqElement> {
 	@Override
-	public void serialize(PrimeGqElement value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+	public void serialize(final PrimeGqElement value, final JsonGenerator gen, final SerializerProvider serializers) throws IOException {
 		gen.writeNumber(value.getValueAsInt());
 	}
 }
