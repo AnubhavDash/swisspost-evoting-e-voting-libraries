@@ -29,6 +29,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -71,7 +72,7 @@ class SetupComponentTallyDataPayloadTest {
 				encryptionGroup,
 				verificationCardIds, verificationCardPublicKeys);
 
-		final byte[] payloadHash = hash.recursiveHash(setupComponentTallyDataPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentTallyDataPayload);
 
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentTallyDataPayload.setSignature(signature);

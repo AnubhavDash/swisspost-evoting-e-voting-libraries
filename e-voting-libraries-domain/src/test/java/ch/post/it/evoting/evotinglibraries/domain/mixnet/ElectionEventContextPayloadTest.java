@@ -33,6 +33,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -68,7 +69,7 @@ class ElectionEventContextPayloadTest {
 		smallPrimes = electionEventContextPayload.getSmallPrimes();
 		electionEventContext = electionEventContextPayload.getElectionEventContext();
 
-		final byte[] payloadHash = hash.recursiveHash(electionEventContextPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(electionEventContextPayload);
 
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		electionEventContextPayload.setSignature(signature);

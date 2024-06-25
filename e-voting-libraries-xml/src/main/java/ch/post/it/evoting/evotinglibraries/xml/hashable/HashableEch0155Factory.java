@@ -20,8 +20,6 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
 
-import javax.annotation.Nullable;
-
 import ch.ech.xmlns.ech_0155._4.AnswerInformationType;
 import ch.ech.xmlns.ech_0155._4.AnswerOptionIdentificationType;
 import ch.ech.xmlns.ech_0155._4.BallotDescriptionInformationType;

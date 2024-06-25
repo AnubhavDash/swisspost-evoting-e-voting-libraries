@@ -186,9 +186,7 @@ public final class KeystoreValidator {
 								final RDN commonNameRDN = jcaX509CertificateHolder.getSubject().getRDNs(BCStyle.CN)[0];
 								final String commonName = IETFUtils.valueToString(commonNameRDN.getFirst().getValue());
 								checkState(commonName.equals(aliasComponentName));
-							} catch (final KeyStoreException ignored) {
-								return;
-							} catch (final CertificateEncodingException e) {
+							} catch (final KeyStoreException | CertificateEncodingException e) {
 								throw new IllegalStateException(e);
 							}
 						});
