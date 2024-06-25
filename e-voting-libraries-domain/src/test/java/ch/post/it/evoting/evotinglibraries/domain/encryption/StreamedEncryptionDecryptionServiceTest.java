@@ -90,7 +90,7 @@ class StreamedEncryptionDecryptionServiceTest {
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(encryptedStream.toByteArray())) {
 				final IOException exception = assertThrows(IOException.class, () -> {
 					final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(is, PASSWORD,
-							ImmutableByteArray.from(new byte[] { 1, 2, 3 }));
+							ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3));
 					decryptedStream.readAllBytes();
 				});
 				assertEquals("javax.crypto.AEADBadTagException: mac check in GCM failed", exception.getMessage());

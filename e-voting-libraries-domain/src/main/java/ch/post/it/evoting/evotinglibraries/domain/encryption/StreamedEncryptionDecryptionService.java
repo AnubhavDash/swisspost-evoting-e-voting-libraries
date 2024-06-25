@@ -63,8 +63,8 @@ public class StreamedEncryptionDecryptionService {
 
 	public InputStream decrypt(final InputStream inputStream, final char[] password, final ImmutableByteArray associatedData) {
 		try {
-			final ImmutableByteArray salt = ImmutableByteArray.from(inputStream.readNBytes(SALT_BYTE_LENGTH));
-			final ImmutableByteArray nonce = ImmutableByteArray.from(inputStream.readNBytes(NONCE_BYTE_LENGTH));
+			final ImmutableByteArray salt = new ImmutableByteArray(inputStream.readNBytes(SALT_BYTE_LENGTH));
+			final ImmutableByteArray nonce = new ImmutableByteArray(inputStream.readNBytes(NONCE_BYTE_LENGTH));
 			final ImmutableByteArray derivedKey = argon2.getArgon2id(toBytes(password), salt);
 			return decryptionStream(derivedKey, nonce, associatedData, inputStream);
 		} catch (final IOException e) {
@@ -78,7 +78,7 @@ public class StreamedEncryptionDecryptionService {
 			final Argon2Hash argon2Hash = argon2.genArgon2id(toBytes(password));
 			final ImmutableByteArray derivedKey = argon2Hash.tag();
 			final ImmutableByteArray salt = argon2Hash.salt();
-			final ImmutableByteArray nonce = ImmutableByteArray.from(
+			final ImmutableByteArray nonce = new ImmutableByteArray(
 					random.genRandomString(NONCE_BYTE_LENGTH, Base16Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8));
 
 			try (final CipherOutputStream cipherOutputStream = encryptionStream(derivedKey, nonce, associatedData, outputStream)) {
@@ -96,7 +96,7 @@ public class StreamedEncryptionDecryptionService {
 		final ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(charBuffer);
 		final byte[] bytes = Arrays.copyOfRange(byteBuffer.array(), byteBuffer.position(), byteBuffer.limit());
 		Arrays.fill(byteBuffer.array(), (byte) 0);
-		return ImmutableByteArray.from(bytes);
+		return new ImmutableByteArray(bytes);
 	}
 
 	private CipherOutputStream encryptionStream(final ImmutableByteArray secretKey, final ImmutableByteArray nonce,

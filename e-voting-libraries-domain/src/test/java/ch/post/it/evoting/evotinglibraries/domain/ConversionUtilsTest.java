@@ -164,7 +164,7 @@ class ConversionUtilsTest {
 	@RepeatedTest(100)
 	void byteArrayToCharArrayReturnsExpected() {
 		final String randomBase64String = random.genRandomString(ID_LENGTH, Base64Alphabet.getInstance());
-		final ImmutableByteArray inputBytes = ImmutableByteArray.from(randomBase64String.getBytes());
+		final ImmutableByteArray inputBytes = new ImmutableByteArray(randomBase64String.getBytes());
 		final char[] output = assertDoesNotThrow(() -> ConversionUtils.byteArrayToCharArray(inputBytes));
 		final String outputAsString = new String(output);
 		assertEquals(randomBase64String, outputAsString);
