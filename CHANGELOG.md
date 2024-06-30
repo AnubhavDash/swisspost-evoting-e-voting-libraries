@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.4.3.1
+
+Release 1.4.3.1 includes the following improvement:
+
+* Explicitly order the verification card set contexts by verification card set ID.
+    
 ## Release 1.4.3
 
 Release 1.4.3 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
