@@ -293,7 +293,7 @@ public class SerializationUtils {
 	public static JsonNode createVotesNode(final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(votes));
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to construct votes node.", e);
 		}
 	}
@@ -301,7 +301,7 @@ public class SerializationUtils {
 	public static JsonNode createActualSelectedVotingOptionsNode(final List<List<String>> actualSelectedVotingOptions) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(actualSelectedVotingOptions));
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to construct actual selected voting options node.", e);
 		}
 	}
@@ -309,7 +309,7 @@ public class SerializationUtils {
 	public static JsonNode createDecodedWriteInVotesNode(final List<List<String>> decodedWriteInVotes) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(decodedWriteInVotes));
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to construct decoded write-in votes node.", e);
 		}
 	}

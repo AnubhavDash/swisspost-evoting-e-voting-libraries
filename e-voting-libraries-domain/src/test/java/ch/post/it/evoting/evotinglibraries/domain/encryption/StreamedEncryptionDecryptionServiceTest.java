@@ -27,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
@@ -42,7 +43,7 @@ class StreamedEncryptionDecryptionServiceTest {
 	private final byte[] BYTES = random.genRandomString(4096, Base32Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8);
 	private final char[] PASSWORD = "password".toCharArray();
 
-	private final byte[] ASSOCIATED_DATA = new byte[] {};
+	private final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
 
 	@Test
 	void encryptAndDecrypt() throws IOException {
@@ -69,7 +70,8 @@ class StreamedEncryptionDecryptionServiceTest {
 
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(encryptedStream.toByteArray())) {
 				final IOException exception = assertThrows(IOException.class, () -> {
-					final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(is, "ANOTHER_PASSWORD".toCharArray(), ASSOCIATED_DATA);
+					final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(is, "ANOTHER_PASSWORD".toCharArray(),
+							ASSOCIATED_DATA);
 					decryptedStream.readAllBytes();
 				});
 				assertEquals("javax.crypto.AEADBadTagException: mac check in GCM failed", exception.getMessage());
@@ -87,7 +89,8 @@ class StreamedEncryptionDecryptionServiceTest {
 
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(encryptedStream.toByteArray())) {
 				final IOException exception = assertThrows(IOException.class, () -> {
-					final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(is, PASSWORD, new byte[] { 1, 2, 3 });
+					final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(is, PASSWORD,
+							ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3));
 					decryptedStream.readAllBytes();
 				});
 				assertEquals("javax.crypto.AEADBadTagException: mac check in GCM failed", exception.getMessage());
