@@ -19,6 +19,8 @@ import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.List;
 
+import jakarta.xml.bind.Marshaller;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,8 +32,6 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
-
-import jakarta.xml.bind.Marshaller;
 
 public class ConfigurationSignerListener extends Marshaller.Listener {
 	private final Configuration configuration;
@@ -48,7 +48,7 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 	@Override
 	public void beforeMarshal(final Object source) {
 		super.beforeMarshal(source);
-		if (source instanceof final VoterType voterType) {
+		if (source instanceof VoterType voterType) {
 			try {
 				voterHashes.add(calculateVoterHash(voterType));
 			} catch (final Exception e) {
@@ -79,7 +79,7 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
 		try {
 			log.info("Signing the configuration file");
-			configuration.setSignature(signatureService.generateSignature(configurationHash, additionalContextData).elements());
+			configuration.setSignature(signatureService.generateSignature(configurationHash, additionalContextData));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException("Unable to generate the signature", e);
 		}

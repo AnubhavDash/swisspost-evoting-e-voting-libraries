@@ -35,7 +35,6 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -91,7 +90,7 @@ class SetupComponentPublicKeysPayloadTest {
 				electoralBoardPublicKey, schnorrProofs, electionPublicKey, choiceReturnCodesPublicKey);
 		setupComponentPublicKeysPayload = new SetupComponentPublicKeysPayload(encryptionGroup, electionEventId, setupComponentPublicKeys);
 
-		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentPublicKeysPayload);
+		final byte[] payloadHash = hash.recursiveHash(setupComponentPublicKeysPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentPublicKeysPayload.setSignature(signature);
 

@@ -37,7 +37,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -75,7 +74,7 @@ class TallyComponentShufflePayloadTest extends MapperSetUp {
 
 		// Generate random bytes for signature content and create payload signature.
 		secureRandom.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
 		tallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, verifiableShuffle,
 				verifiablePlaintextDecryption, signature);
@@ -138,6 +137,7 @@ class TallyComponentShufflePayloadTest extends MapperSetUp {
 		private String ballotBoxId;
 		private VerifiableShuffle verifiableShuffle;
 		private VerifiablePlaintextDecryption verifiablePlaintextDecryption;
+		private CryptoPrimitivesSignature signature;
 
 		@BeforeEach
 		void setup() {
@@ -152,6 +152,10 @@ class TallyComponentShufflePayloadTest extends MapperSetUp {
 					.toList());
 			final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = SerializationTestData.getDecryptionProofs(NBR_MESSAGES);
 			verifiablePlaintextDecryption = new VerifiablePlaintextDecryption(messages, decryptionProofs);
+
+			// Generate random bytes for signature content and create payload signature.
+			secureRandom.nextBytes(randomBytes);
+			signature = new CryptoPrimitivesSignature(randomBytes);
 
 			verifiableShuffle = new VerifiableShuffle(GroupVector.from(ciphertexts),
 					SerializationTestData.createShuffleArgument());
@@ -214,8 +218,7 @@ class TallyComponentShufflePayloadTest extends MapperSetUp {
 			final int l = verifiablePlaintextDecryption.getDecryptedVotes().getElementSize();
 			final VerifiablePlaintextDecryption otherVerifiablePlaintextDecryption = spy(verifiablePlaintextDecryption);
 			final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
-			final GroupVector<ElGamalMultiRecipientMessage, GqGroup> otherDecryptedVotes = Stream.generate(
-							() -> gqGroupGenerator.genRandomGqElementVector(l + 1))
+			final GroupVector<ElGamalMultiRecipientMessage, GqGroup> otherDecryptedVotes = Stream.generate(() -> gqGroupGenerator.genRandomGqElementVector(l + 1))
 					.limit(NBR_MESSAGES)
 					.map(ElGamalMultiRecipientMessage::new)
 					.collect(GroupVector.toGroupVector());

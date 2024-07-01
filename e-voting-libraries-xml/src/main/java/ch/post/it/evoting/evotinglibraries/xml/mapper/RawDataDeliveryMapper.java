@@ -516,7 +516,7 @@ public class RawDataDeliveryMapper {
 				.collect(Collectors.toMap(
 						AbstractMap.SimpleEntry::getKey,
 						AbstractMap.SimpleEntry::getValue,
-						(final List<ElectionGroupType> l1, final List<ElectionGroupType> l2) -> {
+						(List<ElectionGroupType> l1, List<ElectionGroupType> l2) -> {
 							final List<ElectionGroupType> merged = new ArrayList<>(l1);
 							merged.addAll(l2);
 							return merged;

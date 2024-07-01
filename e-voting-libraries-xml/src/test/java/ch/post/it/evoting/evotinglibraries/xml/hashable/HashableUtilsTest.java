@@ -15,8 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.hashable;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.math.BigInteger;
 import java.util.GregorianCalendar;

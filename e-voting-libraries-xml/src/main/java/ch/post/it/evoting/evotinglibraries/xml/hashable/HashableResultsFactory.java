@@ -22,8 +22,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotBoxType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotVoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.CountingCircleType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.DomainOfInfluenceType;
@@ -69,8 +69,8 @@ public interface HashableResultsFactory {
 	private static Hashable fromDomainOfInfluence(final DomainOfInfluenceType domainOfInfluence) {
 		return HashableList.of(
 				HashableString.from(domainOfInfluence.getDomainOfInfluenceIdentification()),
-				HashableUtils.fromNullableCollection(domainOfInfluence.getVote(), "vote", HashableResultsFactory::fromVotes),
-				HashableUtils.fromNullableCollection(domainOfInfluence.getElectionGroup(), "electionGroup", HashableResultsFactory::fromElectionGroups)
+				HashableResultsFactory.fromVotes(domainOfInfluence.getVote()),
+				HashableResultsFactory.fromElectionGroups(domainOfInfluence.getElectionGroup())
 		);
 	}
 
@@ -81,7 +81,7 @@ public interface HashableResultsFactory {
 	private static Hashable fromVote(final VoteType vote) {
 		return HashableList.of(
 				HashableString.from(vote.getVoteIdentification()),
-				HashableUtils.fromNullableCollection(vote.getBallot(), "ballot", HashableResultsFactory::fromBallotVotes)
+				HashableResultsFactory.fromBallotVotes(vote.getBallot())
 		);
 	}
 
@@ -90,14 +90,7 @@ public interface HashableResultsFactory {
 	}
 
 	private static Hashable fromElectionGroup(final ElectionGroupType electionGroup) {
-		return HashableList.of(
-				HashableString.from(electionGroup.getElectionGroupIdentification()),
-				HashableUtils.fromNullableCollection(electionGroup.getBallot(), "ballot", HashableResultsFactory::fromBallot)
-		);
-	}
-
-	private static Hashable fromBallot(final List<BallotElectionGroupType> ballot) {
-		return ballot.stream().map(HashableResultsFactory::fromBallotElectionGroup).collect(HashableList.toHashableList());
+		return electionGroup.getBallot().stream().map(HashableResultsFactory::fromBallotElectionGroup).collect(HashableList.toHashableList());
 	}
 
 	private static Hashable fromBallotVotes(final List<BallotVoteType> ballots) {
@@ -109,19 +102,16 @@ public interface HashableResultsFactory {
 	}
 
 	private static Hashable fromBallotElectionGroup(final BallotElectionGroupType ballotElectionGroup) {
-		return ballotElectionGroup.getBallotElection().stream().map(HashableResultsFactory::fromBallotElection).collect(HashableList.toHashableList());
+		return ballotElectionGroup.getBallotElection().stream().map(HashableResultsFactory::fromBallot).collect(HashableList.toHashableList());
 	}
 
-	private static Hashable fromBallotElection(final BallotElectionType ballotElection) {
+	private static Hashable fromBallot(final BallotElectionType electionBallot) {
 		return HashableList.of(
-				HashableString.from(ballotElection.getElectionIdentification()),
-				HashableUtils.fromNullableString(ballotElection.getChosenListIdentification(), "chosenListIdentification"),
-				HashableUtils.fromNullableCollection(ballotElection.getChosenCandidateListIdentification(), "chosenCandidateListIdentification",
-						list -> list.stream().collect(HashableUtils.stringsToHashableList())),
-				HashableUtils.fromNullableCollection(ballotElection.getChosenCandidateIdentification(), "chosenCandidateIdentification",
-						list -> list.stream().collect(HashableUtils.stringsToHashableList())),
-				HashableUtils.fromNullableCollection(ballotElection.getChosenWriteInsCandidateValue(), "chosenWriteInsCandidateValue",
-						list -> list.stream().collect(HashableUtils.stringsToHashableList()))
+				HashableString.from(electionBallot.getElectionIdentification()),
+				HashableUtils.fromNullableString(electionBallot.getChosenListIdentification(), "chosenListIdentification"),
+				electionBallot.getChosenCandidateListIdentification().stream().collect(HashableUtils.stringsToHashableList()),
+				electionBallot.getChosenCandidateIdentification().stream().collect(HashableUtils.stringsToHashableList()),
+				electionBallot.getChosenWriteInsCandidateValue().stream().collect(HashableUtils.stringsToHashableList())
 		);
 	}
 

@@ -56,7 +56,7 @@ class ProcessPlaintextsOutputTest {
 					"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 					"1-2"));
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes;
-	private static final List<List<String>> L_writeIns = List.of(
+	private static List<List<String>> L_writeIns = List.of(
 			List.of(),
 			List.of()
 	);

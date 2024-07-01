@@ -27,6 +27,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -63,6 +64,7 @@ public record ElectionEventContext(String electionEventId,
 		this.electionEventDescription = validateNonBlankUCS(electionEventDescription);
 		this.verificationCardSetContexts = checkNotNull(verificationCardSetContexts).stream()
 				.map(Preconditions::checkNotNull)
+				.sorted(Comparator.comparing(VerificationCardSetContext::getVerificationCardSetId))
 				.toList();
 		this.startTime = checkNotNull(startTime);
 		this.finishTime = checkNotNull(finishTime);

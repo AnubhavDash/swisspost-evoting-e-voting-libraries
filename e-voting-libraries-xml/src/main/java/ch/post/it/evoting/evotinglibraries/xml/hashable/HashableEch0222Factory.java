@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.xml.hashable;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
-import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
 
@@ -45,20 +44,19 @@ public interface HashableEch0222Factory {
 		return HashableList.of(
 				fromReportingBody(rawDataDelivery.getReportingBody()),
 				fromRawData(rawDataDelivery.getRawData())
-				// extensions are not supported
 		);
 	}
 
 	private static Hashable fromReportingBody(final ReportingBodyType reportingBody) {
 		return HashableList.of(
-				HashableString.from(reportingBody.getReportingBodyIdentification()),
+				HashableEch0155Factory.fromIdentifier(reportingBody.getReportingBodyIdentification()),
 				HashableUtils.fromDate(reportingBody.getCreationDateTime())
 		);
 	}
 
 	private static Hashable fromRawData(final RawDataType rawData) {
 		return HashableList.of(
-				HashableString.from(rawData.getContestIdentification()),
+				HashableEch0155Factory.fromContestIdentification(rawData.getContestIdentification()),
 				rawData.getCountingCircleRawData().stream()
 						.map(HashableEch0222Factory::fromCountingCircleRawData)
 						.collect(toHashableList())
@@ -67,8 +65,8 @@ public interface HashableEch0222Factory {
 
 	private static Hashable fromCountingCircleRawData(final RawDataType.CountingCircleRawData countingCircleRawData) {
 		return HashableList.of(
-				HashableString.from(countingCircleRawData.getCountingCircleId()),
-				HashableUtils.fromNullableCollection(countingCircleRawData.getVoteRawData(),
+				HashableEch0155Factory.fromCountingCircleId(countingCircleRawData.getCountingCircleId()),
+				HashableUtils.fromNullable(countingCircleRawData.getVoteRawData(),
 						"voteRawData",
 						voteRawData -> voteRawData.stream()
 								.map(HashableEch0222Factory::fromVoteRawData)
@@ -85,7 +83,7 @@ public interface HashableEch0222Factory {
 
 	private static Hashable fromVoteRawData(final VoteRawDataType voteRawData) {
 		return HashableList.of(
-				HashableString.from(voteRawData.getVoteIdentification()),
+				HashableEch0155Factory.fromVoteIdentification(voteRawData.getVoteIdentification()),
 				voteRawData.getBallotRawData().stream()
 						.map(HashableEch0222Factory::fromVoteBallotRawData)
 						.collect(toHashableList())
@@ -94,7 +92,7 @@ public interface HashableEch0222Factory {
 
 	private static Hashable fromVoteBallotRawData(final VoteRawDataType.BallotRawData ballotRawData) {
 		return HashableList.of(
-				HashableString.from(ballotRawData.getBallotIdentification()),
+				HashableEch0155Factory.fromBallotIdentification(ballotRawData.getBallotIdentification()),
 				fromBallotCasted(ballotRawData.getBallotCasted())
 		);
 	}
@@ -110,7 +108,7 @@ public interface HashableEch0222Factory {
 
 	private static Hashable fromQuestionRawData(final VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData questionRawData) {
 		return HashableList.of(
-				HashableString.from(questionRawData.getQuestionIdentification()),
+				HashableEch0155Factory.fromQuestionId(questionRawData.getQuestionIdentification()),
 				HashableUtils.fromNullable(questionRawData.getCasted(),
 						"casted",
 						HashableEch0222Factory::fromCasted)
@@ -136,7 +134,9 @@ public interface HashableEch0222Factory {
 			final RawDataType.CountingCircleRawData.ElectionGroupBallotRawData electionGroupBallotRawData) {
 
 		return HashableList.of(
-				HashableUtils.fromNullableString(electionGroupBallotRawData.getElectionGroupIdentification(), "electionGroupIdentification"),
+				HashableUtils.fromNullable(electionGroupBallotRawData.getElectionGroupIdentification(),
+						"electionGroupIdentification",
+						HashableEch0155Factory::fromElectionIdentification),
 				electionGroupBallotRawData.getElectionRawData().stream()
 						.map(HashableEch0222Factory::fromElectionRawData)
 						.collect(toHashableList())
@@ -145,7 +145,7 @@ public interface HashableEch0222Factory {
 
 	private static Hashable fromElectionRawData(final ElectionRawDataType electionRawDataType) {
 		return HashableList.of(
-				HashableString.from(electionRawDataType.getElectionIdentification()),
+				HashableEch0155Factory.fromElectionIdentification(electionRawDataType.getElectionIdentification()),
 				electionRawDataType.getBallotRawData().stream()
 						.map(HashableEch0222Factory::fromElectionBallotRawData)
 						.collect(toHashableList())
@@ -168,32 +168,27 @@ public interface HashableEch0222Factory {
 
 	private static Hashable fromListRawData(final ElectionRawDataType.BallotRawData.ListRawData listRawData) {
 		return HashableList.of(
-				HashableString.from(listRawData.getListIdentification())
+				HashableEch0155Factory.fromListIdentification(listRawData.getListIdentification())
 		);
 	}
 
 	private static Hashable fromBallotPosition(final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition) {
-		final boolean hasCandidate = ballotPosition.getCandidate() != null;
 		final boolean isEmpty = ballotPosition.isIsEmpty() != null;
 
-		checkState(hasCandidate ^ isEmpty, "Either candidate or isEmpty must be present for ballot position.");
-
-		return hasCandidate ?
-				fromCandidate(ballotPosition.getCandidate()) :
-				HashableString.from(Boolean.toString(ballotPosition.isIsEmpty()));
+		return isEmpty ?
+				HashableString.from(Boolean.toString(ballotPosition.isIsEmpty())) :
+				fromCandidate(ballotPosition.getCandidate());
 	}
 
 	private static Hashable fromCandidate(final ElectionRawDataType.BallotRawData.BallotPosition.Candidate candidate) {
-		final boolean hasCandidateInformation = candidate.getCandidateIdentification() != null && candidate.getCandidateReferenceOnPosition() != null;
 		final boolean isWriteIn = candidate.getWriteIn() != null;
 
-		checkState(hasCandidateInformation ^ isWriteIn, "Either candidate information or write-in must be present for candidate.");
-
-		return hasCandidateInformation ?
+		return isWriteIn ?
+				HashableEch0155Factory.fromWriteIn(candidate.getWriteIn()) :
 				HashableList.of(
-						HashableString.from(candidate.getCandidateIdentification()),
-						HashableString.from(candidate.getCandidateReferenceOnPosition())) :
-				HashableString.from(candidate.getWriteIn());
+						HashableEch0155Factory.fromIdentifier(candidate.getCandidateIdentification()),
+						HashableEch0155Factory.fromCandidateReferenceOnPosition(candidate.getCandidateReferenceOnPosition())
+				);
 	}
 
 	private static Hashable fromIsUnchangedBallot(final Boolean isUnchangedBallot) {

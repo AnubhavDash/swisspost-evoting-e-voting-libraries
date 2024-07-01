@@ -32,7 +32,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -412,7 +411,7 @@ public class SerializationTestData {
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
 		new SecureRandom().nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 		responsePayload.setSignature(signature);
 
 		return responsePayload;
@@ -474,7 +473,6 @@ public class SerializationTestData {
 						setupComponentVerificationData.size() * totalNumberOfVotingOptions)
 				.mapToObj(String::valueOf)
 				.map(value -> value.getBytes(StandardCharsets.UTF_8))
-				.map(ImmutableByteArray::new)
 				.map(BaseEncodingFactory.createBase64()::base64Encode)
 				.toList();
 
@@ -484,7 +482,7 @@ public class SerializationTestData {
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
 		new SecureRandom().nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 		requestPayload.setSignature(signature);
 
 		return requestPayload;
