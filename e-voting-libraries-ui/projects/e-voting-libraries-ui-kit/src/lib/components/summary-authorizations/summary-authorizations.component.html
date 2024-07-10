@@ -1,0 +1,25 @@
+<ng-template>
+	<dt class="col-md-4">
+		{{ 'regular-ballot-boxes' | label }} ({{ regularAuthorizations.length }})
+	</dt>
+	<dd class="col-md-8">
+		<ul *ngIf="regularAuthorizations.length; else noRegularAuthorizations" class="list-unstyled m-0">
+			<li *ngFor="let authorization of regularAuthorizations">
+				{{ authorization.authorizationName }}
+			</li>
+		</ul>
+		<ng-template #noRegularAuthorizations>{{ 'no-regular-ballot-boxes' | label }}</ng-template>
+	</dd>
+
+	<dt class="col-md-4">
+		{{ 'test-ballot-boxes' | label }} ({{ testAuthorizations.length }})
+	</dt>
+	<dd class="col-md-8">
+		<ul *ngIf="testAuthorizations.length; else noTestAuthorizations" class="list-unstyled m-0">
+			<li *ngFor="let authorization of testAuthorizations">
+				{{ authorization.authorizationName }}
+			</li>
+		</ul>
+		<ng-template #noTestAuthorizations>{{ 'no-test-ballot-boxes' | label }}</ng-template>
+	</dd>
+</ng-template>

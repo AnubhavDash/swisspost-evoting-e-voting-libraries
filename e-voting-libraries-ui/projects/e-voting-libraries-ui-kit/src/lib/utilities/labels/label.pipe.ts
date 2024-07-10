@@ -25,7 +25,7 @@ import { LabelService } from './label.service';
 export class LabelPipe extends TranslatePipe implements PipeTransform {
   labelService = inject(LabelService);
 
-  override transform(query: string, ...args: any[]): string {
+  override transform(query: string, ...args: unknown[]): string {
     if (!this.labelService.componentSelector) return '';
 
     return super.transform(`${this.labelService.componentSelector}.${query}`, args);

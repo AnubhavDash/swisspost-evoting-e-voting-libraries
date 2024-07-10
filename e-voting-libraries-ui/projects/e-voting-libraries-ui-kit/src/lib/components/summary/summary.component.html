@@ -1,0 +1,13 @@
+<div class="d-flex flex-column gap-2">
+	<ev-summary-election-event [headingLevel]="headingLevel" [summary]="summary" />
+	<ev-summary-electoral-board [headingLevel]="headingLevel" [summary]="summary" />
+
+	<ng-container *ngFor="let contest of contests">
+		<ng-container *ngIf="isVote(contest)">
+			<ev-summary-vote [headingLevel]="headingLevel" [vote]="contest"></ev-summary-vote>
+		</ng-container>
+		<ng-container *ngIf="isElectionGroup(contest)">
+			<ev-summary-election-group [headingLevel]="headingLevel" [electionGroup]="contest"></ev-summary-election-group>
+		</ng-container>
+	</ng-container>
+</div>

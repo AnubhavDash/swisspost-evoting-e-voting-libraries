@@ -1,0 +1,27 @@
+{
+	"de": {
+		"vote": "Abstimmung",
+		"id": "Id",
+		"questions": "Abstimmungsfragen"
+	},
+	"fr": {
+		"vote": "Votation",
+		"id": "Identifiant",
+		"questions": "Questions"
+	},
+	"it": {
+		"vote": "Votazione",
+		"id": "ID",
+		"questions": "Domande di voto"
+	},
+	"rm": {
+		"vote": "Votaziun",
+		"id": "Id",
+		"questions": "Dumondas da votaziun"
+	},
+	"en": {
+		"vote": "Vote",
+		"id": "Id",
+		"questions": "Questions"
+	}
+}

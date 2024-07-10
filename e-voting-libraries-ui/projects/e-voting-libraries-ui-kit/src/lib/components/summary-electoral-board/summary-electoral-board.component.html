@@ -1,0 +1,40 @@
+<div class="card">
+	<div class="card-header" role="heading" [attr.aria-level]="headingLevel">
+		{{ 'electoral-board' | label }}
+	</div>
+	<div class="card-body">
+		<dl class="row mb-0">
+			<dt class="col-md-4">
+				{{ 'id' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ summary.electoralBoard.electoralBoardId }}
+			</dd>
+
+			<dt class="col-md-4">
+				{{ 'name' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ summary.electoralBoard.electoralBoardName }}
+			</dd>
+
+			<dt class="col-md-4">
+				{{ 'description' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ summary.electoralBoard.electoralBoardDescription }}
+			</dd>
+
+			<ng-container *ngIf="summary.electoralBoard.members?.length">
+				<dt class="col-md-4">
+					{{ 'board-members' | label }}
+				</dt>
+				<dd class="col-md-8">
+					<ul class="list-unstyled mb-0">
+						<li *ngFor="let member of summary.electoralBoard.members">{{ member }}</li>
+					</ul>
+				</dd>
+			</ng-container>
+		</dl>
+	</div>
+</div>
