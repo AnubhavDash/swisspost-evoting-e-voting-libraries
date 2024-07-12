@@ -25,8 +25,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AdminBoardMembersType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AdminBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
@@ -127,7 +125,6 @@ public interface HashableCantonConfigFactory {
 				fromContestDescription(contest.getContestDescription()),
 				HashableUtils.fromDate(contest.getEvotingFromDate()),
 				HashableUtils.fromDate(contest.getEvotingToDate()),
-				fromAdminBoard(contest.getAdminBoard()),
 				fromElectoralBoard(contest.getElectoralBoard()),
 				HashableUtils.fromNullable(contest.getExtendedAuthenticationKeys(), "electoralAuthority",
 						HashableCantonConfigFactory::fromExtendedAuthenticationKeys),
@@ -182,20 +179,6 @@ public interface HashableCantonConfigFactory {
 				fromLanguage(contestDescription.getLanguage()),
 				HashableString.from(contestDescription.getContestDescription())
 		);
-	}
-
-	private static Hashable fromAdminBoard(final AdminBoardType adminBoard) {
-		return HashableList.of(
-				HashableString.from(adminBoard.getAdminBoardIdentification()),
-				HashableString.from(adminBoard.getAdminBoardName()),
-				HashableString.from(adminBoard.getAdminBoardDescription()),
-				HashableBigInteger.from(adminBoard.getAdminBoardThresholdValue()),
-				fromAdminBoardMembers(adminBoard.getAdminBoardMembers())
-		);
-	}
-
-	private static Hashable fromAdminBoardMembers(final AdminBoardMembersType members) {
-		return members.getAdminBoardMemberName().stream().collect(HashableUtils.stringsToHashableList());
 	}
 
 	private static Hashable fromElectoralBoard(final ElectoralBoardType electoralBoard) {
