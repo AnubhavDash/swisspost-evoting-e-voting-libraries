@@ -1,26 +1,339 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { SummaryElectionEventComponent, Summary } from 'e-voting-libraries-ui-kit';
+import { SummaryComponent } from '../../../e-voting-libraries-ui-kit/src/lib/components/summary/summary.component';
+import { ExtendedAuthenticationFactor, Summary } from '../../../e-voting-libraries-ui-kit/src/lib/types/summary';
 
 @Component({
-  selector: 'ui-root',
-  standalone: true,
-  imports: [RouterOutlet, SummaryElectionEventComponent],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+	selector: 'ui-root',
+	standalone: true,
+	imports: [RouterOutlet, SummaryComponent],
+	templateUrl: './app.component.html',
+	styleUrl: './app.component.scss',
 })
 export class AppComponent {
-  summary: Summary = {
-    contestId: '123',
-    contestDescription: {
-      'en': 'Contest Description',
-    },
-    electionEventSeed: '456',
-    contestDate: '10/12/2024',
-    evotingFromDate: '10/12/2024',
-    evotingToDate: '10/12/2024',
-    gracePeriod: 1,
-    voterTotal: 100,
-    extendedAuthenticationType: []
-  };
+	summary: Summary = {
+		contestId: 'Post_E2E_DEV',
+		contestDescription: {
+			de: 'Urnengang Template',
+			it: 'Urnengang Template (it)',
+			rm: 'Urnengang Template (rm)',
+			fr: 'Urnengang Template (fr)',
+		},
+		contestDate: 1827097200000,
+		electionEventSeed: 'NE_20231124_TT05',
+		evotingFromDate: 1701842400000,
+		evotingToDate: 1827180000000,
+		gracePeriod: 900,
+		voterTotal: 43,
+		extendedAuthenticationType: [
+			'birthDate' as ExtendedAuthenticationFactor
+		],
+		electoralBoard: {
+			electoralBoardId: 'Post_E2E_DEV',
+			electoralBoardName: 'Post_E2E_DEV',
+			electoralBoardDescription: 'Post_E2E_DEV',
+		},
+		electionGroups: [
+			{
+				electionGroupPosition: 2,
+				authorizations: [
+					{
+						authorizationName: 'CH_Testurne1',
+						isTest: true,
+					},
+					{
+						authorizationName: 'CH_Testurne2',
+						isTest: true,
+					},
+					{
+						authorizationName: 'CH_Testurne4',
+						isTest: true,
+					},
+				],
+				elections: [
+					{
+						electionId: 'nrw_test',
+						electionPosition: 1,
+						electionType: 1,
+						primarySecondaryType: 0,
+						electionDescription: [
+							{
+								longDescription: 'Beispielwahl mit Listen',
+							},
+							{
+								longDescription: 'Election d\'exemple avec listes',
+							},
+							{
+								longDescription: 'Elezioni d\'esempio con lista',
+							},
+							{
+								longDescription: 'Elecziuns d\'exempel cun glistas',
+							},
+						],
+						numberOfMandates: 6,
+						writeInsAllowed: false,
+						candidateAccumulation: 2,
+					},
+				],
+			},
+			{
+				electionGroupPosition: 3,
+				authorizations: [
+					{
+						authorizationName: 'CH_Testurne2',
+						isTest: true,
+					},
+					{
+						authorizationName: 'CH_Testurne3',
+						isTest: true,
+					},
+				],
+				elections: [
+					{
+						electionId: 'majorz_test',
+						electionPosition: 1,
+						electionType: 2,
+						primarySecondaryType: 0,
+						electionDescription: [
+							{
+								longDescription: 'Beispielwahl mit Write-Ins',
+							},
+							{
+								longDescription: 'Election d\'exemple avec Write-Ins',
+							},
+							{
+								longDescription: 'Elezioni d\'esempio con Write-Ins',
+							},
+							{
+								longDescription: 'Elecziuns d\'exempel cun Write-Ins',
+							},
+						],
+						numberOfMandates: 1,
+						writeInsAllowed: true,
+						candidateAccumulation: 1,
+					},
+				],
+			},
+		],
+		votes: [
+			{
+				voteId: 'ch_test',
+				votePosition: 1,
+				voteDescription: {
+					de: 'Beispielabstimmung',
+					it: 'Votazione d\'esempio',
+					rm: 'votaziun d\'exempel',
+					fr: 'Votation d\'exemple',
+				},
+				authorizations: [
+					{
+						authorizationName: 'CH_Testurne1',
+						isTest: true,
+					},
+					{
+						authorizationName: 'CH_Testurne2',
+						isTest: true,
+					},
+					{
+						authorizationName: 'CH_Testurne4',
+						isTest: true,
+					},
+				],
+				ballots: [
+					{
+						questions: [
+							{
+								questionNumber: '1',
+								questionInfo: [
+									{
+										longDescription: 'Wollen Sie den ersten «**Vorschlag**» annehmen?',
+									},
+									{
+										longDescription: 'Acceptez-vous la première «**proposition**» ?',
+									},
+									{
+										longDescription: 'accettate la prima «**proposta**» ?',
+									},
+									{
+										longDescription: 'acceptar l’emprima «**proposta**» ?',
+									},
+								],
+								answers: [
+									{
+										answerPosition: 1,
+										answerInfo: {
+											de: 'Ja',
+											it: 'Si',
+											rm: 'Gea',
+											fr: 'Oui',
+										},
+									},
+									{
+										answerPosition: 2,
+										answerInfo: {
+											de: 'Nein',
+											it: 'No',
+											rm: 'Na',
+											fr: 'Non',
+										},
+									},
+									{
+										answerPosition: 3,
+										answerInfo: {
+											de: 'Leer',
+											it: 'Bianco',
+											rm: 'Vid',
+											fr: 'Blanc',
+										},
+									},
+								],
+							},
+						],
+					},
+					{
+						questions: [
+							{
+								questionNumber: '2a',
+								questionInfo: [
+									{
+										longDescription: 'Wollen Sie den zweiten Vorschlag annehmen?',
+									},
+									{
+										longDescription: 'Acceptez-vous la deuxième proposition ?',
+									},
+									{
+										longDescription: 'Accettare la seconda proposta ?',
+									},
+									{
+										longDescription: 'Acceptar la segunda proposta ?',
+									},
+								],
+								answers: [
+									{
+										answerPosition: 1,
+										answerInfo: {
+											de: 'Ja',
+											it: 'Si',
+											rm: 'Gea',
+											fr: 'Oui',
+										},
+									},
+									{
+										answerPosition: 2,
+										answerInfo: {
+											de: 'Nein',
+											it: 'No',
+											rm: 'Na',
+											fr: 'Non',
+										},
+									},
+									{
+										answerPosition: 3,
+										answerInfo: {
+											de: 'Leer',
+											it: 'Bianco',
+											rm: 'Vid',
+											fr: 'Blanc',
+										},
+									},
+								],
+							},
+							{
+								questionNumber: '2b',
+								questionInfo: [
+									{
+										longDescription: 'Wollen Sie den **«Gegenvorschlag»** annehmen?',
+									},
+									{
+										longDescription: 'Acceptez-vous la **«contre proposition»** ?',
+									},
+									{
+										longDescription: 'Accettare la **«contra proposta»** ?',
+									},
+									{
+										longDescription: 'Acceptar la **«cuntra proposta»** ?',
+									},
+								],
+								answers: [
+									{
+										answerPosition: 1,
+										answerInfo: {
+											de: 'Ja',
+											it: 'Si',
+											rm: 'Gea',
+											fr: 'Oui',
+										},
+									},
+									{
+										answerPosition: 2,
+										answerInfo: {
+											de: 'Nein',
+											it: 'No',
+											rm: 'Na',
+											fr: 'Non',
+										},
+									},
+									{
+										answerPosition: 3,
+										answerInfo: {
+											de: 'Leer',
+											it: 'Bianco',
+											rm: 'Vid',
+											fr: 'Blanc',
+										},
+									},
+								],
+							},
+							{
+								questionNumber: '2c',
+								questionInfo: [
+									{
+										longDescription: 'Bei *Gleichstand*: Wollen Sie den «**Vorschlag**» oder den **«Gegenvorschlag»** annehmen?',
+									},
+									{
+										longDescription: 'En cas d\'*égalité* : voulez-vous accepter «**la proposition**» ou la **«contre-proposition»** ?',
+									},
+									{
+										longDescription: 'In caso di *parità di voti*: volete accettare la «**proposta**» o la **«controproposta»**?',
+									},
+									{
+										longDescription: 'En connex cun l’*egualitad*: vulais Vus acceptar la «**proposta**» u la **«cuntraproposta»**?',
+									},
+								],
+								answers: [
+									{
+										answerPosition: 1,
+										answerInfo: {
+											de: 'Initiative',
+											it: 'Iniziativa',
+											rm: 'Iniziativa',
+											fr: 'Initiative',
+										},
+									},
+									{
+										answerPosition: 2,
+										answerInfo: {
+											de: 'Gegenentwurf',
+											it: 'Controprogetto',
+											rm: 'Cuntraproposta',
+											fr: 'Contre-projet',
+										},
+									},
+									{
+										answerPosition: 3,
+										answerInfo: {
+											de: 'Leer',
+											it: 'Bianco',
+											rm: 'Vid',
+											fr: 'Blanc',
+										},
+									},
+								],
+							},
+						],
+					},
+				],
+			},
+		],
+	};
 }

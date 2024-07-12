@@ -18,12 +18,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { filter, map, Observable, startWith } from 'rxjs';
 
-@Injectable({
-	providedIn: 'root'
-})
+@Injectable()
 export class LabelService {
 	componentSelector: string | null = null;
 	private languageChanges$: Observable<string>;
+	private el = inject(ElementRef<HTMLElement>);
 
 	constructor(
 		private readonly translate: TranslateService,
@@ -36,12 +35,8 @@ export class LabelService {
 	}
 
 	register(labels: Record<string, object>): void {
-		const el = inject(ElementRef<HTMLElement>);
-		const destroyRef = inject(DestroyRef);
-
 		// save the component selector to use it in the label pipe
-		this.componentSelector = el.nativeElement.tagName.toLowerCase();
-		destroyRef.onDestroy(() => this.componentSelector = null)
+		this.componentSelector = this.el.nativeElement.localName;
 
 		// add the component labels to the app translations using the current language
 		this.languageChanges$.pipe(

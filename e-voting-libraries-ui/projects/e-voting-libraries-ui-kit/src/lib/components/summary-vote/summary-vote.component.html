@@ -1,0 +1,59 @@
+<div class="card">
+	<div class="card-header d-flex gap-2" role="heading" [attr.aria-level]="headingLevel">
+		<span>{{ vote.votePosition }}.</span> {{ 'vote' | label }}
+	</div>
+	<div class="card-body">
+		<div class="list-group">
+			<ul class="list-group-item list-group-item-light fw-semibold list-unstyled">
+				<li *ngFor="let language of OFFICIAL_LANGUAGES">
+					{{ vote.voteDescription[language] }}
+				</li>
+			</ul>
+		</div>
+
+		<dl class="row mb-2">
+			<dt class="col-md-4">
+				{{ 'id' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ vote.voteId }}
+			</dd>
+
+			<ev-summary-authorizations [authorizations]="vote.authorizations"></ev-summary-authorizations>
+
+			<dt>
+				{{ 'questions' | label }}
+			</dt>
+			<dd>
+				<ul aria-labelledby="questions" class="list-group list-group-flush">
+					<li *ngFor="let question of questions" class="list-group-item py-3 px-0 d-flex gap-2">
+						<p class="m-0">
+							{{ question.questionNumber }}.
+						</p>
+
+						<div class="flex-fill">
+							<ul class="list-unstyled mb-3">
+								<li
+									*ngFor="let questionInfo of question.questionInfo"
+									[innerHTML]="questionInfo.longDescription | markdown: { inline: true } | async"
+								></li>
+							</ul>
+
+							<div class="row">
+								<div *ngFor="let answer of question.answers" class="col d-flex gap-2">
+									<p class="m-0">{{ answer.answerPosition }}.</p>
+
+									<ul class="list-unstyled">
+										<li *ngFor="let language of OFFICIAL_LANGUAGES">
+											{{ answer.answerInfo[language] }}
+										</li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</li>
+				</ul>
+			</dd>
+		</dl>
+	</div>
+</div>

@@ -15,9 +15,10 @@
  */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockPipe, MockProvider } from 'ng-mocks';
-import { ExtendedAuthenticationFactor } from '../../types/summary';
+import { ElectoralBoard, ExtendedAuthenticationFactor } from '../../types/summary';
 import { LabelPipe } from '../../utilities/labels/label.pipe';
 import { LabelService } from '../../utilities/labels/label.service';
+import { mockSummary } from '../../utilities/testing/mock-summary';
 
 import { SummaryElectionEventComponent } from './summary-election-event.component';
 
@@ -27,27 +28,16 @@ describe('SummaryElectionEventComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SummaryElectionEventComponent, MockPipe(LabelPipe)],
-      providers: [MockProvider(LabelService)]
+      imports: [SummaryElectionEventComponent, MockPipe(LabelPipe)]
     })
+    .overrideProvider(LabelService, MockProvider(LabelService))
     .compileComponents();
     
     fixture = TestBed.createComponent(SummaryElectionEventComponent);
     component = fixture.componentInstance;
 
-    component.summary = {
-      contestId: '123',
-      contestDescription: {
-        'en': 'Contest Description',
-      },
-      electionEventSeed: '456',
-      contestDate: '10/12/2024',
-      evotingFromDate: '10/12/2024',
-      evotingToDate: '10/12/2024',
-      gracePeriod: 1,
-      voterTotal: 100,
-      extendedAuthenticationType: [ExtendedAuthenticationFactor.BirthDate, ExtendedAuthenticationFactor.BirthYear]
-    };
+    component.summary = mockSummary;
+    component.headingLevel = 2;
 
     fixture.detectChanges();
   });

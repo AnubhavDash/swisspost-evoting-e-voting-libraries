@@ -1,0 +1,32 @@
+{
+	"de": {
+		"regular-ballot-boxes": "Reguläre Urnen",
+		"no-regular-ballot-boxes": "Keine regulären Urnen",
+		"test-ballot-boxes": "Test-Urnen",
+		"no-test-ballot-boxes": "Keine Test-Urnen"
+	},
+	"fr": {
+		"regular-ballot-boxes": "Urnes régulières",
+		"no-regular-ballot-boxes": "Aucune urne régulière",
+		"test-ballot-boxes": "Urnes de test",
+		"no-test-ballot-boxes": "Aucune urne de test"
+	},
+	"it": {
+		"regular-ballot-boxes": "Urne regolari",
+		"no-regular-ballot-boxes": "Nessuna urna regolare",
+		"test-ballot-boxes": "Urne di test",
+		"no-test-ballot-boxes": "Nessuna urna di test"
+	},
+	"rm": {
+		"regular-ballot-boxes": "Urnas regularas",
+		"no-regular-ballot-boxes": "Naginas urnas regularas",
+		"test-ballot-boxes": "Urnas da test",
+		"no-test-ballot-boxes": "Naginas urnas da test"
+	},
+	"en": {
+		"regular-ballot-boxes": "Regular Ballot Boxes",
+		"no-regular-ballot-boxes": "No regular ballot boxes",
+		"test-ballot-boxes": "Test Ballot Boxes",
+		"no-test-ballot-boxes": "No test ballot boxes"
+	}
+}
