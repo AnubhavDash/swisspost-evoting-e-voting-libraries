@@ -49,6 +49,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePosi
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
@@ -328,21 +329,22 @@ public class RawDataDeliveryMapper {
 				.collect(MoreCollectors.onlyElement());
 
 		final boolean isUnchanged;
+		final String chosenListIdentification = ballotElection.getChosenListIdentification();
 		// If there is no list, the changed/unchanged information is not relevant.
-		if (ballotElection.getChosenListIdentification() != null) {
-			final ListType listType = electionInformationType.getList().stream()
-					.filter(li -> li.getListIdentification().equals(ballotElection.getChosenListIdentification()))
-					.collect(MoreCollectors.onlyElement());
-
+		if (chosenListIdentification != null) {
 			// For the empty list case.
-			if (listType.isListEmpty()) {
+			final EmptyListType emptyList = electionInformationType.getEmptyList();
+			if (chosenListIdentification.equals(emptyList.getListIdentification())) {
 				final int numberOfMandates = electionInformationType.getElection().getNumberOfMandates();
-
 				isUnchanged = ballotPositions.size() == numberOfMandates &&
 						ballotPositions.stream()
 								// If a candidate has been put on the empty list, the isEmpty field is null.
 								.allMatch(ballotPosition -> Optional.ofNullable(ballotPosition.isIsEmpty()).orElse(false));
 			} else {
+				final ListType listType = electionInformationType.getList().stream()
+						.filter(li -> li.getListIdentification().equals(chosenListIdentification))
+						.collect(MoreCollectors.onlyElement());
+
 				final List<String> configCandidatesIdentifications = listType.getCandidatePosition().stream()
 						.map(CandidatePositionType::getCandidateIdentification)
 						// Ignore empty positions.
@@ -358,7 +360,6 @@ public class RawDataDeliveryMapper {
 						// Sort lexicographically for lists comparison, ignoring permutations.
 						.sorted()
 						.toList();
-
 				isUnchanged = configCandidatesIdentifications.equals(decryptCandidatesIdentifications);
 			}
 
@@ -366,7 +367,6 @@ public class RawDataDeliveryMapper {
 		}
 
 		ballotRawDatas.add(result);
-
 		return ballotRawDatas;
 	}
 

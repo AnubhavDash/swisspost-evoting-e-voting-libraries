@@ -21,6 +21,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
@@ -36,7 +38,8 @@ public record VotingCardSet(String id,
 							String verificationCardSetId,
 							String status,
 							Identifier electionEvent,
-							Identifier ballotBox) {
+							Identifier ballotBox,
+							List<String> domainsOfInfluence) {
 
 	@JsonIgnore
 	public static final String PREFIX = "vcs_";
@@ -50,10 +53,12 @@ public record VotingCardSet(String id,
 		validateXsToken(status);
 		checkNotNull(electionEvent);
 		checkNotNull(ballotBox);
+		checkNotNull(domainsOfInfluence);
 
 		checkArgument(numberOfVotingCardsToGenerate > 0,
 				"The number of voting cards to generate must be strictly positive. [numberOfVotingCardsToGenerate: %s, votingCardSetId: %s]",
 				numberOfVotingCardsToGenerate, id);
+		checkArgument(!domainsOfInfluence.isEmpty(), "There must be at least one domain of influence. [votingCardSetId: %s]", id);
 	}
 
 	public static final class VotingCardSetBuilder {
@@ -66,6 +71,7 @@ public record VotingCardSet(String id,
 		private String status;
 		private Identifier electionEvent;
 		private Identifier ballotBox;
+		private List<String> domainsOfInfluence;
 
 		public VotingCardSetBuilder setId(final String id) {
 			this.id = id;
@@ -112,9 +118,14 @@ public record VotingCardSet(String id,
 			return this;
 		}
 
+		public VotingCardSetBuilder setDomainsOfInfluence(final List<String> domainsOfInfluence) {
+			this.domainsOfInfluence = domainsOfInfluence;
+			return this;
+		}
+
 		public VotingCardSet build() {
 			return new VotingCardSet(id, defaultTitle, defaultDescription, alias, numberOfVotingCardsToGenerate, verificationCardSetId, status,
-					electionEvent, ballotBox);
+					electionEvent, ballotBox, domainsOfInfluence);
 		}
 	}
 }

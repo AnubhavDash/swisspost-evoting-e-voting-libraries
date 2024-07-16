@@ -39,6 +39,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -56,6 +58,8 @@ class ElectionEventContextTest {
 	private int maximumNumberOfVotingOptions;
 	private int maximumNumberOfSelections;
 	private int maximumNumberOfWriteInsPlusOne;
+	private List<VoteTexts> votesTexts;
+	private List<ElectionTexts> electionsTexts;
 	private VerificationCardSetContext.Builder verificationCardSetContextBuilder;
 
 	@BeforeEach
@@ -71,6 +75,8 @@ class ElectionEventContextTest {
 		maximumNumberOfVotingOptions = electionEventContext.maximumNumberOfVotingOptions();
 		maximumNumberOfSelections = electionEventContext.maximumNumberOfSelections();
 		maximumNumberOfWriteInsPlusOne = electionEventContext.maximumNumberOfWriteInsPlusOne();
+		votesTexts = electionEventContext.votesTexts();
+		electionsTexts = electionEventContext.electionsTexts();
 
 		final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.getFirst();
 		verificationCardSetContextBuilder = new VerificationCardSetContext.Builder()
@@ -83,7 +89,8 @@ class ElectionEventContextTest {
 				.setTestBallotBox(verificationCardSetContextOne.isTestBallotBox())
 				.setNumberOfVotingCards(verificationCardSetContextOne.getNumberOfVotingCards())
 				.setGracePeriod(verificationCardSetContextOne.getGracePeriod())
-				.setPrimesMappingTable(verificationCardSetContextOne.getPrimesMappingTable());
+				.setPrimesMappingTable(verificationCardSetContextOne.getPrimesMappingTable())
+				.setDomainsOfInfluence(verificationCardSetContextOne.getDomainsOfInfluence());
 	}
 
 	@Test
@@ -91,22 +98,30 @@ class ElectionEventContextTest {
 	void constructWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
 				() -> new ElectionEventContext(null, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 		assertThrows(NullPointerException.class,
 				() -> new ElectionEventContext(electionEventId, null, electionEventDescription, verificationCardSetContexts, startTime, finishTime,
-						maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts, electionsTexts));
 		assertThrows(NullPointerException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, null, verificationCardSetContexts, startTime, finishTime,
-						maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts, electionsTexts));
 		assertThrows(NullPointerException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, null, startTime, finishTime,
-						maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts, electionsTexts));
 		assertThrows(NullPointerException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, null,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 		assertThrows(NullPointerException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						null, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						null, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts, electionsTexts));
+		assertThrows(NullPointerException.class,
+				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
+						null, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, null, electionsTexts));
+		assertThrows(NullPointerException.class,
+				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
+						null, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts, null));
 	}
 
 	@Test
@@ -115,7 +130,8 @@ class ElectionEventContextTest {
 		final String nonUuid = "non UUID!";
 		assertThrows(FailedValidationException.class,
 				() -> new ElectionEventContext(nonUuid, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 	}
 
 	@Test
@@ -124,7 +140,8 @@ class ElectionEventContextTest {
 		final String blank = " \t";
 		assertThrows(FailedValidationException.class,
 				() -> new ElectionEventContext(electionEventId, blank, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 	}
 
 	@Test
@@ -133,7 +150,8 @@ class ElectionEventContextTest {
 		final String blank = " \t";
 		assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, blank, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 	}
 
 	@Test
@@ -142,10 +160,12 @@ class ElectionEventContextTest {
 		final String nonUtf8 = "UTF-8 until here: \uDFFF";
 		assertThrows(FailedValidationException.class,
 				() -> new ElectionEventContext(electionEventId, nonUtf8, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 		assertThrows(FailedValidationException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, nonUtf8, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 	}
 
 	@Test
@@ -154,7 +174,8 @@ class ElectionEventContextTest {
 		final int negativeMaximumNumberOfVotingOptions = -2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, negativeMaximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, negativeMaximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 
 		final String expected = String.format(
 				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
@@ -168,7 +189,8 @@ class ElectionEventContextTest {
 		final int tooBigMaximumNumberOfVotingOptions = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, tooBigMaximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, tooBigMaximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 
 		final String expected = String.format(
 				"The maximum number of voting options must be greater than zero and smaller or equal to the maximum supported number of voting options. [n_max: %s, n_sup: %s]",
@@ -182,7 +204,8 @@ class ElectionEventContextTest {
 		final int negativeMaximumNumberOfSelections = -2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, negativeMaximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, negativeMaximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 
 		final String expected = String.format(
 				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
@@ -196,7 +219,8 @@ class ElectionEventContextTest {
 		final int tooBigMaximumNumberOfSelections = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, tooBigMaximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, tooBigMaximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 
 		final String expected = String.format(
 				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
@@ -210,7 +234,8 @@ class ElectionEventContextTest {
 		final int negativeMaximumNumberOfWriteInsPlusOne = -2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, negativeMaximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, negativeMaximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 
 		final String expected = String.format(
 				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
@@ -224,7 +249,8 @@ class ElectionEventContextTest {
 		final int nullMaximumNumberOfWriteInsPlusOne = 0;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, nullMaximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, nullMaximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 
 		final String expected = String.format(
 				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
@@ -238,12 +264,25 @@ class ElectionEventContextTest {
 		final int tooBigMaximumNumberOfWriteInsPlusOne = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
-						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, tooBigMaximumNumberOfWriteInsPlusOne));
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, tooBigMaximumNumberOfWriteInsPlusOne, votesTexts,
+						electionsTexts));
 
 		final String expected = String.format(
 				"The maximum number of write-ins + 1 must be strictly greater than zero and smaller or equal to the maximum supported number of write-ins + 1. [delta_max: %s, delta_sup: %s]",
 				tooBigMaximumNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("with empty texts throws an IllegalArgumentException")
+	void constructWithEmptyVotesTextsThrows() {
+		final List<VoteTexts> emptyVotesTexts = List.of();
+		final List<ElectionTexts> emptyElectionsTexts = List.of();
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
+						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, emptyVotesTexts,
+						emptyElectionsTexts));
+		assertEquals("There must be at least one vote texts or election texts.", exception.getMessage());
 	}
 
 	@Nested
@@ -255,7 +294,8 @@ class ElectionEventContextTest {
 			final List<VerificationCardSetContext> emptyContexts = List.of();
 			final IllegalArgumentException emptyIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, emptyContexts, startTime,
-							finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+							finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
+							electionsTexts));
 			assertEquals("VerificationCardSetContexts cannot be empty.", emptyIllegalArgumentException.getMessage());
 		}
 
@@ -274,7 +314,8 @@ class ElectionEventContextTest {
 
 			final IllegalArgumentException duplicateVerificationCardSetIdsIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, duplicateBallotBoxIds,
-							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
+							votesTexts, electionsTexts));
 			assertEquals("VerificationCardSetContexts cannot contain duplicate BallotBoxIds.",
 					duplicateVerificationCardSetIdsIllegalArgumentException.getMessage());
 		}
@@ -294,7 +335,8 @@ class ElectionEventContextTest {
 
 			final IllegalArgumentException duplicateVerificationCardSetIdsIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, duplicateVerificationCardSetIds,
-							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
+							votesTexts, electionsTexts));
 			assertEquals("VerificationCardSetContexts cannot contain duplicate VerificationCardSetIds.",
 					duplicateVerificationCardSetIdsIllegalArgumentException.getMessage());
 		}
@@ -314,7 +356,8 @@ class ElectionEventContextTest {
 
 			final IllegalArgumentException duplicateVerificationCardSetIdsIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, duplicateVerificationCardSetAliases,
-							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
+							votesTexts, electionsTexts));
 			assertEquals("VerificationCardSetContexts cannot contain duplicate VerificationCardSetAliases.",
 					duplicateVerificationCardSetIdsIllegalArgumentException.getMessage());
 		}
@@ -331,7 +374,8 @@ class ElectionEventContextTest {
 			final List<VerificationCardSetContext> tooEarlyBallotBoxStartTime = List.of(verificationCardSetContext);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, tooEarlyBallotBoxStartTime,
-							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
+							votesTexts, electionsTexts));
 			assertEquals("The ballot box start times must be between the election event start and finish times.",
 					Throwables.getRootCause(exception).getMessage());
 		}
@@ -348,7 +392,8 @@ class ElectionEventContextTest {
 			final List<VerificationCardSetContext> tooLateBallotBoxFinishTime = List.of(verificationCardSetContext);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, tooLateBallotBoxFinishTime,
-							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
+							votesTexts, electionsTexts));
 			assertEquals("The ballot box finish times must be between the election event start and finish times.",
 					Throwables.getRootCause(exception).getMessage());
 		}
@@ -374,7 +419,8 @@ class ElectionEventContextTest {
 			final List<VerificationCardSetContext> differentEncryptionGroups = List.of(verificationCardSetContext1, verificationCardSetContext2);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, differentEncryptionGroups,
-							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
+							votesTexts, electionsTexts));
 			assertEquals("The primes mapping tables of all verification card set contexts must have the same encryption group.",
 					Throwables.getRootCause(exception).getMessage());
 		}
