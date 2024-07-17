@@ -52,7 +52,6 @@ class ElectionEventContextPayloadTest {
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Hash hash = HashFactory.createHash();
 	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
-
 	private static GqGroup encryptionGroup;
 	private static String seed;
 	private static GroupVector<PrimeGqElement, GqGroup> smallPrimes;
@@ -103,8 +102,6 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.getGracePeriod());
 			verificationCardSetContextNode.set("primesMappingTable",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getPrimesMappingTable())));
-			verificationCardSetContextNode.set("domainsOfInfluence",
-					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getDomainsOfInfluence())));
 
 			verificationCardSetContextsNodes.add(verificationCardSetContextNode);
 		}
@@ -115,8 +112,6 @@ class ElectionEventContextPayloadTest {
 		electionEventContextNode.put("maximumNumberOfVotingOptions", electionEventContext.maximumNumberOfVotingOptions());
 		electionEventContextNode.put("maximumNumberOfSelections", electionEventContext.maximumNumberOfSelections());
 		electionEventContextNode.put("maximumNumberOfWriteInsPlusOne", electionEventContext.maximumNumberOfWriteInsPlusOne());
-		electionEventContextNode.set("votesTexts", mapper.readTree(mapper.writeValueAsString(electionEventContext.votesTexts())));
-		electionEventContextNode.set("electionsTexts", mapper.readTree(mapper.writeValueAsString(electionEventContext.electionsTexts())));
 
 		rootNode.set("electionEventContext", electionEventContextNode);
 

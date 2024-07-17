@@ -31,7 +31,6 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -89,7 +88,6 @@ class GetHashElectionEventContextAlgorithmTest {
 		assertDoesNotThrow(() -> base64.base64Decode(result));
 	}
 
-	@Disabled
 	@ParameterizedTest
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("specific values returns expected output")
@@ -134,8 +132,7 @@ class GetHashElectionEventContextAlgorithmTest {
 							HashableString.from(String.valueOf(v.isTestBallotBox())),
 							HashableBigInteger.from(v.getNumberOfVotingCards()),
 							HashableBigInteger.from(v.getGracePeriod()),
-							h_pTable_j,
-							HashableList.from(v.getDomainsOfInfluence().stream().map(HashableString::from).toList())
+							h_pTable_j
 					);
 				}).toList();
 

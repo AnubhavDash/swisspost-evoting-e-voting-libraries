@@ -1,20 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~ You may obtain a copy of the License at
-  ~
-  ~    http://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
-  -->
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:config="http://www.evoting.ch/xmlns/config/6" targetNamespace="http://www.evoting.ch/xmlns/config/6" elementFormDefault="qualified" version="6.0">
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:config="http://www.evoting.ch/xmlns/config/7" targetNamespace="http://www.evoting.ch/xmlns/config/7" elementFormDefault="qualified" attributeFormDefault="unqualified" version="7.0">
 	<xs:simpleType name="languageType">
 		<xs:restriction base="xs:string">
 			<xs:length value="2"/>
@@ -62,7 +47,7 @@
 	</xs:complexType>
 	<xs:complexType name="electoralBoardMembersType">
 		<xs:sequence>
-			<xs:element name="electoralBoardMemberName" maxOccurs="20">
+			<xs:element name="electoralBoardMemberName" maxOccurs="unbounded">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:minLength value="1"/>
@@ -344,7 +329,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="500"/>
+						<xs:maxInclusive value="50"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -382,7 +367,6 @@
 			<xs:element name="election" type="config:electionType"/>
 			<xs:element name="candidate" type="config:candidateType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="list" type="config:listType" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="emptyList" type="config:emptyListType"/>
 			<xs:element name="listUnion" type="config:listUnionType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="writeInCandidate" type="config:writeInCandidateType" minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
@@ -545,6 +529,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<xs:element name="listEmpty" type="xs:boolean"/>
 			<xs:element name="candidatePosition" type="config:candidatePositionType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="varListText1" type="config:varListTextType" minOccurs="0"/>
 			<xs:element name="varListText2" type="config:varListTextType" minOccurs="0"/>
@@ -553,29 +538,6 @@
 			<xs:element name="displayListLine3" type="config:displayLineInformationType" minOccurs="0"/>
 			<xs:element name="displayListLine4" type="config:displayLineInformationType" minOccurs="0"/>
 			<xs:element name="displayListLine5" type="config:displayLineInformationType" minOccurs="0"/>
-		</xs:sequence>
-	</xs:complexType>
-	<xs:complexType name="emptyListType">
-		<xs:sequence>
-			<xs:element name="listIdentification" type="config:identifierType"/>
-			<xs:element name="listIndentureNumber">
-				<xs:simpleType>
-					<xs:restriction base="xs:token">
-						<xs:minLength value="1"/>
-						<xs:maxLength value="6"/>
-					</xs:restriction>
-				</xs:simpleType>
-			</xs:element>
-			<xs:element name="listDescription" type="config:listDescriptionInformationType"/>
-			<xs:element name="listOrderOfPrecedence">
-				<xs:simpleType>
-					<xs:restriction base="xs:integer">
-						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
-					</xs:restriction>
-				</xs:simpleType>
-			</xs:element>
-			<xs:element name="emptyPosition" type="config:emptyPositionType" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="dwellingAddressType">
@@ -642,22 +604,8 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="candidateIdentification" type="config:identifierType"/>
+			<xs:element name="candidateIdentification" type="config:identifierType" minOccurs="0"/>
 			<xs:element name="candidateTextOnPosition" type="config:candidateTextInformationType"/>
-		</xs:sequence>
-	</xs:complexType>
-	<xs:complexType name="emptyPositionType">
-		<xs:sequence>
-			<xs:element name="emptyPositionIdentification" type="config:identifierType"/>
-			<xs:element name="positionOnList">
-				<xs:simpleType>
-					<xs:restriction base="xs:integer">
-						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
-					</xs:restriction>
-				</xs:simpleType>
-			</xs:element>
-			<xs:element name="emptyPositionTextInfo" type="config:positionTextInfoType"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="ballotType">
@@ -671,7 +619,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="ballotDescription" type="config:ballotDescriptionInformationType"/>
+			<xs:element name="ballotDescription" type="config:ballotDescriptionInformationType" minOccurs="0"/>
 			<xs:choice>
 				<xs:element name="standardBallot" type="config:standardBallotType"/>
 				<xs:element name="variantBallot" type="config:variantBallotType"/>
@@ -846,7 +794,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="standardQuestionReference" minOccurs="0">
+			<xs:element name="standardQuestionReference" minOccurs="0" maxOccurs="1">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:minLength value="1"/>
@@ -895,7 +843,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="500"/>
+						<xs:maxInclusive value="50"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -1153,8 +1101,8 @@
 	</xs:complexType>
 	<xs:complexType name="authorizationType">
 		<xs:sequence>
-			<xs:element name="authorizationIdentification" type="config:identifierType"/>
-			<xs:element name="authorizationName">
+			<xs:element name="authorizationIdentification" type="config:identifierType" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="authorizationName" minOccurs="1" maxOccurs="1">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:minLength value="1"/>
@@ -1162,7 +1110,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="authorizationAlias">
+			<xs:element name="authorizationAlias" minOccurs="1" maxOccurs="1">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:minLength value="1"/>
@@ -1170,10 +1118,10 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="authorizationTest" type="xs:boolean"/>
-			<xs:element name="authorizationFromDate" type="xs:dateTime"/>
-			<xs:element name="authorizationToDate" type="xs:dateTime"/>
-			<xs:element name="authorizationGracePeriod">
+			<xs:element name="authorizationTest" type="xs:boolean" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="authorizationFromDate" type="xs:dateTime" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="authorizationToDate" type="xs:dateTime" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="authorizationGracePeriod" minOccurs="1" maxOccurs="1">
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="0"/>
@@ -1181,7 +1129,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="authorizationObject" type="config:authorizationObjectType" maxOccurs="unbounded"/>
+			<xs:element name="authorizationObject" type="config:authorizationObjectType" minOccurs="1" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="authorizationsType">
@@ -1214,34 +1162,6 @@
 						<xs:maxInclusive value="120"/>
 					</xs:restriction>
 				</xs:simpleType>
-			</xs:element>
-			<xs:element name="returnCodeWriteInDescriptionInfo" type="config:positionTextInfoType"/>
-		</xs:sequence>
-	</xs:complexType>
-	<xs:complexType name="positionTextInfoType">
-		<xs:sequence>
-			<xs:element name="positionText" minOccurs="4" maxOccurs="unbounded">
-				<xs:complexType>
-					<xs:sequence>
-						<xs:element name="language" type="config:languageType"/>
-						<xs:element name="positionTextShort">
-							<xs:simpleType>
-								<xs:restriction base="xs:token">
-									<xs:minLength value="1"/>
-									<xs:maxLength value="100"/>
-								</xs:restriction>
-							</xs:simpleType>
-						</xs:element>
-						<xs:element name="positionTextLong">
-							<xs:simpleType>
-								<xs:restriction base="xs:token">
-									<xs:minLength value="1"/>
-									<xs:maxLength value="500"/>
-								</xs:restriction>
-							</xs:simpleType>
-						</xs:element>
-					</xs:sequence>
-				</xs:complexType>
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>

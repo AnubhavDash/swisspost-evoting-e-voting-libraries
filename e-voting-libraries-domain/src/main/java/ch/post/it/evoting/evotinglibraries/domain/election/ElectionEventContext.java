@@ -31,8 +31,6 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.annotation.Nulls;
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -40,8 +38,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
 public record ElectionEventContext(String electionEventId,
 								   String electionEventAlias,
@@ -51,12 +47,9 @@ public record ElectionEventContext(String electionEventId,
 								   LocalDateTime finishTime,
 								   int maximumNumberOfVotingOptions,
 								   int maximumNumberOfSelections,
-								   int maximumNumberOfWriteInsPlusOne,
-								   List<VoteTexts> votesTexts,
-								   List<ElectionTexts> electionsTexts) implements HashableList {
+								   int maximumNumberOfWriteInsPlusOne) implements HashableList {
 
-	public ElectionEventContext(
-			final String electionEventId,
+	public ElectionEventContext(final String electionEventId,
 			final String electionEventAlias,
 			final String electionEventDescription,
 			final List<VerificationCardSetContext> verificationCardSetContexts,
@@ -64,11 +57,7 @@ public record ElectionEventContext(String electionEventId,
 			final LocalDateTime finishTime,
 			final int maximumNumberOfVotingOptions,
 			final int maximumNumberOfSelections,
-			final int maximumNumberOfWriteInsPlusOne,
-			@JsonSetter(nulls = Nulls.AS_EMPTY)
-			final List<VoteTexts> votesTexts,
-			@JsonSetter(nulls = Nulls.AS_EMPTY)
-			final List<ElectionTexts> electionsTexts) {
+			final int maximumNumberOfWriteInsPlusOne) {
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.electionEventAlias = validateXsToken(electionEventAlias);
@@ -82,8 +71,6 @@ public record ElectionEventContext(String electionEventId,
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
 		this.maximumNumberOfSelections = maximumNumberOfSelections;
 		this.maximumNumberOfWriteInsPlusOne = maximumNumberOfWriteInsPlusOne;
-		this.votesTexts = checkNotNull(votesTexts).stream().map(Preconditions::checkNotNull).toList();
-		this.electionsTexts = checkNotNull(electionsTexts).stream().map(Preconditions::checkNotNull).toList();
 
 		checkArgument(!this.verificationCardSetContexts.isEmpty(), "VerificationCardSetContexts cannot be empty.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
@@ -140,7 +127,6 @@ public record ElectionEventContext(String electionEventId,
 						.count() + 1)
 				.max(Long::compareTo)
 				.orElse(0L), "The maximum number of write-ins + 1 is not correct.");
-		checkArgument(!this.votesTexts.isEmpty() || !this.electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
 
 	@JsonIgnore
