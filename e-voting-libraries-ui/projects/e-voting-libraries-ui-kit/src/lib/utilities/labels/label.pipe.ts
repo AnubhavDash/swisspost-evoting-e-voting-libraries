@@ -13,21 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { inject, Pipe, PipeTransform } from '@angular/core';
-import { TranslatePipe } from '@ngx-translate/core';
-import { LabelService } from './label.service';
+import {inject, Pipe, PipeTransform} from '@angular/core';
+import {TranslatePipe} from '@ngx-translate/core';
+import {LabelService} from './label.service';
 
 @Pipe({
-  name: 'label',
-  standalone: true,
-  pure: false
+	name: 'label',
+	standalone: true,
+	pure: false
 })
 export class LabelPipe extends TranslatePipe implements PipeTransform {
-  labelService = inject(LabelService);
+	labelService = inject(LabelService);
 
-  override transform(query: string, ...args: unknown[]): string {
-    if (!this.labelService.componentSelector) return '';
+	override transform(query: string, ...args: unknown[]): string {
+		if (!this.labelService.componentSelector) return '';
 
-    return super.transform(`${this.labelService.componentSelector}.${query}`, args);
-  }
+		return super.transform(`${this.labelService.componentSelector}.${query}`, args);
+	}
 }

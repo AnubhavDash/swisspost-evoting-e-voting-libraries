@@ -13,20 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
-import { NgbProgressbar } from '@ng-bootstrap/ng-bootstrap';
-import { TranslateModule } from '@ngx-translate/core';
+import {CommonModule} from '@angular/common';
+import {Component, Input} from '@angular/core';
+import {NgbProgressbar} from '@ng-bootstrap/ng-bootstrap';
+import {TranslateModule} from '@ngx-translate/core';
 
 @Component({
-  selector: 'ev-progressbar',
-  standalone: true,
-  imports: [CommonModule, TranslateModule, NgbProgressbar],
-  templateUrl: './progressbar.component.html',
+	selector: 'ev-progressbar',
+	standalone: true,
+	imports: [CommonModule, TranslateModule, NgbProgressbar],
+	templateUrl: './progressbar.component.html',
 })
 export class ProgressbarComponent {
-  @Input({required: true}) progressPercentage!: number;
-  @Input() iconName: string = "memory";
+	@Input({required: true}) progressPercentage!: number;
+	@Input() iconName: string = "memory";
 
-  constructor() {}
+	constructor() {
+	}
 }

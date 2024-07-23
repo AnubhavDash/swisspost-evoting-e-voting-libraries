@@ -13,26 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { SummaryElectionGroupComponent } from './summary-election-group.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {SummaryElectionGroupComponent} from './summary-election-group.component';
 
 describe('SummaryElectionGroupComponent', () => {
-  let component: SummaryElectionGroupComponent;
-  let fixture: ComponentFixture<SummaryElectionGroupComponent>;
+	let component: SummaryElectionGroupComponent;
+	let fixture: ComponentFixture<SummaryElectionGroupComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [SummaryElectionGroupComponent]
-    })
-    .compileComponents();
-    
-    fixture = TestBed.createComponent(SummaryElectionGroupComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [SummaryElectionGroupComponent]
+		})
+			.compileComponents();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+		fixture = TestBed.createComponent(SummaryElectionGroupComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
+
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

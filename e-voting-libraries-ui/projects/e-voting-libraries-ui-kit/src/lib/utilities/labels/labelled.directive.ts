@@ -13,23 +13,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { inject, OnInit } from '@angular/core';
-import { HostlessComponent } from '../hostless/hostless.directive';
-import { LabelService } from './label.service';
+import {inject, OnInit} from '@angular/core';
+import {HostlessComponent} from '../hostless/hostless.directive';
+import {LabelService} from './label.service';
 
 // Since a class cannot extend multiple classes, we use typescript mixins to merge classes together
 // https://www.typescriptlang.org/docs/handbook/mixins.html
 
 export type Constructor<T = {}> = new (...args: any[]) => T;
-function Labelled<TBase extends Constructor>(Base: TBase) {
-  return class extends Base implements OnInit {
-    readonly labelService = inject(LabelService);
-    readonly labels?: Record<string, any>;
 
-    ngOnInit() {
-      if (this.labels) this.labelService.register(this.labels);
-    }
-  };
+function Labelled<TBase extends Constructor>(Base: TBase) {
+	return class extends Base implements OnInit {
+		readonly labelService = inject(LabelService);
+		readonly labels?: Record<string, any>;
+
+		ngOnInit() {
+			if (this.labels) this.labelService.register(this.labels);
+		}
+	};
 }
 
 /**
@@ -39,7 +40,8 @@ function Labelled<TBase extends Constructor>(Base: TBase) {
  * @usageNotes
  * Extend the class and override the `labels` property with the component labels
  */
-export const LabelledComponent = Labelled(class {});
+export const LabelledComponent = Labelled(class {
+});
 
 /**
  * @description

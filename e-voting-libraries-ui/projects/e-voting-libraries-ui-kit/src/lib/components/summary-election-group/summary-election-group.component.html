@@ -43,6 +43,13 @@
 				</dd>
 
 				<dt class="col-md-4">
+					{{ 'position' | label }}
+				</dt>
+				<dd class="col-md-8">
+					{{ electionGroup.electionGroupPosition }}
+				</dd>
+
+				<dt class="col-md-4">
 					{{ 'type' | label }}
 				</dt>
 				<dd [ngSwitch]="election.electionType" class="col-md-8">
@@ -90,7 +97,7 @@
 					{{ (election.writeInsAllowed ? 'yes' : 'no') | label }}
 				</dd>
 
-				<ev-summary-authorizations [authorizations]="electionGroup.authorizations"></ev-summary-authorizations>
+				<ev-summary-authorizations-lite [authorizations]="electionGroup.authorizations"></ev-summary-authorizations-lite>
 			</dl>
 		</div>
 	</div>

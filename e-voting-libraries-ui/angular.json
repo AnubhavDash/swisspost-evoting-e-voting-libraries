@@ -68,7 +68,8 @@
             "index": "projects/e-voting-libraries-ui-gallery/src/index.html",
             "browser": "projects/e-voting-libraries-ui-gallery/src/main.ts",
             "polyfills": [
-              "zone.js"
+              "zone.js",
+              "@angular/localize/init"
             ],
             "tsConfig": "projects/e-voting-libraries-ui-gallery/tsconfig.app.json",
             "inlineStyleLanguage": "scss",
@@ -87,8 +88,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "1mb"
+                  "maximumWarning": "1mb",
+                  "maximumError": "2mb"
                 },
                 {
                   "type": "anyComponentStyle",

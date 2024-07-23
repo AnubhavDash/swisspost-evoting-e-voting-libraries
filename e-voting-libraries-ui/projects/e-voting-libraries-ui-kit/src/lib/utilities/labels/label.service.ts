@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { DestroyRef, ElementRef, inject, Injectable } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslateService } from '@ngx-translate/core';
-import { filter, map, Observable, startWith } from 'rxjs';
+import {ElementRef, inject, Injectable} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {TranslateService} from '@ngx-translate/core';
+import {filter, map, Observable, startWith} from 'rxjs';
 
 @Injectable()
 export class LabelService {
@@ -43,7 +43,7 @@ export class LabelService {
 			filter(language => language in labels),
 		).subscribe(language => {
 			if (!this.componentSelector) return;
-			this.translate.setTranslation(language, { [this.componentSelector]: labels[language] }, true);
+			this.translate.setTranslation(language, {[this.componentSelector]: labels[language]}, true);
 		});
 	}
 

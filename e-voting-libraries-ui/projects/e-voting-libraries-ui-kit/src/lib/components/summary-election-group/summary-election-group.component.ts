@@ -13,33 +13,33 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
-import { ElectionGroup, ElectionType, PrimarySecondaryType } from '../../types/summary';
-import { HeadingLevel } from '../../types/heading-level';
-import { LabelPipe } from '../../utilities/labels/label.pipe';
-import { LabelService } from '../../utilities/labels/label.service';
-import { HostlessComponent } from '../../utilities/hostless/hostless.directive';
-import { SummaryAuthorizationsComponent } from '../summary-authorizations/summary-authorizations.component';
+import {CommonModule} from '@angular/common';
+import {Component, Input} from '@angular/core';
+import {ElectionGroup, ElectionType, PrimarySecondaryType} from '../../types/summary';
+import {HeadingLevel} from '../../types/heading-level';
+import {LabelPipe} from '../../utilities/labels/label.pipe';
+import {LabelService} from '../../utilities/labels/label.service';
+import {HostlessComponent} from '../../utilities/hostless/hostless.directive';
+import {SummaryAuthorizationsLiteComponent} from '../summary-authorizations-lite/summary-authorizations-lite.component';
 import labels from './summary-election-group.labels.json';
 
 @Component({
-  selector: 'ev-summary-election-group',
-  standalone: true,
-  templateUrl: './summary-election-group.component.html',
-  imports: [CommonModule, LabelPipe, SummaryAuthorizationsComponent],
-  providers: [LabelService],
+	selector: 'ev-summary-election-group',
+	standalone: true,
+	templateUrl: './summary-election-group.component.html',
+	imports: [CommonModule, LabelPipe, SummaryAuthorizationsLiteComponent],
+	providers: [LabelService],
 })
 export class SummaryElectionGroupComponent extends HostlessComponent {
-  @Input({ required: true }) electionGroup!: ElectionGroup;
-  @Input({ required: true }) headingLevel!: Omit<HeadingLevel, 1>;
-  readonly ElectionType = ElectionType;
-  readonly PrimarySecondaryType = PrimarySecondaryType;
+	@Input({required: true}) electionGroup!: ElectionGroup;
+	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
+	readonly ElectionType = ElectionType;
+	readonly PrimarySecondaryType = PrimarySecondaryType;
 
-  constructor(
-      private readonly labelService: LabelService,
-  ) {
-    super();
-    this.labelService.register(labels);
-  }
+	constructor(
+		private readonly labelService: LabelService,
+	) {
+		super();
+		this.labelService.register(labels);
+	}
 }
