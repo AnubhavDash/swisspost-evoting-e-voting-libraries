@@ -33,6 +33,7 @@ export interface Summary {
 	electoralBoard: ElectoralBoard;
 	electionGroups: ElectionGroup[];
 	votes: Vote[];
+	authorizations: Authorization[];
 }
 
 export enum ExtendedAuthenticationFactor {
@@ -118,4 +119,7 @@ export interface Description {
 export interface Authorization {
 	isTest: boolean;
 	authorizationName: string;
+	fromDate: number;
+	toDate: number;
+	numberOfVoters: number;
 }

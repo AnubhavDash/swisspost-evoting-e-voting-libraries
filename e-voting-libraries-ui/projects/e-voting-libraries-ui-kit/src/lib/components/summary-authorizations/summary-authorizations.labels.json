@@ -1,32 +1,57 @@
 {
 	"de": {
 		"regular-ballot-boxes": "Reguläre Urnen",
-		"no-regular-ballot-boxes": "Keine regulären Urnen",
+		"no-regular-ballot-boxes": "Es sind keine regulären Urnen konfiguriert.",
 		"test-ballot-boxes": "Test-Urnen",
-		"no-test-ballot-boxes": "Keine Test-Urnen"
+		"no-test-ballot-boxes": "Es sind keine Test-Urnen konfiguriert.",
+		"name": "Name",
+		"date": "Datum",
+		"number-of-voters": "Anzahl Wähler",
+		"from": "Von",
+		"to": "bis"
 	},
 	"fr": {
 		"regular-ballot-boxes": "Urnes régulières",
-		"no-regular-ballot-boxes": "Aucune urne régulière",
+		"no-regular-ballot-boxes": "Aucune urne régulière n'a été configurée.",
 		"test-ballot-boxes": "Urnes de test",
-		"no-test-ballot-boxes": "Aucune urne de test"
+		"no-test-ballot-boxes": "Aucune urne de test n'a été configurée.",
+		"name": "Nom",
+		"date": "Date",
+		"number-of-voters": "Nombre d'électeurs",
+		"from": "De",
+		"to": "à"
 	},
 	"it": {
 		"regular-ballot-boxes": "Urne regolari",
-		"no-regular-ballot-boxes": "Nessuna urna regolare",
+		"no-regular-ballot-boxes": "Nessuna autorizzazione regolare.",
 		"test-ballot-boxes": "Urne di test",
-		"no-test-ballot-boxes": "Nessuna urna di test"
+		"no-test-ballot-boxes": "Nessuna autorizzazione di test.",
+		"name": "Nome",
+		"date": "Data",
+		"number-of-voters": "Numero di votanti",
+		"from": "Da",
+		"to": "a"
 	},
 	"rm": {
 		"regular-ballot-boxes": "Urnas regularas",
-		"no-regular-ballot-boxes": "Naginas urnas regularas",
+		"no-regular-ballot-boxes": "Naginas urnas regularas èn configuradas.",
 		"test-ballot-boxes": "Urnas da test",
-		"no-test-ballot-boxes": "Naginas urnas da test"
+		"no-test-ballot-boxes": "Naginas urnas da test èn configuradas.",
+		"name": "Num",
+		"date": "Data",
+		"number-of-voters": "Numer da votants",
+		"from": "Da",
+		"to": "a"
 	},
 	"en": {
 		"regular-ballot-boxes": "Regular Ballot Boxes",
-		"no-regular-ballot-boxes": "No regular ballot boxes",
+		"no-regular-ballot-boxes": "There are no regular ballot boxes configured.",
 		"test-ballot-boxes": "Test Ballot Boxes",
-		"no-test-ballot-boxes": "No test ballot boxes"
+		"no-test-ballot-boxes": "There are no test ballot boxes configured.",
+		"name": "Name",
+		"date": "Datum",
+		"number-of-voters": "Number of Voters",
+		"from": "From",
+		"to": "to"
 	}
 }

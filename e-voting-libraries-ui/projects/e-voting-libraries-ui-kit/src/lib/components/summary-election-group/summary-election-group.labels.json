@@ -2,6 +2,7 @@
 	"de": {
 		"election": "Wahl",
 		"id": "Id",
+		"position": "Position",
 		"type": "Typ",
 		"proportional-election": "Proporzwahl",
 		"majority-election": "Majorzwahl",
@@ -17,6 +18,7 @@
 	"fr": {
 		"election": "Élection",
 		"id": "Identifiant",
+		"position": "Position",
 		"type": "Type",
 		"proportional-election": "Élection proportionnelle",
 		"majority-election": "Élection majoritaire",
@@ -31,7 +33,8 @@
 	},
 	"it": {
 		"election": "Elezione",
-		"id": "ID",
+		"id": "Id",
+		"position": "Posizione",
 		"type": "Tipo",
 		"proportional-election": "Voto proporzionale",
 		"majority-election": "Voto di maggioranza",
@@ -46,7 +49,8 @@
 	},
 	"rm": {
 		"election": "Elecziun",
-		"id": "ID",
+		"id": "Id",
+		"position": "Posiziun",
 		"type": "Tip",
 		"proportional-election": "Votaziun proporziunala",
 		"majority-election": "Votaziun da maioritad",
@@ -62,6 +66,7 @@
 	"en": {
 		"election": "Election",
 		"id": "Id",
+		"position": "Position",
 		"type": "Type",
 		"proportional-election": "Proportional election",
 		"majority-election": "Majority election",

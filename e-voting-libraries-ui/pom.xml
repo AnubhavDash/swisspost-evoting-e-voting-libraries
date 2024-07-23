@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.0.0-b21</version>
+		<version>1.5.0.0-b22</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-ui</artifactId>
@@ -51,17 +51,58 @@
 
 		<plugins>
 			<plugin>
-				<!-- Skip JaCoCo -->
+				<!-- Skip JaCoCo plugin -->
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>${jacoco-maven-plugin.version}</version>
 				<executions>
 					<execution>
-						<id>prepare-agent</id>
+						<id>prepare-unit-test-agent</id>
 						<phase>none</phase>
 					</execution>
 					<execution>
-						<id>report</id>
+						<id>generate-unit-test-report</id>
+						<phase>none</phase>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<!-- Skip reproducible build plugin -->
+				<groupId>ch.galinet</groupId>
+				<artifactId>reproducible-build-maven-plugin</artifactId>
+				<version>${reproducible-build-maven-plugin.version}</version>
+				<executions>
+					<execution>
+						<id>strip-jaxb</id>
+						<phase>none</phase>
+					</execution>
+					<execution>
+						<id>strip-jar</id>
+						<phase>none</phase>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<!-- Skip source plugin -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-source-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>attach-sources</id>
+						<phase>none</phase>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<!-- Skip javadoc plugin -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>attach-javadocs</id>
 						<phase>none</phase>
 					</execution>
 				</executions>
@@ -80,7 +121,7 @@
 							<directory>dist</directory>
 						</fileset>
 						<fileset>
-							<directory>vendor</directory>
+							<directory>.angular</directory>
 						</fileset>
 					</filesets>
 				</configuration>

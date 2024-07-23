@@ -13,64 +13,64 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Component } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockProvider } from 'ng-mocks';
-import { TranslateTestingModule } from 'ngx-translate-testing';
-import { LabelPipe } from './label.pipe';
-import { LabelService } from './label.service';
+import {Component} from '@angular/core';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {MockProvider} from 'ng-mocks';
+import {TranslateTestingModule} from 'ngx-translate-testing';
+import {LabelPipe} from './label.pipe';
+import {LabelService} from './label.service';
 
 const componentSelector = 'my-component';
 const labelKey = 'label-key';
 const expectedLabel = 'Expected Label';
 
 @Component({
-  template: '{{ labelKey | label }}'
+	template: '{{ labelKey | label }}'
 })
 class HostComponent {
-  readonly labelKey = labelKey;
+	readonly labelKey = labelKey;
 }
 
 describe('LabelPipe', () => {
-  let label: HTMLElement;
-  let labelService: LabelService;
-  let fixture: ComponentFixture<HostComponent>;
+	let label: HTMLElement;
+	let labelService: LabelService;
+	let fixture: ComponentFixture<HostComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [HostComponent],
-      imports: [
-        LabelPipe,
-        TranslateTestingModule.withTranslations({
-          'en': {
-            [`${componentSelector}.${labelKey}`]: expectedLabel,
-          },
-        })
-      ],
-      providers: [
-        MockProvider(LabelService)
-      ]
-    })
-    .compileComponents();
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			declarations: [HostComponent],
+			imports: [
+				LabelPipe,
+				TranslateTestingModule.withTranslations({
+					'en': {
+						[`${componentSelector}.${labelKey}`]: expectedLabel,
+					},
+				})
+			],
+			providers: [
+				MockProvider(LabelService)
+			]
+		})
+			.compileComponents();
 
-    fixture = TestBed.createComponent(HostComponent);
-    label = fixture.debugElement.nativeElement;
-    labelService = TestBed.inject(LabelService);
-  });
+		fixture = TestBed.createComponent(HostComponent);
+		label = fixture.debugElement.nativeElement;
+		labelService = TestBed.inject(LabelService);
+	});
 
-  it('should return an empty string if the component selector is not defined', () => {
-    labelService.componentSelector = null;
+	it('should return an empty string if the component selector is not defined', () => {
+		labelService.componentSelector = null;
 
-    fixture.detectChanges();
+		fixture.detectChanges();
 
-    expect(label.textContent).toBe('');
-  });
+		expect(label.textContent).toBe('');
+	});
 
-  it('should return the expected label if the component selector is defined', () => {
-    labelService.componentSelector = componentSelector;
+	it('should return the expected label if the component selector is defined', () => {
+		labelService.componentSelector = componentSelector;
 
-    fixture.detectChanges();
+		fixture.detectChanges();
 
-    expect(label.textContent).toBe(expectedLabel);
-  });
+		expect(label.textContent).toBe(expectedLabel);
+	});
 });

@@ -21,12 +21,28 @@ export const mockSummary = {
 		'en': 'Contest Description',
 	},
 	electionEventSeed: '456',
-	contestDate: '10/12/2024',
-	evotingFromDate: '10/12/2024',
-	evotingToDate: '10/12/2024',
+	contestDate: 1827097200000,
+	evotingFromDate: 1701842400000,
+	evotingToDate: 1827180000000,
 	gracePeriod: 1,
 	voterTotal: 100,
 	extendedAuthenticationType: [],
+	authorizations: [
+		{
+			isTest: false,
+			authorizationName: 'First Authorization',
+			fromDate: 1701842400000,
+			toDate: 1827180000000,
+			numberOfVoters: 40
+		},
+		{
+			isTest: false,
+			authorizationName: 'Second Authorization',
+			fromDate: 1701842400000,
+			toDate: 1827180000000,
+			numberOfVoters: 60
+		},
+	],
 	electoralBoard: {
 		electoralBoardId: '456',
 		electoralBoardName: 'Electoral Board Name',
@@ -55,8 +71,20 @@ export const mockSummary = {
 				}
 			],
 			authorizations: [
-				{isTest: false, authorizationName: 'First Authorization'},
-				{isTest: false, authorizationName: 'Second Authorization'},
+				{
+					isTest: false,
+					authorizationName: 'First Authorization',
+					fromDate: 1701842400000,
+					toDate: 1827180000000,
+					numberOfVoters: 40
+				},
+				{
+					isTest: false,
+					authorizationName: 'Second Authorization',
+					fromDate: 1701842400000,
+					toDate: 1827180000000,
+					numberOfVoters: 60
+				},
 			]
 		}
 	],
@@ -71,8 +99,20 @@ export const mockSummary = {
 				'rm': 'Description RM',
 			},
 			authorizations: [
-				{isTest: false, authorizationName: 'First Authorization'},
-				{isTest: false, authorizationName: 'Second Authorization'},
+				{
+					isTest: false,
+					authorizationName: 'First Authorization',
+					fromDate: 1701842400000,
+					toDate: 1827180000000,
+					numberOfVoters: 40
+				},
+				{
+					isTest: false,
+					authorizationName: 'Second Authorization',
+					fromDate: 1701842400000,
+					toDate: 1827180000000,
+					numberOfVoters: 60
+				},
 			],
 			ballots: [
 				{

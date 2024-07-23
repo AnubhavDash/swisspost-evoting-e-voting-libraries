@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import {Component, Input} from '@angular/core';
-import {SimplebarAngularModule} from "simplebar-angular";
+import {SimplebarAngularModule} from 'simplebar-angular';
 
 @Component({
 	selector: 'ev-scrollbar',
