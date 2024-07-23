@@ -1,16 +1,22 @@
-import { Component } from '@angular/core';
+import {Component, Input} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SummaryComponent } from '../../../e-voting-libraries-ui-kit/src/lib/components/summary/summary.component';
 import { ExtendedAuthenticationFactor, Summary } from '../../../e-voting-libraries-ui-kit/src/lib/types/summary';
+import {ScrollbarComponent} from "../../../e-voting-libraries-ui-kit/src/lib/components/scrollbar/scrollbar.component";
+import {ProgressbarComponent} from "../../../e-voting-libraries-ui-kit/src/lib/components/progressbar/progressbar.component";
+import {NgIf} from "@angular/common";
 
 @Component({
 	selector: 'ui-root',
 	standalone: true,
-	imports: [RouterOutlet, SummaryComponent],
+	imports: [RouterOutlet, SummaryComponent, ScrollbarComponent, ProgressbarComponent, NgIf],
 	templateUrl: './app.component.html',
 	styleUrl: './app.component.scss',
 })
 export class AppComponent {
+
+	@Input() displayMetrics = true;
+
 	summary: Summary = {
 		contestId: 'Post_E2E_DEV',
 		contestDescription: {

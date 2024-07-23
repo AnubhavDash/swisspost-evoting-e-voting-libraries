@@ -51,6 +51,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralBoardMembersType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectoralBoardType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectronicAddressType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeyType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysDefinitionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ExtendedAuthenticationKeysType;
@@ -67,6 +69,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.OccupationalT
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PartyAffiliationformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PersonType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PhysicalAddressType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PositionTextInfoType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PositionTextInfoType.PositionText;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ReferencedElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
@@ -208,6 +212,7 @@ public interface HashableCantonConfigFactory {
 				HashableUtils.fromNullableCollection(electionInformation.getCandidate(), "candidate",
 						HashableCantonConfigFactory::fromCandidate),
 				HashableUtils.fromNullableCollection(electionInformation.getList(), "list", HashableCantonConfigFactory::fromList),
+				fromEmptyList(electionInformation.getEmptyList()),
 				HashableUtils.fromNullableCollection(electionInformation.getListUnion(), "listUnion",
 						HashableCantonConfigFactory::fromListUnion),
 				HashableUtils.fromNullableCollection(electionInformation.getWriteInCandidate(), "writeInCandidate",
@@ -222,7 +227,8 @@ public interface HashableCantonConfigFactory {
 	private static Hashable fromWriteInCandidate(final WriteInCandidateType writeInCandidate) {
 		return HashableList.of(
 				HashableString.from(writeInCandidate.getWriteInCandidateIdentification()),
-				HashableBigInteger.from(writeInCandidate.getPosition())
+				HashableBigInteger.from(writeInCandidate.getPosition()),
+				fromPositionTextInfo(writeInCandidate.getReturnCodeWriteInDescriptionInfo())
 		);
 	}
 
@@ -317,7 +323,7 @@ public interface HashableCantonConfigFactory {
 	}
 
 	private static Hashable fromDisplayLineInformation(final DisplayLineInformationType displayLineInformation) {
-	return displayLineInformation.getDisplayLineInfo().stream().map(HashableCantonConfigFactory::fromDisplayLineInfo)
+		return displayLineInformation.getDisplayLineInfo().stream().map(HashableCantonConfigFactory::fromDisplayLineInfo)
 				.collect(HashableList.toHashableList());
 	}
 
@@ -343,7 +349,7 @@ public interface HashableCantonConfigFactory {
 	private static Hashable fromIncumbent(final IncumbentType incumbent) {
 		return HashableList.of(
 				HashableString.from(Boolean.toString(incumbent.isIncumbent())),
-				HashableUtils.fromNullable(incumbent.getIncumbentText(), "incumbentText",	HashableCantonConfigFactory::fromIncumbentText)
+				HashableUtils.fromNullable(incumbent.getIncumbentText(), "incumbentText", HashableCantonConfigFactory::fromIncumbentText)
 		);
 	}
 
@@ -414,7 +420,6 @@ public interface HashableCantonConfigFactory {
 				HashableString.from(list.getListIndentureNumber()),
 				fromListDescription(list.getListDescription()),
 				HashableBigInteger.from(list.getListOrderOfPrecedence()),
-				HashableString.from(Boolean.toString(list.isListEmpty())),
 				HashableUtils.fromNullableCollection(list.getCandidatePosition(), "candidatePosition",
 						HashableCantonConfigFactory::fromCandidatePosition),
 				HashableUtils.fromNullable(list.getVarListText1(), "varListText1", HashableCantonConfigFactory::fromVarListText),
@@ -453,7 +458,7 @@ public interface HashableCantonConfigFactory {
 				HashableString.from(candidatePosition.getCandidateListIdentification()),
 				HashableBigInteger.from(candidatePosition.getPositionOnList()),
 				HashableString.from(candidatePosition.getCandidateReferenceOnPosition()),
-				HashableUtils.fromNullableString(candidatePosition.getCandidateIdentification(), "candidateIdentification"),
+				HashableString.from(candidatePosition.getCandidateIdentification()),
 				fromCandidateTextInformation(candidatePosition.getCandidateTextOnPosition())
 		);
 	}
@@ -467,6 +472,40 @@ public interface HashableCantonConfigFactory {
 		return HashableList.of(
 				fromLanguage(varListTextInfo.getLanguage()),
 				HashableString.from(varListTextInfo.getVarListText())
+		);
+	}
+
+	private static Hashable fromEmptyList(final EmptyListType emptyList) {
+		return HashableList.of(
+				HashableString.from(emptyList.getListIdentification()),
+				HashableString.from(emptyList.getListIndentureNumber()),
+				fromListDescription(emptyList.getListDescription()),
+				HashableBigInteger.from(emptyList.getListOrderOfPrecedence()),
+				fromEmptyPositions(emptyList.getEmptyPosition())
+		);
+	}
+
+	private static Hashable fromEmptyPositions(final List<EmptyPositionType> emptyPositions) {
+		return emptyPositions.stream().map(HashableCantonConfigFactory::fromEmptyPosition).collect(HashableList.toHashableList());
+	}
+
+	private static Hashable fromEmptyPosition(final EmptyPositionType emptyPosition) {
+		return HashableList.of(
+				HashableString.from(emptyPosition.getEmptyPositionIdentification()),
+				HashableBigInteger.from(emptyPosition.getPositionOnList()),
+				fromPositionTextInfo(emptyPosition.getEmptyPositionTextInfo())
+		);
+	}
+
+	private static Hashable fromPositionTextInfo(final PositionTextInfoType positionTextInfo) {
+		return positionTextInfo.getPositionText().stream().map(HashableCantonConfigFactory::fromPositionText).collect(HashableList.toHashableList());
+	}
+
+	private static Hashable fromPositionText(final PositionText positionText) {
+		return HashableList.of(
+				fromLanguage(positionText.getLanguage()),
+				HashableString.from(positionText.getPositionTextLong()),
+				HashableString.from(positionText.getPositionTextShort())
 		);
 	}
 

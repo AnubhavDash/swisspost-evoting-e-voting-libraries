@@ -1,8 +1,22 @@
 <main class="container my-5">
 	<h1>Component Gallery</h1>
 
-	<section>
-		<h2>ev-summary-electoral-board</h2>
-		<ev-summary [summary]="summary" [headingLevel]="3" />
-	</section>
+		<section>
+
+			<h2>ev-summary and ev-scrollbar</h2>
+
+			<div class="mt-4 mb-3">
+				<ev-scrollbar [height]="'75vh'">
+					<ev-summary  [summary]="summary" [headingLevel]="3" />
+				</ev-scrollbar>
+			</div>
+
+			<h2>ev-progressbar</h2>
+
+			<div class="mt-4 mb-3">
+				<ev-progressbar [progressPercentage]="50"/>
+			</div>
+
+		</section>
+
 </main>
