@@ -43,7 +43,6 @@ public class TallyComponentVotesPayloadDeserializer extends JsonDeserializer<Tal
 
 		final JsonNode node = mapper.readTree(parser);
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
-		final String ballotId = mapper.readValue(node.get("ballotId").toString(), String.class);
 		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);
 
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
@@ -69,7 +68,7 @@ public class TallyComponentVotesPayloadDeserializer extends JsonDeserializer<Tal
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions,
-				decodedWriteInVotes, signature);
+		return new TallyComponentVotesPayload(electionEventId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes,
+				signature);
 	}
 }

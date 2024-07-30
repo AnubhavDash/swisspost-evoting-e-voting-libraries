@@ -41,15 +41,12 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.WriteInValidation;
 
-@JsonPropertyOrder({ "electionEventId", "ballotId", "ballotBoxId", "encryptionGroup", "votes", "actualSelectedVotingOptions",
-		"decodedWriteInVotes", "signature" })
+@JsonPropertyOrder({ "electionEventId", "ballotBoxId", "encryptionGroup", "votes", "actualSelectedVotingOptions", "decodedWriteInVotes",
+		"signature" })
 @JsonDeserialize(using = TallyComponentVotesPayloadDeserializer.class)
 public class TallyComponentVotesPayload implements SignedPayload {
 
 	private final String electionEventId;
-
-	private final String ballotId;
-
 	private final String ballotBoxId;
 	private final GqGroup encryptionGroup;
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
@@ -59,7 +56,6 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 	public TallyComponentVotesPayload(
 			final String electionEventId,
-			final String ballotId,
 			final String ballotBoxId,
 			final GqGroup encryptionGroup,
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
@@ -67,13 +63,12 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			final List<List<String>> decodedWriteInVotes,
 			final CryptoPrimitivesSignature signature
 	) {
-		this(electionEventId, ballotId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes);
+		this(electionEventId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes);
 		this.signature = checkNotNull(signature);
 	}
 
 	public TallyComponentVotesPayload(
 			final String electionEventId,
-			final String ballotId,
 			final String ballotBoxId,
 			final GqGroup encryptionGroup,
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
@@ -81,7 +76,6 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			final List<List<String>> decodedWriteInVotes
 	) {
 		this.electionEventId = validateUUID(electionEventId);
-		this.ballotId = validateUUID(ballotId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.votes = checkNotNull(votes);
@@ -129,10 +123,6 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		return electionEventId;
 	}
 
-	public String getBallotId() {
-		return ballotId;
-	}
-
 	public String getBallotBoxId() {
 		return ballotBoxId;
 	}
@@ -172,7 +162,6 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		if (!votes.isEmpty()) {
 			return List.of(
 					HashableString.from(electionEventId),
-					HashableString.from(ballotId),
 					HashableString.from(ballotBoxId),
 					encryptionGroup,
 					HashableList.from(votes.stream()
@@ -195,7 +184,6 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 			return List.of(
 					HashableString.from(electionEventId),
-					HashableString.from(ballotId),
 					HashableString.from(ballotBoxId),
 					encryptionGroup);
 		}
@@ -211,7 +199,6 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		}
 		final TallyComponentVotesPayload that = (TallyComponentVotesPayload) o;
 		return electionEventId.equals(that.electionEventId) &&
-				ballotId.equals(that.ballotId) &&
 				ballotBoxId.equals(that.ballotBoxId)
 				&& encryptionGroup.equals(that.encryptionGroup) &&
 				votes.equals(that.votes) &&
@@ -222,7 +209,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, ballotId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes,
+		return Objects.hash(electionEventId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes,
 				signature);
 	}
 }

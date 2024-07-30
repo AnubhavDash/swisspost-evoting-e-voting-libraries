@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_SPLIT_REGEX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -213,7 +213,7 @@ public final class ResultDeliveryMapper {
 		int currentWriteInIndex = 0;
 		for (final String actualSelectedVotingOption : listOfActualSelectedVotingOptionsPerVoter) {
 			ActualVotingOptionsValidation.validate(actualSelectedVotingOption);
-			final String[] identifications = actualSelectedVotingOption.split(ALIAS_SPLIT_REGEX);
+			final String[] identifications = actualSelectedVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
 
 			final String generalIdentification = identifications[0];
 			final String answerIdentification = identifications[1];

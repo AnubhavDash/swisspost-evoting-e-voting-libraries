@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_DELIMITER;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -39,7 +39,7 @@ class ActualVotingOptionsValidationTest {
 				() -> ActualVotingOptionsValidation.validate("|"));
 		final String expectedMessage = String.format(
 				"The actual voting option should be either one, two or three identifications concatenated using %s.",
-				ALIAS_JOIN_DELIMITER);
+				ACTUAL_VOTING_OPTION_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
 
@@ -50,7 +50,7 @@ class ActualVotingOptionsValidationTest {
 				() -> ActualVotingOptionsValidation.validate("a|b|c|d"));
 		final String expectedMessage = String.format(
 				"The actual voting option should be either one, two or three identifications concatenated using %s.",
-				ALIAS_JOIN_DELIMITER);
+				ACTUAL_VOTING_OPTION_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
 

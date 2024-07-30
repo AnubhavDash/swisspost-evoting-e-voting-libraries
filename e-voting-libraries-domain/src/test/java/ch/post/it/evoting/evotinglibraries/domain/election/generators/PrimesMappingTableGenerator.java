@@ -16,8 +16,8 @@
 package ch.post.it.evoting.evotinglibraries.domain.election.generators;
 
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.election.Ballot.CORRECTNESS_INFORMATION_CANDIDATE_PREFIX;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_CANDIDATE_PREFIX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_DELIMITER;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -110,7 +110,8 @@ public class PrimesMappingTableGenerator {
 	 */
 	private List<PrimesMappingTableEntry> generatePrimesMappingTableEntriesWriteIns(
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-		final String correctnessInformation = String.join(ALIAS_JOIN_DELIMITER, CORRECTNESS_INFORMATION_CANDIDATE_PREFIX, "majorz_test");
+		final String correctnessInformation = String.join(CORRECTNESS_INFORMATION_DELIMITER, CORRECTNESS_INFORMATION_CANDIDATE_PREFIX,
+				"majorz_test");
 
 		return List.of(
 				// Candidates.
