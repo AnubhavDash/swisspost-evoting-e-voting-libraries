@@ -19,17 +19,19 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.4.3.2</version>
+	<version>1.5.0.0-b23</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
 	<description>Libraries used in the Swiss Post E-voting system</description>
 
 	<modules>
+		<module>e-voting-libraries-architecture</module>
 		<module>e-voting-libraries-domain</module>
 		<module>e-voting-libraries-protocol-algorithms</module>
 		<module>e-voting-libraries-xml</module>
 		<module>e-voting-libraries-direct-trust</module>
+		<module>e-voting-libraries-ui</module>
 	</modules>
 
 	<properties>
@@ -40,18 +42,18 @@
 		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-07-30T11:48:43+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-07-30T19:21:48+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>9.2.0</dependency-check-maven.version>
-		<maven-deploy-plugin.version>3.1.1</maven-deploy-plugin.version>
+		<maven-deploy-plugin.version>3.1.2</maven-deploy-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[21.0.3]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.7]</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
-		<maven-jar-plugin.version>3.3.0</maven-jar-plugin.version>
+		<maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
 		<maven-javadoc-plugin.version>3.7.0</maven-javadoc-plugin.version>
 		<maven-source-plugin.version>3.3.1</maven-source-plugin.version>
-		<maven-surefire-plugin.version>3.2.5</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.3.0</maven-surefire-plugin.version>
 
 		<reproducible-build-maven-plugin.version>0.15.2</reproducible-build-maven-plugin.version>
 
@@ -60,12 +62,13 @@
 		<sonar.junit.reportPaths>${project.basedir}/target/surefire-reports/</sonar.junit.reportPaths>
 		<sonar.java.source>${maven.compiler.release}</sonar.java.source>
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
-		<sonar-maven-plugin.version>3.11.0.3922</sonar-maven-plugin.version>
+		<sonar-maven-plugin.version>4.0.0.4121</sonar-maven-plugin.version>
 
-		<crypto-primitives.version>1.4.3.0</crypto-primitives.version>
+		<archunit.version>1.3.0</archunit.version>
+		<crypto-primitives.version>1.5.0.0-b8</crypto-primitives.version>
 		<guava.version>33.2.1-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
-		<junit-jupiter.version>5.10.2</junit-jupiter.version>
+		<junit-jupiter.version>5.10.3</junit-jupiter.version>
 		<mockito.version>5.12.0</mockito.version>
 
 	</properties>
@@ -128,6 +131,11 @@
 				<version>${mockito.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>com.tngtech.archunit</groupId>
+				<artifactId>archunit-junit5</artifactId>
+				<version>${archunit.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>

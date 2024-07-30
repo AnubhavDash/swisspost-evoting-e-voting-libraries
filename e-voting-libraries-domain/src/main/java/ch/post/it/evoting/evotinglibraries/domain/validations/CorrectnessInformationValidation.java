@@ -15,10 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.Ballot.CORRECTNESS_INFORMATION_CANDIDATE_PREFIX;
-import static ch.post.it.evoting.evotinglibraries.domain.election.Ballot.CORRECTNESS_INFORMATION_LIST_PREFIX;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_SPLIT_REGEX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_CANDIDATE_PREFIX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_LIST_PREFIX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -33,11 +33,11 @@ public class CorrectnessInformationValidation {
 	public static String validate(final String correctnessInformation) {
 		checkNotNull(correctnessInformation);
 
-		final String[] identifications = correctnessInformation.split(ALIAS_SPLIT_REGEX);
+		final String[] identifications = correctnessInformation.split(CORRECTNESS_INFORMATION_SPLIT_REGEX);
 
 		checkArgument(identifications.length == 1 || identifications.length == 2,
 				"The correctness information should be either one identification or one prefix and one identification concatenated using %s.",
-				ALIAS_JOIN_DELIMITER);
+				CORRECTNESS_INFORMATION_DELIMITER);
 		if (identifications.length == 2) {
 			final String prefix = identifications[0];
 			checkArgument(prefix.equals(CORRECTNESS_INFORMATION_CANDIDATE_PREFIX) || prefix.equals(CORRECTNESS_INFORMATION_LIST_PREFIX),

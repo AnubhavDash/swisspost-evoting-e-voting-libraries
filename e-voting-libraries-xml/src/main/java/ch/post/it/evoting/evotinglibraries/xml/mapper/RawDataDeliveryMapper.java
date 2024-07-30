@@ -49,6 +49,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePosi
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
@@ -328,21 +330,22 @@ public class RawDataDeliveryMapper {
 				.collect(MoreCollectors.onlyElement());
 
 		final boolean isUnchanged;
+		final String chosenListIdentification = ballotElection.getChosenListIdentification();
 		// If there is no list, the changed/unchanged information is not relevant.
-		if (ballotElection.getChosenListIdentification() != null) {
-			final ListType listType = electionInformationType.getList().stream()
-					.filter(li -> li.getListIdentification().equals(ballotElection.getChosenListIdentification()))
-					.collect(MoreCollectors.onlyElement());
-
+		if (chosenListIdentification != null) {
 			// For the empty list case.
-			if (listType.isListEmpty()) {
+			final EmptyListType emptyList = electionInformationType.getEmptyList();
+			if (chosenListIdentification.equals(emptyList.getListIdentification())) {
 				final int numberOfMandates = electionInformationType.getElection().getNumberOfMandates();
-
 				isUnchanged = ballotPositions.size() == numberOfMandates &&
 						ballotPositions.stream()
 								// If a candidate has been put on the empty list, the isEmpty field is null.
 								.allMatch(ballotPosition -> Optional.ofNullable(ballotPosition.isIsEmpty()).orElse(false));
 			} else {
+				final ListType listType = electionInformationType.getList().stream()
+						.filter(li -> li.getListIdentification().equals(chosenListIdentification))
+						.collect(MoreCollectors.onlyElement());
+
 				final List<String> configCandidatesIdentifications = listType.getCandidatePosition().stream()
 						.map(CandidatePositionType::getCandidateIdentification)
 						// Ignore empty positions.
@@ -358,7 +361,6 @@ public class RawDataDeliveryMapper {
 						// Sort lexicographically for lists comparison, ignoring permutations.
 						.sorted()
 						.toList();
-
 				isUnchanged = configCandidatesIdentifications.equals(decryptCandidatesIdentifications);
 			}
 
@@ -366,7 +368,6 @@ public class RawDataDeliveryMapper {
 		}
 
 		ballotRawDatas.add(result);
-
 		return ballotRawDatas;
 	}
 
@@ -395,27 +396,25 @@ public class RawDataDeliveryMapper {
 			}
 		});
 
-		ballotElectionType.getChosenCandidateListIdentification().forEach(chosenCandidateListIdentification -> {
+		// Currently the chosenCandidateListIdentification represents the emptyPositionIdentification because the actual voting options do not use the
+		// candidateListIdentification yet.
+		ballotElectionType.getChosenCandidateListIdentification().forEach(emptyPositionIdentification -> {
 			final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition();
 
-			final Optional<CandidatePositionType> candidatePosition = configuration.getContest().getElectionGroupBallot().stream().parallel()
+			final Optional<EmptyPositionType> emptyPosition = configuration.getContest().getElectionGroupBallot().stream().parallel()
 					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
 					.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
-					.map(ElectionInformationType::getList)
+					.map(ElectionInformationType::getEmptyList)
+					.map(EmptyListType::getEmptyPosition)
 					.flatMap(Collection::stream)
-					.map(ListType::getCandidatePosition)
-					.flatMap(Collection::stream)
-					.filter(ca -> ca.getCandidateListIdentification().equals(chosenCandidateListIdentification))
+					.filter(emptyPositionType -> emptyPositionType.getEmptyPositionIdentification().equals(emptyPositionIdentification))
 					.findFirst();
 
-			if (candidatePosition.isEmpty()) {
-				throw new IllegalStateException(String.format("No CandidateListIdentification found. [chosenCandidateListIdentification: %s]",
-						chosenCandidateListIdentification));
-			} else if (candidatePosition.get().getCandidateIdentification() == null) {
-				ballotPosition.setIsEmpty(true);
-				ballotPositions.add(ballotPosition);
+			if (emptyPosition.isEmpty()) {
+				throw new IllegalStateException(String.format("No EmptyPosition found. [emptyPositionIdentification: %s]",
+						emptyPositionIdentification));
 			} else {
-				ballotPosition.setCandidate(createCandidate(candidatePosition.get()));
+				ballotPosition.setIsEmpty(true);
 				ballotPositions.add(ballotPosition);
 			}
 		});
@@ -466,10 +465,23 @@ public class RawDataDeliveryMapper {
 				listRawData.setListIdentification(list.get().getListIdentification());
 				return listRawData;
 			} else {
-				throw new IllegalStateException(String.format("No list present in configuration. [chosenListIdentification: %s]",
-						ballotElectionType.getChosenListIdentification()));
+				final Optional<EmptyListType> emptyList = configuration.getContest().getElectionGroupBallot().stream().parallel()
+						.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
+						.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
+						.map(ElectionInformationType::getEmptyList)
+						.filter(li -> li.getListIdentification().equals(ballotElectionType.getChosenListIdentification()))
+						.findFirst();
+				if (emptyList.isPresent()) {
+					final ElectionRawDataType.BallotRawData.ListRawData listRawData = new ElectionRawDataType.BallotRawData.ListRawData();
+					listRawData.setListIdentification(emptyList.get().getListIdentification());
+					return listRawData;
+				} else {
+					throw new IllegalStateException(String.format("No list present in configuration. [chosenListIdentification: %s]",
+							ballotElectionType.getChosenListIdentification()));
+				}
 			}
 		}
+
 		return null;
 	}
 
@@ -516,7 +528,7 @@ public class RawDataDeliveryMapper {
 				.collect(Collectors.toMap(
 						AbstractMap.SimpleEntry::getKey,
 						AbstractMap.SimpleEntry::getValue,
-						(List<ElectionGroupType> l1, List<ElectionGroupType> l2) -> {
+						(final List<ElectionGroupType> l1, final List<ElectionGroupType> l2) -> {
 							final List<ElectionGroupType> merged = new ArrayList<>(l1);
 							merged.addAll(l2);
 							return merged;

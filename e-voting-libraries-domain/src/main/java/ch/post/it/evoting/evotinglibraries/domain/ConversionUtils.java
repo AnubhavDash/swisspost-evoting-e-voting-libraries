@@ -27,6 +27,7 @@ import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Locale;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
@@ -103,7 +104,7 @@ public class ConversionUtils {
 		checkNotNull(base64String);
 		validateBase64Encoded(base64String);
 
-		final byte[] decodedBytes = base64.base64Decode(base64String);
+		final ImmutableByteArray decodedBytes = base64.base64Decode(base64String);
 
 		// Use byteArrayToInteger from Conversions to avoid working with the two's complement representation of the BigInteger.
 		return Conversions.byteArrayToInteger(decodedBytes);
@@ -115,10 +116,10 @@ public class ConversionUtils {
 	 * @param bytes the byte array to convert. Not null.
 	 * @return a char array
 	 */
-	public static char[] byteArrayToCharArray(final byte[] bytes) {
+	public static char[] byteArrayToCharArray(final ImmutableByteArray bytes) {
 		checkNotNull(bytes);
 
-		final CharBuffer charBuffer = StandardCharsets.UTF_8.decode(ByteBuffer.wrap(bytes));
+		final CharBuffer charBuffer = StandardCharsets.UTF_8.decode(ByteBuffer.wrap(bytes.elements()));
 		return Arrays.copyOf(charBuffer.array(), charBuffer.limit());
 	}
 

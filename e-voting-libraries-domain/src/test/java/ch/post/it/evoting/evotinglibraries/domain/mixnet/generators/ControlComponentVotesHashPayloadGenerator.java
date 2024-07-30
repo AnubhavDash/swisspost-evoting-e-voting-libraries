@@ -23,6 +23,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 
 import java.util.List;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -40,7 +41,7 @@ public class ControlComponentVotesHashPayloadGenerator {
 	public List<ControlComponentVotesHashPayload> generate() {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		
+
 		return generate(electionEventId, ballotBoxId);
 	}
 
@@ -64,7 +65,7 @@ public class ControlComponentVotesHashPayloadGenerator {
 		final ControlComponentVotesHashPayload controlComponentVotesHashPayload = new ControlComponentVotesHashPayload(electionEventId, ballotBoxId,
 				nodeId, encryptedConfirmedVotesHash);
 
-		final byte[] payloadHash = hash.recursiveHash(controlComponentVotesHashPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(controlComponentVotesHashPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		controlComponentVotesHashPayload.setSignature(signature);
 

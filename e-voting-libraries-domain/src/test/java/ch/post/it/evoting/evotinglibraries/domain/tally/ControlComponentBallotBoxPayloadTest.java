@@ -30,6 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -86,7 +87,7 @@ class ControlComponentBallotBoxPayloadTest {
 
 		final ControlComponentBallotBoxPayload payload = new ControlComponentBallotBoxPayload(gqGroup, electionEventId, ballotBoxId, nodeId,
 				Collections.singletonList(encryptedVerifiableVote));
-		final byte[] payloadHash = hash.recursiveHash(payload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
 

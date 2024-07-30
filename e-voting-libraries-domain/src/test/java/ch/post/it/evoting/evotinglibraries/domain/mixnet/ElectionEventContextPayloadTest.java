@@ -33,6 +33,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -51,6 +52,7 @@ class ElectionEventContextPayloadTest {
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Hash hash = HashFactory.createHash();
 	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
+
 	private static GqGroup encryptionGroup;
 	private static String seed;
 	private static GroupVector<PrimeGqElement, GqGroup> smallPrimes;
@@ -68,7 +70,7 @@ class ElectionEventContextPayloadTest {
 		smallPrimes = electionEventContextPayload.getSmallPrimes();
 		electionEventContext = electionEventContextPayload.getElectionEventContext();
 
-		final byte[] payloadHash = hash.recursiveHash(electionEventContextPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(electionEventContextPayload);
 
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		electionEventContextPayload.setSignature(signature);
@@ -101,6 +103,8 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.getGracePeriod());
 			verificationCardSetContextNode.set("primesMappingTable",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getPrimesMappingTable())));
+			verificationCardSetContextNode.set("domainsOfInfluence",
+					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getDomainsOfInfluence())));
 
 			verificationCardSetContextsNodes.add(verificationCardSetContextNode);
 		}
@@ -111,6 +115,8 @@ class ElectionEventContextPayloadTest {
 		electionEventContextNode.put("maximumNumberOfVotingOptions", electionEventContext.maximumNumberOfVotingOptions());
 		electionEventContextNode.put("maximumNumberOfSelections", electionEventContext.maximumNumberOfSelections());
 		electionEventContextNode.put("maximumNumberOfWriteInsPlusOne", electionEventContext.maximumNumberOfWriteInsPlusOne());
+		electionEventContextNode.set("votesTexts", mapper.readTree(mapper.writeValueAsString(electionEventContext.votesTexts())));
+		electionEventContextNode.set("electionsTexts", mapper.readTree(mapper.writeValueAsString(electionEventContext.electionsTexts())));
 
 		rootNode.set("electionEventContext", electionEventContextNode);
 

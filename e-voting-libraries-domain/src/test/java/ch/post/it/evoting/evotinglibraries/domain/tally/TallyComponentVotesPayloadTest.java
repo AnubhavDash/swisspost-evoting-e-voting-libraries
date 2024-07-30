@@ -36,6 +36,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -59,7 +60,6 @@ class TallyComponentVotesPayloadTest {
 	private static ObjectNode rootNode;
 	private static TallyComponentVotesPayload tallyComponentVotesPayload;
 	private static String electionEventId;
-	private static String ballotId;
 	private static String ballotBoxId;
 	private static GqGroup gqGroup;
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
@@ -71,7 +71,6 @@ class TallyComponentVotesPayloadTest {
 
 		// Create payload.
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		gqGroup = GroupTestData.getLargeGqGroup();
@@ -88,9 +87,9 @@ class TallyComponentVotesPayloadTest {
 		decodedWriteInVotes = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
 
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, gqGroup, votes,
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, gqGroup, votes,
 				actualSelectedVotingOptions, decodedWriteInVotes);
-		final byte[] payloadHash = hash.recursiveHash(payload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
 
@@ -101,7 +100,6 @@ class TallyComponentVotesPayloadTest {
 
 		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(gqGroup);
 		rootNode.put("electionEventId", electionEventId);
-		rootNode.put("ballotId", ballotId);
 		rootNode.put("ballotBoxId", ballotBoxId);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
@@ -150,8 +148,7 @@ class TallyComponentVotesPayloadTest {
 	@DisplayName("created with invalid actual voting options throws FailedValidationException.")
 	void invalidActualVotingOptionThrows(final List<List<String>> invalidVotingOptions) {
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, gqGroup, votes, invalidVotingOptions,
-						decodedWriteInVotes));
+				() -> new TallyComponentVotesPayload(electionEventId, ballotBoxId, gqGroup, votes, invalidVotingOptions, decodedWriteInVotes));
 
 		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
 	}
