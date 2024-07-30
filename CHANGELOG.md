@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.4.3.2
+
+Release 1.4.3.2 includes the following improvement:
+
+* Increase the maximum supported number of write-ins from 15 to 30.
+
 ## Release 1.4.3.1
 
 Release 1.4.3.1 includes the following improvement:
