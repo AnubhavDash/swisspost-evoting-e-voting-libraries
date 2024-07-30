@@ -132,8 +132,7 @@ class GetHashElectionEventContextAlgorithmTest {
 							HashableString.from(String.valueOf(v.isTestBallotBox())),
 							HashableBigInteger.from(v.getNumberOfVotingCards()),
 							HashableBigInteger.from(v.getGracePeriod()),
-							h_pTable_j,
-							HashableList.from(v.getDomainsOfInfluence().stream().map(HashableString::from).toList())
+							h_pTable_j
 					);
 				}).toList();
 

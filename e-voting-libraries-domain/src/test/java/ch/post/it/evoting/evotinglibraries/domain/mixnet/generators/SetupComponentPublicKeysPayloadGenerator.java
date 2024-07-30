@@ -14,7 +14,6 @@ import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -105,7 +104,7 @@ public class SetupComponentPublicKeysPayloadGenerator {
 		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = new SetupComponentPublicKeysPayload(encryptionGroup,
 				random.genRandomString(ID_LENGTH, base16Alphabet), setupComponentPublicKeys);
 
-		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentPublicKeysPayload);
+		final byte[] payloadHash = hash.recursiveHash(setupComponentPublicKeysPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentPublicKeysPayload.setSignature(signature);
 
