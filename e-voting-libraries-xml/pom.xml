@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.0.0-b23</version>
+		<version>1.5.0.0-b24</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-xml</artifactId>
@@ -30,9 +30,9 @@
 	<description>E-voting library for XML handling</description>
 
 	<properties>
-		<assertj.version>3.26.0</assertj.version>
+		<assertj.version>3.26.3</assertj.version>
 		<jakarta.xml.bind-api.version>4.0.2</jakarta.xml.bind-api.version>
-		<jaxb-maven-plugin.version>4.0.7</jaxb-maven-plugin.version>
+		<jaxb-maven-plugin.version>4.0.8</jaxb-maven-plugin.version>
 		<jaxb-runtime.version>4.0.5</jaxb-runtime.version>
 		<mapstruct.version>1.5.5.Final</mapstruct.version>
 		<slf4j-api.version>2.0.13</slf4j-api.version>
