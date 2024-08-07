@@ -13,14 +13,13 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<ng-container>
-	<div class="row mt-1">
-		<div class="col-1 d-flex align-items-center justify-content-center">
-			<i aria-hidden="true" class="bi bi-{{iconName}} fs-5"></i>
-			<span *ngIf="progressPercentage > 0"> {{ progressPercentage }}%</span>
-		</div>
-		<div class="col-11">
-			<ngb-progressbar [value]="progressPercentage"/>
-		</div>
+
+<div [ngbTooltip]="label" class="d-flex gap-2 align-items-center" container="body">
+	<div aria-hidden="true" class="d-flex gap-2 align-items-center">
+		<i *ngIf="icon" class="bi bi-{{icon}} fs-5 flex-shrink-0"></i>
+		<span *ngIf="value > 0" class="font-monospace text-end" style="width: 4ch">{{ value }}%</span>
 	</div>
-</ng-container>
+	<div class="flex-fill">
+		<ngb-progressbar [animated]="true" [ariaLabel]="label" [striped]="true" [value]="value" height="1rem" type="dark"/>
+	</div>
+</div>

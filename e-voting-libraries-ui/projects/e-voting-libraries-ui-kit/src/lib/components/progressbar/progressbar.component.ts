@@ -15,19 +15,16 @@
  */
 import {CommonModule} from '@angular/common';
 import {Component, Input} from '@angular/core';
-import {NgbProgressbar} from '@ng-bootstrap/ng-bootstrap';
-import {TranslateModule} from '@ngx-translate/core';
+import {NgbProgressbar, NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
 	selector: 'ev-progressbar',
 	standalone: true,
-	imports: [CommonModule, TranslateModule, NgbProgressbar],
+	imports: [CommonModule, NgbProgressbar, NgbTooltip],
 	templateUrl: './progressbar.component.html',
 })
 export class ProgressbarComponent {
-	@Input({required: true}) progressPercentage!: number;
-	@Input() iconName: string = "memory";
-
-	constructor() {
-	}
+	@Input({required: true}) value!: number;
+	@Input({required: true}) label!: string;
+	@Input() icon?: string;
 }
