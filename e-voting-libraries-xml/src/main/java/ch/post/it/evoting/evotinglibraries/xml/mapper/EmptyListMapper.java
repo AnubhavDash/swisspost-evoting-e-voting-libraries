@@ -15,14 +15,20 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+
+import java.util.List;
 import java.util.Map;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.EmptyList;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.EmptyPosition;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType;
 
 @Mapper(uses = { EmptyPositionMapper.class })
@@ -35,6 +41,12 @@ public interface EmptyListMapper {
 		return MapperUtils.getLanguageMap(listDescriptionInformationType.getListDescriptionInfo(),
 				ListDescriptionInformationType.ListDescriptionInfo::getLanguage,
 				ListDescriptionInformationType.ListDescriptionInfo::getListDescription);
+	}
+
+	default ImmutableList<EmptyPosition> map(final List<EmptyPositionType> values) {
+		return values.stream()
+				.map(EmptyPositionMapper.INSTANCE::emptyPositionTypeToEmptyPosition)
+				.collect(toImmutableList());
 	}
 
 }

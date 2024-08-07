@@ -19,8 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -173,10 +171,8 @@ class ElectionEventContextPayloadTest {
 	void smallPrimesNotInOrderThrows() {
 
 		// Create payload with prime not in ascending order.
-		final List<PrimeGqElement> mutableSmallPrimes = new ArrayList<>(smallPrimes);
-		mutableSmallPrimes.set(0, smallPrimes.get(1));
-		mutableSmallPrimes.set(1, smallPrimes.get(0));
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimesNonAscending = GroupVector.from(mutableSmallPrimes);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimesNonAscending =
+				smallPrimes.subVector(2, smallPrimes.size()).prepend(smallPrimes.get(0)).prepend(smallPrimes.get(1));
 
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimesNonAscending, electionEventContext));

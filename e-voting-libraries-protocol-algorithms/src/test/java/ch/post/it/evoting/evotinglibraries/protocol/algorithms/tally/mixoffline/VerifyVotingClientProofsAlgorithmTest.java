@@ -26,12 +26,12 @@ import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -109,7 +109,7 @@ class VerifyVotingClientProofsAlgorithmTest {
 		final PlaintextEqualityProof plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(2));
 
-		final List<EncryptedVerifiableVote> encryptedVerifiableVotes = List.of(
+		final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes = ImmutableList.of(
 				new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),
 				new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),

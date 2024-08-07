@@ -29,9 +29,9 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.regex.Pattern;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 public final class Validations {
@@ -47,14 +47,30 @@ public final class Validations {
 	/**
 	 * Checks the input has no duplicates.
 	 *
-	 * @param toValidate the collection to validate. Must be non-null.
+	 * @param toValidate the {@link GroupVector} to validate. Must be non-null.
 	 * @return true if the input does not have duplicates, false otherwise.
-	 * @throws NullPointerException if the collection is null or contains any null elements.
+	 * @throws NullPointerException if the {@link GroupVector} is null.
 	 */
-	public static boolean hasNoDuplicates(final Collection<?> toValidate) {
+	public static boolean hasNoDuplicates(final GroupVector<?, ?> toValidate) {
 		checkNotNull(toValidate);
-		toValidate.forEach(Preconditions::checkNotNull);
 
+		return hasNoDuplicatedElement(toValidate);
+	}
+
+	/**
+	 * Checks the input has no duplicates.
+	 *
+	 * @param toValidate the {@link ImmutableList} to validate. Must be non-null.
+	 * @return true if the input does not have duplicates, false otherwise.
+	 * @throws NullPointerException if the {@link ImmutableList} is null.
+	 */
+	public static boolean hasNoDuplicates(final ImmutableList<?> toValidate) {
+		checkNotNull(toValidate);
+
+		return hasNoDuplicatedElement(toValidate.elements());
+	}
+
+	private static boolean hasNoDuplicatedElement(final Collection<?> toValidate) {
 		return new HashSet<>(toValidate).size() == toValidate.size();
 	}
 

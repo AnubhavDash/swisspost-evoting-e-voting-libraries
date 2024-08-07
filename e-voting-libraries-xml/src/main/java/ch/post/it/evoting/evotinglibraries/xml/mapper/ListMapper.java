@@ -19,6 +19,7 @@ import java.util.Map;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List;
@@ -30,6 +31,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 
 @Mapper
 public interface ListMapper {
+
+	ListMapper INSTANCE = Mappers.getMapper(ListMapper.class);
 
 	@Mapping(target = "candidatePositions", source = "candidatePosition")
 	List mapListTypeToList(final ListType listType);

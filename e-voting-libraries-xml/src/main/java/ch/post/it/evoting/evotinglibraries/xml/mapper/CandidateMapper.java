@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.xml.mapper;
 import java.util.Map;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Candidate;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
@@ -27,6 +28,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DisplayLineIn
 
 @Mapper
 public interface CandidateMapper {
+
+	CandidateMapper INSTANCE = Mappers.getMapper(CandidateMapper.class);
 
 	Candidate candidateTypeToCandidate(final CandidateType candidateType);
 

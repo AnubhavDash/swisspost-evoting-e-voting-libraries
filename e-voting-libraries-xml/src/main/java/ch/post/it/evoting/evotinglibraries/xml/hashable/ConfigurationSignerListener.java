@@ -16,12 +16,11 @@
 package ch.post.it.evoting.evotinglibraries.xml.hashable;
 
 import java.security.SignatureException;
-import java.util.ArrayList;
-import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -36,7 +35,7 @@ import jakarta.xml.bind.Marshaller;
 public class ConfigurationSignerListener extends Marshaller.Listener {
 	private final Configuration configuration;
 	private final SignatureKeystore<Alias> signatureService;
-	private final List<Hashable> voterHashes = new ArrayList<>();
+	private ImmutableList<Hashable> voterHashes = ImmutableList.emptyList();
 
 	private static final Logger log = LoggerFactory.getLogger(ConfigurationSignerListener.class);
 
@@ -50,7 +49,7 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 		super.beforeMarshal(source);
 		if (source instanceof final VoterType voterType) {
 			try {
-				voterHashes.add(calculateVoterHash(voterType));
+				voterHashes = voterHashes.append(calculateVoterHash(voterType));
 			} catch (final Exception e) {
 				throw new IllegalStateException("Unable to compute voter hash", e);
 			}
@@ -71,8 +70,7 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 	}
 
 	private Hashable calculateConfigurationHash() {
-		return HashableCantonConfigFactory.fromConfigurationStreamedVoters(configuration, voterHashes.stream().collect(
-				HashableList.toHashableList()));
+		return HashableCantonConfigFactory.fromConfigurationStreamedVoters(configuration, HashableList.from(voterHashes));
 	}
 
 	private void signConfiguration(final Configuration configuration, final Hashable configurationHash) {

@@ -31,16 +31,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 
 class ValidationsTest {
 
@@ -51,22 +55,33 @@ class ValidationsTest {
 		@Test
 		@DisplayName("a null input throws a NullPointerException.")
 		void nullListThrows() {
-			assertThrows(NullPointerException.class, () -> hasNoDuplicates(null));
-			final List<String> nullList = Stream.of("element", null).toList();
-			assertThrows(NullPointerException.class, () -> hasNoDuplicates(nullList));
+			assertThrows(NullPointerException.class, () -> hasNoDuplicates((GroupVector<?, ?>) null));
+			assertThrows(NullPointerException.class, () -> hasNoDuplicates((ImmutableList<?>) null));
 		}
 
 		@Test
 		@DisplayName("an input with duplicates returns false.")
 		void collectionWithDuplicatesReturnsFalse() {
-			final List<String> duplicateList = List.of("element", "duplicate", "duplicate");
-			assertFalse(hasNoDuplicates(duplicateList));
+			final GqGroup gqGroup = SerializationTestData.getGqGroup();
+			final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
+
+			final GroupVector<ZqElement, ZqGroup> duplicateGroupVector = GroupVector.of(ZqElement.create(1, zqGroup), ZqElement.create(3, zqGroup), ZqElement.create(3, zqGroup));
+			assertFalse(hasNoDuplicates(duplicateGroupVector));
+
+			final ImmutableList<String> duplicateImmutableList = ImmutableList.of("element", "duplicate", "duplicate");
+			assertFalse(hasNoDuplicates(duplicateImmutableList));
 		}
 
 		@Test
 		@DisplayName("an input without duplicates returns true.")
 		void collectionWithoutDuplicatesReturnsTrue() {
-			assertTrue(hasNoDuplicates(List.of("element 1", "element 2")));
+			final GqGroup gqGroup = SerializationTestData.getGqGroup();
+			final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
+
+			final GroupVector<ZqElement, ZqGroup> groupVector = GroupVector.of(ZqElement.create(1, zqGroup), ZqElement.create(3, zqGroup));
+
+			assertTrue(hasNoDuplicates(groupVector));
+			assertTrue(hasNoDuplicates(ImmutableList.of("element 1", "element 2")));
 		}
 	}
 

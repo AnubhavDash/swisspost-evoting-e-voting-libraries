@@ -17,12 +17,15 @@ package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.EmptyPosition;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 
 @Mapper(uses = { PositionTextInfoMapper.class })
 public interface EmptyPositionMapper {
+
+	EmptyPositionMapper INSTANCE = Mappers.getMapper(EmptyPositionMapper.class);
 
 	@Mapping(target = "emptyPositionText", source = "emptyPositionTextInfo")
 	EmptyPosition emptyPositionTypeToEmptyPosition(final EmptyPositionType emptyPositionType);

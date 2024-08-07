@@ -15,16 +15,17 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -61,11 +62,11 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 	 * @param input   the {@link GetMixnetInitialCiphertextsInput}. Must be non-null.
 	 * @return the mix net initial ciphertexts.
 	 * @throws NullPointerException     if any parameter is null.
-     * @throws IllegalArgumentException if
+	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the {@code context} and the {@code input} have different groups.</li>
 	 *                                      <li>the encrypted vote size is not equal to &delta;.</li>
-     *                                      <li>the number of confirmed votes is larger than the number of eligible voters.</li>
+	 *                                      <li>the number of confirmed votes is larger than the number of eligible voters.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -100,16 +101,14 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 		// Operation.
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j_ordered = order(vcMap_j);
 
-		final List<ElGamalMultiRecipientCiphertext> c_init_j = new ArrayList<>(vcMap_j_ordered.values());
+		ImmutableList<ElGamalMultiRecipientCiphertext> c_init_j = vcMap_j_ordered.values().stream().collect(toImmutableList());
 
 		if (N_C < 2) {
-			final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(p_q_g, delta);
+			final ElGamalMultiRecipientMessage one_vector = elGamal.ones(p_q_g, delta);
+			final ZqElement one = ZqElement.create(1, ZqGroup.sameOrderAs(p_q_g));
+			final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(one_vector, one, EL_pk);
 
-			final ZqElement oneExponent = ZqElement.create(1, ZqGroup.sameOrderAs(p_q_g));
-			final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(oneMessage, oneExponent, EL_pk);
-
-			c_init_j.add(E_trivial);
-			c_init_j.add(E_trivial);
+			c_init_j = c_init_j.append(E_trivial, E_trivial);
 		}
 
 		final String hvc_j = base64.base64Encode(hash.recursiveHash(
@@ -118,7 +117,7 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 						.map(entry -> {
 							final String vc = entry.getKey();
 							final ElGamalMultiRecipientCiphertext E1 = entry.getValue();
-							return HashableList.from(List.of(HashableString.from(vc), E1));
+							return HashableList.from(ImmutableList.of(HashableString.from(vc), E1));
 						})
 						.collect(HashableList.toHashableList())));
 

@@ -19,12 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.List;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
@@ -53,7 +52,8 @@ class GetBlankCorrectnessInformationAlgorithmTest {
 	@DisplayName("with valid inputs behaves as expected.")
 	@Test
 	void happyPath() {
-		final List<String> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(primesMappingTable);
+		final ImmutableList<String> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(
+				primesMappingTable);
 		assertEquals(7, blankCorrectnessInformation.size());
 	}
 

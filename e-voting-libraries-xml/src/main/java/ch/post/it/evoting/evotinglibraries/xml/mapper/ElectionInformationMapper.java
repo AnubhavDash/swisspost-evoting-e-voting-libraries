@@ -15,18 +15,46 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import java.util.List;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Candidate;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionInformation;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInCandidate;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType;
 
 @Mapper(uses = { ElectionMapper.class, CandidateMapper.class, ListMapper.class, EmptyListMapper.class, WriteInCandidateMapper.class })
 public interface ElectionInformationMapper {
+
+	ElectionInformationMapper INSTANCE = Mappers.getMapper(ElectionInformationMapper.class);
 
 	@Mapping(target = "candidates", source = "candidate")
 	@Mapping(target = "lists", source = "list")
 	@Mapping(target = "writeInCandidates", source = "writeInCandidate")
 	ElectionInformation electionInformationTypeToElectionInformation(final ElectionInformationType electionInformationType);
 
+	default ImmutableList<Candidate> mapCandidates(final List<CandidateType> values) {
+		return values.stream()
+				.map(CandidateMapper.INSTANCE::candidateTypeToCandidate)
+				.collect(ImmutableList.toImmutableList());
+	}
+
+	default ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> mapLists(final List<ListType> values) {
+		return values.stream()
+				.map(ListMapper.INSTANCE::mapListTypeToList)
+				.collect(ImmutableList.toImmutableList());
+	}
+
+	default ImmutableList<WriteInCandidate> mapWriteInCandidates(final List<WriteInCandidateType> values) {
+		return values.stream()
+				.map(WriteInCandidateMapper.INSTANCE::mapWriteInCandidateType)
+				.collect(ImmutableList.toImmutableList());
+	}
 }

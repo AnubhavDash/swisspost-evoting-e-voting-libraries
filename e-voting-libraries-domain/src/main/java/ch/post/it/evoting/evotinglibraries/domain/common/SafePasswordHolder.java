@@ -15,9 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.common;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 /**
  * Provide a safe way to manage passwords and ensure the minimal password traces in the memory.
@@ -25,7 +25,7 @@ import java.util.List;
 public final class SafePasswordHolder implements AutoCloseable {
 
 	private final char[] password;
-	private final List<char[]> clonedPasswords = new ArrayList<>();
+	private ImmutableList<char[]> clonedPasswords = ImmutableList.emptyList();
 
 	/**
 	 * Create a password based on the given char array. The input array is clean after the creation of the password.
@@ -49,7 +49,7 @@ public final class SafePasswordHolder implements AutoCloseable {
 	 */
 	public char[] get() {
 		final char[] temporaryPassword = password.clone();
-		clonedPasswords.add(temporaryPassword);
+		clonedPasswords = clonedPasswords.append(temporaryPassword);
 		return temporaryPassword;
 	}
 
@@ -66,7 +66,7 @@ public final class SafePasswordHolder implements AutoCloseable {
 	public void clear() {
 		Arrays.fill(password, '0');
 		clonedPasswords.forEach(chars -> Arrays.fill(chars, '0'));
-		clonedPasswords.clear();
+		clonedPasswords = ImmutableList.emptyList();
 	}
 
 	@Override

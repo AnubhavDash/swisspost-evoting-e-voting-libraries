@@ -20,6 +20,7 @@ import java.util.Map;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.TieBreakAnswer;
@@ -28,6 +29,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswe
 
 @Mapper
 public interface TieBreakAnswerMapper {
+
+	TieBreakAnswerMapper INSTANCE = Mappers.getMapper(TieBreakAnswerMapper.class);
 
 	@Mapping(target = "answerInformation", source = "answerInfo")
 	TieBreakAnswer tieBreakAnswerTypeToStandardAnswer(final TiebreakAnswerType tiebreakAnswerType);

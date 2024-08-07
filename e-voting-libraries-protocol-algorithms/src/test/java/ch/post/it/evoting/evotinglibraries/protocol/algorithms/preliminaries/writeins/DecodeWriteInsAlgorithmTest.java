@@ -20,11 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -106,7 +106,7 @@ class DecodeWriteInsAlgorithmTest {
 		);
 		final DecodeWriteInsInput decodeWriteInsInput = new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns);
 
-		final List<String> decodedWriteIns = decodeWriteInsAlgorithm.decodeWriteIns(decodeWriteInsContext, decodeWriteInsInput);
+		final ImmutableList<String> decodedWriteIns = decodeWriteInsAlgorithm.decodeWriteIns(decodeWriteInsContext, decodeWriteInsInput);
 
 		assertTrue(decodedWriteIns.isEmpty());
 	}

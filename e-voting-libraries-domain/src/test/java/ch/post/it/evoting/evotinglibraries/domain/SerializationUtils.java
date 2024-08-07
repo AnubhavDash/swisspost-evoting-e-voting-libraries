@@ -15,14 +15,14 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
 
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
+import java.util.stream.Stream;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -30,6 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -84,13 +85,14 @@ public class SerializationUtils {
 		return Collections.nCopies(copyNumber, getMessage()).stream().collect(GroupVector.toGroupVector());
 	}
 
-	public static List<ElGamalMultiRecipientCiphertext> getCiphertexts(final int copyNumber) {
+	public static ImmutableList<ElGamalMultiRecipientCiphertext> getCiphertexts(final int copyNumber) {
 		final GqElement gamma = GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup);
-		final List<GqElement> phis = Arrays.asList(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup),
+		final GroupVector<GqElement, GqGroup> phis = GroupVector.of(
+				GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup),
 				GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
 		final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.create(gamma, phis);
 
-		return Collections.nCopies(copyNumber, ciphertext);
+		return Stream.generate(() -> ciphertext).limit(copyNumber).collect(toImmutableList());
 	}
 
 	public static GroupVector<DecryptionProof, ZqGroup> getDecryptionProofs(final int copyNumber) {
@@ -160,7 +162,7 @@ public class SerializationUtils {
 		return rootNode;
 	}
 
-	static ArrayNode createMessagesNode(final List<ElGamalMultiRecipientMessage> messages) {
+	static ArrayNode createMessagesNode(final GroupVector<ElGamalMultiRecipientMessage, GqGroup> messages) {
 		final ArrayNode messageArrayNode = mapper.createArrayNode();
 		messages.forEach(m -> messageArrayNode.add(createMessageNode(m)));
 
@@ -169,21 +171,17 @@ public class SerializationUtils {
 
 	public static ObjectNode createCiphertextNode(final ElGamalMultiRecipientCiphertext ciphertext) {
 		final GqElement gamma = ciphertext.getGamma();
-		final List<GqElement> phis = ciphertext.stream().skip(1).toList();
+		final ImmutableList<GqElement> phis = ciphertext.stream().skip(1).collect(toImmutableList());
 		final ObjectNode ciphertextNode = mapper.createObjectNode().put("gamma", bigIntegerToBase64(gamma.getValue()));
 		final ArrayNode phisArrayNode = ciphertextNode.putArray("phis");
-		for (final GqElement phi : phis) {
-			phisArrayNode.add(bigIntegerToBase64(phi.getValue()));
-		}
+		phis.forEach(phi -> phisArrayNode.add(bigIntegerToBase64(phi.getValue())));
 
 		return ciphertextNode;
 	}
 
-	public static ArrayNode createCiphertextsNode(final List<ElGamalMultiRecipientCiphertext> ciphertexts) {
+	public static ArrayNode createCiphertextsNode(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts) {
 		final ArrayNode ciphertextsArrayNode = mapper.createArrayNode();
-		for (final ElGamalMultiRecipientCiphertext ciphertext : ciphertexts) {
-			ciphertextsArrayNode.add(createCiphertextNode(ciphertext));
-		}
+		ciphertexts.forEach(c -> ciphertextsArrayNode.add(createCiphertextNode(c)));
 
 		return ciphertextsArrayNode;
 	}
@@ -191,17 +189,15 @@ public class SerializationUtils {
 	static ArrayNode createDecryptionProofsNode(final GroupVector<DecryptionProof, ZqGroup> decryptionProofs) {
 		final ArrayNode decryptionProofsArrayNode = mapper.createArrayNode();
 
-		final List<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> {
+		final ImmutableList<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> {
 			try {
 				return mapper.readTree(mapper.writeValueAsString(proof));
 			} catch (final JsonProcessingException e) {
 				throw new RuntimeException("Failed to serialize proofs.");
 			}
-		}).toList();
+		}).collect(toImmutableList());
 
-		for (final JsonNode jsonNode : proofsNodes) {
-			decryptionProofsArrayNode.add(jsonNode);
-		}
+		proofsNodes.forEach(decryptionProofsArrayNode::add);
 
 		return decryptionProofsArrayNode;
 	}
@@ -298,7 +294,7 @@ public class SerializationUtils {
 		}
 	}
 
-	public static JsonNode createActualSelectedVotingOptionsNode(final List<List<String>> actualSelectedVotingOptions) {
+	public static JsonNode createActualSelectedVotingOptionsNode(final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(actualSelectedVotingOptions));
 		} catch (final JsonProcessingException e) {
@@ -306,7 +302,7 @@ public class SerializationUtils {
 		}
 	}
 
-	public static JsonNode createDecodedWriteInVotesNode(final List<List<String>> decodedWriteInVotes) {
+	public static JsonNode createDecodedWriteInVotesNode(final ImmutableList<ImmutableList<String>> decodedWriteInVotes) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(decodedWriteInVotes));
 		} catch (final JsonProcessingException e) {

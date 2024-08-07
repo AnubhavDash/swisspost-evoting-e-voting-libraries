@@ -15,16 +15,31 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+
+import java.util.List;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.TieBreakAnswer;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.TieBreakQuestion;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
 
 @Mapper(uses = { BallotQuestionMapper.class, TieBreakAnswerMapper.class })
 public interface TieBreakQuestionMapper {
 
+	TieBreakQuestionMapper INSTANCE = Mappers.getMapper(TieBreakQuestionMapper.class);
+
 	@Mapping(target = "answers", source = "answer")
 	TieBreakQuestion tieBreakQuestionTypeToTieBreakQuestion(final TieBreakQuestionType tieBreakQuestion);
 
+	default ImmutableList<TieBreakAnswer> map(final List<TiebreakAnswerType> values) {
+		return values.stream()
+				.map(TieBreakAnswerMapper.INSTANCE::tieBreakAnswerTypeToStandardAnswer)
+				.collect(toImmutableList());
+	}
 }

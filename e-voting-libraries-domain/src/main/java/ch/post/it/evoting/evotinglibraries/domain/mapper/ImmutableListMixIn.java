@@ -13,18 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package ch.post.it.evoting.evotinglibraries.domain.mixnet;
+package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 @SuppressWarnings("unused")
-public abstract class ImmutableByteArrayMixIn {
+public abstract class ImmutableListMixIn<T> {
 
 	@JsonValue
-	abstract byte[] elements();
+	List<T> elements;
 
 	@JsonIgnore
 	abstract boolean isEmpty();
 
+	@JsonCreator
+	static <T> ImmutableListMixIn<T> from(final List<T> elements) {
+		return null;
+	}
 }

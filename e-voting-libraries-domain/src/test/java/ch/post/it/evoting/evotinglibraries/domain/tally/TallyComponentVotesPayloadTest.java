@@ -15,12 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -37,6 +37,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -63,7 +64,7 @@ class TallyComponentVotesPayloadTest {
 	private static String ballotBoxId;
 	private static GqGroup gqGroup;
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-	private static List<List<String>> decodedWriteInVotes;
+	private static ImmutableList<ImmutableList<String>> decodedWriteInVotes;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -81,11 +82,17 @@ class TallyComponentVotesPayloadTest {
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers),
 				GroupVector.from(primeGroupMembers));
 
-		final List<List<String>> actualSelectedVotingOptions = votes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
+		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
+						.map(v -> "124124aa-154153")
+						.collect(toImmutableList()))
+				.collect(toImmutableList());
 
 		decodedWriteInVotes = votes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
+						.map(v -> "James Bond")
+						.collect(toImmutableList()))
+				.collect(toImmutableList());
 
 		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, gqGroup, votes,
 				actualSelectedVotingOptions, decodedWriteInVotes);
@@ -146,7 +153,7 @@ class TallyComponentVotesPayloadTest {
 	@ParameterizedTest
 	@MethodSource("invalidActualVotingOptions")
 	@DisplayName("created with invalid actual voting options throws FailedValidationException.")
-	void invalidActualVotingOptionThrows(final List<List<String>> invalidVotingOptions) {
+	void invalidActualVotingOptionThrows(final ImmutableList<ImmutableList<String>> invalidVotingOptions) {
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
 				() -> new TallyComponentVotesPayload(electionEventId, ballotBoxId, gqGroup, votes, invalidVotingOptions, decodedWriteInVotes));
 
@@ -154,11 +161,15 @@ class TallyComponentVotesPayloadTest {
 	}
 
 	private static Stream<Arguments> invalidActualVotingOptions() {
-		final List<List<String>> greaterThanMax = List.of(List.of("valid0", "valid1", "valid2"),
-				List.of("123456789101112131415161718192021222324252627282930", "valid4", "valid3"));
-		final List<List<String>> blank = List.of(List.of("valid0", "valid1", "valid2"), List.of("     ", "valid4", "valid3"));
-		final List<List<String>> invalidXml = List.of(List.of("valid0", "valid1", "valid2"),
-				List.of("invalid ", "valid4", "valid3"));
+		final ImmutableList<ImmutableList<String>> greaterThanMax = ImmutableList.of(
+				ImmutableList.of("valid0", "valid1", "valid2"),
+				ImmutableList.of("123456789101112131415161718192021222324252627282930", "valid4", "valid3"));
+		final ImmutableList<ImmutableList<String>> blank = ImmutableList.of(
+				ImmutableList.of("valid0", "valid1", "valid2"),
+				ImmutableList.of("     ", "valid4", "valid3"));
+		final ImmutableList<ImmutableList<String>> invalidXml = ImmutableList.of(
+				ImmutableList.of("valid0", "valid1", "valid2"),
+				ImmutableList.of("invalid ", "valid4", "valid3"));
 
 		return Stream.of(
 				Arguments.of(greaterThanMax),

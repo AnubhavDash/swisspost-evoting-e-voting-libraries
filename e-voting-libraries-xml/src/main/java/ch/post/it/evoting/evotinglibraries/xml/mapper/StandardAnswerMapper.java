@@ -20,6 +20,7 @@ import java.util.Map;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardAnswer;
@@ -28,6 +29,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswe
 
 @Mapper
 public interface StandardAnswerMapper {
+
+	StandardAnswerMapper INSTANCE = Mappers.getMapper(StandardAnswerMapper.class);
 
 	@Mapping(target = "answerType", source = "standardAnswerType")
 	@Mapping(target = "answerInformation", source = "answerInfo")

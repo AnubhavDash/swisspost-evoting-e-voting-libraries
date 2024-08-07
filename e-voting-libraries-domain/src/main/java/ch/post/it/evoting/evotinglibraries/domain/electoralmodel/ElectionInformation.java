@@ -15,17 +15,25 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
-import java.util.List;
+import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.fasterxml.jackson.annotation.JsonSetter;
-import com.fasterxml.jackson.annotation.Nulls;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public record ElectionInformation(Election election,
-								  @JsonSetter(nulls = Nulls.AS_EMPTY)
-								  List<Candidate> candidates,
-								  @JsonSetter(nulls = Nulls.AS_EMPTY)
-								  List<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> lists,
+								  ImmutableList<Candidate> candidates,
+								  ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> lists,
 								  EmptyList emptyList,
-								  @JsonSetter(nulls = Nulls.AS_EMPTY)
-								  List<WriteInCandidate> writeInCandidates) {
+								  ImmutableList<WriteInCandidate> writeInCandidates) {
+
+	public ElectionInformation(
+			final Election election,
+			final ImmutableList<Candidate> candidates,
+			final ImmutableList<List> lists, final EmptyList emptyList,
+			final ImmutableList<WriteInCandidate> writeInCandidates) {
+		this.election = checkNotNull(election);
+		this.candidates = candidates != null ? candidates : ImmutableList.emptyList();
+		this.lists = lists != null ? lists : ImmutableList.emptyList();
+		this.emptyList = checkNotNull(emptyList);
+		this.writeInCandidates = writeInCandidates != null ? writeInCandidates : ImmutableList.emptyList();
+	}
 }

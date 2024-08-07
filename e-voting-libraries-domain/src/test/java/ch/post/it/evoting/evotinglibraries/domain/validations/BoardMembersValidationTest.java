@@ -15,17 +15,18 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.BoardMembersValidation.MAXIMUM_NUMBER_OF_BOARD_MEMBERS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.BoardMembersValidation.MINIMUM_NUMBER_OF_BOARD_MEMBERS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 @DisplayName("BoardMembersValidation calling")
 class BoardMembersValidationTest {
@@ -34,15 +35,12 @@ class BoardMembersValidationTest {
 	@DisplayName("validate with null arguments throws a NullPointerException")
 	void validateWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class, () -> BoardMembersValidation.validate(null));
-		final List<String> nullBoardMembers = new ArrayList<>();
-		nullBoardMembers.add(null);
-		assertThrows(NullPointerException.class, () -> BoardMembersValidation.validate(nullBoardMembers));
 	}
 
 	@Test
 	@DisplayName("validate with duplicate board members throws an IllegalArgumentException")
 	void validateWithDuplicateBoardMembersThrows() {
-		final List<String> boardMembersWithDuplicates = List.of("duplicate", "duplicate", "other");
+		final ImmutableList<String> boardMembersWithDuplicates = ImmutableList.of("duplicate", "duplicate", "other");
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> BoardMembersValidation.validate(boardMembersWithDuplicates));
 		assertEquals("The board members must not contain duplicates.", exception.getMessage());
@@ -51,7 +49,7 @@ class BoardMembersValidationTest {
 	@Test
 	@DisplayName("validate with number of board members smaller than the minimum number of board members throws an IllegalArgumentException")
 	void validateWithLessThanMinimumNumberOfBoardMembersThrows() {
-		final List<String> listOfBoardMembersSmallerThanMinimum = List.of();
+		final ImmutableList<String> listOfBoardMembersSmallerThanMinimum = ImmutableList.emptyList();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> BoardMembersValidation.validate(listOfBoardMembersSmallerThanMinimum));
 		final String expectedMessage = String.format(
@@ -63,7 +61,9 @@ class BoardMembersValidationTest {
 	@Test
 	@DisplayName("validate with number of board members greater than the maximum number of board members throws an IllegalArgumentException")
 	void validateWithMoreThanMaximumNumberOfBoardMembersThrows() {
-		final List<String> tooManyBoardMembers = IntStream.range(0, MAXIMUM_NUMBER_OF_BOARD_MEMBERS + 1).mapToObj(String::valueOf).toList();
+		final ImmutableList<String> tooManyBoardMembers = IntStream.range(0, MAXIMUM_NUMBER_OF_BOARD_MEMBERS + 1)
+				.mapToObj(String::valueOf)
+				.collect(toImmutableList());
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> BoardMembersValidation.validate(tooManyBoardMembers));
 		final String expectedMessage = String.format(

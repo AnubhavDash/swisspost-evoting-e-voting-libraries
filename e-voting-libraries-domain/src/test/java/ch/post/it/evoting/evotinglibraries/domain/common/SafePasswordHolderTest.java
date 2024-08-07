@@ -18,12 +18,11 @@ package ch.post.it.evoting.evotinglibraries.domain.common;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -66,11 +65,11 @@ class SafePasswordHolderTest {
 		final char[] password = getRandomPassword();
 
 		// when / then
-		final List<char[]> referredPasswords = new ArrayList<>();
+		ImmutableList<char[]> referredPasswords = ImmutableList.emptyList();
 		final char[] clearedArray = getClearedArray();
 		try (final SafePasswordHolder safePasswordHolder = new SafePasswordHolder(password.clone())) {
 			for (int i = 0; i < 10; i++) {
-				referredPasswords.add(safePasswordHolder.get());
+				referredPasswords = referredPasswords.append(safePasswordHolder.get());
 			}
 			referredPasswords.forEach(chars -> assertArrayEquals(password, chars));
 		}
@@ -111,7 +110,7 @@ class SafePasswordHolderTest {
 		final String actual = password.toString();
 
 		// then
-		assertEquals("PasswordWrapperResource="+new String(getConstantArray('*')), actual);
+		assertEquals("PasswordWrapperResource=" + new String(getConstantArray('*')), actual);
 	}
 
 	@Test

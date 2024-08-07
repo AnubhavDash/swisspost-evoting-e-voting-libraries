@@ -19,9 +19,7 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-import java.util.Objects;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -48,8 +46,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
  * </ul>
  */
 public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts,
-								List<VerifiableShuffle> precedingVerifiableShuffledVotes,
-								List<VerifiableDecryptions> precedingVerifiableDecryptedVotes) {
+								ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes,
+								ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes) {
 
 	public VerifyMixDecInput {
 		checkNotNull(initialCiphertexts);
@@ -59,9 +57,6 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 		checkArgument(!initialCiphertexts.isEmpty(), "The vector of initial ciphertexts must not be empty.");
 		checkArgument(!precedingVerifiableShuffledVotes.isEmpty(), "The list of verifiable shuffles must not be empty.");
 		checkArgument(!precedingVerifiableDecryptedVotes.isEmpty(), "The list of verifiable decryptions must not be empty.");
-		checkArgument(precedingVerifiableShuffledVotes.stream().allMatch(Objects::nonNull), "The verifiable shuffles must not contain any null.");
-		checkArgument(precedingVerifiableDecryptedVotes.stream().allMatch(Objects::nonNull),
-				"The verifiable decryptions must not contain any null.");
 
 		// Shuffles cross-checks.
 		checkArgument(allEqual(precedingVerifiableShuffledVotes.stream(), s -> s.shuffledCiphertexts().getGroup()),

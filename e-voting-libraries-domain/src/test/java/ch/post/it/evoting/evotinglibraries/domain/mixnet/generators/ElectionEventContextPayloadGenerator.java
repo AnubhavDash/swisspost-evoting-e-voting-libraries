@@ -15,17 +15,18 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet.generators;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -94,19 +95,19 @@ public class ElectionEventContextPayloadGenerator {
 	public ElectionEventContextPayload generate(final int maximumNumberOfSelections, final int maximumNumberOfWriteInsPlusOne,
 			final int numberOfVotingCards) {
 		final int numberOfVerificationCardSets = 2;
-		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> generateVerificationCardSetContext(
 						primesMappingTableGenerator.generate(maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne), numberOfVotingCards))
-				.toList();
+				.collect(toImmutableList());
 
 		return generate(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
 	}
 
 	public ElectionEventContextPayload generate(final PrimesMappingTable primesMappingTable, final int numberOfVotingCards) {
 		final int numberOfVerificationCardSets = 2;
-		final List<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
+		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> generateVerificationCardSetContext(primesMappingTable, numberOfVotingCards))
-				.toList();
+				.collect(toImmutableList());
 
 		final int maximumNumberOfSelections = (int) primesMappingTable.getPTable().stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
@@ -118,7 +119,7 @@ public class ElectionEventContextPayloadGenerator {
 		return generate(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
 	}
 
-	public ElectionEventContextPayload generate(final List<VerificationCardSetContext> verificationCardSetContexts,
+	public ElectionEventContextPayload generate(final ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
 			final int maximumNumberOfSelections, final int maximumNumberOfWriteInsPlusOne) {
 
 		final String seed = "NE_20231124_TT05";
@@ -135,7 +136,7 @@ public class ElectionEventContextPayloadGenerator {
 		return electionEventContextPayload;
 	}
 
-	private ElectionEventContext generateElectionEventContext(final List<VerificationCardSetContext> verificationCardSetContexts,
+	private ElectionEventContext generateElectionEventContext(final ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
 			final int maximumNumberOfSelections, final int maximumNumberOfWriteInsPlusOne) {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String electionEventAlias = electionEventId + "_alias";
@@ -160,8 +161,8 @@ public class ElectionEventContextPayloadGenerator {
 				maximumNumberOfVotingOptions,
 				maximumNumberOfSelections,
 				maximumNumberOfWriteInsPlusOne,
-				List.of(voteTexts),
-				List.of(electionTexts)
+				ImmutableList.of(voteTexts),
+				ImmutableList.of(electionTexts)
 		);
 	}
 
@@ -187,7 +188,7 @@ public class ElectionEventContextPayloadGenerator {
 				.setNumberOfVotingCards(numberOfVotingCards)
 				.setGracePeriod(gracePeriod)
 				.setPrimesMappingTable(primesMappingTable)
-				.setDomainsOfInfluence(List.of("doid-ch1-mu", "doid-ct1-mu"))
+				.setDomainsOfInfluence(ImmutableList.of("doid-ch1-mu", "doid-ct1-mu"))
 				.build();
 	}
 
@@ -205,9 +206,9 @@ public class ElectionEventContextPayloadGenerator {
 		final StandardAnswer standardAnswer2 = new StandardAnswer("16ac94e3-0c72-3570-9df9-050ebb18a9cc", 2, AnswerType.NO, answerInformation2);
 		final StandardAnswer standardAnswer3 = new StandardAnswer("fbed7bf6-a7ed-3812-bb0c-22e449aa4f96", 3, AnswerType.EMPTY, answerInformation3);
 		final StandardBallot standardBallot = new StandardBallot("9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51", 1, "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
-				"1", ballotQuestion, List.of(standardAnswer1, standardAnswer2, standardAnswer3));
+				"1", ballotQuestion, ImmutableList.of(standardAnswer1, standardAnswer2, standardAnswer3));
 
-		return new VoteTexts("ch_test", "doid-ch1-mu", 1, voteDescription, List.of(standardBallot));
+		return new VoteTexts("ch_test", "doid-ch1-mu", 1, voteDescription, ImmutableList.of(standardBallot));
 	}
 
 	public static ElectionTexts generateElectionTexts() {
@@ -230,14 +231,15 @@ public class ElectionEventContextPayloadGenerator {
 		final Map<Language, String> emptyPositionText = createLanguageMap("Kein Name ausgewählt", "Aucun nom sélectionné",
 				"Nessun nominativo selezionato", "Nagin num selecziunà");
 		final EmptyPosition emptyPosition = new EmptyPosition("1cde3adc-d3b8-3077-95b4-21ac2958a8fe", 1, emptyPositionText);
-		final EmptyList emptyList = new EmptyList("99", listDescription, List.of(emptyPosition));
+		final EmptyList emptyList = new EmptyList("99", listDescription, ImmutableList.of(emptyPosition));
 		final Map<Language, String> writeInDescriptions = createLanguageMap("Write-in description", "Write-in description", "Write-in description",
 				"Write-in description");
 		final WriteInCandidate writeInCandidate = new WriteInCandidate("f71ffce9-78c9-3621-895b-aebcc0849ad1", 1, writeInDescriptions);
-		final ElectionInformation electionInformation = new ElectionInformation(election, List.of(candidate1, candidate2), List.of(), emptyList,
-				List.of(writeInCandidate));
+		final ElectionInformation electionInformation = new ElectionInformation(election, ImmutableList.of(candidate1, candidate2),
+				ImmutableList.emptyList(), emptyList,
+				ImmutableList.of(writeInCandidate));
 
-		return new ElectionTexts("majorz_test", "doid-ct1-mu", 3, List.of(electionInformation));
+		return new ElectionTexts("majorz_test", "doid-ct1-mu", 3, ImmutableList.of(electionInformation));
 	}
 
 	private static Map<Language, String> createLanguageMap(final String de, final String fr, final String it, final String rm) {

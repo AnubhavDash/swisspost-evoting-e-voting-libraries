@@ -19,8 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.util.Collections;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +30,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
@@ -84,9 +83,9 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 	@DisplayName("constructed with")
 	class SetupComponentVerificationDataPayloadConsistencyCheckTest {
 
-		private List<String> partialChoiceReturnCodesAllowList;
+		private ImmutableList<String> partialChoiceReturnCodesAllowList;
 		private GqGroup encryptionGroup;
-		private List<SetupComponentVerificationData> setupComponentVerificationData;
+		private ImmutableList<SetupComponentVerificationData> setupComponentVerificationData;
 
 		@BeforeEach
 		void setup() {
@@ -121,20 +120,12 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 		@Test
 		@DisplayName("empty partialChoiceReturnCodesAllowList throws IllegalArgumentException")
 		void constructWithEmptyPartialChoiceReturnCodesAllowList() {
-			final List<String> emptyPartialChoiceReturnCodesAllowList = List.of();
+			final ImmutableList<String> emptyPartialChoiceReturnCodesAllowList = ImmutableList.emptyList();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
 							emptyPartialChoiceReturnCodesAllowList, CHUNK_ID, encryptionGroup, setupComponentVerificationData));
 			assertEquals("The partial Choice Return Codes Allow List must not be empty.", Throwables.getRootCause(exception).getMessage());
 		}
 
-		@Test
-		@DisplayName("partialChoiceReturnCodesAllowList containing null elements throws NullPointerException")
-		void constructWithPartialChoiceReturnCodesAllowListContainingNull() {
-			final List<String> partialChoiceReturnCodesAllowListWithNull = Collections.singletonList(null);
-			assertThrows(NullPointerException.class,
-					() -> new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
-							partialChoiceReturnCodesAllowListWithNull, CHUNK_ID, encryptionGroup, setupComponentVerificationData));
-		}
 	}
 }

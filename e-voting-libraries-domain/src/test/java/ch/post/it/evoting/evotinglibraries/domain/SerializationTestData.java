@@ -15,16 +15,17 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
 
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
-import java.util.Arrays;
 import java.util.Collections;
-import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -33,6 +34,7 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -110,21 +112,22 @@ public class SerializationTestData {
 	}
 
 	public static GroupVector<ElGamalMultiRecipientMessage, GqGroup> getMessages(final int nbr) {
-		return Collections.nCopies(nbr, getMessage()).stream().collect(GroupVector.toGroupVector());
+		return Collections.nCopies(nbr, getMessage()).stream().collect(toGroupVector());
 	}
 
-	public static List<ElGamalMultiRecipientCiphertext> getCiphertexts(final int nbr) {
+	public static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getCiphertexts(final int nbr) {
 		final GqElement gamma = GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup);
-		final List<GqElement> phis = Arrays
-				.asList(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup), GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
+		final GroupVector<GqElement, GqGroup> phis = GroupVector.of(
+				GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup),
+				GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
 		final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.create(gamma, phis);
 
-		return Collections.nCopies(nbr, ciphertext);
+		return Stream.generate(() -> ciphertext).limit(nbr).collect(toGroupVector());
 	}
 
 	public static ElGamalMultiRecipientCiphertext getSinglePhiCiphertext() {
 		final GqElement gamma = GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup);
-		final List<GqElement> phis = Collections.singletonList(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup));
+		final GroupVector<GqElement, GqGroup> phis = GroupVector.of(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup));
 
 		return ElGamalMultiRecipientCiphertext.create(gamma, phis);
 	}
@@ -135,7 +138,7 @@ public class SerializationTestData {
 		final GroupVector<ZqElement, ZqGroup> z = GroupVector.of(ZqElement.create(1, zqGroup), ZqElement.create(3, zqGroup));
 		final DecryptionProof decryptionProof = new DecryptionProof(e, z);
 
-		return Collections.nCopies(nbr, decryptionProof).stream().collect(GroupVector.toGroupVector());
+		return Collections.nCopies(nbr, decryptionProof).stream().collect(toGroupVector());
 	}
 
 	public static ElGamalMultiRecipientPublicKey getPublicKey() {
@@ -158,10 +161,10 @@ public class SerializationTestData {
 	}
 
 	public static VerifiableShuffle getVerifiableShuffle(final int ciphertextsNbr) {
-		final List<ElGamalMultiRecipientCiphertext> ciphertexts = getCiphertexts(ciphertextsNbr);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = getCiphertexts(ciphertextsNbr);
 		final ShuffleArgument shuffleArgument = createShuffleArgument();
 
-		return new VerifiableShuffle(GroupVector.from(ciphertexts), shuffleArgument);
+		return new VerifiableShuffle(ciphertexts, shuffleArgument);
 	}
 
 	public static VerifiablePlaintextDecryption getVerifiablePlaintextDecryption(final int messagesNbr) {
@@ -184,7 +187,7 @@ public class SerializationTestData {
 		final ZqElement z = ZqElement.create(2, zqGroup);
 		final SchnorrProof schnorrProof = new SchnorrProof(e, z);
 
-		return Collections.nCopies(copyNumber, schnorrProof).stream().collect(GroupVector.toGroupVector());
+		return Collections.nCopies(copyNumber, schnorrProof).stream().collect(toGroupVector());
 	}
 
 	// ===============================================================================================================================================
@@ -211,7 +214,7 @@ public class SerializationTestData {
 		return rootNode;
 	}
 
-	public static ArrayNode createMessagesNode(final List<ElGamalMultiRecipientMessage> messages) {
+	public static ArrayNode createMessagesNode(final GroupVector<ElGamalMultiRecipientMessage, GqGroup> messages) {
 		final ArrayNode messageArrayNode = mapper.createArrayNode();
 		messages.forEach(m -> messageArrayNode.add(createMessageNode(m)));
 
@@ -220,7 +223,7 @@ public class SerializationTestData {
 
 	public static ObjectNode createCiphertextNode(final ElGamalMultiRecipientCiphertext ciphertext) {
 		final GqElement gamma = ciphertext.getGamma();
-		final List<GqElement> phis = ciphertext.getPhis();
+		final GroupVector<GqElement, GqGroup> phis = ciphertext.getPhis();
 
 		final ObjectNode ciphertextNode = mapper.createObjectNode().put("gamma", bigIntegerToBase64(gamma.getValue()));
 		final ArrayNode phisArrayNode = ciphertextNode.putArray("phis");
@@ -231,11 +234,9 @@ public class SerializationTestData {
 		return ciphertextNode;
 	}
 
-	public static ArrayNode createCiphertextsNode(final List<ElGamalMultiRecipientCiphertext> ciphertexts) {
+	public static ArrayNode createCiphertextsNode(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts) {
 		final ArrayNode ciphertextsArrayNode = mapper.createArrayNode();
-		for (final ElGamalMultiRecipientCiphertext ciphertext : ciphertexts) {
-			ciphertextsArrayNode.add(createCiphertextNode(ciphertext));
-		}
+		ciphertexts.forEach(ciphertext -> ciphertextsArrayNode.add(createCiphertextNode(ciphertext)));
 
 		return ciphertextsArrayNode;
 	}
@@ -243,17 +244,15 @@ public class SerializationTestData {
 	public static ArrayNode createDecryptionProofsNode(final GroupVector<DecryptionProof, ZqGroup> decryptionProofs) {
 		final ArrayNode decryptionProofsArrayNode = mapper.createArrayNode();
 
-		final List<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> {
+		final ImmutableList<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> {
 			try {
 				return mapper.readTree(mapper.writeValueAsString(proof));
 			} catch (final JsonProcessingException e) {
 				throw new RuntimeException("Failed to serialize proofs.");
 			}
-		}).toList();
+		}).collect(toImmutableList());
 
-		for (final JsonNode jsonNode : proofsNodes) {
-			decryptionProofsArrayNode.add(jsonNode);
-		}
+		proofsNodes.forEach(decryptionProofsArrayNode::add);
 
 		return decryptionProofsArrayNode;
 	}
@@ -261,17 +260,15 @@ public class SerializationTestData {
 	public static ArrayNode createExponentiationProofsNode(final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs) {
 		final ArrayNode exponentiationProofsArrayNode = mapper.createArrayNode();
 
-		final List<JsonNode> proofsNodes = exponentiationProofs.stream().map(proof -> {
+		final ImmutableList<JsonNode> proofsNodes = exponentiationProofs.stream().map(proof -> {
 			try {
 				return mapper.readTree(mapper.writeValueAsString(proof));
 			} catch (final JsonProcessingException e) {
 				throw new RuntimeException("Failed to serialize proofs.");
 			}
-		}).toList();
+		}).collect(toImmutableList());
 
-		for (final JsonNode jsonNode : proofsNodes) {
-			exponentiationProofsArrayNode.add(jsonNode);
-		}
+		proofsNodes.forEach(exponentiationProofsArrayNode::add);
 
 		return exponentiationProofsArrayNode;
 	}
@@ -402,9 +399,9 @@ public class SerializationTestData {
 	public static ControlComponentCodeSharesPayload getResponsePayload(final String electionEventId, final String verificationCardSetId,
 			final int chunkId) {
 
-		final List<ControlComponentCodeShare> controlComponentCodeShares = Arrays
-				.asList(getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
-						getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"));
+		final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares = ImmutableList.of(
+				getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
+				getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"));
 
 		final ControlComponentCodeSharesPayload responsePayload = new ControlComponentCodeSharesPayload(electionEventId,
 				verificationCardSetId, chunkId, gqGroup, controlComponentCodeShares, 1);
@@ -462,21 +459,19 @@ public class SerializationTestData {
 		final ElGamalMultiRecipientCiphertext partialChoiceReturnCodes = ElGamalMultiRecipientCiphertext.create(confirmationKey.getGamma(),
 				gqGroupGenerator.genRandomGqElementVector(totalNumberOfVotingOptions));
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = getSingleElementPublicKey();
-		final List<SetupComponentVerificationData> setupComponentVerificationData = Arrays
-				.asList(new SetupComponentVerificationData("1ecb40f5bab5400e8166b63a04a0708d", verificationCardPublicKey, partialChoiceReturnCodes,
-								confirmationKey
-						),
-						new SetupComponentVerificationData("2ecb40f5bab5400e8166b63a04a0708d", verificationCardPublicKey, partialChoiceReturnCodes,
-								confirmationKey
-						));
+		final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData = ImmutableList.of(
+				new SetupComponentVerificationData("1ecb40f5bab5400e8166b63a04a0708d", verificationCardPublicKey, partialChoiceReturnCodes,
+						confirmationKey),
+				new SetupComponentVerificationData("2ecb40f5bab5400e8166b63a04a0708d", verificationCardPublicKey, partialChoiceReturnCodes,
+						confirmationKey));
 
-		final List<String> partialChoiceReturnCodesAllowList = IntStream.range(0,
+		final ImmutableList<String> partialChoiceReturnCodesAllowList = IntStream.range(0,
 						setupComponentVerificationData.size() * totalNumberOfVotingOptions)
 				.mapToObj(String::valueOf)
 				.map(value -> value.getBytes(StandardCharsets.UTF_8))
 				.map(ImmutableByteArray::new)
 				.map(BaseEncodingFactory.createBase64()::base64Encode)
-				.toList();
+				.collect(toImmutableList());
 
 		final SetupComponentVerificationDataPayload requestPayload = new SetupComponentVerificationDataPayload(electionEventId,
 				verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, gqGroup, setupComponentVerificationData);

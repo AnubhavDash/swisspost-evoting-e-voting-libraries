@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
@@ -24,15 +25,14 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -47,7 +47,7 @@ class ControlComponentVotesHashPayloadValidationTest {
 	private static final ControlComponentVotesHashPayloadGenerator controlComponentVotesHashPayloadGenerator = new ControlComponentVotesHashPayloadGenerator();
 	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 	private static final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
+	private static final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
 			electionEventId, ballotBoxId);
 
 	@Test
@@ -72,19 +72,11 @@ class ControlComponentVotesHashPayloadValidationTest {
 	}
 
 	@Test
-	@DisplayName("ControlComponentVotesHashPayloads with null element throws")
-	void nullElementControlComponentVotesHashPayloadsThrows() {
-
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloadsWithNull = Arrays.asList(null, null, null, null);
-
-		assertThrows(NullPointerException.class, () -> validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloadsWithNull));
-	}
-
-	@Test
 	@DisplayName("wrong size ControlComponentVotesHashPayloads throws")
 	void wrongSizeControlComponentVotesHashPayloadsThrows() {
 
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloadsWrongSize = controlComponentVotesHashPayloads.subList(0,
+		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloadsWrongSize = controlComponentVotesHashPayloads.subList(
+				0,
 				NODE_IDS.size() - 2);
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
@@ -125,14 +117,19 @@ class ControlComponentVotesHashPayloadValidationTest {
 	void inconsistentElectionEventIdsThrows() {
 		final String anotherElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = new ArrayList<>(
-				controlComponentVotesHashPayloadGenerator.generate(electionEventId, ballotBoxId));
+		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
+				electionEventId, ballotBoxId);
 
-		controlComponentVotesHashPayloads.set(1, controlComponentVotesHashPayloadGenerator.generate(2, anotherElectionEventId, ballotBoxId,
-				controlComponentVotesHashPayloads.getFirst().getEncryptedConfirmedVotesHash()));
+		final ImmutableList<ControlComponentVotesHashPayload> inconsistent = Stream.concat(
+				Stream.of(
+						controlComponentVotesHashPayloads.get(0),
+						controlComponentVotesHashPayloadGenerator.generate(2, anotherElectionEventId, ballotBoxId,
+								controlComponentVotesHashPayloads.get(0).getEncryptedConfirmedVotesHash())),
+				controlComponentVotesHashPayloads.stream().skip(2)
+		).collect(toImmutableList());
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-				() -> validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads));
+				() -> validate(electionEventId, ballotBoxId, inconsistent));
 
 		assertEquals("All Control Component Votes Hash Payloads must have the same election event id.",
 				Throwables.getRootCause(illegalArgumentException).getMessage());
@@ -144,14 +141,19 @@ class ControlComponentVotesHashPayloadValidationTest {
 
 		final String anotherBallotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = new ArrayList<>(
-				controlComponentVotesHashPayloadGenerator.generate(electionEventId, ballotBoxId));
+		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
+				electionEventId, ballotBoxId);
 
-		controlComponentVotesHashPayloads.set(1, controlComponentVotesHashPayloadGenerator.generate(2, electionEventId, anotherBallotBoxId,
-				controlComponentVotesHashPayloads.getFirst().getEncryptedConfirmedVotesHash()));
+		final ImmutableList<ControlComponentVotesHashPayload> inconsistent = Stream.concat(
+				Stream.of(
+						controlComponentVotesHashPayloads.get(0),
+						controlComponentVotesHashPayloadGenerator.generate(2, electionEventId, anotherBallotBoxId,
+								controlComponentVotesHashPayloads.get(0).getEncryptedConfirmedVotesHash())),
+				controlComponentVotesHashPayloads.stream().skip(2)
+		).collect(toImmutableList());
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-				() -> validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads));
+				() -> validate(electionEventId, ballotBoxId, inconsistent));
 
 		assertEquals("All Control Component Votes Hash Payloads must have the same ballot box id.",
 				Throwables.getRootCause(illegalArgumentException).getMessage());
@@ -163,14 +165,18 @@ class ControlComponentVotesHashPayloadValidationTest {
 
 		final String anotherEncryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
 
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = new ArrayList<>(
-				controlComponentVotesHashPayloadGenerator.generate(electionEventId, ballotBoxId));
+		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
+				electionEventId, ballotBoxId);
 
-		controlComponentVotesHashPayloads.set(1,
-				controlComponentVotesHashPayloadGenerator.generate(2, electionEventId, ballotBoxId, anotherEncryptedConfirmedVotesHash));
+		final ImmutableList<ControlComponentVotesHashPayload> inconsistent = Stream.concat(
+				Stream.of(
+						controlComponentVotesHashPayloads.get(0),
+						controlComponentVotesHashPayloadGenerator.generate(2, electionEventId, ballotBoxId, anotherEncryptedConfirmedVotesHash)),
+				controlComponentVotesHashPayloads.stream().skip(2)
+		).collect(toImmutableList());
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-				() -> validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads));
+				() -> validate(electionEventId, ballotBoxId, inconsistent));
 
 		assertEquals("All Control Component Votes Hash Payloads must have the same encrypted confirmed votes hash.",
 				Throwables.getRootCause(illegalArgumentException).getMessage());
@@ -180,13 +186,16 @@ class ControlComponentVotesHashPayloadValidationTest {
 	@DisplayName("duplicated node id Control Component Votes Hash Payloads throws")
 	void duplicatedNodeIdPayloadThrows() {
 
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = new ArrayList<>(
-				controlComponentVotesHashPayloadGenerator.generate(electionEventId, ballotBoxId));
+		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
+				electionEventId, ballotBoxId);
 
-		controlComponentVotesHashPayloads.set(0, controlComponentVotesHashPayloads.get(1));
+		final ImmutableList<ControlComponentVotesHashPayload> duplicated = Stream.concat(
+				Stream.of(controlComponentVotesHashPayloads.get(1)),
+				controlComponentVotesHashPayloads.stream().skip(1)
+		).collect(toImmutableList());
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-				() -> validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloads));
+				() -> validate(electionEventId, ballotBoxId, duplicated));
 
 		assertEquals("There must be no duplicated Control Component Votes Hash payload node id.",
 				Throwables.getRootCause(illegalArgumentException).getMessage());

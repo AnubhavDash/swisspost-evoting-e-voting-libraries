@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
 import java.io.IOException;
-import java.util.List;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -24,6 +23,7 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -44,7 +44,7 @@ public class ControlComponentBallotBoxPayloadDeserializer extends JsonDeserializ
 		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);
 		final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
 
-		final List<EncryptedVerifiableVote> votes = List.of(mapper.reader().withAttribute("group", encryptionGroup)
+		final ImmutableList<EncryptedVerifiableVote> votes = ImmutableList.of(mapper.reader().withAttribute("group", encryptionGroup)
 				.readValue(node.get("confirmedEncryptedVotes"), EncryptedVerifiableVote[].class));
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
