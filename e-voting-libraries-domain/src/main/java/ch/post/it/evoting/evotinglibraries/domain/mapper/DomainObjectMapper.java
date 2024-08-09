@@ -25,6 +25,7 @@ import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -56,7 +57,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ExponentiationProofMixI
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.GqElementMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.GqGroupMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.HadamardArgumentMixIn;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.ImmutableByteArrayMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.MultiExponentiationArgumentMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.PlaintextEqualityProofMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.PrimeGqElementMixIn;
@@ -116,6 +116,7 @@ public class DomainObjectMapper {
 				.addMixIn(ZeroArgument.Builder.class, ZeroArgumentMixIn.ZeroArgumentBuilderMixIn.class)
 				// Collections.
 				.addMixIn(ImmutableByteArray.class, ImmutableByteArrayMixIn.class)
+				.addMixIn(ImmutableList.class, ImmutableListMixIn.class)
 				.disable(MapperFeature.USE_GETTERS_AS_SETTERS)
 				.addModule(newJavaTimeModule())
 				.addModule(newImmutableByteArray())

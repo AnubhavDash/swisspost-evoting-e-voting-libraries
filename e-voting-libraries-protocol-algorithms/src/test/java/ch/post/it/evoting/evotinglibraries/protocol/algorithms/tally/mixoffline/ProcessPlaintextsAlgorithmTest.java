@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory.fromValue;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -26,7 +27,6 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -40,6 +40,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -137,7 +138,9 @@ class ProcessPlaintextsAlgorithmTest {
 		final int numberOfAllowedWriteInsPlusOne = 1;
 		final PrimesMappingTable pTable = primesMappingTableGenerator.generate(encodedVotingOptions, numberOfSelectableVotingOptions,
 				numberOfAllowedWriteInsPlusOne);
-		final List<String> actualVotingOptions = pTable.getPTable().stream().map(PrimesMappingTableEntry::actualVotingOption).toList();
+		final ImmutableList<String> actualVotingOptions = pTable.getPTable().stream()
+				.map(PrimesMappingTableEntry::actualVotingOption)
+				.collect(toImmutableList());
 
 		final GqElement gqElement = encodedVotingOptions.get(0).multiply(encodedVotingOptions.get(1));
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
@@ -151,13 +154,13 @@ class ProcessPlaintextsAlgorithmTest {
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotes = encodedVotingOptions.subVector(0, 2);
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = GroupVector.of(encodedVotes, encodedVotes);
-		final List<List<String>> L_decodedVotes = List.of(
-				List.of(actualVotingOptions.get(0), actualVotingOptions.get(1)),
-				List.of(actualVotingOptions.get(0), actualVotingOptions.get(1)));
+		final ImmutableList<ImmutableList<String>> L_decodedVotes = ImmutableList.of(
+				ImmutableList.of(actualVotingOptions.get(0), actualVotingOptions.get(1)),
+				ImmutableList.of(actualVotingOptions.get(0), actualVotingOptions.get(1)));
 
 		assertEquals(L_votes, processPlaintextsOutput.getSelectedEncodedVotingOptions());
 		assertEquals(L_decodedVotes, processPlaintextsOutput.getSelectedDecodedVotingOptions());
-		assertTrue(processPlaintextsOutput.getSelectedDecodedWriteInVotes().stream().allMatch(List::isEmpty));
+		assertTrue(processPlaintextsOutput.getSelectedDecodedWriteInVotes().stream().allMatch(ImmutableList::isEmpty));
 	}
 
 	static Stream<String> writeInsProvider() {
@@ -211,7 +214,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
 		assertEquals(Strings.truncate(writeIn, VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH),
-				output.getSelectedDecodedWriteInVotes().get(1).getFirst());
+				output.getSelectedDecodedWriteInVotes().get(1).get(0));
 	}
 
 	@Test
@@ -238,7 +241,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
-		assertEquals(List.of(" ", " ", " "), output.getSelectedDecodedWriteInVotes().getFirst());
+		assertEquals(ImmutableList.of(" ", " ", " "), output.getSelectedDecodedWriteInVotes().get(0));
 	}
 
 	@Test
@@ -278,7 +281,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
-		assertEquals(maximumLengthWriteIn, output.getSelectedDecodedWriteInVotes().get(1).getFirst());
+		assertEquals(maximumLengthWriteIn, output.getSelectedDecodedWriteInVotes().get(1).get(0));
 	}
 
 	@RepeatedTest(100)
@@ -483,12 +486,12 @@ class ProcessPlaintextsAlgorithmTest {
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(invalidVote, writeIn1, writeIn2, writeIn3)));
 
-		final List<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
+		final ImmutableList<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
 		final GroupVector<PrimeGqElement, GqGroup> invalidVoteEncodedVO = GroupVector.of(encodedVotingOptions.get(9), encodedVotingOptions.get(10),
 				encodedVotingOptions.get(11), encodedVotingOptions.get(12), encodedVotingOptions.get(15), encodedVotingOptions.get(18),
 				encodedVotingOptions.get(19));
-		final List<String> invalidVoteActualVO = primesMappingTableAlgorithms.getActualVotingOptions(pTable, invalidVoteEncodedVO);
-		final List<String> invalidVoteCI = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, invalidVoteActualVO);
+		final ImmutableList<String> invalidVoteActualVO = primesMappingTableAlgorithms.getActualVotingOptions(pTable, invalidVoteEncodedVO);
+		final ImmutableList<String> invalidVoteCI = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, invalidVoteActualVO);
 
 		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,

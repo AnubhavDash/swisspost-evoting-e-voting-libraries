@@ -111,7 +111,7 @@ class SafePasswordHolderTest {
 		final String actual = password.toString();
 
 		// then
-		assertEquals("PasswordWrapperResource="+new String(getConstantArray('*')), actual);
+		assertEquals("PasswordWrapperResource=" + new String(getConstantArray('*')), actual);
 	}
 
 	@Test

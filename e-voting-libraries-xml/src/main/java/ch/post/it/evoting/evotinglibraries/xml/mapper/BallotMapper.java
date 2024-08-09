@@ -15,16 +15,23 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+
 import java.util.List;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardBallot;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardQuestion;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.TieBreakQuestion;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VariantBallot;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
 
 @Mapper(uses = { BallotQuestionMapper.class, StandardQuestionMapper.class, TieBreakQuestionMapper.class, StandardAnswerMapper.class })
 public interface BallotMapper {
@@ -55,4 +62,15 @@ public interface BallotMapper {
 	@Mapping(target = "tieBreakQuestions", source = "variantBallot.tieBreakQuestion")
 	VariantBallot mapVariantBallot(final BallotType ballotType);
 
+	default ImmutableList<StandardQuestion> mapStandardQuestions(final List<StandardQuestionType> values) {
+		return values.stream()
+				.map(StandardQuestionMapper.INSTANCE::standardQuestionTypeToStandardQuestion)
+				.collect(toImmutableList());
+	}
+
+	default ImmutableList<TieBreakQuestion> mapTieBreakQuestions(final List<TieBreakQuestionType> values) {
+		return values.stream()
+				.map(TieBreakQuestionMapper.INSTANCE::tieBreakQuestionTypeToTieBreakQuestion)
+				.collect(toImmutableList());
+	}
 }

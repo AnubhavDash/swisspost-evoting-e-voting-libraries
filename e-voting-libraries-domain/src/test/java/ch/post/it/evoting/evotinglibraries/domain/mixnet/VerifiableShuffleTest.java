@@ -18,7 +18,6 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -48,7 +47,7 @@ class VerifiableShuffleTest extends MapperSetUp {
 	static void setUpAll() throws JsonProcessingException {
 		gqGroup = SerializationTestData.getGqGroup();
 
-		final List<ElGamalMultiRecipientCiphertext> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
 		final ShuffleArgument shuffleArgument = SerializationTestData.createShuffleArgument();
 
 		verifiableShuffle = new VerifiableShuffle(GroupVector.from(ciphertexts), shuffleArgument);

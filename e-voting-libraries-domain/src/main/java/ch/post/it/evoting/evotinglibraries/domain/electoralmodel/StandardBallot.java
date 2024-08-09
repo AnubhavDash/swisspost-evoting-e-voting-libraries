@@ -15,18 +15,19 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
-import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public final class StandardBallot extends Ballot {
 
 	private final String questionIdentification;
 	private final String questionNumber;
 	private final BallotQuestion ballotQuestion;
-	private final List<StandardAnswer> answers;
+	private final ImmutableList<StandardAnswer> answers;
 
 	@JsonCreator
 	public StandardBallot(
@@ -41,7 +42,7 @@ public final class StandardBallot extends Ballot {
 			@JsonProperty(value = "ballotQuestion", required = true)
 			final BallotQuestion ballotQuestion,
 			@JsonProperty(value = "answers", required = true)
-			final List<StandardAnswer> answers) {
+			final ImmutableList<StandardAnswer> answers) {
 		super(ballotIdentification, ballotPosition);
 		this.questionIdentification = questionIdentification;
 		this.questionNumber = questionNumber;
@@ -61,7 +62,7 @@ public final class StandardBallot extends Ballot {
 		return ballotQuestion;
 	}
 
-	public List<StandardAnswer> getAnswers() {
+	public ImmutableList<StandardAnswer> getAnswers() {
 		return answers;
 	}
 

@@ -15,15 +15,16 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
-import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record Election(String electionIdentification, Map<Language, String> electionDescription, Map<Language, String> electionRulesExplanation,
 					   int electionPosition, int numberOfMandates, boolean writeInsAllowed, int candidateAccumulation,
 					   int minimalCandidateSelectionInList,
 					   @JsonInclude(JsonInclude.Include.NON_EMPTY)
-					   List<ReferencedElectionInformation> referencedElectionsInformation) {
+					   ImmutableList<ReferencedElectionInformation> referencedElectionsInformation) {
 }

@@ -17,5 +17,7 @@ package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
 import java.util.Map;
 
-public record EmptyList(String listIdentification, Map<Language, String> listDescription, java.util.List<EmptyPosition> emptyPositions) {
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+
+public record EmptyList(String listIdentification, Map<Language, String> listDescription, ImmutableList<EmptyPosition> emptyPositions) {
 }

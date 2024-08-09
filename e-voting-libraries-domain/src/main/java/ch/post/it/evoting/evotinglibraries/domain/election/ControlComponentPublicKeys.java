@@ -20,10 +20,10 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -62,8 +62,8 @@ public record ControlComponentPublicKeys(int nodeId,
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				ccrjChoiceReturnCodesEncryptionPublicKey,
 				ccrjSchnorrProofs,

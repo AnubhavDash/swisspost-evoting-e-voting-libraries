@@ -35,6 +35,7 @@ import org.slf4j.LoggerFactory;
 import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
@@ -199,7 +200,7 @@ public final class ResultDeliveryMapper {
 	}
 
 	private static void updateBallotTypeWithSelectedVotingOptions(final ContestType contestType, final BallotBoxType ballotBoxType,
-			final List<String> listOfActualSelectedVotingOptionsPerVoter, final List<String> listOfDecodedWriteInsPerVoter) {
+			final ImmutableList<String> listOfActualSelectedVotingOptionsPerVoter, final ImmutableList<String> listOfDecodedWriteInsPerVoter) {
 
 		final Map<IdentificationIds, BallotVoteType> ballotVoteTypes = new HashMap<>();
 		final Map<IdentificationIds, BallotElectionGroupType> ballotElectionGroupTypes = new HashMap<>();

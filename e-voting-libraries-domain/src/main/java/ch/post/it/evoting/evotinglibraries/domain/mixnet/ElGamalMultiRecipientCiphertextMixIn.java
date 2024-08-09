@@ -15,12 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -45,7 +44,8 @@ public abstract class ElGamalMultiRecipientCiphertextMixIn {
 			@JsonProperty(value = "gamma", required = true)
 			final GqElement gamma,
 			@JsonProperty(value = "phis", required = true)
-			final List<GqElement> phis) {
+			@JsonDeserialize(using = GqGroupVectorDeserializer.class)
+			final GroupVector<GqElement, GqGroup> phis) {
 		return null;
 	}
 

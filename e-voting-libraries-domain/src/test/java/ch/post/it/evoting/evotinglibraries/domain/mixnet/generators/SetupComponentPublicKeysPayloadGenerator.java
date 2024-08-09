@@ -1,20 +1,33 @@
 /*
  * (c) Copyright 2024 Swiss Post Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet.generators;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.util.Collections;
-import java.util.List;
 import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -82,10 +95,10 @@ public class SetupComponentPublicKeysPayloadGenerator {
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys) {
 
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = NODE_IDS.stream()
+		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = NODE_IDS.stream()
 				.map(nodeId -> generateCombinedControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKeys.get(nodeId - 1),
 						ccmElectionPublicKeys.get(nodeId - 1)))
-				.toList();
+				.collect(toImmutableList());
 
 		final int maximumNumberOfWriteInsPlusOne = ccmElectionPublicKeys.getElementSize();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(maximumNumberOfWriteInsPlusOne);

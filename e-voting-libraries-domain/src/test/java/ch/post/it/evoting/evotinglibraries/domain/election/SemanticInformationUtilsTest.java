@@ -23,16 +23,16 @@ import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInform
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.List;
-
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+
 class SemanticInformationUtilsTest {
 
-	private final static List<String> DESCRIPTION_INFO = List.of(
+	private final static ImmutableList<String> DESCRIPTION_INFO = ImmutableList.of(
 			"(DE)Description",
 			"(FR)Description",
 			"(IT)Description",
@@ -43,7 +43,7 @@ class SemanticInformationUtilsTest {
 	class GetListInformationTest {
 		@Test
 		void getListInformationWithNullInputs() {
-			assertThrows(NullPointerException.class, () -> getListSemanticInformation(false, (List<String>) null, String::toUpperCase));
+			assertThrows(NullPointerException.class, () -> getListSemanticInformation(false, (ImmutableList<String>) null, String::toUpperCase));
 			assertThrows(NullPointerException.class, () -> getListSemanticInformation(false, DESCRIPTION_INFO, null));
 		}
 
@@ -119,11 +119,13 @@ class SemanticInformationUtilsTest {
 		@Test
 		void getAnswerInformationWithNullInput() {
 			assertThrows(NullPointerException.class,
-					() -> getAnswerSemanticInformation(false, (List<String>) null, String::toUpperCase, DESCRIPTION_INFO, String::toLowerCase));
+					() -> getAnswerSemanticInformation(false, (ImmutableList<String>) null, String::toUpperCase, DESCRIPTION_INFO,
+							String::toLowerCase));
 			assertThrows(NullPointerException.class,
 					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, null, DESCRIPTION_INFO, String::toLowerCase));
 			assertThrows(NullPointerException.class,
-					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, (List<String>) null, String::toLowerCase));
+					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, (ImmutableList<String>) null,
+							String::toLowerCase));
 			assertThrows(NullPointerException.class,
 					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO, null));
 		}

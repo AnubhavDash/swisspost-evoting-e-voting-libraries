@@ -15,18 +15,22 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import java.util.List;
 import java.util.Map;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Election;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ReferencedElectionInformation;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionDescriptionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionDescriptionInformationType.ElectionDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionRulesExplanationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionRulesExplanationType.DisplayLineInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ReferencedElectionInformationType;
 
 @Mapper
 public interface ElectionMapper {
@@ -48,4 +52,9 @@ public interface ElectionMapper {
 				DisplayLineInfo::getDisplayLineText);
 	}
 
+	default ImmutableList<ReferencedElectionInformation> map(final List<ReferencedElectionInformationType> values) {
+		return values.stream()
+				.map(ReferencedElectionInformationMapper.INSTANCE::map)
+				.collect(ImmutableList.toImmutableList());
+	}
 }

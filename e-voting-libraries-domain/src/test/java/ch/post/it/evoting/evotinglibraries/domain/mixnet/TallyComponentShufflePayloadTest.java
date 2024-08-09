@@ -23,7 +23,6 @@ import static org.mockito.Mockito.spy;
 
 import java.io.IOException;
 import java.security.SecureRandom;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -144,7 +143,7 @@ class TallyComponentShufflePayloadTest extends MapperSetUp {
 			encryptionGroup = SerializationTestData.getGqGroup();
 			electionEventId = ELECTION_EVENT_ID;
 			ballotBoxId = BALLOT_BOX_ID;
-			final List<ElGamalMultiRecipientCiphertext> ciphertexts = SerializationTestData.getCiphertexts(NBR_MESSAGES);
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = SerializationTestData.getCiphertexts(NBR_MESSAGES);
 
 			final GroupVector<ElGamalMultiRecipientMessage, GqGroup> messages = GroupVector.from(ciphertexts.stream()
 					.map(ElGamalMultiRecipientCiphertext::getPhis)

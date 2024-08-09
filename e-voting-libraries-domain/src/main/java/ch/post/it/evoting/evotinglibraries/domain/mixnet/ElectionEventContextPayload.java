@@ -19,7 +19,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionP
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -28,8 +27,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -133,10 +132,10 @@ public class ElectionEventContextPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup,
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(encryptionGroup,
 				HashableString.from(seed),
-				HashableList.from(smallPrimes),
+				smallPrimes,
 				electionEventContext);
 	}
 

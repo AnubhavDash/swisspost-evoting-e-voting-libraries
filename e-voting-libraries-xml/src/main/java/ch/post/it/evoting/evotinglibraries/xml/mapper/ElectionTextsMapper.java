@@ -15,12 +15,17 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import java.util.List;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionInformation;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 
 @Mapper(uses = ElectionInformationMapper.class)
 public interface ElectionTextsMapper {
@@ -30,4 +35,9 @@ public interface ElectionTextsMapper {
 	@Mapping(target = "electionsInformation", source = "electionInformation")
 	ElectionTexts electionTypeToElectionTexts(final ElectionGroupBallotType electionGroupBallotType);
 
+	default ImmutableList<ElectionInformation> map(final List<ElectionInformationType> values) {
+		return values.stream()
+				.map(ElectionInformationMapper.INSTANCE::electionInformationTypeToElectionInformation)
+				.collect(ImmutableList.toImmutableList());
+	}
 }

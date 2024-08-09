@@ -23,7 +23,6 @@ import static org.mockito.Mockito.spy;
 
 import java.io.IOException;
 import java.security.SecureRandom;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,17 +66,16 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 
 		final GqGroup gqGroup = SerializationTestData.getGqGroup();
 
-		final List<ElGamalMultiRecipientCiphertext> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
 
 		final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = SerializationTestData.getDecryptionProofs(ciphertexts.size());
-		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(GroupVector.from(ciphertexts), decryptionProofs);
+		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, decryptionProofs);
 
 		// Generate random bytes for signature content and create payload signature.
 		secureRandom.nextBytes(randomBytes);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
-		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(GroupVector.from(ciphertexts),
-				SerializationTestData.createShuffleArgument());
+		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, SerializationTestData.createShuffleArgument());
 
 		controlComponentShufflePayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, 1, verifiableShuffle,
 				verifiableDecryptions, signature);
@@ -149,13 +147,12 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 			electionEventId = ELECTION_EVENT_ID;
 			ballotBoxId = BALLOT_BOX_ID;
 			nodeId = secureRandom.nextInt(4) + 1;
-			final List<ElGamalMultiRecipientCiphertext> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
 
 			final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = SerializationTestData.getDecryptionProofs(ciphertexts.size());
-			verifiableDecryptions = new VerifiableDecryptions(GroupVector.from(ciphertexts), decryptionProofs);
+			verifiableDecryptions = new VerifiableDecryptions(ciphertexts, decryptionProofs);
 
-			verifiableShuffle = new VerifiableShuffle(GroupVector.from(ciphertexts),
-					SerializationTestData.createShuffleArgument());
+			verifiableShuffle = new VerifiableShuffle(ciphertexts, SerializationTestData.createShuffleArgument());
 		}
 
 		@Test

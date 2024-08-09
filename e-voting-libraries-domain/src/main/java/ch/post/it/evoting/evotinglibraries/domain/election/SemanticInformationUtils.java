@@ -22,12 +22,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
@@ -55,18 +55,14 @@ public class SemanticInformationUtils {
 	 * <li>otherwise: NON_BLANK|list description</li>
 	 * </ul>
 	 */
-	public static <T> String getListSemanticInformation(final boolean isEmpty, final List<T> listDescriptionInfo,
+	public static <T> String getListSemanticInformation(final boolean isEmpty, final ImmutableList<T> listDescriptionInfo,
 			final Function<T, String> getListDescription) {
 		checkNotNull(listDescriptionInfo);
 		checkNotNull(getListDescription);
 
-		final List<T> listDescriptionInfoCopy = listDescriptionInfo.stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-
 		final VotingOptionType votingOptionType = isEmpty ? VotingOptionType.BLANK : VotingOptionType.NON_BLANK;
 
-		return validate(join(votingOptionType, getDescription(listDescriptionInfoCopy, getListDescription)));
+		return validate(join(votingOptionType, getDescription(listDescriptionInfo, getListDescription)));
 	}
 
 	/**
@@ -127,24 +123,16 @@ public class SemanticInformationUtils {
 	 * <li>if the answer is non-blank: NON_BLANK|question description|answer description</li>
 	 * </ul>
 	 */
-	public static <S, T> String getAnswerSemanticInformation(final Boolean isBlank, final List<S> ballotQuestionInfo,
-			final Function<S, String> getBallotQuestion, final List<T> answerInfo, final Function<T, String> getAnswer) {
+	public static <S, T> String getAnswerSemanticInformation(final Boolean isBlank, final ImmutableList<S> ballotQuestionInfo,
+			final Function<S, String> getBallotQuestion, final ImmutableList<T> answerInfo, final Function<T, String> getAnswer) {
 		checkNotNull(ballotQuestionInfo);
 		checkNotNull(getBallotQuestion);
 		checkNotNull(answerInfo);
 		checkNotNull(getAnswer);
 
-		final List<S> ballotQuestionInfoCopy = ballotQuestionInfo.stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-
-		final List<T> answerInfoCopy = answerInfo.stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-
 		final VotingOptionType votingOptionType = Boolean.TRUE.equals(isBlank) ? VotingOptionType.BLANK : VotingOptionType.NON_BLANK;
 
-		return validate(join(votingOptionType, getDescription(ballotQuestionInfoCopy, getBallotQuestion), getDescription(answerInfoCopy, getAnswer)));
+		return validate(join(votingOptionType, getDescription(ballotQuestionInfo, getBallotQuestion), getDescription(answerInfo, getAnswer)));
 	}
 
 	private static String join(final VotingOptionType votingOptionType, final String... additionalInformation) {
@@ -155,7 +143,7 @@ public class SemanticInformationUtils {
 		return String.join(SEMANTIC_INFORMATION_DELIMITER, params);
 	}
 
-	private static <T> String getDescription(final List<T> descriptionInfo, final Function<T, String> getDescription) {
+	private static <T> String getDescription(final ImmutableList<T> descriptionInfo, final Function<T, String> getDescription) {
 		return descriptionInfo.stream()
 				.map(getDescription)
 				.map(Validations::validateNonBlankUCS)

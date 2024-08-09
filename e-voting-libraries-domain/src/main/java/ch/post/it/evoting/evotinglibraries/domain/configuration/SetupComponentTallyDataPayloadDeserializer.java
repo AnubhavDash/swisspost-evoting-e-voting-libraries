@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.configuration;
 
 import java.io.IOException;
-import java.util.List;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -24,6 +23,7 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -52,6 +52,6 @@ public class SetupComponentTallyDataPayloadDeserializer extends JsonDeserializer
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
 		return new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, ballotBoxDefaultTitle, encryptionGroup,
-				List.of(verificationCardIds), GroupVector.of(verificationCardPublicKeys), signature);
+				ImmutableList.of(verificationCardIds), GroupVector.of(verificationCardPublicKeys), signature);
 	}
 }

@@ -19,7 +19,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -27,6 +26,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -38,20 +38,20 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SchnorrProofDeserializer;
 
-public record SetupComponentPublicKeys(List<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
+public record SetupComponentPublicKeys(ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
 									   ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
 									   @JsonDeserialize(using = SchnorrProofDeserializer.class)
 									   GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
 									   ElGamalMultiRecipientPublicKey electionPublicKey,
 									   ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) implements HashableList {
 
-	public SetupComponentPublicKeys(final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
+	public SetupComponentPublicKeys(final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
 			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
 			@JsonDeserialize(using = SchnorrProofDeserializer.class)
 			final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
 			final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
-		this.combinedControlComponentPublicKeys = List.copyOf(checkNotNull(combinedControlComponentPublicKeys));
+		this.combinedControlComponentPublicKeys = checkNotNull(combinedControlComponentPublicKeys);
 		this.electoralBoardPublicKey = checkNotNull(electoralBoardPublicKey);
 		this.electoralBoardSchnorrProofs = checkNotNull(electoralBoardSchnorrProofs);
 		this.electionPublicKey = checkNotNull(electionPublicKey);
@@ -102,8 +102,8 @@ public record SetupComponentPublicKeys(List<ControlComponentPublicKeys> combined
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
 				HashableList.from(combinedControlComponentPublicKeys),
 				electoralBoardPublicKey,
 				electoralBoardSchnorrProofs,

@@ -15,16 +15,32 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+
+import java.util.List;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardAnswer;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardQuestion;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
 
 @Mapper(uses = { BallotQuestionMapper.class, StandardAnswerMapper.class })
 public interface StandardQuestionMapper {
 
+	StandardQuestionMapper INSTANCE = Mappers.getMapper(StandardQuestionMapper.class);
+
 	@Mapping(target = "answers", source = "answer")
 	StandardQuestion standardQuestionTypeToStandardQuestion(final StandardQuestionType standardQuestion);
+
+	default ImmutableList<StandardAnswer> map(final List<StandardAnswerType> values) {
+		return values.stream()
+				.map(StandardAnswerMapper.INSTANCE::standardAnswerTypeToStandardAnswer)
+				.collect(toImmutableList());
+	}
 
 }

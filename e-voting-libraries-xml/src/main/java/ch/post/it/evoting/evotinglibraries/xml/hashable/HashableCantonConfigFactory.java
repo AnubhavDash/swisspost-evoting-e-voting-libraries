@@ -588,12 +588,10 @@ public interface HashableCantonConfigFactory {
 	}
 
 	private static Hashable fromBallotDescriptionInfo(final BallotDescriptionInformationType.BallotDescriptionInfo ballotDescription) {
-		final List<Hashable> elements = new ArrayList<>();
-		elements.add(fromLanguage(ballotDescription.getLanguage()));
-		elements.add(HashableUtils.fromNullableString(ballotDescription.getBallotDescriptionLong(), "ballotDescriptionLong"));
-		elements.add(HashableUtils.fromNullableString(ballotDescription.getBallotDescriptionShort(), "ballotDescriptionShort"));
-
-		return HashableList.from(elements);
+		return HashableList.of(
+				fromLanguage(ballotDescription.getLanguage()),
+				HashableUtils.fromNullableString(ballotDescription.getBallotDescriptionLong(), "ballotDescriptionLong"),
+				HashableUtils.fromNullableString(ballotDescription.getBallotDescriptionShort(), "ballotDescriptionShort"));
 	}
 
 	private static Hashable fromStandardBallot(final StandardBallotType standardBallot) {

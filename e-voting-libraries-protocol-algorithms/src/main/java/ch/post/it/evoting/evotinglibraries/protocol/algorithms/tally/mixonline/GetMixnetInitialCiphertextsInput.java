@@ -15,15 +15,14 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 /**
@@ -40,9 +39,7 @@ public record GetMixnetInitialCiphertextsInput(Map<String, ElGamalMultiRecipient
 
 		encryptedConfirmedVotes = Collections.unmodifiableMap(new LinkedHashMap<>(encryptedConfirmedVotes));
 		encryptedConfirmedVotes.keySet().forEach(Validations::validateUUID);
-		final List<ElGamalMultiRecipientCiphertext> encryptedConfirmedVotesList = encryptedConfirmedVotes.values().stream().toList();
-
 		// The GroupVector constructor checks all ciphertexts have the same group and the same size.
-		GroupVector.from(encryptedConfirmedVotesList);
+		encryptedConfirmedVotes.values().stream().collect(toGroupVector());
 	}
 }

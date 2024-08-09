@@ -20,11 +20,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstan
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.stream.Collectors;
 
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
 
 public class ControlComponentPayloadListValidation {
@@ -34,16 +32,15 @@ public class ControlComponentPayloadListValidation {
 	}
 
 	/**
-	 * Validates the consistency of a list of payloads.
+	 * Validates the consistency of an {@link ImmutableList} of payloads.
 	 * <ul>
 	 *     <li>the list must not contain null elements</li>
 	 *     <li>all payloads must have the same group</li>
 	 *     <li>there must be exactly one payload per online control component</li>
 	 * </ul>
 	 *
-	 * @param payloadList a list of {@link SignedControlComponentPayload}s. Must be non-null.
+	 * @param payloadList an {@link ImmutableList} of {@link SignedControlComponentPayload}s. Must be non-null.
 	 * @param <T>         the type of the payloads in the list
-	 * @return a copy of the payload list
 	 * @throws java.lang.NullPointerException     if the list or any of its elements is null.
 	 * @throws java.lang.IllegalArgumentException if
 	 *                                            <ul>
@@ -52,23 +49,18 @@ public class ControlComponentPayloadListValidation {
 	 *                                                <li>if the node ids do not correspond to the node ids of the CCs</li>
 	 *                                            </ul>
 	 */
-	public static <T extends SignedControlComponentPayload> List<T> validate(final List<T> payloadList) {
-		final List<T> payloadListCopy = checkNotNull(payloadList).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-		final String payloadName = payloadListCopy.stream()
-				.map(payload -> payload.getClass().getSimpleName())
-				.findFirst()
-				.orElseThrow(() -> new IllegalArgumentException("The list of Control Component payloads must not be empty."));
-		checkArgument(payloadListCopy.size() == NODE_IDS.size(), "There must be exactly %s %ss.",
+	public static <T extends SignedControlComponentPayload> void validate(final ImmutableList<T> payloadList) {
+		checkNotNull(payloadList);
+		checkArgument(!payloadList.isEmpty(), "The list of Control Component payloads must not be empty.");
+		final String payloadName = payloadList.get(0).getClass().getSimpleName();
+
+		checkArgument(payloadList.size() == NODE_IDS.size(), "There must be exactly %s %ss.",
 				NODE_IDS.size(), payloadName);
-		checkArgument(allEqual(payloadListCopy.stream(), SignedControlComponentPayload::getEncryptionGroup),
+		checkArgument(allEqual(payloadList.stream(), SignedControlComponentPayload::getEncryptionGroup),
 				"All %ss must have the same group.", payloadName);
-		checkArgument(payloadListCopy.stream()
+		checkArgument(payloadList.stream()
 						.map(SignedControlComponentPayload::getNodeId)
 						.collect(Collectors.toSet()).equals(NODE_IDS),
 				"A %s for each node id must be present.", payloadName);
-
-		return payloadListCopy;
 	}
 }

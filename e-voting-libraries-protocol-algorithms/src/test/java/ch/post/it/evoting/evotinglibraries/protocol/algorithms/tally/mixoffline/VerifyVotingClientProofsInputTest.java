@@ -24,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +31,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -75,7 +75,7 @@ class VerifyVotingClientProofsInputTest {
 			contextIds1.electionEventId(),
 			rand.genRandomString(ID_LENGTH, base16Alphabet),
 			rand.genRandomString(ID_LENGTH, base16Alphabet));
-	private final List<EncryptedVerifiableVote> encryptedVerifiableVotes = List.of(
+	private final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes = ImmutableList.of(
 			new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 					elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),
 			new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
@@ -138,7 +138,7 @@ class VerifyVotingClientProofsInputTest {
 		@Test
 		@DisplayName("encryptedVerifiableVotes is empty")
 		void constructWithEmptyEncryptedVerifiableVotes() {
-			final List<EncryptedVerifiableVote> emptyEncryptedVerifiableVotes = List.of();
+			final ImmutableList<EncryptedVerifiableVote> emptyEncryptedVerifiableVotes = ImmutableList.emptyList();
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 					() -> new VerifyVotingClientProofsInput(emptyEncryptedVerifiableVotes, verificationCardPublicKeys));
 

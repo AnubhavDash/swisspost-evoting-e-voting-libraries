@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
@@ -28,13 +29,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
-import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
-import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -46,55 +46,52 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 public record ElectionEventContext(String electionEventId,
 								   String electionEventAlias,
 								   String electionEventDescription,
-								   List<VerificationCardSetContext> verificationCardSetContexts,
+								   ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
 								   LocalDateTime startTime,
 								   LocalDateTime finishTime,
 								   int maximumNumberOfVotingOptions,
 								   int maximumNumberOfSelections,
 								   int maximumNumberOfWriteInsPlusOne,
-								   List<VoteTexts> votesTexts,
-								   List<ElectionTexts> electionsTexts) implements HashableList {
+								   ImmutableList<VoteTexts> votesTexts,
+								   ImmutableList<ElectionTexts> electionsTexts) implements HashableList {
 
 	public ElectionEventContext(
 			final String electionEventId,
 			final String electionEventAlias,
 			final String electionEventDescription,
-			final List<VerificationCardSetContext> verificationCardSetContexts,
+			final ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
 			final LocalDateTime startTime,
 			final LocalDateTime finishTime,
 			final int maximumNumberOfVotingOptions,
 			final int maximumNumberOfSelections,
 			final int maximumNumberOfWriteInsPlusOne,
-			@JsonSetter(nulls = Nulls.AS_EMPTY)
-			final List<VoteTexts> votesTexts,
-			@JsonSetter(nulls = Nulls.AS_EMPTY)
-			final List<ElectionTexts> electionsTexts) {
+			final ImmutableList<VoteTexts> votesTexts,
+			final ImmutableList<ElectionTexts> electionsTexts) {
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.electionEventAlias = validateXsToken(electionEventAlias);
 		this.electionEventDescription = validateNonBlankUCS(electionEventDescription);
 		this.verificationCardSetContexts = checkNotNull(verificationCardSetContexts).stream()
-				.map(Preconditions::checkNotNull)
 				.sorted(Comparator.comparing(VerificationCardSetContext::getVerificationCardSetId))
-				.toList();
+				.collect(toImmutableList());
 		this.startTime = checkNotNull(startTime);
 		this.finishTime = checkNotNull(finishTime);
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
 		this.maximumNumberOfSelections = maximumNumberOfSelections;
 		this.maximumNumberOfWriteInsPlusOne = maximumNumberOfWriteInsPlusOne;
-		this.votesTexts = checkNotNull(votesTexts).stream().map(Preconditions::checkNotNull).toList();
-		this.electionsTexts = checkNotNull(electionsTexts).stream().map(Preconditions::checkNotNull).toList();
+		this.votesTexts = checkNotNull(votesTexts);
+		this.electionsTexts = checkNotNull(electionsTexts);
 
 		checkArgument(!this.verificationCardSetContexts.isEmpty(), "VerificationCardSetContexts cannot be empty.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
 				.map(VerificationCardSetContext::getBallotBoxId)
-				.toList()), "VerificationCardSetContexts cannot contain duplicate BallotBoxIds.");
+				.collect(toImmutableList())), "VerificationCardSetContexts cannot contain duplicate BallotBoxIds.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
 				.map(VerificationCardSetContext::getVerificationCardSetId)
-				.toList()), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetIds.");
+				.collect(toImmutableList())), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetIds.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
 				.map(VerificationCardSetContext::getVerificationCardSetAlias)
-				.toList()), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetAliases.");
+				.collect(toImmutableList())), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetAliases.");
 		checkArgument(startTime.isBefore(finishTime) || startTime.equals(finishTime), "The start time must not be after the finish time.");
 		checkArgument(this.verificationCardSetContexts.stream()
 						.map(VerificationCardSetContext::getBallotBoxStartTime)
@@ -146,22 +143,12 @@ public record ElectionEventContext(String electionEventId,
 	@JsonIgnore
 	public GqGroup encryptionGroup() {
 		// The primes mapping tables of the election event context all have the same group.
-		return verificationCardSetContexts.getFirst().getPrimesMappingTable().getEncryptionGroup();
+		return verificationCardSetContexts.get(0).getPrimesMappingTable().getEncryptionGroup();
 	}
 
 	@Override
-	public List<VoteTexts> votesTexts() {
-		return List.copyOf(votesTexts);
-	}
-
-	@Override
-	public List<ElectionTexts> electionsTexts() {
-		return List.copyOf(electionsTexts);
-	}
-
-	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(HashableString.from(electionEventId),
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(HashableString.from(electionEventId),
 				HashableString.from(electionEventAlias),
 				HashableString.from(electionEventDescription),
 				HashableList.from(verificationCardSetContexts),

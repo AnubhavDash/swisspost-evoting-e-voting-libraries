@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
-import java.util.List;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public record StandardQuestion(String questionIdentification, int questionPosition, String questionNumber, BallotQuestion ballotQuestion,
-							   List<StandardAnswer> answers) {
+							   ImmutableList<StandardAnswer> answers) {
 }

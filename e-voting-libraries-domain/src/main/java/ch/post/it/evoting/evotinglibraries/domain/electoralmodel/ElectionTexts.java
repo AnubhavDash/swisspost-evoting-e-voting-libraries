@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
-import java.util.List;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public record ElectionTexts(String electionGroupIdentification, String domainOfInfluence, int electionGroupPosition,
-							List<ElectionInformation> electionsInformation) {
+							ImmutableList<ElectionInformation> electionsInformation) {
 }

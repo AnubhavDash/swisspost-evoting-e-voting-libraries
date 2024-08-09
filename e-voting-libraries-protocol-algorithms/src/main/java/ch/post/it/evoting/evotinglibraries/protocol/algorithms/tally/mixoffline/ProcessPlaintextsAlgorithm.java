@@ -15,12 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -62,10 +62,10 @@ public final class ProcessPlaintextsAlgorithm {
 	 *
 	 * @param context        the context as a {@link ProcessPlaintextsContext}. Must be non-null.
 	 * @param plaintextVotes m, the list of plaintext votes. Must be non-null.
-	 * @return (L<sub>votes</sub>, L<sub>decodedVotes</sub>, L<sub>writeIns</sub>) - the list of all selected encoded voting options, the list of all
-	 * selected decoded voting options and the list of all decoded write-in votes as a {@link ProcessPlaintextsOutput}.
+	 * @return &#40;L <sub>votes</sub>, L<sub>decodedVotes</sub>, L <sub>writeIns</sub>) - the list of all selected encoded voting options, the list
+	 * of all selected decoded voting options and the list of all decoded write-in votes as a {@link ProcessPlaintextsOutput}.
 	 * @throws NullPointerException     if any of the inputs is null.
-     * @throws IllegalStateException    if a plaintext vote contains an invalid combination of voting options.
+	 * @throws IllegalStateException    if a plaintext vote contains an invalid combination of voting options.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the plaintext votes group is not equal to the context's encryption group.</li>
@@ -80,15 +80,14 @@ public final class ProcessPlaintextsAlgorithm {
 		checkNotNull(plaintextVotes);
 
 		// Cross-group check.
-		checkArgument(context.encryptionGroup().equals(plaintextVotes.getGroup()),
-				"The context and input must have the same encryption group.");
+		checkArgument(context.encryptionGroup().equals(plaintextVotes.getGroup()), "The context and input must have the same encryption group.");
 
 		// Context.
 		final GqGroup p_q_g = context.encryptionGroup();
 		final PrimesMappingTable pTable = context.primesMappingTable();
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
-		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, List.of());
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, ImmutableList.emptyList());
 		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = primesMappingTableAlgorithms.getWriteInEncodedVotingOptions(pTable);
 
 		// Input.
@@ -105,53 +104,43 @@ public final class ProcessPlaintextsAlgorithm {
 
 		// Operation.
 		// L_votes <- (), L_decodedVotes <- () and L_writeIns <- ()
-		record Selected(GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions, List<String> decodedVotingOptions,
-						List<String> decodedWriteInVotes) {
+		record Selected(GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions, ImmutableList<String> decodedVotingOptions,
+						ImmutableList<String> decodedWriteInVotes) {
 		}
 
 		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(p_q_g, delta);
 
-		final List<String> tau_hat = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
+		final ImmutableList<String> tau_hat = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
 
-		final List<Selected> selectedVotingOptionsList = m.stream()
-				.filter(m_i -> !m_i.equals(one_vector))
-				.parallel()
-				.map(m_i -> {
-					final GqElement phi_i_0 = m_i.get(0);
-					final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(new FactorizeContext(p_q_g, p_tilde, psi),
-							phi_i_0);
+		final ImmutableList<Selected> selectedVotingOptionsList = m.stream().filter(m_i -> !m_i.equals(one_vector)).parallel().map(m_i -> {
+			final GqElement phi_i_0 = m_i.get(0);
+			final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(new FactorizeContext(p_q_g, p_tilde, psi), phi_i_0);
 
-					final List<String> v_k_hat = primesMappingTableAlgorithms.getActualVotingOptions(pTable, p_k_hat);
+			final ImmutableList<String> v_k_hat = primesMappingTableAlgorithms.getActualVotingOptions(pTable, p_k_hat);
 
-					final List<String> tau_prime = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, v_k_hat);
+			final ImmutableList<String> tau_prime = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, v_k_hat);
 
-					checkState(tau_hat.equals(tau_prime),
-							"A decrypted vote contains an invalid combination of voting options. [tau_hat: %s, tau_prime: %s]", tau_hat, tau_prime);
+			checkState(tau_hat.equals(tau_prime), "A decrypted vote contains an invalid combination of voting options. [tau_hat: %s, tau_prime: %s]",
+					tau_hat, tau_prime);
 
-					final GroupVector<GqElement, GqGroup> w_k = m_i.getElements().subVector(1, delta);
+			final GroupVector<GqElement, GqGroup> w_k = m_i.getElements().subVector(1, delta);
 
-					final List<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsContext(p_w_tilde, psi, delta),
-							new DecodeWriteInsInput(p_k_hat, w_k));
+			final ImmutableList<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsContext(p_w_tilde, psi, delta),
+					new DecodeWriteInsInput(p_k_hat, w_k));
 
-					return new Selected(p_k_hat, v_k_hat, s_k_hat);
-				}).toList();
+			return new Selected(p_k_hat, v_k_hat, s_k_hat);
+		}).collect(toImmutableList());
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = selectedVotingOptionsList.stream()
-				.map(Selected::encodedVotingOptions)
-				.collect(GroupVector.toGroupVector());
+				.map(Selected::encodedVotingOptions).collect(GroupVector.toGroupVector());
 
-		final List<List<String>> L_decodedVotes = selectedVotingOptionsList.stream()
-				.map(Selected::decodedVotingOptions)
-				.toList();
+		final ImmutableList<ImmutableList<String>> L_decodedVotes = selectedVotingOptionsList.stream().map(Selected::decodedVotingOptions)
+				.collect(toImmutableList());
 
-		final List<List<String>> L_writeIns = selectedVotingOptionsList.stream()
-				.map(Selected::decodedWriteInVotes)
-				.toList();
+		final ImmutableList<ImmutableList<String>> L_writeIns = selectedVotingOptionsList.stream().map(Selected::decodedWriteInVotes)
+				.collect(toImmutableList());
 
-		return new ProcessPlaintextsOutput.Builder()
-				.setSelectedEncodedVotingOptions(L_votes)
-				.setSelectedDecodedVotingOptions(L_decodedVotes)
-				.setSelectedDecodedWriteInVotes(L_writeIns)
-				.build();
+		return new ProcessPlaintextsOutput.Builder().setSelectedEncodedVotingOptions(L_votes).setSelectedDecodedVotingOptions(L_decodedVotes)
+				.setSelectedDecodedWriteInVotes(L_writeIns).build();
 	}
 }

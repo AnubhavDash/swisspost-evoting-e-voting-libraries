@@ -17,12 +17,15 @@ package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInCandidate;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType;
 
 @Mapper(uses = { PositionTextInfoMapper.class })
 public interface WriteInCandidateMapper {
+
+	WriteInCandidateMapper INSTANCE = Mappers.getMapper(WriteInCandidateMapper.class);
 
 	@Mapping(target = "returnCodeWriteInDescription", source = "returnCodeWriteInDescriptionInfo")
 	WriteInCandidate mapWriteInCandidateType(final WriteInCandidateType writeInCandidateType);

@@ -24,8 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,6 +32,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -52,14 +51,14 @@ class ElectionEventContextTest {
 	private String electionEventId;
 	private String electionEventAlias;
 	private String electionEventDescription;
-	private List<VerificationCardSetContext> verificationCardSetContexts;
+	private ImmutableList<VerificationCardSetContext> verificationCardSetContexts;
 	private LocalDateTime startTime;
 	private LocalDateTime finishTime;
 	private int maximumNumberOfVotingOptions;
 	private int maximumNumberOfSelections;
 	private int maximumNumberOfWriteInsPlusOne;
-	private List<VoteTexts> votesTexts;
-	private List<ElectionTexts> electionsTexts;
+	private ImmutableList<VoteTexts> votesTexts;
+	private ImmutableList<ElectionTexts> electionsTexts;
 	private VerificationCardSetContext.Builder verificationCardSetContextBuilder;
 
 	@BeforeEach
@@ -78,7 +77,7 @@ class ElectionEventContextTest {
 		votesTexts = electionEventContext.votesTexts();
 		electionsTexts = electionEventContext.electionsTexts();
 
-		final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.getFirst();
+		final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.get(0);
 		verificationCardSetContextBuilder = new VerificationCardSetContext.Builder()
 				.setVerificationCardSetId(random.genRandomString(ID_LENGTH, base16Alphabet))
 				.setVerificationCardSetAlias(random.genRandomString(ID_LENGTH, base16Alphabet) + "_alias")
@@ -276,8 +275,8 @@ class ElectionEventContextTest {
 	@Test
 	@DisplayName("with empty texts throws an IllegalArgumentException")
 	void constructWithEmptyVotesTextsThrows() {
-		final List<VoteTexts> emptyVotesTexts = List.of();
-		final List<ElectionTexts> emptyElectionsTexts = List.of();
+		final ImmutableList<VoteTexts> emptyVotesTexts = ImmutableList.emptyList();
+		final ImmutableList<ElectionTexts> emptyElectionsTexts = ImmutableList.emptyList();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
 						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, emptyVotesTexts,
@@ -291,7 +290,7 @@ class ElectionEventContextTest {
 		@Test
 		@DisplayName("being empty throws an IllegalArgumentException")
 		void constructWithEmptyVerificationCardSetContextsThrows() {
-			final List<VerificationCardSetContext> emptyContexts = List.of();
+			final ImmutableList<VerificationCardSetContext> emptyContexts = ImmutableList.emptyList();
 			final IllegalArgumentException emptyIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, emptyContexts, startTime,
 							finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
@@ -302,15 +301,14 @@ class ElectionEventContextTest {
 		@Test
 		@DisplayName("containing duplicate ballot box ids throws an IllegalArgumentException")
 		void constructWithDuplicateBallotBoxIdsThrows() {
-			final ArrayList<VerificationCardSetContext> duplicateBallotBoxIds = new ArrayList<>();
-			final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.getFirst();
+			final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.get(0);
 			final String duplicateBallotBoxId = verificationCardSetContextOne.getBallotBoxId();
 			final VerificationCardSetContext verificationCardSetContextTwo = verificationCardSetContextBuilder
 					.setBallotBoxId(duplicateBallotBoxId)
 					.build();
 
-			duplicateBallotBoxIds.add(verificationCardSetContextOne);
-			duplicateBallotBoxIds.add(verificationCardSetContextTwo);
+			final ImmutableList<VerificationCardSetContext> duplicateBallotBoxIds = ImmutableList.of(verificationCardSetContextOne,
+					verificationCardSetContextTwo);
 
 			final IllegalArgumentException duplicateVerificationCardSetIdsIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, duplicateBallotBoxIds,
@@ -323,15 +321,14 @@ class ElectionEventContextTest {
 		@Test
 		@DisplayName("containing duplicate verification card set ids throws an IllegalArgumentException")
 		void constructWithDuplicateVerificationCardSetIdsThrows() {
-			final ArrayList<VerificationCardSetContext> duplicateVerificationCardSetIds = new ArrayList<>();
-			final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.getFirst();
+			final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.get(0);
 			final String duplicateVerificationCardSetId = verificationCardSetContextOne.getVerificationCardSetId();
 			final VerificationCardSetContext verificationCardSetContextTwo = verificationCardSetContextBuilder
 					.setVerificationCardSetId(duplicateVerificationCardSetId)
 					.build();
 
-			duplicateVerificationCardSetIds.add(verificationCardSetContextOne);
-			duplicateVerificationCardSetIds.add(verificationCardSetContextTwo);
+			final ImmutableList<VerificationCardSetContext> duplicateVerificationCardSetIds = ImmutableList.of(verificationCardSetContextOne,
+					verificationCardSetContextTwo);
 
 			final IllegalArgumentException duplicateVerificationCardSetIdsIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, duplicateVerificationCardSetIds,
@@ -344,15 +341,14 @@ class ElectionEventContextTest {
 		@Test
 		@DisplayName("containing duplicate verification card set aliases throws an IllegalArgumentException")
 		void constructWithDuplicateVerificationCardSetAliasesThrows() {
-			final ArrayList<VerificationCardSetContext> duplicateVerificationCardSetAliases = new ArrayList<>();
-			final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.getFirst();
+			final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.get(0);
 			final String duplicateVerificationCardSetAlias = verificationCardSetContextOne.getVerificationCardSetAlias();
 			final VerificationCardSetContext verificationCardSetContextTwo = verificationCardSetContextBuilder
 					.setVerificationCardSetAlias(duplicateVerificationCardSetAlias)
 					.build();
 
-			duplicateVerificationCardSetAliases.add(verificationCardSetContextOne);
-			duplicateVerificationCardSetAliases.add(verificationCardSetContextTwo);
+			final ImmutableList<VerificationCardSetContext> duplicateVerificationCardSetAliases = ImmutableList.of(verificationCardSetContextOne,
+					verificationCardSetContextTwo);
 
 			final IllegalArgumentException duplicateVerificationCardSetIdsIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, duplicateVerificationCardSetAliases,
@@ -371,7 +367,7 @@ class ElectionEventContextTest {
 					.setBallotBoxStartTime(ballotBoxStartTime)
 					.build();
 
-			final List<VerificationCardSetContext> tooEarlyBallotBoxStartTime = List.of(verificationCardSetContext);
+			final ImmutableList<VerificationCardSetContext> tooEarlyBallotBoxStartTime = ImmutableList.of(verificationCardSetContext);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, tooEarlyBallotBoxStartTime,
 							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
@@ -389,7 +385,7 @@ class ElectionEventContextTest {
 					.setBallotBoxFinishTime(ballotBoxFinishTime)
 					.build();
 
-			final List<VerificationCardSetContext> tooLateBallotBoxFinishTime = List.of(verificationCardSetContext);
+			final ImmutableList<VerificationCardSetContext> tooLateBallotBoxFinishTime = ImmutableList.of(verificationCardSetContext);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, tooLateBallotBoxFinishTime,
 							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
@@ -416,7 +412,8 @@ class ElectionEventContextTest {
 					.setPrimesMappingTable(primesMappingTable2)
 					.build();
 
-			final List<VerificationCardSetContext> differentEncryptionGroups = List.of(verificationCardSetContext1, verificationCardSetContext2);
+			final ImmutableList<VerificationCardSetContext> differentEncryptionGroups = ImmutableList.of(verificationCardSetContext1,
+					verificationCardSetContext2);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription, differentEncryptionGroups,
 							startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne,
