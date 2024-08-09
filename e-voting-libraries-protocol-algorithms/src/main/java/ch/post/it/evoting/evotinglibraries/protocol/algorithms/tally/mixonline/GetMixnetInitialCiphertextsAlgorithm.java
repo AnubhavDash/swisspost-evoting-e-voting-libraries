@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -101,14 +101,14 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 		// Operation.
 		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j_ordered = order(vcMap_j);
 
-		ImmutableList<ElGamalMultiRecipientCiphertext> c_init_j = vcMap_j_ordered.values().stream().collect(toImmutableList());
+		GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_j = vcMap_j_ordered.values().stream().collect(toGroupVector());
 
 		if (N_C < 2) {
 			final ElGamalMultiRecipientMessage one_vector = elGamal.ones(p_q_g, delta);
 			final ZqElement one = ZqElement.create(1, ZqGroup.sameOrderAs(p_q_g));
 			final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(one_vector, one, EL_pk);
 
-			c_init_j = c_init_j.append(E_trivial, E_trivial);
+			c_init_j = c_init_j.append(E_trivial).append(E_trivial);
 		}
 
 		final String hvc_j = base64.base64Encode(hash.recursiveHash(
@@ -122,7 +122,7 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 						.collect(HashableList.toHashableList())));
 
 		// Output.
-		return new GetMixnetInitialCiphertextsOutput(hvc_j, GroupVector.from(c_init_j));
+		return new GetMixnetInitialCiphertextsOutput(hvc_j, c_init_j);
 	}
 
 	/**

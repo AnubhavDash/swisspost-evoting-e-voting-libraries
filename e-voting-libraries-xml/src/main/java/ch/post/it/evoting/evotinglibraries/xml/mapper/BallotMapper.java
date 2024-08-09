@@ -62,7 +62,7 @@ public interface BallotMapper {
 	@Mapping(target = "tieBreakQuestions", source = "variantBallot.tieBreakQuestion")
 	VariantBallot mapVariantBallot(final BallotType ballotType);
 
-	default ImmutableList<StandardQuestion> mapStandarQuestions(final List<StandardQuestionType> values) {
+	default ImmutableList<StandardQuestion> mapStandardQuestions(final List<StandardQuestionType> values) {
 		return values.stream()
 				.map(StandardQuestionMapper.INSTANCE::standardQuestionTypeToStandardQuestion)
 				.collect(toImmutableList());

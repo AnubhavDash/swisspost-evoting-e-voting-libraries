@@ -19,6 +19,9 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Strings.truncate;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -79,9 +82,9 @@ public class DecodeWriteInsAlgorithm {
 				delta - 1);
 
 		// Operation.
-		ImmutableList<String> s_hat = ImmutableList.emptyList();
+		final List<String> s_hat = new ArrayList<>();
 		if (delta == 1) {
-			return s_hat;
+			return ImmutableList.from(s_hat);
 		}
 		int k = 0;
 		final int l_w = VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
@@ -89,11 +92,11 @@ public class DecodeWriteInsAlgorithm {
 			final PrimeGqElement p_i_hat = p_hat.get(i);
 			if (isWriteInOptionAlgorithm.isWriteInOption(p_w_tilde, p_i_hat)) {
 				final String s_k_hat = truncate(quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(w.get(k)), l_w);
-				s_hat = s_hat.append(s_k_hat);
+				s_hat.add(s_k_hat);
 				k++;
 			}
 		}
 
-		return s_hat;
+		return ImmutableList.from(s_hat);
 	}
 }
