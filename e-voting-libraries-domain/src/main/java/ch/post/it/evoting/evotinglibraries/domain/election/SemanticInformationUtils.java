@@ -69,19 +69,17 @@ public class SemanticInformationUtils {
 	 * Creates the semantic information of a candidate.
 	 *
 	 * @param familyName  the candidate family name. Must be a valid non blank UTF8 string.
-	 * @param firstName   the candidate first name. Must be a valid non blank UTF8 string.
 	 * @param callName    the candidate call name. Must be a valid non blank UTF8 string.
 	 * @param dateOfBirth the candidate date of birth. Must be a valid non blank UTF8 string.
-	 * @return NON_BLANK|familyName|firstName|callName|dateOfBirth
+	 * @return NON_BLANK|familyName|callName|dateOfBirth
 	 */
-	public static String getCandidateSemanticInformation(final String familyName, final String firstName, final String callName,
+	public static String getCandidateSemanticInformation(final String familyName, final String callName,
 			final String dateOfBirth) {
 		validateNonBlankUCS(familyName);
-		validateNonBlankUCS(firstName);
 		validateNonBlankUCS(callName);
 		validateNonBlankUCS(dateOfBirth);
 
-		return validate(join(VotingOptionType.NON_BLANK, familyName, firstName, callName, dateOfBirth));
+		return validate(join(VotingOptionType.NON_BLANK, familyName, callName, dateOfBirth));
 	}
 
 	/**

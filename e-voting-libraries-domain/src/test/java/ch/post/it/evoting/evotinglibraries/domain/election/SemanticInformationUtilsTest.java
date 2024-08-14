@@ -66,17 +66,16 @@ class SemanticInformationUtilsTest {
 	class GetCandidateInformationTest {
 		@Test
 		void getCandidateInformationWithNullInputs() {
-			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation(null, "John", "JJ", "1965-02-02"));
-			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation("First", null, "JJ", "1965-02-02"));
-			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation("First", "John", null, "1965-02-02"));
-			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation("First", "John", "JJ", null));
+			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation(null, "JJ", "1965-02-02"));
+			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation("Family", null, "1965-02-02"));
+			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation("Family", "JJ", null));
 		}
 
 		@Test
 		void getCandidateInformationWithValidInput() {
-			final String result = getCandidateSemanticInformation("First", "John", "JJ", "1965-02-02");
+			final String result = getCandidateSemanticInformation("Family", "JJ", "1965-02-02");
 
-			assertEquals("NON_BLANK|First|John|JJ|1965-02-02", result);
+			assertEquals("NON_BLANK|Family|JJ|1965-02-02", result);
 		}
 	}
 
