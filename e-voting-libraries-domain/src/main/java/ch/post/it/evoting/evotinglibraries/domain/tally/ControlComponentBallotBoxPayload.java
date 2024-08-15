@@ -130,18 +130,11 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 
 	@Override
 	public ImmutableList<Hashable> toHashableForm() {
-		if (!confirmedEncryptedVotes.isEmpty()) {
-			return ImmutableList.of(encryptionGroup,
-					HashableString.from(electionEventId),
-					HashableString.from(ballotBoxId),
-					HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-					HashableList.from(confirmedEncryptedVotes));
-		} else {
-			return ImmutableList.of(encryptionGroup,
-					HashableString.from(electionEventId),
-					HashableString.from(ballotBoxId),
-					HashableBigInteger.from(BigInteger.valueOf(nodeId)));
-		}
+		return ImmutableList.of(encryptionGroup,
+				HashableString.from(electionEventId),
+				HashableString.from(ballotBoxId),
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
+				HashableList.from(confirmedEncryptedVotes));
 	}
 
 	@Override

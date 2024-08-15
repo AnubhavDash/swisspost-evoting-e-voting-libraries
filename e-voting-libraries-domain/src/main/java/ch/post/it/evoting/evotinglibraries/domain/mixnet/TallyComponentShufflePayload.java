@@ -159,8 +159,7 @@ public class TallyComponentShufflePayload implements SignedPayload {
 				HashableString.from(this.electionEventId),
 				HashableString.from(this.ballotBoxId),
 				this.verifiableShuffle,
-				this.verifiablePlaintextDecryption.getDecryptedVotes(),
-				this.verifiablePlaintextDecryption.getDecryptionProofs());
+				this.verifiablePlaintextDecryption);
 	}
 
 }
