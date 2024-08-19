@@ -165,14 +165,17 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 		final ElGamalGenerator largeElGamalGenerator = new ElGamalGenerator(largeGqGroup);
 		final ZqGroupGenerator largeZqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(largeGqGroup));
 		final VerifyMixDecHelper largeVerifyMixDecHelper = new VerifyMixDecHelper(largeGqGroup);
-		final int l = context.numberOfWriteInsPlusOne();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = largeElGamalGenerator.genRandomCiphertextVector(N, l);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = largeElGamalGenerator.genRandomCiphertextVector(N, l);
-		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, largeVerifyMixDecHelper.createShuffleArgument(N, l));
+		final int numberOfWriteInsPlusOne = context.numberOfWriteInsPlusOne();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = largeElGamalGenerator.genRandomCiphertextVector(N,
+				numberOfWriteInsPlusOne);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = largeElGamalGenerator.genRandomCiphertextVector(N,
+				numberOfWriteInsPlusOne);
+		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts,
+				largeVerifyMixDecHelper.createShuffleArgument(N, numberOfWriteInsPlusOne));
 		final DecryptionProof decryptionProof = new DecryptionProof(largeZqGroupGenerator.genRandomZqElementMember(),
-				largeZqGroupGenerator.genRandomZqElementVector(l));
+				largeZqGroupGenerator.genRandomZqElementVector(numberOfWriteInsPlusOne));
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
-		final SetupComponentPublicKeys setupComponentPublicKeys = largeVerifyMixDecHelper.createSetupComponentPublicKeys(l);
+		final SetupComponentPublicKeys setupComponentPublicKeys = largeVerifyMixDecHelper.createSetupComponentPublicKeys(numberOfWriteInsPlusOne);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys()
 				.stream()

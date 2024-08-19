@@ -18,7 +18,6 @@ package ch.post.it.evoting.evotinglibraries.xml.hashable;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.List;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;

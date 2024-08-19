@@ -428,13 +428,6 @@ public class RawDataDeliveryMapper {
 		return ballotPositions;
 	}
 
-	private static ElectionRawDataType.BallotRawData.BallotPosition.Candidate createCandidate(final CandidatePositionType candidatePosition) {
-		final ElectionRawDataType.BallotRawData.BallotPosition.Candidate candidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate();
-		candidate.setCandidateIdentification(candidatePosition.getCandidateIdentification());
-		candidate.setCandidateReferenceOnPosition(candidatePosition.getCandidateReferenceOnPosition());
-		return candidate;
-	}
-
 	private static ElectionRawDataType.BallotRawData.BallotPosition.Candidate createCandidate(final CandidateType configCandidate) {
 		final ElectionRawDataType.BallotRawData.BallotPosition.Candidate candidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate();
 		candidate.setCandidateIdentification(configCandidate.getCandidateIdentification());

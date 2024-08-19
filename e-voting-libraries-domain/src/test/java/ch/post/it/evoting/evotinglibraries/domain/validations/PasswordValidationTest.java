@@ -39,13 +39,15 @@ class PasswordValidationTest {
 	@Test
 	@DisplayName("a null password identifier throws a NullPointerException.")
 	void nullPasswordIdentifierThrowsNullPointerException() {
-		assertThrows(NullPointerException.class, () -> PasswordValidation.validate("password".toCharArray(), null));
+		final char[] passwordCharArray = "password".toCharArray();
+		assertThrows(NullPointerException.class, () -> PasswordValidation.validate(passwordCharArray, null));
 	}
 
 	@Test
 	@DisplayName("a null charset throws a NullPointerException.")
 	void nullCharsetThrowsNullPointerException() {
-		assertThrows(NullPointerException.class, () -> PasswordValidation.validate("password".toCharArray(), "testPassword", null));
+		final char[] passwordCharArray = "password".toCharArray();
+		assertThrows(NullPointerException.class, () -> PasswordValidation.validate(passwordCharArray, "testPassword", null));
 	}
 
 	@Test

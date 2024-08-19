@@ -91,8 +91,8 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 	@MethodSource("cycleArgumentProvider")
 	@DisplayName("cycle gives initial value")
 	void cycle(final GqGroup p_q_g, final String expected) {
-		final ZqElement x = writeInToInteger(p_q_g, expected);
-		final String actual = integerToWriteInAlgorithm.integerToWriteIn(x);
+		final ZqElement encoding = writeInToInteger(p_q_g, expected);
+		final String actual = integerToWriteInAlgorithm.integerToWriteIn(encoding);
 
 		assertEquals(expected, actual);
 	}
@@ -125,13 +125,13 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 				// Input.
 				final JsonData input = testParameters.getInput();
 				final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
-				final ZqElement x = ZqElement.create(input.get("x", BigInteger.class), zqGroup);
+				final ZqElement encoding = ZqElement.create(input.get("x", BigInteger.class), zqGroup);
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
 				final String s = output.get("output", String.class);
 
-				return Arguments.of(x, s, testParameters.getDescription());
+				return Arguments.of(encoding, s, testParameters.getDescription());
 			}
 		});
 	}

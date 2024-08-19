@@ -62,6 +62,8 @@ public class VerifyVotingClientProofsInput {
 	private final ImmutableList<PlaintextEqualityProof> plaintextEqualityProofs;
 	private final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
 
+	@SuppressWarnings("java:S1117")
+	// To facilitate reading with the specifications, we deliberately use the same names for the local variables on which we perform checks.
 	public VerifyVotingClientProofsInput(final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes,
 			final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys) {
 		checkNotNull(encryptedVerifiableVotes);

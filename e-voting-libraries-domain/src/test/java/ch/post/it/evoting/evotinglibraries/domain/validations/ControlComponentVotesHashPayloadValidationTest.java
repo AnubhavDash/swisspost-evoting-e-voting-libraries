@@ -117,9 +117,6 @@ class ControlComponentVotesHashPayloadValidationTest {
 	void inconsistentElectionEventIdsThrows() {
 		final String anotherElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
-				electionEventId, ballotBoxId);
-
 		final ImmutableList<ControlComponentVotesHashPayload> inconsistent = Stream.concat(
 				Stream.of(
 						controlComponentVotesHashPayloads.get(0),
@@ -140,9 +137,6 @@ class ControlComponentVotesHashPayloadValidationTest {
 	void inconsistentBallotBoxIdsThrows() {
 
 		final String anotherBallotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-
-		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
-				electionEventId, ballotBoxId);
 
 		final ImmutableList<ControlComponentVotesHashPayload> inconsistent = Stream.concat(
 				Stream.of(
@@ -165,9 +159,6 @@ class ControlComponentVotesHashPayloadValidationTest {
 
 		final String anotherEncryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
 
-		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
-				electionEventId, ballotBoxId);
-
 		final ImmutableList<ControlComponentVotesHashPayload> inconsistent = Stream.concat(
 				Stream.of(
 						controlComponentVotesHashPayloads.get(0),
@@ -185,9 +176,6 @@ class ControlComponentVotesHashPayloadValidationTest {
 	@Test
 	@DisplayName("duplicated node id Control Component Votes Hash Payloads throws")
 	void duplicatedNodeIdPayloadThrows() {
-
-		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
-				electionEventId, ballotBoxId);
 
 		final ImmutableList<ControlComponentVotesHashPayload> duplicated = Stream.concat(
 				Stream.of(controlComponentVotesHashPayloads.get(1)),

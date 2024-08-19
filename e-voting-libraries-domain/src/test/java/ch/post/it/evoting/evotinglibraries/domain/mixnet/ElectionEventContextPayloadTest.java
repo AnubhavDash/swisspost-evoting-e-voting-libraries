@@ -148,7 +148,6 @@ class ElectionEventContextPayloadTest {
 	@Test
 	@DisplayName("construct with null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
-		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(null, seed, smallPrimes, electionEventContext));
 		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, null, smallPrimes, electionEventContext));
 		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, null, electionEventContext));
@@ -159,7 +158,6 @@ class ElectionEventContextPayloadTest {
 	@DisplayName("construct with encryption group different from primes mapping table's group throws an IllegalArgumentException")
 	void constructWithInconsistentGroupsThrows() {
 		final GqGroup differentEncryptionGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
-		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContextPayload(differentEncryptionGroup, seed, smallPrimes, electionEventContext));
 		assertEquals("The groups of the smallPrimes and the encryptionGroup must be equal.",
