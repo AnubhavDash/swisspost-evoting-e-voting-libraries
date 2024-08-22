@@ -44,7 +44,7 @@ class VerifiableShuffleTest extends MapperSetUp {
 	private static GqGroup gqGroup;
 
 	@BeforeAll
-	static void setUpAll() throws JsonProcessingException {
+	static void setUpAll() {
 		gqGroup = SerializationTestData.getGqGroup();
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);

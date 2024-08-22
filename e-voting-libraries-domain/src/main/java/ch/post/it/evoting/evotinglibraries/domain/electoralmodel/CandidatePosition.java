@@ -15,5 +15,14 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+
 public record CandidatePosition(String candidateListIdentification, int positionOnList, String candidateIdentification) {
+
+	public CandidatePosition {
+		validateXsToken(candidateListIdentification);
+		checkArgument(positionOnList >= 0, "The position on list must be positive.");
+		validateXsToken(candidateIdentification);
+	}
 }

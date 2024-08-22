@@ -15,7 +15,13 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+
 import java.util.Map;
 
 public record BallotQuestion(Map<Language, String> question) {
+
+	public BallotQuestion {
+		validateLanguageMap(question);
+	}
 }

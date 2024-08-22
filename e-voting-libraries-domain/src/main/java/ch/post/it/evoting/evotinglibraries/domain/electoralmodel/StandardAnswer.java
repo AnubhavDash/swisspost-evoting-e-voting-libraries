@@ -15,7 +15,19 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Map;
 
 public record StandardAnswer(String answerIdentification, int answerPosition, AnswerType answerType, Map<Language, String> answerInformation) {
+
+	public StandardAnswer {
+		validateXsToken(answerIdentification);
+		checkArgument(answerPosition >= 0, "The answer position must be positive.");
+		checkNotNull(answerType);
+		validateLanguageMap(answerInformation);
+	}
 }

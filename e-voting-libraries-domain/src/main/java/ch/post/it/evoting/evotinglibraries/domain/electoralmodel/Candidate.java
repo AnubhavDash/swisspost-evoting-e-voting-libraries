@@ -15,6 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -23,4 +28,21 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 public record Candidate(String candidateIdentification, Integer position, Eligibility eligibility, Map<Language, String> displayCandidateLine1,
 						Map<Language, String> displayCandidateLine2, Map<Language, String> displayCandidateLine3,
 						Map<Language, String> displayCandidateLine4, Map<Language, String> displayCandidateLine5) {
+
+	public Candidate {
+		validateXsToken(candidateIdentification);
+		checkArgument(position == null || position >= 0, "The position must be positive.");
+		checkNotNull(eligibility);
+		validateLanguageMap(displayCandidateLine1);
+		validateLanguageMap(displayCandidateLine2);
+		if (displayCandidateLine3 != null) {
+			validateLanguageMap(displayCandidateLine3);
+		}
+		if (displayCandidateLine4 != null) {
+			validateLanguageMap(displayCandidateLine4);
+		}
+		if (displayCandidateLine5 != null) {
+			validateLanguageMap(displayCandidateLine5);
+		}
+	}
 }

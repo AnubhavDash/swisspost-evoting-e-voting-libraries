@@ -67,9 +67,9 @@ class XmlFileRepositoryTest {
 		final TestXmlClass data = new TestXmlClass().withToken("test  two spaces");
 		data.setToken(XmlUtils.xsTokenNormalize(data.getToken()));
 
-		final TestXmlFileRepository xmlFileRepository = new TestXmlFileRepository();
-		xmlFileRepository.write(data, schemaPathString, tempFile);
-		final TestXmlClass readData = xmlFileRepository.read(tempFile, schemaPathString, TestXmlClass.class);
+		final TestXmlFileRepository testXmlFileRepository = new TestXmlFileRepository();
+		testXmlFileRepository.write(data, schemaPathString, tempFile);
+		final TestXmlClass readData = testXmlFileRepository.read(tempFile, schemaPathString, TestXmlClass.class);
 		assertEquals(data.getToken(), readData.getToken());
 	}
 

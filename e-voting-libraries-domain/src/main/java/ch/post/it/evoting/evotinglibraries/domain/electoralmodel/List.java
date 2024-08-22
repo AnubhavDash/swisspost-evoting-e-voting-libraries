@@ -15,6 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -24,4 +29,25 @@ public record List(String listIdentification, Map<Language, String> listDescript
 				   java.util.List<CandidatePosition> candidatePositions, Map<Language, String> displayListLine1,
 				   Map<Language, String> displayListLine2, Map<Language, String> displayListLine3,
 				   Map<Language, String> displayListLine4, Map<Language, String> displayListLine5) {
+
+	public List {
+		validateXsToken(listIdentification);
+		validateLanguageMap(listDescription);
+		checkArgument(listOrderOfPrecedence >= 0, "The list order of precedence must be positive.");
+		checkNotNull(candidatePositions);
+		checkArgument(!candidatePositions.isEmpty(), "There must be at least one candidate position.");
+		validateLanguageMap(displayListLine1);
+		if (displayListLine2 != null) {
+			validateLanguageMap(displayListLine2);
+		}
+		if (displayListLine3 != null) {
+			validateLanguageMap(displayListLine3);
+		}
+		if (displayListLine4 != null) {
+			validateLanguageMap(displayListLine4);
+		}
+		if (displayListLine5 != null) {
+			validateLanguageMap(displayListLine5);
+		}
+	}
 }

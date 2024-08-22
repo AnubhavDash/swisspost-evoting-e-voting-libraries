@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -31,9 +32,22 @@ public record ElectionInformation(Election election,
 			final ImmutableList<List> lists, final EmptyList emptyList,
 			final ImmutableList<WriteInCandidate> writeInCandidates) {
 		this.election = checkNotNull(election);
-		this.candidates = candidates != null ? candidates : ImmutableList.emptyList();
+		this.candidates = checkNotNull(candidates);
 		this.lists = lists != null ? lists : ImmutableList.emptyList();
 		this.emptyList = checkNotNull(emptyList);
 		this.writeInCandidates = writeInCandidates != null ? writeInCandidates : ImmutableList.emptyList();
+
+		if (lists != null && !lists.isEmpty()) {
+			checkArgument(!election.writeInsAllowed(), "The election allows write-ins.");
+		}
+
+		checkArgument(emptyList.emptyPositions().size() == election.numberOfMandates(),
+				"There must be as many empty positions as number of mandates.");
+
+		if (writeInCandidates != null && !writeInCandidates.isEmpty()) {
+			checkArgument(election.writeInsAllowed(), "The election does not allow write-ins.");
+			checkArgument(writeInCandidates.size() == election.numberOfMandates(),
+					"The size of the write-in candidates list must be equal to the number of mandates.");
+		}
 	}
 }

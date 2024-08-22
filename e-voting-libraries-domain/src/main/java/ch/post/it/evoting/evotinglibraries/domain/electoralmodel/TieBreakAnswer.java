@@ -15,10 +15,20 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record TieBreakAnswer(String answerIdentification, int answerPosition, Boolean hiddenAnswer, Map<Language, String> answerInformation) {
+
+	public TieBreakAnswer {
+		validateXsToken(answerIdentification);
+		checkArgument(answerPosition >= 0, "The answer position must be positive.");
+		validateLanguageMap(answerInformation);
+	}
 }

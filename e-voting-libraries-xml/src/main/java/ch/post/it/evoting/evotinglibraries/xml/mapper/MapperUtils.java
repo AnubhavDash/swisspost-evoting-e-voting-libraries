@@ -30,7 +30,7 @@ public class MapperUtils {
 		// Intentionally left blank.
 	}
 
-	public static <T> TreeMap<Language, String> getLanguageMap(final List<T> list, final Function<T, LanguageType> languageExtractor,
+	public static <T> Map<Language, String> getLanguageMap(final List<T> list, final Function<T, LanguageType> languageExtractor,
 			final Function<T, String> textExtractor) {
 
 		return list.stream()
