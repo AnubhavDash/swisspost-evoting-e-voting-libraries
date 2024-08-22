@@ -15,6 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -38,8 +41,10 @@ public final class VariantBallot extends Ballot {
 			@JsonProperty(value = "tieBreakQuestions", required = true)
 			final ImmutableList<TieBreakQuestion> tieBreakQuestions) {
 		super(ballotIdentification, ballotPosition);
-		this.standardQuestions = standardQuestions;
-		this.tieBreakQuestions = tieBreakQuestions;
+		this.standardQuestions = checkNotNull(standardQuestions);
+		this.tieBreakQuestions = checkNotNull(tieBreakQuestions);
+
+		checkArgument(standardQuestions.size() >= 2, "There must be at least two standard questions.");
 	}
 
 	public ImmutableList<StandardQuestion> getStandardQuestions() {

@@ -15,8 +15,21 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public record ElectionTexts(String electionGroupIdentification, String domainOfInfluence, int electionGroupPosition,
 							ImmutableList<ElectionInformation> electionsInformation) {
+
+	public ElectionTexts {
+		validateXsToken(electionGroupIdentification);
+		validateXsToken(domainOfInfluence);
+		checkArgument(electionGroupPosition >= 0, "The election group position must be positive.");
+		checkNotNull(electionsInformation);
+		checkArgument(!electionsInformation.isEmpty(), "There must be at least one election information.");
+
+	}
 }

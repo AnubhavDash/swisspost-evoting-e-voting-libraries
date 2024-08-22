@@ -19,11 +19,13 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateDateFromDateTo;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCSWithPrefix;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static java.util.function.Function.identity;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -32,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -44,6 +49,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
 class ValidationsTest {
 
@@ -283,6 +289,51 @@ class ValidationsTest {
 		@DisplayName("valid parameters does not throw")
 		void validParamsDoesNotThrow() {
 			assertDoesNotThrow(() -> validateDateFromDateTo(from, to));
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateLanguageMap with")
+	class validateLanguageMapTest {
+
+		private final Map<Language, String> languageMap = Arrays.stream(Language.values())
+				.collect(Collectors.toMap(identity(), language -> "Text for " + language));
+
+		@Test
+		@DisplayName("null parameters throws NullPointerException")
+		void nullParamsThrows() {
+			assertThrows(NullPointerException.class, () -> validateLanguageMap(null));
+		}
+
+		@Test
+		@DisplayName("not all languages throws IllegalArgumentException")
+		void notAllLanguagesThrows() {
+			final Map<Language, String> notAllLanguages = languageMap.entrySet().stream()
+					.limit(languageMap.size() - 1)
+					.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+			assertThrows(IllegalArgumentException.class, () -> validateLanguageMap(notAllLanguages));
+		}
+
+		@Test
+		@DisplayName("invalid UTF8 string throws a FailedValidationException.")
+		void invalidUTF8StringThrows() {
+			final Map<Language, String> invalidUTF8 = Arrays.stream(Language.values())
+					.collect(Collectors.toMap(identity(), language -> "Invalid text \uDFFF for " + language));
+			assertThrows(FailedValidationException.class, () -> validateLanguageMap(invalidUTF8));
+		}
+
+		@Test
+		@DisplayName("blank string throws a IllegalArgumentException.")
+		void blankStringThrows() {
+			final Map<Language, String> blank = Arrays.stream(Language.values())
+					.collect(Collectors.toMap(identity(), language -> ""));
+			assertThrows(IllegalArgumentException.class, () -> validateLanguageMap(blank));
+		}
+
+		@Test
+		@DisplayName("valid parameters does not throw")
+		void validParamsDoesNotThrow() {
+			assertDoesNotThrow(() -> validateLanguageMap(languageMap));
 		}
 	}
 

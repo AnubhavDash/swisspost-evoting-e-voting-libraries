@@ -15,8 +15,22 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public record TieBreakQuestion(String questionIdentification, int questionPosition, String questionNumber, BallotQuestion ballotQuestion,
 							   ImmutableList<TieBreakAnswer> answers) {
+
+	public TieBreakQuestion {
+		validateXsToken(questionIdentification);
+		checkArgument(questionPosition >= 0, "The question position must be positive.");
+		validateNonBlankUCS(questionNumber);
+		checkNotNull(ballotQuestion);
+		checkNotNull(answers);
+		checkArgument(!answers.isEmpty(), "There must be at least one answer.");
+	}
 }

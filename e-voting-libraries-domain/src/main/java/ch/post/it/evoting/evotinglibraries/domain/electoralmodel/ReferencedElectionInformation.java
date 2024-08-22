@@ -15,5 +15,13 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+
 public record ReferencedElectionInformation(String referencedElection, int electionRelation) {
+
+	public ReferencedElectionInformation {
+		validateXsToken(referencedElection);
+		checkArgument(electionRelation >= 0, "The election relation must be positive.");
+	}
 }

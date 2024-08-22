@@ -15,6 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -44,10 +49,12 @@ public final class StandardBallot extends Ballot {
 			@JsonProperty(value = "answers", required = true)
 			final ImmutableList<StandardAnswer> answers) {
 		super(ballotIdentification, ballotPosition);
-		this.questionIdentification = questionIdentification;
-		this.questionNumber = questionNumber;
-		this.ballotQuestion = ballotQuestion;
-		this.answers = answers;
+		this.questionIdentification = validateXsToken(questionIdentification);
+		this.questionNumber = validateNonBlankUCS(questionNumber);
+		this.ballotQuestion = checkNotNull(ballotQuestion);
+		this.answers = checkNotNull(answers);
+
+		checkArgument(!answers.isEmpty(), "There must be at least one answer.");
 	}
 
 	public String getQuestionIdentification() {

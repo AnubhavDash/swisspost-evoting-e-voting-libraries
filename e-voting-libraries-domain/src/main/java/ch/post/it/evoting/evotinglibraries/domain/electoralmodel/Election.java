@@ -15,6 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -27,4 +31,16 @@ public record Election(String electionIdentification, Map<Language, String> elec
 					   int minimalCandidateSelectionInList,
 					   @JsonInclude(JsonInclude.Include.NON_EMPTY)
 					   ImmutableList<ReferencedElectionInformation> referencedElectionsInformation) {
+
+	public Election {
+		validateXsToken(electionIdentification);
+		validateLanguageMap(electionDescription);
+		if (electionRulesExplanation != null) {
+			validateLanguageMap(electionRulesExplanation);
+		}
+		checkArgument(electionPosition >= 0, "The election position must be positive.");
+		checkArgument(numberOfMandates > 0, "The number of mandates must be strictly positive.");
+		checkArgument(candidateAccumulation >= 0, "The candidate accumulation must be positive.");
+		checkArgument(minimalCandidateSelectionInList >= 0, "The minimal candidate selection in list must be positive.");
+	}
 }

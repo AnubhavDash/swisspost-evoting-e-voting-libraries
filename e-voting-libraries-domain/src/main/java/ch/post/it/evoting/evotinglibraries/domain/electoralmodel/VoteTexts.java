@@ -15,10 +15,24 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Map;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public record VoteTexts(String voteIdentification, String domainOfInfluence, int votePosition, Map<Language, String> voteDescription,
 						ImmutableList<Ballot> ballots) {
+
+	public VoteTexts {
+		validateXsToken(voteIdentification);
+		validateXsToken(domainOfInfluence);
+		checkArgument(votePosition >= 0, "The vote position must be positive.");
+		validateLanguageMap(voteDescription);
+		checkNotNull(ballots);
+		checkArgument(!ballots.isEmpty(), "There must be at least one ballot.");
+	}
 }

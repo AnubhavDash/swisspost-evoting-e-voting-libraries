@@ -15,7 +15,17 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.util.Map;
 
 public record EmptyPosition(String emptyPositionIdentification, int positionOnList, Map<Language, String> emptyPositionText) {
+
+	public EmptyPosition {
+		validateXsToken(emptyPositionIdentification);
+		checkArgument(positionOnList >= 0, "The position on list must be positive.");
+		validateLanguageMap(emptyPositionText);
+	}
 }

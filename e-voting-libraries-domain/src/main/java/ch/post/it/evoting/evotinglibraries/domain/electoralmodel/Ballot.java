@@ -15,6 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
@@ -28,8 +31,10 @@ public abstract sealed class Ballot permits StandardBallot, VariantBallot {
 	private final int ballotPosition;
 
 	protected Ballot(final String ballotIdentification, final int ballotPosition) {
-		this.ballotIdentification = ballotIdentification;
+		this.ballotIdentification = validateXsToken(ballotIdentification);
 		this.ballotPosition = ballotPosition;
+
+		checkArgument(ballotPosition >= 0, "The ballot position must be positive.");
 	}
 
 	public int getBallotPosition() {

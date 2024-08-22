@@ -15,9 +15,19 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.util.Map;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 public record EmptyList(String listIdentification, Map<Language, String> listDescription, ImmutableList<EmptyPosition> emptyPositions) {
+
+	public EmptyList {
+		validateXsToken(listIdentification);
+		validateLanguageMap(listDescription);
+		checkNotNull(emptyPositions);
+	}
 }
