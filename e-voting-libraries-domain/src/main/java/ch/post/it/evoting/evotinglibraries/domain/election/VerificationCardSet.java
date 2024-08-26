@@ -27,105 +27,97 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 /**
- * Encapsulates the information contained within a voting card set.
+ * Encapsulates the information contained within a verification card set.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record VotingCardSet(String id,
-							String defaultTitle,
-							String defaultDescription,
-							String alias,
-							Integer numberOfVotingCardsToGenerate,
-							String verificationCardSetId,
-							String status,
-							Identifier electionEvent,
-							Identifier ballotBox,
-							ImmutableList<String> domainsOfInfluence) {
+public record VerificationCardSet(String id,
+								  String defaultTitle,
+								  String defaultDescription,
+								  String alias,
+								  Integer numberOfVotingCardsToGenerate,
+								  String status,
+								  Identifier electionEvent,
+								  Identifier ballotBox,
+								  ImmutableList<String> domainsOfInfluence) {
 
 	@JsonIgnore
 	public static final String PREFIX = "vcs_";
 
-	public VotingCardSet {
+	public VerificationCardSet {
 		validateUUID(id);
 		validateNonBlankUCSWithPrefix(defaultTitle, PREFIX);
 		validateNonBlankUCSWithPrefix(defaultDescription, PREFIX);
 		validateXsToken(alias);
-		validateUUID(verificationCardSetId);
 		validateXsToken(status);
 		checkNotNull(electionEvent);
 		checkNotNull(ballotBox);
 
 		checkArgument(numberOfVotingCardsToGenerate > 0,
-				"The number of voting cards to generate must be strictly positive. [numberOfVotingCardsToGenerate: %s, votingCardSetId: %s]",
+				"The number of voting cards to generate must be strictly positive. [numberOfVotingCardsToGenerate: %s, verificationCardSetId: %s]",
 				numberOfVotingCardsToGenerate, id);
 		checkNotNull(domainsOfInfluence);
-		checkArgument(!domainsOfInfluence.isEmpty(), "There must be at least one domain of influence. [votingCardSetId: %s]", id);
+		checkArgument(!domainsOfInfluence.isEmpty(), "There must be at least one domain of influence. [verificationCardSetId: %s]", id);
 	}
 
-	public static final class VotingCardSetBuilder {
+	public static final class VerificationCardSetBuilder {
 		private String id;
 		private String defaultTitle;
 		private String defaultDescription;
 		private String alias;
 		private Integer numberOfVotingCardsToGenerate;
-		private String verificationCardSetId;
 		private String status;
 		private Identifier electionEvent;
 		private Identifier ballotBox;
 		private ImmutableList<String> domainsOfInfluence;
 
-		public VotingCardSetBuilder setId(final String id) {
+		public VerificationCardSetBuilder setId(final String id) {
 			this.id = id;
 			return this;
 		}
 
-		public VotingCardSetBuilder setDefaultTitle(final String defaultTitle) {
+		public VerificationCardSetBuilder setDefaultTitle(final String defaultTitle) {
 			this.defaultTitle = defaultTitle;
 			return this;
 		}
 
-		public VotingCardSetBuilder setDefaultDescription(final String defaultDescription) {
+		public VerificationCardSetBuilder setDefaultDescription(final String defaultDescription) {
 			this.defaultDescription = defaultDescription;
 			return this;
 		}
 
-		public VotingCardSetBuilder setAlias(final String alias) {
+		public VerificationCardSetBuilder setAlias(final String alias) {
 			this.alias = alias;
 			return this;
 		}
 
-		public VotingCardSetBuilder setNumberOfVotingCardsToGenerate(final Integer numberOfVotingCardsToGenerate) {
+		public VerificationCardSetBuilder setNumberOfVotingCardsToGenerate(final Integer numberOfVotingCardsToGenerate) {
 			this.numberOfVotingCardsToGenerate = numberOfVotingCardsToGenerate;
 			return this;
 		}
 
-		public VotingCardSetBuilder setVerificationCardSetId(final String verificationCardSetId) {
-			this.verificationCardSetId = verificationCardSetId;
-			return this;
-		}
-
-		public VotingCardSetBuilder setStatus(final String status) {
+		public VerificationCardSetBuilder setStatus(final String status) {
 			this.status = status;
 			return this;
 		}
 
-		public VotingCardSetBuilder setElectionEvent(final Identifier electionEvent) {
+		public VerificationCardSetBuilder setElectionEvent(final Identifier electionEvent) {
 			this.electionEvent = electionEvent;
 			return this;
 		}
 
-		public VotingCardSetBuilder setBallotBox(final Identifier ballotBox) {
+		public VerificationCardSetBuilder setBallotBox(final Identifier ballotBox) {
 			this.ballotBox = ballotBox;
 			return this;
 		}
 
-		public VotingCardSetBuilder setDomainsOfInfluence(final ImmutableList<String> domainsOfInfluence) {
+		public VerificationCardSetBuilder setDomainsOfInfluence(final ImmutableList<String> domainsOfInfluence) {
 			this.domainsOfInfluence = domainsOfInfluence;
 			return this;
 		}
 
-		public VotingCardSet build() {
-			return new VotingCardSet(id, defaultTitle, defaultDescription, alias, numberOfVotingCardsToGenerate, verificationCardSetId, status,
-					electionEvent, ballotBox, domainsOfInfluence);
+		public VerificationCardSet build() {
+			return new VerificationCardSet(id, defaultTitle, defaultDescription, alias, numberOfVotingCardsToGenerate, status, electionEvent,
+					ballotBox, domainsOfInfluence);
 		}
 	}
 }
