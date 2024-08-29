@@ -117,14 +117,11 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 
 				// Context.
 				final JsonData context = testParameters.getContext();
-				final BigInteger p = context.get("p", BigInteger.class);
 				final BigInteger q = context.get("q", BigInteger.class);
-				final BigInteger g = context.get("g", BigInteger.class);
-				final GqGroup gqGroup = new GqGroup(p, q, g);
+				final ZqGroup zqGroup = new ZqGroup(q);
 
 				// Input.
 				final JsonData input = testParameters.getInput();
-				final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 				final ZqElement encoding = ZqElement.create(input.get("x", BigInteger.class), zqGroup);
 
 				// Output.
