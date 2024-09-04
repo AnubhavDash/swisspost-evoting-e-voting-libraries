@@ -23,5 +23,4 @@ import {SimplebarAngularModule} from 'simplebar-angular';
 	templateUrl: './scrollbar.component.html',
 })
 export class ScrollbarComponent {
-	@Input() height: string = '100vh';
 }

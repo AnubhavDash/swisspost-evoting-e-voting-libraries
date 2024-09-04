@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.5.0.0-b32</version>
+	<version>1.5.0.0-b33</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -42,18 +42,18 @@
 		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-08-26T12:02:42+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-09-04T14:06:43+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-		<dependency-check-maven.version>10.0.3</dependency-check-maven.version>
-		<maven-deploy-plugin.version>3.1.2</maven-deploy-plugin.version>
+		<dependency-check-maven.version>10.0.4</dependency-check-maven.version>
+		<maven-deploy-plugin.version>3.1.3</maven-deploy-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[21.0.3]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.7]</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
 		<maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
-		<maven-javadoc-plugin.version>3.8.0</maven-javadoc-plugin.version>
+		<maven-javadoc-plugin.version>3.10.0</maven-javadoc-plugin.version>
 		<maven-source-plugin.version>3.3.1</maven-source-plugin.version>
-		<maven-surefire-plugin.version>3.3.1</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.5.0</maven-surefire-plugin.version>
 
 		<reproducible-build-maven-plugin.version>0.15.2</reproducible-build-maven-plugin.version>
 
@@ -66,10 +66,10 @@
 
 		<archunit.version>1.3.0</archunit.version>
 		<crypto-primitives.version>1.5.0.0-b12</crypto-primitives.version>
-		<guava.version>33.2.1-jre</guava.version>
+		<guava.version>33.3.0-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
-		<junit-jupiter.version>5.10.3</junit-jupiter.version>
-		<mockito.version>5.12.0</mockito.version>
+		<junit-jupiter.version>5.11.0</junit-jupiter.version>
+		<mockito.version>5.13.0</mockito.version>
 
 	</properties>
 
