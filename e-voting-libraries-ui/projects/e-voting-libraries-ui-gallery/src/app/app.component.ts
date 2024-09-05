@@ -18,14 +18,38 @@ import {Component} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
 import {ProgressbarComponent, ScrollbarComponent, Summary, SummaryComponent} from 'e-voting-libraries-ui-kit';
 import summary from "./data/summary.json";
+import {NgIf} from "@angular/common";
+import {PageActionsComponent} from "../../../e-voting-libraries-ui-kit/src/lib/components/page-action/page-actions.component";
+import {StatusType} from "../../../e-voting-libraries-ui-kit/src/lib/types/status-type";
+
 
 @Component({
 	selector: 'ui-root',
 	standalone: true,
-	imports: [CommonModule, RouterOutlet, SummaryComponent, ScrollbarComponent, ProgressbarComponent],
+	imports: [RouterOutlet, SummaryComponent, ScrollbarComponent, ProgressbarComponent, NgIf, CommonModule, PageActionsComponent],
 	templateUrl: './app.component.html',
 	styleUrl: './app.component.scss',
 })
 export class AppComponent {
 	summary = summary as Summary;
+
+	status: StatusType = StatusType.Ready;
+	private statusIndex = 0;
+	private statuses = [
+		StatusType.Ready,
+		StatusType.InProgress,
+		StatusType.Complete,
+		StatusType.Error,
+	];
+
+	ngOnInit() {
+		setInterval(() => {
+			this.statusIndex = (this.statusIndex + 1) % this.statuses.length;
+			this.status = this.statuses[this.statusIndex];
+		}, 1000);
+	}
+
+	action(){
+	}
+
 }

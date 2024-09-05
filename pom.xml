@@ -42,7 +42,7 @@
 		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-02-15T15:33:39+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-07-19T10:35:00+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>10.0.4</dependency-check-maven.version>
