@@ -16,22 +16,32 @@
 import {CommonModule} from '@angular/common';
 import {Component} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
-import {ProgressbarComponent, ScrollbarComponent, Summary, SummaryComponent} from 'e-voting-libraries-ui-kit';
+import {
+	LanguageSelectorComponent,
+	HeaderComponent,
+	ProgressbarComponent,
+	ScrollbarComponent,
+	Summary,
+	SummaryComponent
+} from 'e-voting-libraries-ui-kit';
 import summary from "./data/summary.json";
 import {NgIf} from "@angular/common";
 import {PageActionsComponent} from "../../../e-voting-libraries-ui-kit/src/lib/components/page-action/page-actions.component";
 import {StatusType} from "../../../e-voting-libraries-ui-kit/src/lib/types/status-type";
-
+import {TranslateModule} from "@ngx-translate/core";
+import {AppModule} from "./app.module";
 
 @Component({
 	selector: 'ui-root',
 	standalone: true,
-	imports: [RouterOutlet, SummaryComponent, ScrollbarComponent, ProgressbarComponent, NgIf, CommonModule, PageActionsComponent],
+	imports: [CommonModule, RouterOutlet, SummaryComponent, ScrollbarComponent, ProgressbarComponent, NgIf, PageActionsComponent, LanguageSelectorComponent, HeaderComponent, TranslateModule, AppModule],
 	templateUrl: './app.component.html',
 	styleUrl: './app.component.scss',
 })
 export class AppComponent {
 	summary = summary as Summary;
+
+	title: string = '';
 
 	status: StatusType = StatusType.Ready;
 	private statusIndex = 0;
@@ -51,5 +61,4 @@ export class AppComponent {
 
 	action(){
 	}
-
 }

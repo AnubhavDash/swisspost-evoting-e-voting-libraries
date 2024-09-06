@@ -18,6 +18,18 @@
 
 		<section>
 
+			<h2>ev-language-selector</h2>
+			<ev-language-selector></ev-language-selector>
+
+			<h2>ev-header</h2>
+			<ev-header [color]="'#088da5'" [title]="'project.title.key' | translate" [version]="'1.4.1.0-SNAPSHOT'">
+
+				<div>
+					I am the specific content of the header.
+				</div>
+
+			</ev-header>
+
 			<h2>ev-progressbar</h2>
 			<div class="mt-4 mb-3">
 				<ev-progressbar icon="memory" label="Physical memory in use by active processes" [value]="35"/>
