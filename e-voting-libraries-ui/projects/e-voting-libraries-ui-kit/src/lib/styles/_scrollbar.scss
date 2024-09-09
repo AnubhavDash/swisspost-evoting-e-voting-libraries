@@ -22,14 +22,14 @@
 @import '../../../../../node_modules/bootstrap/scss/maps';
 @import '../../../../../node_modules/bootstrap/scss/mixins';
 
-sdm-scrollbar {
+ev-scrollbar {
+  height: 100%;
   display: block;
   overflow: hidden;
-  flex: 0 1 auto;
 }
 
 .scrollable-content {
-  height: 100vh;
+  height: 100%;
   overflow-y: auto;
   padding-inline-end: map.get($spacers, 3);
   padding-block-end: map.get($spacers, 4);
