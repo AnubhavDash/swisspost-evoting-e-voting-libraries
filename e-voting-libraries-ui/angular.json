@@ -79,7 +79,11 @@
             ],
             "styles": [
               "projects/e-voting-libraries-ui-gallery/src/styles.scss",
-              "projects/e-voting-libraries-ui-kit/src/lib/styles/_scrollbar.scss"
+				"projects/e-voting-libraries-ui-kit/src/lib/styles/_base.scss",
+              "projects/e-voting-libraries-ui-kit/src/lib/styles/_scrollbar.scss",
+              "projects/e-voting-libraries-ui-kit/src/lib/styles/_language-selector.scss",
+              "projects/e-voting-libraries-ui-kit/src/lib/styles/_header.scss",
+				"projects/e-voting-libraries-ui-kit/src/lib/styles/_page-actions.scss"
             ],
             "scripts": []
           },

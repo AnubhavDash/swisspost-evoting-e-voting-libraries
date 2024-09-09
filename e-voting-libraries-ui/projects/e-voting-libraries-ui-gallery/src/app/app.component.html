@@ -18,6 +18,18 @@
 
 		<section>
 
+			<h2>ev-language-selector</h2>
+			<ev-language-selector></ev-language-selector>
+
+			<h2>ev-header</h2>
+			<ev-header [color]="'#088da5'" [title]="'project.title.key' | translate" [version]="'1.4.1.0-SNAPSHOT'">
+
+				<div>
+					I am the specific content of the header.
+				</div>
+
+			</ev-header>
+
 			<h2>ev-progressbar</h2>
 			<div class="mt-4 mb-3">
 				<ev-progressbar icon="memory" label="Physical memory in use by active processes" [value]="35"/>
@@ -29,6 +41,83 @@
 					<ev-summary  [summary]="summary" [headingLevel]="3" />
 				</ev-scrollbar>
 			</div>
+
+			<h2>ev-page-action</h2>
+
+			<ev-page-actions [statusType]="status">
+
+				<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+				<p onReady>
+					Ready example.
+				</p>
+				<button (click)="action()" class="btn btn-primary" onReady type="button">
+					<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+					Action example
+				</button>
+
+				<div class="spinner" onProgress>
+					<span aria-hidden="true" class="spinner-border"></span>
+					<span class="visually-hidden" role="status">
+	  				</span>
+				</div>
+				<p onProgress>
+					On progress example.
+				</p>
+
+				<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+				<p onComplete>
+					On complete example.
+				</p>
+
+				<p onError>
+					Error example.
+				</p>
+
+			</ev-page-actions>
+
+			<ev-page-actions [statusType]="'READY'">
+
+				<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+				<p onReady>
+					Ready example.
+				</p>
+				<button (click)="action()" class="btn btn-primary" onReady type="button">
+					<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+					Action example
+				</button>
+
+			</ev-page-actions>
+
+			 <ev-page-actions [statusType]="'IN_PROGRESS'">
+
+				<div class="spinner" onProgress>
+					<span aria-hidden="true" class="spinner-border"></span>
+					<span class="visually-hidden" role="status">
+	  				</span>
+				</div>
+				<p onProgress>
+					On progress example.
+				</p>
+
+			</ev-page-actions>
+
+			<ev-page-actions
+					[statusType]="'COMPLETE'">
+
+				<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+				<p onComplete>
+					On complete example.
+				</p>
+
+			</ev-page-actions>
+
+			<ev-page-actions [statusType]="'ERROR'">
+
+				<p onError>
+					Error example.
+				</p>
+
+			</ev-page-actions>
 
 		</section>
 

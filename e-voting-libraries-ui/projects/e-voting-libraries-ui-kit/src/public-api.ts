@@ -21,4 +21,6 @@
 export * from './lib/components/progressbar/progressbar.component';
 export * from './lib/components/scrollbar/scrollbar.component';
 export * from './lib/components/summary/summary.component';
+export * from './lib/components/language-selector/language-selector.component';
+export * from './lib/components/header/header.component';
 export * from './lib/types/summary';
