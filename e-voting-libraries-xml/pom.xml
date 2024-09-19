@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.0.0-b35</version>
+		<version>1.5.0.0-b36</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-xml</artifactId>
@@ -139,31 +139,6 @@
 				<artifactId>jaxb-maven-plugin</artifactId>
 				<version>${jaxb-maven-plugin.version}</version>
 				<executions>
-					<execution>
-						<id>evoting-decrypt</id>
-						<goals>
-							<goal>generate</goal>
-						</goals>
-						<configuration>
-							<locale>en</locale>
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-decrypt-1-3.xsd</schemaIncludes>
-							<generateDirectory>${jaxb-target-directory}/evotingdecrypt</generateDirectory>
-							<generatePackage>${jaxb-target-package}.evotingdecrypt</generatePackage>
-							<episode>false</episode>
-							<args>
-								<arg>-Xfluent-api</arg>
-								<arg>-Xsetters</arg>
-							</args>
-							<plugins>
-								<plugin>
-									<groupId>org.jvnet.jaxb</groupId>
-									<artifactId>jaxb-plugins</artifactId>
-									<version>${jaxb-maven-plugin.version}</version>
-								</plugin>
-							</plugins>
-						</configuration>
-					</execution>
 					<execution>
 						<id>evoting-config</id>
 						<goals>
