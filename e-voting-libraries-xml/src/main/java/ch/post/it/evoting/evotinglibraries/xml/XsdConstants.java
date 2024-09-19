@@ -20,13 +20,11 @@ public final class XsdConstants {
 	// Versions
 	public static final String CANTON_CONFIG_XSD_VERSION = "7-0";
 	public static final String SETUP_COMPONENT_EVOTING_PRINT_XSD_VERSION = "2-0";
-	public static final String TALLY_COMPONENT_DECRYPT_XSD_VERSION = "1-3";
 	public static final String TALLY_COMPONENT_ECH_0222_VERSION = "1-0";
 
 	// XSDs
 	public static final String CANTON_CONFIG_XSD = "/xsd/evoting-config-" + CANTON_CONFIG_XSD_VERSION + ".xsd";
 	public static final String SETUP_COMPONENT_EVOTING_PRINT_XSD = "/xsd/evoting-print-" + SETUP_COMPONENT_EVOTING_PRINT_XSD_VERSION + ".xsd";
-	public static final String TALLY_COMPONENT_DECRYPT_XSD = "/xsd/evoting-decrypt-" + TALLY_COMPONENT_DECRYPT_XSD_VERSION + ".xsd";
 	public static final String TALLY_COMPONENT_ECH_0222 = "/xsd/eCH-0222-" + TALLY_COMPONENT_ECH_0222_VERSION + ".xsd";
 
 	private XsdConstants() {

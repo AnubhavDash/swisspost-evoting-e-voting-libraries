@@ -140,31 +140,6 @@
 				<version>${jaxb-maven-plugin.version}</version>
 				<executions>
 					<execution>
-						<id>evoting-decrypt</id>
-						<goals>
-							<goal>generate</goal>
-						</goals>
-						<configuration>
-							<locale>en</locale>
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-decrypt-1-3.xsd</schemaIncludes>
-							<generateDirectory>${jaxb-target-directory}/evotingdecrypt</generateDirectory>
-							<generatePackage>${jaxb-target-package}.evotingdecrypt</generatePackage>
-							<episode>false</episode>
-							<args>
-								<arg>-Xfluent-api</arg>
-								<arg>-Xsetters</arg>
-							</args>
-							<plugins>
-								<plugin>
-									<groupId>org.jvnet.jaxb</groupId>
-									<artifactId>jaxb-plugins</artifactId>
-									<version>${jaxb-maven-plugin.version}</version>
-								</plugin>
-							</plugins>
-						</configuration>
-					</execution>
-					<execution>
 						<id>evoting-config</id>
 						<goals>
 							<goal>generate</goal>
