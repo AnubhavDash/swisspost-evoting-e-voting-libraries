@@ -26,6 +26,7 @@ import java.util.TreeMap;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -87,7 +88,7 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 
 		// Input.
-		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j = input.encryptedConfirmedVotes();
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> vcMap_j = input.encryptedConfirmedVotes();
 
 		// Cross-check.
 		checkArgument(vcMap_j.isEmpty() || new ArrayList<>(vcMap_j.values()).get(0).size() == delta,
@@ -129,8 +130,8 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 	 * The TreeMap orders the votes by natural order its keys. Natural order corresponds to a lexicographic order in case of strings.
 	 */
 	@VisibleForTesting
-	protected Map<String, ElGamalMultiRecipientCiphertext> order(final Map<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes) {
-		return new TreeMap<>(listOfConfirmedVotes);
+	protected Map<String, ElGamalMultiRecipientCiphertext> order(final ImmutableMap<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes) {
+		return new TreeMap<>(listOfConfirmedVotes.elements());
 	}
 
 }

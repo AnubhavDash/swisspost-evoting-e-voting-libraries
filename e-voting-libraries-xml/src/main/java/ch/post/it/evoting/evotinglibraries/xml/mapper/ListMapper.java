@@ -15,14 +15,16 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
-import java.util.Map;
-
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.CandidatePosition;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DisplayLineInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DisplayLineInformationType.DisplayLineInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType;
@@ -37,18 +39,24 @@ public interface ListMapper {
 	@Mapping(target = "candidatePositions", source = "candidatePosition")
 	List mapListTypeToList(final ListType listType);
 
-	default Map<Language, String> mapListDescriptions(final ListDescriptionInformationType listDescriptionInformationType) {
+	default ImmutableMap<Language, String> mapListDescriptions(final ListDescriptionInformationType listDescriptionInformationType) {
 		return MapperUtils.getLanguageMap(listDescriptionInformationType.getListDescriptionInfo(), ListDescriptionInfo::getLanguage,
 				ListDescriptionInfo::getListDescription);
 	}
 
-	default Map<Language, String> mapDisplayLine(final DisplayLineInformationType displayLineInformationType) {
+	default ImmutableMap<Language, String> mapDisplayLine(final DisplayLineInformationType displayLineInformationType) {
 		if (displayLineInformationType == null) {
 			return null;
 		}
 
 		return MapperUtils.getLanguageMap(displayLineInformationType.getDisplayLineInfo(), DisplayLineInfo::getLanguage,
 				DisplayLineInfo::getDisplayLineText);
+	}
+
+	default ImmutableList<CandidatePosition> map(final java.util.List<CandidatePositionType> values) {
+		return values.stream()
+				.map(CandidatePositionMapper.INSTANCE::map)
+				.collect(ImmutableList.toImmutableList());
 	}
 
 }

@@ -15,11 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
-import java.util.Map;
-
 import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Candidate;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
@@ -33,7 +32,7 @@ public interface CandidateMapper {
 
 	Candidate candidateTypeToCandidate(final CandidateType candidateType);
 
-	default Map<Language, String> displayCandidateLine(final DisplayLineInformationType displayLineInformationType) {
+	default ImmutableMap<Language, String> displayCandidateLine(final DisplayLineInformationType displayLineInformationType) {
 		if (displayLineInformationType == null) {
 			return null;
 		}

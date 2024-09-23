@@ -15,14 +15,15 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.signature;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.google.common.base.Supplier;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 /**
  * Alias of the participants of direct trust.
@@ -39,8 +40,9 @@ public enum Alias implements Supplier<String> {
 	VERIFIER("verifier", false),
 	PRINTING_COMPONENT("printing_component", true);
 
-	private static final Map<String, Alias> ALIAS_MAP = Stream.of(Alias.values())
-			.collect(Collectors.toMap(alias -> alias.componentName, alias -> alias));
+	private static final ImmutableMap<String, Alias> ALIAS_MAP = Stream.of(Alias.values())
+			.map(alias -> ImmutableMap.entry(alias.componentName, alias))
+			.collect(toImmutableMap());
 
 	private final String componentName;
 	private final boolean hasPrivateKey;

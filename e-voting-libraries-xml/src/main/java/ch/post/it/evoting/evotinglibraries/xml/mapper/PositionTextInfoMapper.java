@@ -15,17 +15,16 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
-import java.util.Map;
-
 import org.mapstruct.Mapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PositionTextInfoType;
 
 @Mapper
 public interface PositionTextInfoMapper {
 
-	default Map<Language, String> mapEmptyPositionText(final PositionTextInfoType positionTextInfoType) {
+	default ImmutableMap<Language, String> mapEmptyPositionText(final PositionTextInfoType positionTextInfoType) {
 		return MapperUtils.getLanguageMap(positionTextInfoType.getPositionText(), PositionTextInfoType.PositionText::getLanguage,
 				PositionTextInfoType.PositionText::getPositionTextLong);
 	}
