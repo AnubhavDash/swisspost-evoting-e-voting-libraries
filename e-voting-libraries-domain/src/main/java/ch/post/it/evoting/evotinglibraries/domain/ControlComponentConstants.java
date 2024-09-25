@@ -15,12 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain;
 
-import java.util.SortedSet;
-
-import com.google.common.collect.ImmutableSortedSet;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 
 public class ControlComponentConstants {
-	public static final SortedSet<Integer> NODE_IDS = ImmutableSortedSet.of(1, 2, 3, 4);
+	public static final ImmutableSet<Integer> NODE_IDS = ImmutableSet.of(1, 2, 3, 4);
 
 	private ControlComponentConstants() {
 		// This class should not be instantiated

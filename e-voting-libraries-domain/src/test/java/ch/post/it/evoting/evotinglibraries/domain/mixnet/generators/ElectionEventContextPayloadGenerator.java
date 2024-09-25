@@ -22,11 +22,11 @@ import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.time.LocalDateTime;
-import java.util.Map;
 import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -193,15 +193,15 @@ public class ElectionEventContextPayloadGenerator {
 	}
 
 	public static VoteTexts generateVoteTexts() {
-		final Map<Language, String> voteDescription = createLanguageMap("Beispielabstimmung", "Votation d'exemple", "Votazione d'esempio",
+		final ImmutableMap<Language, String> voteDescription = createLanguageMap("Beispielabstimmung", "Votation d'exemple", "Votazione d'esempio",
 				"votaziun d'exempel");
-		final Map<Language, String> question = createLanguageMap("Wollen Sie den ersten «**Vorschlag**» annehmen?",
+		final ImmutableMap<Language, String> question = createLanguageMap("Wollen Sie den ersten «**Vorschlag**» annehmen?",
 				"Acceptez-vous la première «**proposition**» ?", "accettate la prima «**proposta**» ?",
 				"acceptar l’emprima «**proposta**» ?");
 		final BallotQuestion ballotQuestion = new BallotQuestion(question);
-		final Map<Language, String> answerInformation1 = createLanguageMap("Ja", "Oui", "Si", "Gea");
-		final Map<Language, String> answerInformation2 = createLanguageMap("Nein", "Non", "No", "Na");
-		final Map<Language, String> answerInformation3 = createLanguageMap("Leer", "Blanc", "Bianco", "Vid");
+		final ImmutableMap<Language, String> answerInformation1 = createLanguageMap("Ja", "Oui", "Si", "Gea");
+		final ImmutableMap<Language, String> answerInformation2 = createLanguageMap("Nein", "Non", "No", "Na");
+		final ImmutableMap<Language, String> answerInformation3 = createLanguageMap("Leer", "Blanc", "Bianco", "Vid");
 		final StandardAnswer standardAnswer1 = new StandardAnswer("3aa38c9e-6e93-3159-91e1-c3da90681572", 1, AnswerType.YES, answerInformation1);
 		final StandardAnswer standardAnswer2 = new StandardAnswer("16ac94e3-0c72-3570-9df9-050ebb18a9cc", 2, AnswerType.NO, answerInformation2);
 		final StandardAnswer standardAnswer3 = new StandardAnswer("fbed7bf6-a7ed-3812-bb0c-22e449aa4f96", 3, AnswerType.EMPTY, answerInformation3);
@@ -212,27 +212,31 @@ public class ElectionEventContextPayloadGenerator {
 	}
 
 	public static ElectionTexts generateElectionTexts() {
-		final Map<Language, String> electionDescription = createLanguageMap("Beispielwahl mit Write-Ins", "Election d'exemple avec Write-Ins",
+		final ImmutableMap<Language, String> electionDescription = createLanguageMap("Beispielwahl mit Write-Ins",
+				"Election d'exemple avec Write-Ins",
 				"Elezioni d'esempio con Write-Ins", "Elecziuns d'exempel cun Write-Ins");
 		final Election election = new Election("majorz_test", electionDescription, null, 1, 1, true, 1, 1, null);
-		final Map<Language, String> candidate1DisplayCandidateLine1 = createLanguageMap("1 Rot Doris Rote Partei", "1 Rot Doris Rote Partei",
+		final ImmutableMap<Language, String> candidate1DisplayCandidateLine1 = createLanguageMap("1 Rot Doris Rote Partei", "1 Rot Doris Rote Partei",
 				"1 Rot Doris Rote Partei", "1 Rot Doris Rote Partei");
-		final Map<Language, String> candidate1DisplayCandidateLine2 = createLanguageMap("29.11.1961, Wil", "29.11.1961, Wil", "29.11.1961, Wil",
+		final ImmutableMap<Language, String> candidate1DisplayCandidateLine2 = createLanguageMap("29.11.1961, Wil", "29.11.1961, Wil",
+				"29.11.1961, Wil",
 				"29.11.1961, Wil");
 		final Candidate candidate1 = new Candidate("9bfe1f69-6d35-4966-b281-a5dc39655e3a", 1, Eligibility.EXPLICIT, candidate1DisplayCandidateLine1,
 				candidate1DisplayCandidateLine2, null, null, null);
-		final Map<Language, String> candidate2DisplayCandidateLine1 = createLanguageMap("2 Gelb Henry Gelbe Partei",
+		final ImmutableMap<Language, String> candidate2DisplayCandidateLine1 = createLanguageMap("2 Gelb Henry Gelbe Partei",
 				"2 Gelb Henry Gelbe Partei", "2 Gelb Henry Gelbe Partei", "2 Gelb Henry Gelbe Partei");
-		final Map<Language, String> candidate2DisplayCandidateLine2 = createLanguageMap("29.11.1954, Wil", "29.11.1954, Wil", "29.11.1954, Wil",
+		final ImmutableMap<Language, String> candidate2DisplayCandidateLine2 = createLanguageMap("29.11.1954, Wil", "29.11.1954, Wil",
+				"29.11.1954, Wil",
 				"29.11.1954, Wil");
 		final Candidate candidate2 = new Candidate("b5c605ec-9398-41d9-b934-006c548381c3", 2, Eligibility.EXPLICIT, candidate2DisplayCandidateLine1,
 				candidate2DisplayCandidateLine2, null, null, null);
-		final Map<Language, String> listDescription = createLanguageMap("Leer", "Leer", "Leer", "Leer");
-		final Map<Language, String> emptyPositionText = createLanguageMap("Kein Name ausgewählt", "Aucun nom sélectionné",
+		final ImmutableMap<Language, String> listDescription = createLanguageMap("Leer", "Leer", "Leer", "Leer");
+		final ImmutableMap<Language, String> emptyPositionText = createLanguageMap("Kein Name ausgewählt", "Aucun nom sélectionné",
 				"Nessun nominativo selezionato", "Nagin num selecziunà");
 		final EmptyPosition emptyPosition = new EmptyPosition("1cde3adc-d3b8-3077-95b4-21ac2958a8fe", 1, emptyPositionText);
 		final EmptyList emptyList = new EmptyList("99", listDescription, ImmutableList.of(emptyPosition));
-		final Map<Language, String> writeInDescriptions = createLanguageMap("Write-in description", "Write-in description", "Write-in description",
+		final ImmutableMap<Language, String> writeInDescriptions = createLanguageMap("Write-in description", "Write-in description",
+				"Write-in description",
 				"Write-in description");
 		final WriteInCandidate writeInCandidate = new WriteInCandidate("f71ffce9-78c9-3621-895b-aebcc0849ad1", 1, writeInDescriptions);
 		final ElectionInformation electionInformation = new ElectionInformation(election, ImmutableList.of(candidate1, candidate2),
@@ -242,8 +246,8 @@ public class ElectionEventContextPayloadGenerator {
 		return new ElectionTexts("majorz_test", "doid-ct1-mu", 3, ImmutableList.of(electionInformation));
 	}
 
-	private static Map<Language, String> createLanguageMap(final String de, final String fr, final String it, final String rm) {
-		return Map.of(Language.DE, de, Language.FR, fr, Language.IT, it, Language.RM, rm);
+	private static ImmutableMap<Language, String> createLanguageMap(final String de, final String fr, final String it, final String rm) {
+		return ImmutableMap.of(Language.DE, de, Language.FR, fr, Language.IT, it, Language.RM, rm);
 	}
 
 }

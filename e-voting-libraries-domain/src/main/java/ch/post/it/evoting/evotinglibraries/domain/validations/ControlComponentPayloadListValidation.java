@@ -15,12 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.stream.Collectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
@@ -60,7 +59,7 @@ public class ControlComponentPayloadListValidation {
 				"All %ss must have the same group.", payloadName);
 		checkArgument(payloadList.stream()
 						.map(SignedControlComponentPayload::getNodeId)
-						.collect(Collectors.toSet()).equals(NODE_IDS),
+						.collect(toImmutableSet()).equals(NODE_IDS),
 				"A %s for each node id must be present.", payloadName);
 	}
 }

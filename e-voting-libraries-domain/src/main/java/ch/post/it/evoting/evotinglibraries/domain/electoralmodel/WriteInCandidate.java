@@ -19,9 +19,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.util.Map;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
-public record WriteInCandidate(String writeInCandidateIdentification, int position, Map<Language, String> returnCodeWriteInDescription) {
+public record WriteInCandidate(String writeInCandidateIdentification, int position, ImmutableMap<Language, String> returnCodeWriteInDescription) {
 
 	public WriteInCandidate {
 		validateXsToken(writeInCandidateIdentification);

@@ -16,12 +16,12 @@
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import java.util.List;
-import java.util.Map;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardAnswer;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
@@ -36,7 +36,7 @@ public interface StandardAnswerMapper {
 	@Mapping(target = "answerInformation", source = "answerInfo")
 	StandardAnswer standardAnswerTypeToStandardAnswer(final StandardAnswerType standardAnswerType);
 
-	default Map<Language, String> mapAnswerInformation(final List<AnswerInformationType> answerInformationType) {
+	default ImmutableMap<Language, String> mapAnswerInformation(final List<AnswerInformationType> answerInformationType) {
 		return MapperUtils.getLanguageMap(answerInformationType, AnswerInformationType::getLanguage, AnswerInformationType::getAnswer);
 	}
 

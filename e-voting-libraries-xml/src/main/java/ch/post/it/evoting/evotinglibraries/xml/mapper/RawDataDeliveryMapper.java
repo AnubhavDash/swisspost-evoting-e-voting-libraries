@@ -49,6 +49,7 @@ import ch.ech.xmlns.ech_0222._1.RawDataType;
 import ch.ech.xmlns.ech_0222._1.ReportingBodyType;
 import ch.ech.xmlns.ech_0222._1.VoteRawDataType;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
@@ -82,7 +83,7 @@ public class RawDataDeliveryMapper {
 	 * @return the eCH-0222.
 	 */
 	public static Delivery createECH0222(final String electionEventId, final Configuration configuration,
-			final Map<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
 		checkNotNull(configuration);
 		checkNotNull(authorizationNameToTallyComponentVotesPayloadMap);
 
@@ -105,7 +106,7 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static EventRawDataDelivery createRawDataDelivery(final Configuration configuration,
-			final Map<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
 		final EventRawDataDelivery eventRawDataDelivery = new EventRawDataDelivery();
 
 		eventRawDataDelivery.setReportingBody(createReportingBody());
@@ -131,7 +132,7 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static RawDataType createRawData(final Configuration configuration,
-			final Map<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
 		final RawDataType rawDataType = new RawDataType();
 
 		rawDataType.setContestIdentification(configuration.getContest().getContestIdentification());
@@ -141,14 +142,14 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static List<RawDataType.CountingCircleRawData> createCountingCircleRawData(final Configuration configuration,
-			final Map<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
 		return authorizationNameToTallyComponentVotesPayloadMap.entrySet().stream()
-				.sorted(Map.Entry.comparingByKey())
+				.sorted(ImmutableMap.Entry.comparingByKey())
 				.flatMap(entry -> {
 					final AuthorizationType authorizationType = configuration.getAuthorizations().getAuthorization().stream()
-							.filter(authorization -> authorization.getAuthorizationName().equals(entry.getKey()))
+							.filter(authorization -> authorization.getAuthorizationName().equals(entry.key()))
 							.collect(MoreCollectors.onlyElement());
-					final TallyComponentVotesPayload tallyComponentVotesPayload = entry.getValue();
+					final TallyComponentVotesPayload tallyComponentVotesPayload = entry.value();
 
 					final Map<String, List<String>> countingCircleIdToDomainOfInfluenceIds = authorizationType.getAuthorizationObject().stream()
 							.map(authorizationObjectType -> new AbstractMap.SimpleEntry<>(

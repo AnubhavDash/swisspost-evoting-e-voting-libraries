@@ -21,13 +21,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Map;
 import java.util.function.Function;
 
-import com.google.common.base.Preconditions;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -60,16 +59,15 @@ public class VerifyVotingClientProofsInput {
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPartialChoiceReturnCodes;
 	private final ImmutableList<ExponentiationProof> exponentiationProofs;
 	private final ImmutableList<PlaintextEqualityProof> plaintextEqualityProofs;
-	private final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
+	private final ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
 
 	@SuppressWarnings("java:S1117")
 	// To facilitate reading with the specifications, we deliberately use the same names for the local variables on which we perform checks.
 	public VerifyVotingClientProofsInput(final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes,
-			final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys) {
+			final ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys) {
 		checkNotNull(encryptedVerifiableVotes);
 		checkArgument(!encryptedVerifiableVotes.isEmpty(), "The list of encrypted verifiable votes must not be empty.");
 		checkNotNull(verificationCardPublicKeys);
-		verificationCardPublicKeys.forEach(Preconditions::checkNotNull);
 
 		final ImmutableList<String> confirmedVerificationCardIds = encryptedVerifiableVotes.stream()
 				.map(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId())
@@ -89,7 +87,7 @@ public class VerifyVotingClientProofsInput {
 		final ImmutableList<PlaintextEqualityProof> plaintextEqualityProofs = encryptedVerifiableVotes.stream()
 				.map(EncryptedVerifiableVote::plaintextEqualityProof)
 				.collect(toImmutableList());
-		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysCopy = Map.copyOf(verificationCardPublicKeys);
+		final ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysCopy = checkNotNull(verificationCardPublicKeys);
 
 		// Input empty checks.
 		checkArgument(!confirmedVerificationCardIds.isEmpty(), "The list of confirmed verification card IDs must not be empty.");
@@ -171,7 +169,7 @@ public class VerifyVotingClientProofsInput {
 		return plaintextEqualityProofs;
 	}
 
-	public Map<String, ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys() {
+	public ImmutableMap<String, ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys() {
 		return verificationCardPublicKeys;
 	}
 }
