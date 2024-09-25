@@ -24,6 +24,9 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
 import java.math.BigInteger;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -34,7 +37,6 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -70,7 +72,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	private static GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 	private static ElGamal elGamal;
 
-	private ImmutableMap<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes;
+	private final Map<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes = new LinkedHashMap<>();
 
 	private int numberOfWriteInsPlusOne;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
@@ -105,11 +107,9 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		encryptedVerifiableVote2 = genEncryptedVerifiableVote(elGamalGenerator, contextIds2);
 		encryptedVerifiableVote3 = genEncryptedVerifiableVote(elGamalGenerator, contextIds3);
 
-		listOfConfirmedVotes = ImmutableMap.of(
-				encryptedVerifiableVote1.contextIds().verificationCardId(), encryptedVerifiableVote1.encryptedVote(),
-				encryptedVerifiableVote2.contextIds().verificationCardId(), encryptedVerifiableVote2.encryptedVote(),
-				encryptedVerifiableVote3.contextIds().verificationCardId(), encryptedVerifiableVote3.encryptedVote()
-		);
+		listOfConfirmedVotes.put(encryptedVerifiableVote1.contextIds().verificationCardId(), encryptedVerifiableVote1.encryptedVote());
+		listOfConfirmedVotes.put(encryptedVerifiableVote2.contextIds().verificationCardId(), encryptedVerifiableVote2.encryptedVote());
+		listOfConfirmedVotes.put(encryptedVerifiableVote3.contextIds().verificationCardId(), encryptedVerifiableVote3.encryptedVote());
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne);
 
@@ -141,9 +141,8 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@DisplayName("size of ciphertexts different than number of write-ins + 1 throws IllegalArgumentException.")
 	void differentSizeOfCiphertextsThrows() {
 		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(listOfConfirmedVotes.size() + 1);
-		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = ImmutableMap.of(
-				RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet),
-				differentSizeEncryptedVote);
+		final Map<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = new HashMap<>();
+		differentSizeVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentSizeEncryptedVote);
 		final GetMixnetInitialCiphertextsInput differentSizeVotesInput = new GetMixnetInitialCiphertextsInput(differentSizeVotes);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -154,7 +153,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("getMixnetInitialCiphertexts with one vote adds trivial votes")
 	void oneVoteAddsTrivialVotes() {
-		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> oneVote = ImmutableMap.of(
+		final Map<String, ElGamalMultiRecipientCiphertext> oneVote = Collections.singletonMap(
 				encryptedVerifiableVote1.contextIds().verificationCardId(),
 				encryptedVerifiableVote1.encryptedVote());
 		final GetMixnetInitialCiphertextsInput oneVoteInput = new GetMixnetInitialCiphertextsInput(oneVote);
@@ -191,12 +190,11 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("order correctly orders confirmed votes")
 	void correctlyOrdersVotes() {
-		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> votes = ImmutableMap.of(
-				"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
-				"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
-				"11111111111111111111111111111111", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
-				"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne)
-		);
+		final Map<String, ElGamalMultiRecipientCiphertext> votes = new LinkedHashMap<>();
+		votes.put("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
+		votes.put("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
+		votes.put("11111111111111111111111111111111", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
+		votes.put("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
 
 		final Map<String, ElGamalMultiRecipientCiphertext> orderedVotes = getMixnetInitialCiphertextsAlgorithm.order(votes);
 

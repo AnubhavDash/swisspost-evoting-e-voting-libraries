@@ -17,9 +17,9 @@ package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import java.util.Map;
 
-public record BallotQuestion(ImmutableMap<Language, String> question) {
+public record BallotQuestion(Map<Language, String> question) {
 
 	public BallotQuestion {
 		validateLanguageMap(question);

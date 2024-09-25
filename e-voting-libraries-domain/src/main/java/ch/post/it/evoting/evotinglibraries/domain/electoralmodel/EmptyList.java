@@ -19,10 +19,11 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import java.util.Map;
 
-public record EmptyList(String listIdentification, ImmutableMap<Language, String> listDescription, ImmutableList<EmptyPosition> emptyPositions) {
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+
+public record EmptyList(String listIdentification, Map<Language, String> listDescription, ImmutableList<EmptyPosition> emptyPositions) {
 
 	public EmptyList {
 		validateXsToken(listIdentification);

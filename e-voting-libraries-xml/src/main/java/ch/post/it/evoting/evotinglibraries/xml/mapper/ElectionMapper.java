@@ -16,12 +16,12 @@
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Election;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ReferencedElectionInformation;
@@ -38,12 +38,12 @@ public interface ElectionMapper {
 	@Mapping(target = "referencedElectionsInformation", source = "referencedElection")
 	Election electionTypeToElection(final ElectionType electionType);
 
-	default ImmutableMap<Language, String> mapDescription(final ElectionDescriptionInformationType electionDescriptionInformationType) {
+	default Map<Language, String> mapDescription(final ElectionDescriptionInformationType electionDescriptionInformationType) {
 		return MapperUtils.getLanguageMap(electionDescriptionInformationType.getElectionDescriptionInfo(), ElectionDescriptionInfo::getLanguage,
 				ElectionDescriptionInfo::getElectionDescription);
 	}
 
-	default ImmutableMap<Language, String> mapExplanation(final ElectionRulesExplanationType electionRulesExplanationType) {
+	default Map<Language, String> mapExplanation(final ElectionRulesExplanationType electionRulesExplanationType) {
 		if (electionRulesExplanationType == null) {
 			return null;
 		}

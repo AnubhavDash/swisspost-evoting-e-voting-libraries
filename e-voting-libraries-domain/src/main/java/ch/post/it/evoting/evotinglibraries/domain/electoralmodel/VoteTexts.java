@@ -20,10 +20,11 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import java.util.Map;
 
-public record VoteTexts(String voteIdentification, String domainOfInfluence, int votePosition, ImmutableMap<Language, String> voteDescription,
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+
+public record VoteTexts(String voteIdentification, String domainOfInfluence, int votePosition, Map<Language, String> voteDescription,
 						ImmutableList<Ballot> ballots) {
 
 	public VoteTexts {

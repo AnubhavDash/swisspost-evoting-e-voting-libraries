@@ -20,10 +20,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import java.util.Map;
 
-public record StandardAnswer(String answerIdentification, int answerPosition, AnswerType answerType,
-							 ImmutableMap<Language, String> answerInformation) {
+public record StandardAnswer(String answerIdentification, int answerPosition, AnswerType answerType, Map<Language, String> answerInformation) {
 
 	public StandardAnswer {
 		validateXsToken(answerIdentification);

@@ -26,7 +26,6 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -118,7 +117,6 @@ public class DomainObjectMapper {
 				// Collections.
 				.addMixIn(ImmutableByteArray.class, ImmutableByteArrayMixIn.class)
 				.addMixIn(ImmutableList.class, ImmutableListMixIn.class)
-				.addMixIn(ImmutableMap.class, ImmutableMapMixIn.class)
 				.disable(MapperFeature.USE_GETTERS_AS_SETTERS)
 				.addModule(newJavaTimeModule())
 				.addModule(newImmutableByteArray())
