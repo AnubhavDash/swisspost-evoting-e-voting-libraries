@@ -20,15 +20,14 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Map;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record Candidate(String candidateIdentification, Integer position, Eligibility eligibility,
-						ImmutableMap<Language, String> displayCandidateLine1,
-						ImmutableMap<Language, String> displayCandidateLine2, ImmutableMap<Language, String> displayCandidateLine3,
-						ImmutableMap<Language, String> displayCandidateLine4, ImmutableMap<Language, String> displayCandidateLine5) {
+public record Candidate(String candidateIdentification, Integer position, Eligibility eligibility, Map<Language, String> displayCandidateLine1,
+						Map<Language, String> displayCandidateLine2, Map<Language, String> displayCandidateLine3,
+						Map<Language, String> displayCandidateLine4, Map<Language, String> displayCandidateLine5) {
 
 	public Candidate {
 		validateXsToken(candidateIdentification);

@@ -20,16 +20,15 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Map;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record List(String listIdentification, ImmutableMap<Language, String> listDescription, int listOrderOfPrecedence,
-				   ImmutableList<CandidatePosition> candidatePositions, ImmutableMap<Language, String> displayListLine1,
-				   ImmutableMap<Language, String> displayListLine2, ImmutableMap<Language, String> displayListLine3,
-				   ImmutableMap<Language, String> displayListLine4, ImmutableMap<Language, String> displayListLine5) {
+public record List(String listIdentification, Map<Language, String> listDescription, int listOrderOfPrecedence,
+				   java.util.List<CandidatePosition> candidatePositions, Map<Language, String> displayListLine1,
+				   Map<Language, String> displayListLine2, Map<Language, String> displayListLine3,
+				   Map<Language, String> displayListLine4, Map<Language, String> displayListLine5) {
 
 	public List {
 		validateXsToken(listIdentification);

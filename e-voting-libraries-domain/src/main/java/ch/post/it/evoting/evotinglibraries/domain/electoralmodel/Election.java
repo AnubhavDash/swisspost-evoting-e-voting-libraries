@@ -19,19 +19,15 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 
+import java.util.Map;
+
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record Election(String electionIdentification,
-					   ImmutableMap<Language, String> electionDescription,
-					   ImmutableMap<Language, String> electionRulesExplanation,
-					   int electionPosition,
-					   int numberOfMandates,
-					   boolean writeInsAllowed,
-					   int candidateAccumulation,
+public record Election(String electionIdentification, Map<Language, String> electionDescription, Map<Language, String> electionRulesExplanation,
+					   int electionPosition, int numberOfMandates, boolean writeInsAllowed, int candidateAccumulation,
 					   int minimalCandidateSelectionInList,
 					   @JsonInclude(JsonInclude.Include.NON_EMPTY)
 					   ImmutableList<ReferencedElectionInformation> referencedElectionsInformation) {

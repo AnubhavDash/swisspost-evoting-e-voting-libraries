@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.5.0.0-b39</version>
+	<version>1.5.0.0-b40</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -42,7 +42,7 @@
 		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-09-25T15:01:55+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-09-26T16:44:11+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>10.0.4</dependency-check-maven.version>
@@ -65,7 +65,7 @@
 		<sonar-maven-plugin.version>4.0.0.4121</sonar-maven-plugin.version>
 
 		<archunit.version>1.3.0</archunit.version>
-		<crypto-primitives.version>1.5.0.0-b15</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-b13</crypto-primitives.version>
 		<guava.version>33.3.0-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.11.0</junit-jupiter.version>

@@ -15,11 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -65,7 +65,7 @@ public record SetupComponentPublicKeys(ImmutableList<ControlComponentPublicKeys>
 		checkArgument(NODE_IDS.equals(
 						combinedControlComponentPublicKeys.stream()
 								.map(ControlComponentPublicKeys::nodeId)
-								.collect(toImmutableSet())),
+								.collect(Collectors.toSet())),
 				"CombinedControlComponentPublicKeys must contain the expected node ids.");
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()

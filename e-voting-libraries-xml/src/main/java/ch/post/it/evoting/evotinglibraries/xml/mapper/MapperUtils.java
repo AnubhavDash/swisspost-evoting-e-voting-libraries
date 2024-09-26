@@ -15,14 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.entry;
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
-
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 
@@ -32,16 +30,22 @@ public class MapperUtils {
 		// Intentionally left blank.
 	}
 
-	public static <T> ImmutableMap<Language, String> getLanguageMap(final List<T> list, final Function<T, LanguageType> languageExtractor,
+	public static <T> Map<Language, String> getLanguageMap(final List<T> list, final Function<T, LanguageType> languageExtractor,
 			final Function<T, String> textExtractor) {
 
 		return list.stream()
 				.map(element -> {
 					final Language language = Language.valueOfInsensitive(languageExtractor.apply(element).value());
 					final String displayLineText = textExtractor.apply(element);
-					return entry(language, displayLineText);
+					return Map.entry(language, displayLineText);
 				})
-				.collect(toImmutableMap(TreeMap::new));
+				.collect(Collectors.toMap(
+						Map.Entry::getKey,
+						Map.Entry::getValue,
+						(a, b) -> {
+							throw new IllegalStateException("Duplicated language key.");
+						},
+						TreeMap::new));
 	}
 
 }

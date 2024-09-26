@@ -18,7 +18,10 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
@@ -29,13 +32,13 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *     <li>vcMap<sub>j</sub>, the key-value map of verification card ids to encrypted, confirmed votes. Not null.</li>
  * </ul>
  */
-public record GetMixnetInitialCiphertextsInput(ImmutableMap<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes) {
+public record GetMixnetInitialCiphertextsInput(Map<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes) {
 
 	public GetMixnetInitialCiphertextsInput {
 		checkNotNull(encryptedConfirmedVotes);
 
+		encryptedConfirmedVotes = Collections.unmodifiableMap(new LinkedHashMap<>(encryptedConfirmedVotes));
 		encryptedConfirmedVotes.keySet().forEach(Validations::validateUUID);
-
 		// The GroupVector constructor checks all ciphertexts have the same group and the same size.
 		encryptedConfirmedVotes.values().stream().collect(toGroupVector());
 	}

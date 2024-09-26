@@ -15,10 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import java.util.Map;
+
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.BallotQuestion;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType;
@@ -30,7 +31,7 @@ public interface BallotQuestionMapper {
 	@Mapping(target = "question", source = "ballotQuestionType")
 	BallotQuestion ballotQuestionTypeToBallotQuestion(final BallotQuestionType ballotQuestionType);
 
-	default ImmutableMap<Language, String> map(final BallotQuestionType ballotQuestionType) {
+	default Map<Language, String> map(final BallotQuestionType ballotQuestionType) {
 		return MapperUtils.getLanguageMap(ballotQuestionType.getBallotQuestionInfo(), BallotQuestionInfo::getLanguage,
 				BallotQuestionInfo::getBallotQuestion);
 	}
