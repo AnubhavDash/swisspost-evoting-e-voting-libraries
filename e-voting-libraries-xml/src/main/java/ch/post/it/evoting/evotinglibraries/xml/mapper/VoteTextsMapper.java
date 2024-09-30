@@ -15,14 +15,16 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+
 import java.util.List;
-import java.util.Map;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
@@ -39,7 +41,7 @@ public interface VoteTextsMapper {
 	@Mapping(target = "ballots", source = "ballot")
 	VoteTexts voteTypeToVoteTexts(final VoteType voteType);
 
-	default Map<Language, String> map(final VoteDescriptionInformationType voteDescriptionInformationType) {
+	default ImmutableMap<Language, String> map(final VoteDescriptionInformationType voteDescriptionInformationType) {
 		return MapperUtils.getLanguageMap(voteDescriptionInformationType.getVoteDescriptionInfo(), VoteDescriptionInfo::getLanguage,
 				VoteDescriptionInfo::getVoteDescription);
 	}
@@ -47,7 +49,7 @@ public interface VoteTextsMapper {
 	default ImmutableList<Ballot> map(final List<BallotType> values) {
 		return values.stream()
 				.map(BallotMapper.INSTANCE::ballotTypeToBallot)
-				.collect(ImmutableList.toImmutableList());
+				.collect(toImmutableList());
 	}
 
 }

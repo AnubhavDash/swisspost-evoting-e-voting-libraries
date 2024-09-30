@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
@@ -37,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ControlComponentVotesHashPayloadGenerator;
 
@@ -77,12 +77,12 @@ class ControlComponentVotesHashPayloadValidationTest {
 
 		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloadsWrongSize = controlComponentVotesHashPayloads.subList(
 				0,
-				NODE_IDS.size() - 2);
+				ControlComponentNode.ids().size() - 2);
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloadsWrongSize));
 
-		assertEquals(String.format("There must be exactly %s Control Component Votes Hash Payloads.", NODE_IDS.size()),
+		assertEquals(String.format("There must be exactly %s Control Component Votes Hash Payloads.", ControlComponentNode.ids().size()),
 				Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 

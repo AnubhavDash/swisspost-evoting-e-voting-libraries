@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -28,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 
@@ -97,7 +97,8 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		// Operation.
 		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
 
-		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, NODE_IDS.size(), psi_max);
+		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
+				psi_max);
 		final VerifyCCSchnorrProofsInput verifyCcrSchnorrProofsInput = new VerifyCCSchnorrProofsInput(pk_CCR, pi_pkCCR,
 				ImmutableList.of(ee, "GenKeysCCR"));
 		final boolean verifSchnorrCCR = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCcrSchnorrProofsContext,
@@ -106,7 +107,8 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 			LOGGER.error("The CCR Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
 		}
 
-		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, NODE_IDS.size(), delta_max);
+		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
+				delta_max);
 		final VerifyCCSchnorrProofsInput verifyCcmSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk, pi_ELpk,
 				ImmutableList.of(hContext, "SetupTallyCCM"));
 		final boolean verifSchnorrCCM = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCcmSchnorrProofsContext,

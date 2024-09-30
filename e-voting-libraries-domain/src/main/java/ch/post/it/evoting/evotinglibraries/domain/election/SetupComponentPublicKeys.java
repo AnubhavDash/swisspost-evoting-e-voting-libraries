@@ -15,11 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -36,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SchnorrProofDeserializer;
 
 public record SetupComponentPublicKeys(ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
@@ -60,12 +60,12 @@ public record SetupComponentPublicKeys(ImmutableList<ControlComponentPublicKeys>
 		this.combinedControlComponentPublicKeys.forEach(Preconditions::checkNotNull);
 
 		final int combinedControlComponentPublicKeysSize = combinedControlComponentPublicKeys.size();
-		checkArgument(combinedControlComponentPublicKeysSize == NODE_IDS.size(),
+		checkArgument(combinedControlComponentPublicKeysSize == ControlComponentNode.ids().size(),
 				"CombinedControlComponentPublicKeys must contain the expected number of ControlComponentPublicKeys.");
-		checkArgument(NODE_IDS.equals(
+		checkArgument(ControlComponentNode.ids().equals(
 						combinedControlComponentPublicKeys.stream()
 								.map(ControlComponentPublicKeys::nodeId)
-								.collect(Collectors.toSet())),
+								.collect(toImmutableSet())),
 				"CombinedControlComponentPublicKeys must contain the expected node ids.");
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()

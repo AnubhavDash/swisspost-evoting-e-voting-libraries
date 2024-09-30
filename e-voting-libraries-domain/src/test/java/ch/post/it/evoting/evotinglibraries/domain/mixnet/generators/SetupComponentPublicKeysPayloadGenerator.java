@@ -18,7 +18,6 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet.generators;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory.createElGamal;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.util.Collections;
@@ -42,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SetupComponentPublicKeysPayload;
@@ -80,12 +80,12 @@ public class SetupComponentPublicKeysPayloadGenerator {
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(maximumNumberOfSelections))
-				.limit(NODE_IDS.size())
+				.limit(ControlComponentNode.ids().size())
 				.collect(GroupVector.toGroupVector());
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(maximumNumberOfWriteInsPlusOne))
-				.limit(NODE_IDS.size())
+				.limit(ControlComponentNode.ids().size())
 				.collect(GroupVector.toGroupVector());
 
 		return generate(ccrChoiceReturnCodesEncryptionPublicKeys, ccmElectionPublicKeys);
@@ -95,7 +95,7 @@ public class SetupComponentPublicKeysPayloadGenerator {
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys) {
 
-		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = NODE_IDS.stream()
+		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = ControlComponentNode.ids().stream()
 				.map(nodeId -> generateCombinedControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKeys.get(nodeId - 1),
 						ccmElectionPublicKeys.get(nodeId - 1)))
 				.collect(toImmutableList());

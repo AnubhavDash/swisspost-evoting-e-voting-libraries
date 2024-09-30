@@ -27,10 +27,10 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.Map;
 import java.util.regex.Pattern;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
@@ -69,7 +69,7 @@ public final class Validations {
 	public static boolean hasNoDuplicates(final ImmutableList<?> toValidate) {
 		checkNotNull(toValidate);
 
-		return hasNoDuplicatedElement(toValidate.elements());
+		return hasNoDuplicatedElement(toValidate.asList());
 	}
 
 	private static boolean hasNoDuplicatedElement(final Collection<?> toValidate) {
@@ -225,7 +225,7 @@ public final class Validations {
 	 *
 	 * @param toValidate the language map to validate. Must be non-null.
 	 */
-	public static void validateLanguageMap(final Map<Language, String> toValidate) {
+	public static void validateLanguageMap(final ImmutableMap<Language, String> toValidate) {
 		checkNotNull(toValidate);
 		checkArgument(Language.values().length == toValidate.size(), "The language map must contain all languages.");
 

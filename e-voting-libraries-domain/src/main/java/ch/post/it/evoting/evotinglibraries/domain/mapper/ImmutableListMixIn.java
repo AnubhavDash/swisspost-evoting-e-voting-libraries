@@ -25,7 +25,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public abstract class ImmutableListMixIn<T> {
 
 	@JsonValue
-	List<T> elements;
+	List<T> internalList;
 
 	@JsonIgnore
 	abstract boolean isEmpty();

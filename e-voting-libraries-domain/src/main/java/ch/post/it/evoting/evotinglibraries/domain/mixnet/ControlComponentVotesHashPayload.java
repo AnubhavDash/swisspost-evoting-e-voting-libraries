@@ -32,7 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
@@ -87,7 +87,7 @@ public class ControlComponentVotesHashPayload implements SignedPayload {
 				encryptedConfirmedVotesHash.length());
 		validateBase64Encoded(encryptedConfirmedVotesHash);
 
-		checkArgument(ControlComponentConstants.NODE_IDS.contains(this.nodeId),
+		checkArgument(ControlComponentNode.ids().contains(this.nodeId),
 				"The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 	}
 

@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -30,6 +29,7 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
 
@@ -57,17 +57,17 @@ class ControlComponentPayloadListValidationTest {
 	void validateWithListWrongSizeThrows() {
 		final EmptySignedPayload signedPayload = new EmptySignedPayload();
 		final ImmutableList<EmptySignedPayload> tooShortList = Stream.generate(() -> signedPayload)
-				.limit(NODE_IDS.size() - 1)
+				.limit(ControlComponentNode.ids().size() - 1)
 				.collect(toImmutableList());
 
 		final IllegalArgumentException exception1 = assertThrows(IllegalArgumentException.class,
 				() -> ControlComponentPayloadListValidation.validate(tooShortList));
-		final String expectedErrorMessage = String.format("There must be exactly %s %ss.", NODE_IDS.size(),
+		final String expectedErrorMessage = String.format("There must be exactly %s %ss.", ControlComponentNode.ids().size(),
 				signedPayload.getClass().getSimpleName());
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception1).getMessage());
 
 		final ImmutableList<EmptySignedPayload> tooLongList = Stream.generate(() -> signedPayload)
-				.limit(NODE_IDS.size() + 1)
+				.limit(ControlComponentNode.ids().size() + 1)
 				.collect(toImmutableList());
 
 		final IllegalArgumentException exception2 = assertThrows(IllegalArgumentException.class,

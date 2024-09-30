@@ -13,16 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package ch.post.it.evoting.evotinglibraries.domain;
+package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
-import java.util.SortedSet;
+import java.util.Map;
 
-import com.google.common.collect.ImmutableSortedSet;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonValue;
 
-public class ControlComponentConstants {
-	public static final SortedSet<Integer> NODE_IDS = ImmutableSortedSet.of(1, 2, 3, 4);
+@SuppressWarnings("unused")
+public abstract class ImmutableMapMixIn<K, V> {
 
-	private ControlComponentConstants() {
-		// This class should not be instantiated
+	@JsonValue
+	Map<K, V> internalMap;
+
+	@JsonIgnore
+	abstract boolean isEmpty();
+
+	@JsonCreator
+	static <K, V> ImmutableMapMixIn<K, V> from(final Map<K, V> elements) {
+		return null;
 	}
 }
