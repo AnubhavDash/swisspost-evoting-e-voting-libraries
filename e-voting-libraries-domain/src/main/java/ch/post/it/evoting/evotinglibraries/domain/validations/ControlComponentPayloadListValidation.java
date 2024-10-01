@@ -15,14 +15,13 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.stream.Collectors;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
 
 public class ControlComponentPayloadListValidation {
@@ -54,13 +53,13 @@ public class ControlComponentPayloadListValidation {
 		checkArgument(!payloadList.isEmpty(), "The list of Control Component payloads must not be empty.");
 		final String payloadName = payloadList.get(0).getClass().getSimpleName();
 
-		checkArgument(payloadList.size() == NODE_IDS.size(), "There must be exactly %s %ss.",
-				NODE_IDS.size(), payloadName);
+		checkArgument(payloadList.size() == ControlComponentNode.ids().size(), "There must be exactly %s %ss.",
+				ControlComponentNode.ids().size(), payloadName);
 		checkArgument(allEqual(payloadList.stream(), SignedControlComponentPayload::getEncryptionGroup),
 				"All %ss must have the same group.", payloadName);
 		checkArgument(payloadList.stream()
 						.map(SignedControlComponentPayload::getNodeId)
-						.collect(Collectors.toSet()).equals(NODE_IDS),
+						.collect(toImmutableSet()).equals(ControlComponentNode.ids()),
 				"A %s for each node id must be present.", payloadName);
 	}
 }

@@ -15,6 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+
 import java.util.List;
 
 import org.mapstruct.Mapper;
@@ -43,18 +45,18 @@ public interface ElectionInformationMapper {
 	default ImmutableList<Candidate> mapCandidates(final List<CandidateType> values) {
 		return values.stream()
 				.map(CandidateMapper.INSTANCE::candidateTypeToCandidate)
-				.collect(ImmutableList.toImmutableList());
+				.collect(toImmutableList());
 	}
 
 	default ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> mapLists(final List<ListType> values) {
 		return values.stream()
 				.map(ListMapper.INSTANCE::mapListTypeToList)
-				.collect(ImmutableList.toImmutableList());
+				.collect(toImmutableList());
 	}
 
 	default ImmutableList<WriteInCandidate> mapWriteInCandidates(final List<WriteInCandidateType> values) {
 		return values.stream()
 				.map(WriteInCandidateMapper.INSTANCE::mapWriteInCandidateType)
-				.collect(ImmutableList.toImmutableList());
+				.collect(toImmutableList());
 	}
 }

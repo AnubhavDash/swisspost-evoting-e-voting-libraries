@@ -20,13 +20,13 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToStr
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Map;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -98,7 +98,7 @@ public class VerifyVotingClientProofsAlgorithm {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E2_1 = input.getEncryptedPartialChoiceReturnCodes();
 		final ImmutableList<ExponentiationProof> pi_Exp_1 = input.getExponentiationProofs();
 		final ImmutableList<PlaintextEqualityProof> pi_EqEnc_1 = input.getPlaintextEqualityProofs();
-		final Map<String, ElGamalMultiRecipientPublicKey> KMap = input.getVerificationCardPublicKeys();
+		final ImmutableMap<String, ElGamalMultiRecipientPublicKey> KMap = input.getVerificationCardPublicKeys();
 
 		// Cross-checks.
 		checkArgument(E2_1.get(0).size() == psi, "The size of each encrypted, partial Choice Return Code should be equal to psi. [psi: %s]", psi);

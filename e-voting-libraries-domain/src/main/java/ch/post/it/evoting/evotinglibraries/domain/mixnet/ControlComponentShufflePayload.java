@@ -34,7 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
@@ -103,7 +103,7 @@ public class ControlComponentShufflePayload implements SignedPayload {
 		this.verifiableShuffle = checkNotNull(verifiableShuffle);
 		this.verifiableDecryptions = checkNotNull(verifiableDecryptions);
 
-		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId),
+		checkArgument(ControlComponentNode.ids().contains(nodeId),
 				"The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		checkArgument(encryptionGroup.equals(verifiableDecryptions.getGroup()),
 				"The verifiable decryptions' group should be equal to the encryption group.");

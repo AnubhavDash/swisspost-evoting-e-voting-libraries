@@ -17,7 +17,6 @@ package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -39,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
@@ -104,13 +103,13 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.chunkId = chunkId;
 		checkArgument(chunkId >= 0, "The chunk id must be non-negative.");
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.controlComponentCodeShares = checkNotNull(controlComponentCodeShares);
 
 		checkArgument(!this.controlComponentCodeShares.isEmpty(), "The list of control component code shares must not be empty.");
-		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId),
+		checkArgument(ControlComponentNode.ids().contains(nodeId),
 				"The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		checkArgument(allEqual(this.controlComponentCodeShares.stream()

@@ -18,7 +18,6 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet.generators;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
@@ -29,6 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
@@ -47,7 +47,7 @@ public class ControlComponentVotesHashPayloadGenerator {
 
 	public ImmutableList<ControlComponentVotesHashPayload> generate(final String electionEventId, final String ballotBoxId) {
 		final String encryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
-		return NODE_IDS.stream()
+		return ControlComponentNode.ids().stream()
 				.map(nodeId -> generate(nodeId, electionEventId, ballotBoxId, encryptedConfirmedVotesHash))
 				.collect(toImmutableList());
 	}

@@ -19,13 +19,13 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.ArrayList;
 import java.util.Map;
 import java.util.TreeMap;
 
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -77,7 +77,7 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 
 		// Cross-group check.
 		checkArgument(input.encryptedConfirmedVotes().isEmpty() ||
-						new ArrayList<>(input.encryptedConfirmedVotes().values()).get(0).getGroup().equals(context.encryptionGroup()),
+						input.encryptedConfirmedVotes().values().asList().get(0).getGroup().equals(context.encryptionGroup()),
 				"The context and input must have the same encryption group.");
 
 		// Context.
@@ -87,10 +87,10 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
 
 		// Input.
-		final Map<String, ElGamalMultiRecipientCiphertext> vcMap_j = input.encryptedConfirmedVotes();
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> vcMap_j = input.encryptedConfirmedVotes();
 
 		// Cross-check.
-		checkArgument(vcMap_j.isEmpty() || new ArrayList<>(vcMap_j.values()).get(0).size() == delta,
+		checkArgument(vcMap_j.isEmpty() || vcMap_j.values().get(0).size() == delta,
 				"The ciphertexts must be of size number of write-ins + 1.");
 
 		// Require.
@@ -129,8 +129,8 @@ public class GetMixnetInitialCiphertextsAlgorithm {
 	 * The TreeMap orders the votes by natural order its keys. Natural order corresponds to a lexicographic order in case of strings.
 	 */
 	@VisibleForTesting
-	protected Map<String, ElGamalMultiRecipientCiphertext> order(final Map<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes) {
-		return new TreeMap<>(listOfConfirmedVotes);
+	protected Map<String, ElGamalMultiRecipientCiphertext> order(final ImmutableMap<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes) {
+		return new TreeMap<>(listOfConfirmedVotes.asMap());
 	}
 
 }

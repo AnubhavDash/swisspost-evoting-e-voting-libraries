@@ -17,13 +17,13 @@ package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 
 public class ControlComponentVotesHashPayloadValidation {
@@ -39,8 +39,9 @@ public class ControlComponentVotesHashPayloadValidation {
 		validateUUID(ballotBoxId);
 		checkNotNull(controlComponentVotesHashPayloads);
 
-		checkArgument(controlComponentVotesHashPayloads.size() == NODE_IDS.size(), "There must be exactly %s Control Component Votes Hash Payloads.",
-				NODE_IDS.size());
+		checkArgument(controlComponentVotesHashPayloads.size() == ControlComponentNode.ids().size(),
+				"There must be exactly %s Control Component Votes Hash Payloads.",
+				ControlComponentNode.ids().size());
 		checkArgument(controlComponentVotesHashPayloads.get(0).getElectionEventId().equals(electionEventId),
 				"The election event id must match the election event id of the Control Component Votes Hash Payloads.");
 		checkArgument(controlComponentVotesHashPayloads.get(0).getBallotBoxId().equals(ballotBoxId),
