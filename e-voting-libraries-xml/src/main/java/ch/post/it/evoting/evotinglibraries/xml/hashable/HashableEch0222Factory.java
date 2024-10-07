@@ -167,9 +167,7 @@ public interface HashableEch0222Factory {
 	}
 
 	private static Hashable fromListRawData(final ElectionRawDataType.BallotRawData.ListRawData listRawData) {
-		return HashableList.of(
-				HashableString.from(listRawData.getListIdentification())
-		);
+		return HashableString.from(listRawData.getListIdentification());
 	}
 
 	private static Hashable fromBallotPosition(final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition) {

@@ -15,6 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
+
+import java.util.Arrays;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 
 /**
@@ -36,7 +40,9 @@ public enum ControlComponentNode {
 	 * @return the ids of the control component nodes as an {@link ImmutableSet}.
 	 */
 	public static ImmutableSet<Integer> ids() {
-		return ImmutableSet.of(ONE.value, TWO.value, THREE.value, FOUR.value);
+		return Arrays.stream(ControlComponentNode.values())
+				.map(ControlComponentNode::id)
+				.collect(toImmutableSet());
 	}
 
 	/**
