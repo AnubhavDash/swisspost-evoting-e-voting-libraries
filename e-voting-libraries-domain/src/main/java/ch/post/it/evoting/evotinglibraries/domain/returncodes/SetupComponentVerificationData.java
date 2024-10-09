@@ -19,7 +19,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -57,9 +58,8 @@ public record SetupComponentVerificationData(
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
-				HashableString.from(verificationCardId),
+	public List<Hashable> toHashableForm() {
+		return List.of(HashableString.from(verificationCardId),
 				verificationCardPublicKey,
 				encryptedHashedSquaredPartialChoiceReturnCodes,
 				encryptedHashedSquaredConfirmationKey);

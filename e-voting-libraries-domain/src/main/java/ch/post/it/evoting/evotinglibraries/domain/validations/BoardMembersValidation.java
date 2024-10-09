@@ -19,7 +19,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
+import com.google.common.base.Preconditions;
 
 public class BoardMembersValidation {
 	public static final int MINIMUM_NUMBER_OF_BOARD_MEMBERS = 1;
@@ -29,8 +31,9 @@ public class BoardMembersValidation {
 		// Intentionally left blank.
 	}
 
-	public static ImmutableList<String> validate(final ImmutableList<String> boardMembers) {
+	public static List<String> validate(final List<String> boardMembers) {
 		checkNotNull(boardMembers);
+		boardMembers.forEach(Preconditions::checkNotNull);
 		checkArgument(hasNoDuplicates(boardMembers), "The board members must not contain duplicates.");
 		checkArgument(MINIMUM_NUMBER_OF_BOARD_MEMBERS <= boardMembers.size() && boardMembers.size() <= MAXIMUM_NUMBER_OF_BOARD_MEMBERS,
 				"There must be at least %s board members and at most %s board members. [numberOfBoardMembers: %s]",

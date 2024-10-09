@@ -15,11 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 /**
  * Regroups the context values needed by the VerifyCCSchnorrProofs algorithm.
@@ -37,8 +37,8 @@ public record VerifyCCSchnorrProofsContext(GqGroup encryptionGroup,
 	public VerifyCCSchnorrProofsContext {
 		checkNotNull(encryptionGroup);
 
-		checkArgument(numberOfComponentsToVerify == 1 || numberOfComponentsToVerify == ControlComponentNode.ids().size(),
-				"The number of components to verify must be equal to 1 or %s. [numberOfComponentsToVerify: %s]", ControlComponentNode.ids().size(),
+		checkArgument(numberOfComponentsToVerify == 1 || numberOfComponentsToVerify == NODE_IDS.size(),
+				"The number of components to verify must be equal to 1 or %s. [numberOfComponentsToVerify: %s]", NODE_IDS.size(),
 				numberOfComponentsToVerify);
 		checkArgument(numberOfElementsOfPublicKey > 0,
 				"The number of elements of public keys must be strictly positive. [numberOfElementsOfPublicKey: %s]", numberOfElementsOfPublicKey);

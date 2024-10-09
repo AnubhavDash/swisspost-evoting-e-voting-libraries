@@ -19,7 +19,8 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -38,24 +39,25 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.WriteInValidation;
 public class ProcessPlaintextsOutput {
 
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions;
-	private final ImmutableList<ImmutableList<String>> selectedDecodedVotingOptions;
-	private final ImmutableList<ImmutableList<String>> selectedDecodedWriteInVotes;
+	private final List<List<String>> selectedDecodedVotingOptions;
+	private final List<List<String>> selectedDecodedWriteInVotes;
 
 	private ProcessPlaintextsOutput(final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions,
-			final ImmutableList<ImmutableList<String>> selectedDecodedVotingOptions,
-			final ImmutableList<ImmutableList<String>> selectedDecodedWriteInVotes) {
+			final List<List<String>> selectedDecodedVotingOptions, final List<List<String>> selectedDecodedWriteInVotes) {
 		this.selectedEncodedVotingOptions = checkNotNull(selectedEncodedVotingOptions);
-		this.selectedDecodedVotingOptions = checkNotNull(selectedDecodedVotingOptions);
-		this.selectedDecodedWriteInVotes = checkNotNull(selectedDecodedWriteInVotes);
 
 		// The selected decoded voting options must be valid actual voting options.
-		this.selectedDecodedVotingOptions.stream()
-				.flatMap(ImmutableList::stream)
-				.forEach(ActualVotingOptionsValidation::validate);
+		this.selectedDecodedVotingOptions = checkNotNull(selectedDecodedVotingOptions).stream()
+				.map(decodedVotingOption -> checkNotNull(decodedVotingOption).stream()
+						.map(ActualVotingOptionsValidation::validate)
+						.toList())
+				.toList();
 
-		this.selectedDecodedWriteInVotes.stream()
-				.flatMap(ImmutableList::stream)
-				.forEach(WriteInValidation::validate);
+		this.selectedDecodedWriteInVotes = checkNotNull(selectedDecodedWriteInVotes).stream()
+				.map(decodedWriteInVotes -> checkNotNull(decodedWriteInVotes).stream()
+						.map(WriteInValidation::validate)
+						.toList())
+				.toList();
 
 		checkArgument(this.selectedEncodedVotingOptions.size() == this.selectedDecodedVotingOptions.size(),
 				"The size of the list of all selected encoded voting options and the size of the list of all selected decoded voting options must be equal. [L_votes_size: %s, L_decodedVotes_size: %s]",
@@ -66,7 +68,7 @@ public class ProcessPlaintextsOutput {
 				this.selectedEncodedVotingOptions.size(), this.selectedDecodedWriteInVotes.size());
 
 		// The same size for the elements of the selectedEncodedVotingOptions is guaranteed by the GroupVector object.
-		checkArgument(allEqual(this.selectedDecodedVotingOptions.stream(), ImmutableList::size),
+		checkArgument(allEqual(this.selectedDecodedVotingOptions.stream(), List::size),
 				"All selected decoded voting options must have the same size.");
 
 		if (!this.selectedEncodedVotingOptions.isEmpty()) {
@@ -83,19 +85,23 @@ public class ProcessPlaintextsOutput {
 		return selectedEncodedVotingOptions;
 	}
 
-	public ImmutableList<ImmutableList<String>> getSelectedDecodedVotingOptions() {
-		return selectedDecodedVotingOptions;
+	public List<List<String>> getSelectedDecodedVotingOptions() {
+		return selectedDecodedVotingOptions.stream()
+				.map(List::copyOf)
+				.toList();
 	}
 
-	public ImmutableList<ImmutableList<String>> getSelectedDecodedWriteInVotes() {
-		return selectedDecodedWriteInVotes;
+	public List<List<String>> getSelectedDecodedWriteInVotes() {
+		return selectedDecodedWriteInVotes.stream()
+				.map(List::copyOf)
+				.toList();
 	}
 
 	public static class Builder {
 
 		private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions;
-		private ImmutableList<ImmutableList<String>> selectedDecodedVotingOptions;
-		private ImmutableList<ImmutableList<String>> selectedDecodedWriteInVotes;
+		private List<List<String>> selectedDecodedVotingOptions;
+		private List<List<String>> selectedDecodedWriteInVotes;
 
 		public Builder setSelectedEncodedVotingOptions(
 				final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions) {
@@ -103,12 +109,12 @@ public class ProcessPlaintextsOutput {
 			return this;
 		}
 
-		public Builder setSelectedDecodedVotingOptions(final ImmutableList<ImmutableList<String>> selectedDecodedVotingOptions) {
+		public Builder setSelectedDecodedVotingOptions(final List<List<String>> selectedDecodedVotingOptions) {
 			this.selectedDecodedVotingOptions = selectedDecodedVotingOptions;
 			return this;
 		}
 
-		public Builder setSelectedDecodedWriteInVotes(final ImmutableList<ImmutableList<String>> selectedDecodedWriteInVotes) {
+		public Builder setSelectedDecodedWriteInVotes(final List<List<String>> selectedDecodedWriteInVotes) {
 			this.selectedDecodedWriteInVotes = selectedDecodedWriteInVotes;
 			return this;
 		}

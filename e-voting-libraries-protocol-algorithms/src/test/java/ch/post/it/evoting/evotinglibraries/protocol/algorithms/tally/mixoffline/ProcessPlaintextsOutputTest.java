@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -31,7 +32,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -46,19 +46,19 @@ class ProcessPlaintextsOutputTest {
 
 	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private static final int desiredNumberOfPrimes = 3;
-	private static final ImmutableList<ImmutableList<String>> L_decodedVotes = ImmutableList.of(
-			ImmutableList.of(
+	private static final List<List<String>> L_decodedVotes = List.of(
+			List.of(
 					"57a30570-1722-3a7e-a8f9-7dd643d7f33",
 					"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 					"1-3"),
-			ImmutableList.of(
+			List.of(
 					"8814c2b6-8c73-38e8-99e6-830bffdf32c6",
 					"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 					"1-2"));
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes;
-	private static final ImmutableList<ImmutableList<String>> L_writeIns = ImmutableList.of(
-			ImmutableList.emptyList(),
-			ImmutableList.emptyList()
+	private static List<List<String>> L_writeIns = List.of(
+			List.of(),
+			List.of()
 	);
 	private static ProcessPlaintextsOutput.Builder builder;
 
@@ -99,7 +99,7 @@ class ProcessPlaintextsOutputTest {
 				"The size of the list of all selected encoded voting options and the size of the list of all selected decoded voting options must be equal. [L_votes_size: %s, L_decodedVotes_size: %s]",
 				smallerL_votes.size(), L_decodedVotes.size()), Throwables.getRootCause(illegalArgumentException1).getMessage());
 
-		final ImmutableList<ImmutableList<String>> smallerL_decodedVotes = ImmutableList.of(L_decodedVotes.get(0));
+		final List<List<String>> smallerL_decodedVotes = List.of(L_decodedVotes.get(0));
 		final ProcessPlaintextsOutput.Builder smallerSelectedDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(smallerL_decodedVotes)
 				.setSelectedEncodedVotingOptions(L_votes);
 		final IllegalArgumentException illegalArgumentException2 = assertThrows(IllegalArgumentException.class,
@@ -113,7 +113,7 @@ class ProcessPlaintextsOutputTest {
 	@Test
 	@DisplayName("inputs with elements of different sizes throws an IllegalArgumentException.")
 	void differentElementSizesInputThrows() {
-		final ImmutableList<ImmutableList<String>> differentElementSizesL_decodedVotes = ImmutableList.of(
+		final List<List<String>> differentElementSizesL_decodedVotes = List.of(
 				L_decodedVotes.get(0),
 				L_decodedVotes.get(1).subList(0, 1));
 		final ProcessPlaintextsOutput.Builder differentElementSizesSelectedDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(
@@ -127,7 +127,7 @@ class ProcessPlaintextsOutputTest {
 	@Test
 	@DisplayName("inputs having different elements sizes throws an IllegalArgumentException.")
 	void differentElementSizesInputsThrows() {
-		final ImmutableList<ImmutableList<String>> differentElementSizesL_decodedVotes = ImmutableList.of(
+		final List<List<String>> differentElementSizesL_decodedVotes = List.of(
 				L_decodedVotes.get(0).subList(0, 1),
 				L_decodedVotes.get(1).subList(0, 1));
 		final ProcessPlaintextsOutput.Builder differentElementSizesDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(
@@ -155,7 +155,7 @@ class ProcessPlaintextsOutputTest {
 
 	@ParameterizedTest(name = "inputs with {0} decoded voting options throws a FailedValidationException.")
 	@MethodSource("provideInvalidDecodedVotingOptions")
-	void invalidDecodedVotingOptionsSizesInputsThrows(final String usecase, final ImmutableList<ImmutableList<String>> invalidDecodedVotingOptions) {
+	void invalidDecodedVotingOptionsSizesInputsThrows(final String usecase, final List<List<String>> invalidDecodedVotingOptions) {
 		final ProcessPlaintextsOutput.Builder invalidSelectedDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(
 				invalidDecodedVotingOptions);
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
@@ -168,32 +168,32 @@ class ProcessPlaintextsOutputTest {
 	private static Stream<Arguments> provideInvalidDecodedVotingOptions() {
 		return Stream.of(
 				Arguments.of("empty",
-						ImmutableList.of(
-								ImmutableList.of(
+						List.of(
+								List.of(
 										"",
 										"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 										"1-3"),
-								ImmutableList.of(
+								List.of(
 										"8814c2b6-8c73-38e8-99e6-830bffdf32c6",
 										"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 										"1-2"))),
 				Arguments.of("blank",
-						ImmutableList.of(
-								ImmutableList.of(
+						List.of(
+								List.of(
 										" ",
 										"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 										"1-3"),
-								ImmutableList.of(
+								List.of(
 										"8814c2b6-8c73-38e8-99e6-830bffdf32c6",
 										"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 										"1-2"))),
 				Arguments.of("larger than authorized",
-						ImmutableList.of(
-								ImmutableList.of(
+						List.of(
+								List.of(
 										"8KU8zJ0OR0ZDgLTDopHrVRAg4c55w8gqdjHPYWx6kh8CIkRQNbF",
 										"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 										"1-3"),
-								ImmutableList.of(
+								List.of(
 										"8814c2b6-8c73-38e8-99e6-830bffdf32c6",
 										"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 										"1-2")))

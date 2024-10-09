@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,7 +28,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -38,7 +38,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 @DisplayName("A GetActualVotingOptionsAlgorithm calling getActualVotingOptions")
 class GetActualVotingOptionsAlgorithmTest {
 
-	private static final ImmutableList<String> actualVotingOptions = ImmutableList.of(
+	private static final List<String> actualVotingOptions = List.of(
 			"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
 			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 			"1-3");
@@ -130,7 +130,7 @@ class GetActualVotingOptionsAlgorithmTest {
 	@DisplayName("with empty encoded voting options returns all actual voting options.")
 	@Test
 	void emptyEncodedVotingOptions() {
-		final ImmutableList<String> getActualVotingOptions =
+		final List<String> getActualVotingOptions =
 				getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, GroupVector.of());
 
 		assertEquals(actualVotingOptions, getActualVotingOptions);
@@ -140,7 +140,7 @@ class GetActualVotingOptionsAlgorithmTest {
 	@Test
 	void happyPath() {
 		final int upperBound = desiredNumberOfPrimes - 1;
-		final ImmutableList<String> getActualVotingOptions =
+		final List<String> getActualVotingOptions =
 				getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, encodedVotingOptions.subVector(0, upperBound));
 
 		assertEquals(actualVotingOptions.subList(0, upperBound), getActualVotingOptions);

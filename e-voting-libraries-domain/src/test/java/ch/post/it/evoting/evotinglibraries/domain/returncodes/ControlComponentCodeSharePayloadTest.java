@@ -21,6 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +34,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
@@ -41,6 +42,7 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 @DisplayName("A ControlComponentCodeSharesPayload")
 class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 
+	private static final String TENANT_ID = "100";
 	private static final String ELECTION_EVENT_ID = "4b7a8f063b564dbf8e24420d3f52f54f";
 	private static final String VERIFICATION_CARD_SET_ID = "cbf8ac1c1bcf444da0ccf5d7e956153b";
 	private static final int CHUNK_ID = 1;
@@ -88,21 +90,23 @@ class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 	@DisplayName("Constructing a ControlComponentCodeSharesPayload with")
 	class ControlComponentCodeSharesPayloadConsistencyCheckTest {
 
+		private String tenantId;
 		private String electionEventId;
 		private String verificationCardSetId;
 		private int chunkId;
 		private GqGroup encryptionGroup;
-		private ImmutableList<ControlComponentCodeShare> controlComponentCodeShares;
+		private List<ControlComponentCodeShare> controlComponentCodeShares;
 		private int nodeId;
 
 		@BeforeEach
 		void setup() {
+			tenantId = "100";
 			electionEventId = ELECTION_EVENT_ID;
 			verificationCardSetId = VERIFICATION_CARD_SET_ID;
 			encryptionGroup = SerializationTestData.getGqGroup();
-			controlComponentCodeShares = ImmutableList.of(
-					SerializationTestData.getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
-					SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"));
+			controlComponentCodeShares = Arrays
+					.asList(SerializationTestData.getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
+							SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"));
 			chunkId = secureRandom.nextInt(5);
 			nodeId = secureRandom.nextInt(4) + 1;
 		}
@@ -145,11 +149,22 @@ class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 		@Test
 		@DisplayName("empty list of ControlComponentCodeShares throws IllegalArgumentException")
 		void constructWithEmptyControlComponentCodeSharesList() {
-			final ImmutableList<ControlComponentCodeShare> emptyControlComponentCodeShares = ImmutableList.emptyList();
+			final List<ControlComponentCodeShare> emptyControlComponentCodeShares = List.of();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, chunkId, encryptionGroup,
 							emptyControlComponentCodeShares, nodeId));
 			assertEquals("The list of control component code shares must not be empty.", Throwables.getRootCause(exception).getMessage());
+		}
+
+		@Test
+		@DisplayName("list of ControlComponentCodeShares containing null elements throws NullPointerException")
+		void constructWithControlComponentCodeSharesListContainingNull() {
+			final List<ControlComponentCodeShare> controlComponentCodeSharesWithNull = Arrays
+					.asList(SerializationTestData.getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
+							SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"), null);
+			assertThrows(NullPointerException.class,
+					() -> new ControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, chunkId, encryptionGroup,
+							controlComponentCodeSharesWithNull, nodeId));
 		}
 
 		@Test
@@ -166,10 +181,10 @@ class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 		@Test
 		@DisplayName("the ControlComponentCodeShares' having the same verification card IDs throws IllegalArgumentException")
 		void constructWithIndistinctVerificationCardIds() {
-			final ImmutableList<ControlComponentCodeShare> controlComponentCodeSharesWithDuplicate = ImmutableList.of(
-					SerializationTestData.getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
-					SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"),
-					SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"));
+			final List<ControlComponentCodeShare> controlComponentCodeSharesWithDuplicate = Arrays
+					.asList(SerializationTestData.getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
+							SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"),
+							SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"));
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, chunkId, encryptionGroup,
 							controlComponentCodeSharesWithDuplicate, nodeId));

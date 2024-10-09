@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_DELIMITER;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_SPLIT_REGEX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -31,10 +31,9 @@ public class ActualVotingOptionsValidation {
 	public static String validate(final String actualVotingOption) {
 		checkNotNull(actualVotingOption);
 
-		final String[] identifications = actualVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
+		final String[] identifications = actualVotingOption.split(ALIAS_SPLIT_REGEX);
 		checkArgument(identifications.length == 1 || identifications.length == 2 || identifications.length == 3,
-				"The actual voting option should be either one, two or three identifications concatenated using %s.",
-				ACTUAL_VOTING_OPTION_DELIMITER);
+				"The actual voting option should be either one, two or three identifications concatenated using %s.", ALIAS_JOIN_DELIMITER);
 		Arrays.stream(identifications).forEach(Validations::validateXsToken);
 
 		return actualVotingOption;

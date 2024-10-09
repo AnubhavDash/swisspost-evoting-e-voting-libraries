@@ -16,6 +16,8 @@
 package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -23,7 +25,6 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -43,10 +44,10 @@ public class SetupComponentVerificationDataPayloadDeserializer extends JsonDeser
 		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
 		final int chunkId = mapper.readValue(node.get("chunkId").toString(), Integer.class);
 
-		final ImmutableList<String> partialChoiceReturnCodesAllowList = ImmutableList.of(
+		final List<String> partialChoiceReturnCodesAllowList = Arrays.asList(
 				mapper.readValue(node.get("partialChoiceReturnCodesAllowList").toString(), String[].class));
 
-		final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData = ImmutableList.of(mapper.reader()
+		final List<SetupComponentVerificationData> setupComponentVerificationData = Arrays.asList(mapper.reader()
 				.withAttribute(groupAttribute, encryptionGroup)
 				.readValue(node.get("setupComponentVerificationData").toString(), SetupComponentVerificationData[].class));
 

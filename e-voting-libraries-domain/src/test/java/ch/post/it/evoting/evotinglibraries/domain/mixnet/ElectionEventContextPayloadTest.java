@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -31,7 +33,6 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -50,7 +51,6 @@ class ElectionEventContextPayloadTest {
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Hash hash = HashFactory.createHash();
 	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
-
 	private static GqGroup encryptionGroup;
 	private static String seed;
 	private static GroupVector<PrimeGqElement, GqGroup> smallPrimes;
@@ -68,7 +68,7 @@ class ElectionEventContextPayloadTest {
 		smallPrimes = electionEventContextPayload.getSmallPrimes();
 		electionEventContext = electionEventContextPayload.getElectionEventContext();
 
-		final ImmutableByteArray payloadHash = hash.recursiveHash(electionEventContextPayload);
+		final byte[] payloadHash = hash.recursiveHash(electionEventContextPayload);
 
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		electionEventContextPayload.setSignature(signature);
@@ -101,8 +101,6 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.getGracePeriod());
 			verificationCardSetContextNode.set("primesMappingTable",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getPrimesMappingTable())));
-			verificationCardSetContextNode.set("domainsOfInfluence",
-					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getDomainsOfInfluence())));
 
 			verificationCardSetContextsNodes.add(verificationCardSetContextNode);
 		}
@@ -113,8 +111,6 @@ class ElectionEventContextPayloadTest {
 		electionEventContextNode.put("maximumNumberOfVotingOptions", electionEventContext.maximumNumberOfVotingOptions());
 		electionEventContextNode.put("maximumNumberOfSelections", electionEventContext.maximumNumberOfSelections());
 		electionEventContextNode.put("maximumNumberOfWriteInsPlusOne", electionEventContext.maximumNumberOfWriteInsPlusOne());
-		electionEventContextNode.set("votesTexts", mapper.readTree(mapper.writeValueAsString(electionEventContext.votesTexts())));
-		electionEventContextNode.set("electionsTexts", mapper.readTree(mapper.writeValueAsString(electionEventContext.electionsTexts())));
 
 		rootNode.set("electionEventContext", electionEventContextNode);
 
@@ -169,8 +165,10 @@ class ElectionEventContextPayloadTest {
 	void smallPrimesNotInOrderThrows() {
 
 		// Create payload with prime not in ascending order.
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimesNonAscending =
-				smallPrimes.subVector(2, smallPrimes.size()).prepend(smallPrimes.get(0)).prepend(smallPrimes.get(1));
+		final List<PrimeGqElement> mutableSmallPrimes = new ArrayList<>(smallPrimes);
+		mutableSmallPrimes.set(0, smallPrimes.get(1));
+		mutableSmallPrimes.set(1, smallPrimes.get(0));
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimesNonAscending = GroupVector.from(mutableSmallPrimes);
 
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimesNonAscending, electionEventContext));

@@ -44,7 +44,7 @@ public class SignatureKeystoreFactory {
 					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, signingAlias, password.clone());
 					if (!result.isVerified()) {
 						LOGGER.error("Keystore validation failed:");
-						result.getErrorMessages().stream().forEach(LOGGER::error);
+						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
 					}
 					return result.isVerified();
 				},

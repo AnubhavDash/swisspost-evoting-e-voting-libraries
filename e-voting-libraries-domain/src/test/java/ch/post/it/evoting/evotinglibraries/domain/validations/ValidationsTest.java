@@ -15,12 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateDateFromDateTo;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCSWithPrefix;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
@@ -32,23 +30,17 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.math.BigInteger;
 import java.time.LocalDateTime;
-import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
 class ValidationsTest {
 
@@ -59,34 +51,22 @@ class ValidationsTest {
 		@Test
 		@DisplayName("a null input throws a NullPointerException.")
 		void nullListThrows() {
-			assertThrows(NullPointerException.class, () -> hasNoDuplicates((GroupVector<?, ?>) null));
-			assertThrows(NullPointerException.class, () -> hasNoDuplicates((ImmutableList<?>) null));
+			assertThrows(NullPointerException.class, () -> hasNoDuplicates(null));
+			final List<String> nullList = Stream.of("element", null).toList();
+			assertThrows(NullPointerException.class, () -> hasNoDuplicates(nullList));
 		}
 
 		@Test
 		@DisplayName("an input with duplicates returns false.")
 		void collectionWithDuplicatesReturnsFalse() {
-			final ZqGroup zqGroup = new ZqGroup(BigInteger.TEN);
-			final GroupVector<ZqElement, ZqGroup> duplicateGroupVector = GroupVector.of(
-					ZqElement.create(1, zqGroup),
-					ZqElement.create(3, zqGroup),
-					ZqElement.create(3, zqGroup));
-
-			assertFalse(hasNoDuplicates(duplicateGroupVector));
-			assertFalse(hasNoDuplicates(ImmutableList.of("element", "duplicate", "duplicate")));
+			final List<String> duplicateList = List.of("element", "duplicate", "duplicate");
+			assertFalse(hasNoDuplicates(duplicateList));
 		}
 
 		@Test
 		@DisplayName("an input without duplicates returns true.")
 		void collectionWithoutDuplicatesReturnsTrue() {
-			final ZqGroup zqGroup = new ZqGroup(BigInteger.TEN);
-			final GroupVector<ZqElement, ZqGroup> groupVector = GroupVector.of(ZqElement.create(1, zqGroup), ZqElement.create(3, zqGroup));
-
-			assertTrue(hasNoDuplicates(groupVector));
-			assertTrue(hasNoDuplicates(ImmutableList.of("element 1", "element 2")));
-
-			assertTrue(hasNoDuplicates(GroupVector.empty()));
-			assertTrue(hasNoDuplicates(ImmutableList.emptyList()));
+			assertTrue(hasNoDuplicates(List.of("element 1", "element 2")));
 		}
 	}
 
@@ -288,54 +268,6 @@ class ValidationsTest {
 		@DisplayName("valid parameters does not throw")
 		void validParamsDoesNotThrow() {
 			assertDoesNotThrow(() -> validateDateFromDateTo(from, to));
-		}
-	}
-
-	@Nested
-	@DisplayName("Calling validateLanguageMap with")
-	class validateLanguageMapTest {
-
-		private final ImmutableMap<Language, String> languageMap = Arrays.stream(Language.values())
-				.map(language -> ImmutableMap.entry(language, "Text for " + language))
-				.collect(toImmutableMap());
-
-		@Test
-		@DisplayName("null parameters throws NullPointerException")
-		void nullParamsThrows() {
-			assertThrows(NullPointerException.class, () -> validateLanguageMap(null));
-		}
-
-		@Test
-		@DisplayName("not all languages throws IllegalArgumentException")
-		void notAllLanguagesThrows() {
-			final ImmutableMap<Language, String> notAllLanguages = languageMap.entrySet().stream()
-					.limit(languageMap.size() - 1)
-					.collect(toImmutableMap());
-			assertThrows(IllegalArgumentException.class, () -> validateLanguageMap(notAllLanguages));
-		}
-
-		@Test
-		@DisplayName("invalid UTF8 string throws a FailedValidationException.")
-		void invalidUTF8StringThrows() {
-			final ImmutableMap<Language, String> invalidUTF8 = Arrays.stream(Language.values())
-					.map(language -> ImmutableMap.entry(language, "Invalid text \uDFFF for " + language))
-					.collect(toImmutableMap());
-			assertThrows(FailedValidationException.class, () -> validateLanguageMap(invalidUTF8));
-		}
-
-		@Test
-		@DisplayName("blank string throws a IllegalArgumentException.")
-		void blankStringThrows() {
-			final ImmutableMap<Language, String> blank = Arrays.stream(Language.values())
-					.map(language -> ImmutableMap.entry(language, ""))
-					.collect(toImmutableMap());
-			assertThrows(IllegalArgumentException.class, () -> validateLanguageMap(blank));
-		}
-
-		@Test
-		@DisplayName("valid parameters does not throw")
-		void validParamsDoesNotThrow() {
-			assertDoesNotThrow(() -> validateLanguageMap(languageMap));
 		}
 	}
 

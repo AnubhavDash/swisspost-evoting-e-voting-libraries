@@ -15,12 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -29,7 +29,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -39,7 +38,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 class GetCorrectnessInformationAlgorithmTest {
 
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-	private static final ImmutableList<String> actualVotingOptions = ImmutableList.of(
+	private static final List<String> actualVotingOptions = List.of(
 			"actualVotingOption0",
 			"actualVotingOption1",
 			"actualVotingOption2",
@@ -47,7 +46,7 @@ class GetCorrectnessInformationAlgorithmTest {
 			"actualVotingOption4",
 			"actualVotingOption5",
 			"actualVotingOption6");
-	private static final ImmutableList<String> correctnessInformation = ImmutableList.of(
+	private static final List<String> correctnessInformation = List.of(
 			"CorrectnessInformation0",
 			"CorrectnessInformation1",
 			"CorrectnessInformation2",
@@ -80,7 +79,7 @@ class GetCorrectnessInformationAlgorithmTest {
 	@DisplayName("with any list of invalid actual voting option input throws an IllegalArgumentException.")
 	@Test
 	void invalidInputThrows() {
-		final ImmutableList<String> otherActualVotingOptions = ImmutableList.of("otherActualVotingOption");
+		final List<String> otherActualVotingOptions = List.of("otherActualVotingOption");
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, otherActualVotingOptions));
@@ -91,7 +90,7 @@ class GetCorrectnessInformationAlgorithmTest {
 	@DisplayName("with any list of duplicated actual voting option input throws an IllegalArgumentException.")
 	@Test
 	void invalidDuplicatedActualVotingOptionsInputThrows() {
-		final ImmutableList<String> duplicatedActualVotingOptions = ImmutableList.of("actualVotingOption0", "actualVotingOption0");
+		final List<String> duplicatedActualVotingOptions = List.of("actualVotingOption0", "actualVotingOption0");
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, duplicatedActualVotingOptions));
@@ -103,25 +102,20 @@ class GetCorrectnessInformationAlgorithmTest {
 	@Test
 	void happyPath() {
 
-		final ImmutableList<Integer> indexes = IntStream.range(0, actualVotingOptions.size())
+		final List<Integer> indexes = IntStream.range(0, actualVotingOptions.size())
 				.mapToObj(i -> SECURE_RANDOM.nextInt(0, actualVotingOptions.size()))
 				.distinct()
-				.collect(toImmutableList());
+				.toList();
 
-		final ImmutableList<String> actualVotingOptionsInput = indexes.stream()
-				.map(actualVotingOptions::get)
-				.collect(toImmutableList());
-		final ImmutableList<String> correctnessInformationOutput = indexes.stream()
-				.map(correctnessInformation::get)
-				.collect(toImmutableList());
+		final List<String> actualVotingOptionsInput = indexes.stream().map(actualVotingOptions::get).toList();
+		final List<String> correctnessInformationOutput = indexes.stream().map(correctnessInformation::get).toList();
 
 		// validates m_prime <> 0
 		assertEquals(correctnessInformationOutput,
 				getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, actualVotingOptionsInput));
 
 		// validates m_prime == 0
-		assertEquals(correctnessInformation,
-				getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, ImmutableList.emptyList()));
+		assertEquals(correctnessInformation, getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, List.of()));
 	}
 
 }

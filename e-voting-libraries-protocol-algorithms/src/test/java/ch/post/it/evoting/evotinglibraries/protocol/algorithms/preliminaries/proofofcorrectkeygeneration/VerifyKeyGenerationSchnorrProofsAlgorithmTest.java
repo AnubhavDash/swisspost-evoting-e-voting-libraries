@@ -60,7 +60,7 @@ class VerifyKeyGenerationSchnorrProofsAlgorithmTest {
 	static void setUpAll() {
 		final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 		electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
-		gqGroup = electionEventContext.verificationCardSetContexts().get(0).getPrimesMappingTable().getEncryptionGroup();
+		gqGroup = electionEventContext.verificationCardSetContexts().getFirst().getPrimesMappingTable().getEncryptionGroup();
 
 		maximumNumberOfSelections = electionEventContext.maximumNumberOfSelections();
 		maximumNumberOfWriteInsPlusOne = electionEventContext.maximumNumberOfWriteInsPlusOne();

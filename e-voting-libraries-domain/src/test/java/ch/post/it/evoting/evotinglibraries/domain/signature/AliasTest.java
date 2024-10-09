@@ -30,7 +30,7 @@ class AliasTest {
 
 	@ParameterizedTest
 	@EnumSource(Alias.class)
-	void testAliasGetByName(final Alias alias) {
+	void testAliasGetByName(Alias alias) {
 		// given
 		final String aliasName = alias.get();
 
@@ -44,7 +44,7 @@ class AliasTest {
 	@ParameterizedTest
 	@ValueSource(strings = { "WRONG_NAME" })
 	@NullSource
-	void testAliasGetByNameWithInvalidName(final String alias) {
+	void testAliasGetByNameWithInvalidName(String alias) {
 		// given
 
 		// when / then
@@ -53,9 +53,9 @@ class AliasTest {
 
 	@ParameterizedTest
 	@ValueSource(ints = { 1, 2, 3, 4 })
-	void testAliasGetControlComponentByNodeIdWithValidValues(final int nodeId) {
+	void testAliasGetControlComponentByNodeIdWithValidValues(int nodeId) {
 		// given
-		final Alias expectedAlias = Alias.getByComponentName("control_component_" + nodeId);
+		Alias expectedAlias = Alias.getByComponentName("control_component_" + nodeId);
 
 		// when
 		final Alias alias = Alias.getControlComponentByNodeId(nodeId);
@@ -66,7 +66,7 @@ class AliasTest {
 
 	@ParameterizedTest
 	@ValueSource(ints = { 0, 5 })
-	void testAliasGetControlComponentByNodeIdWithInvalidValues(final int nodeId) {
+	void testAliasGetControlComponentByNodeIdWithInvalidValues(int nodeId) {
 		// given
 
 		// when / then
@@ -75,9 +75,9 @@ class AliasTest {
 
 	@ParameterizedTest
 	@EnumSource(Alias.class)
-	void validateAliasName(final Alias alias) {
+	void validateAliasName(Alias alias) {
 		// given
-		final Pattern validName = Pattern.compile("^([a-z0-9]+_)*[a-z0-9]+$");
+		Pattern validName = Pattern.compile("^([a-z0-9]+_)*[a-z0-9]+$");
 
 		// when
 		final String aliasName = alias.get();
