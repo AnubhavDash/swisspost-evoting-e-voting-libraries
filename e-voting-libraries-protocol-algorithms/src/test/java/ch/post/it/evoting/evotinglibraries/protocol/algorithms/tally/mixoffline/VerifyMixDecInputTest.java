@@ -20,9 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 import java.util.function.Function;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -68,10 +66,10 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	@DisplayName("valid parameters does not throw")
 	void validParams() {
 		final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts,
-				Collections.singletonList(verifiableShuffle), Collections.singletonList(verifiableDecryptions)
+				ImmutableList.of(verifiableShuffle), ImmutableList.of(verifiableDecryptions)
 		);
 
-		final List<GqGroup> gqGroups = Arrays.asList(initialCiphertexts.getGroup(),
+		final ImmutableList<GqGroup> gqGroups = ImmutableList.of(initialCiphertexts.getGroup(),
 				verifyMixDecInput.precedingVerifiableShuffledVotes().get(0).shuffleArgument().getGroup(),
 				verifyMixDecInput.precedingVerifiableDecryptedVotes().get(0).getGroup());
 		assertTrue(Validations.allEqual(gqGroups.stream(), Function.identity()));
@@ -80,8 +78,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("any null param throws NullPointerException")
 	void nullParamsThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(verifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions);
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class, () -> new VerifyMixDecInput(null, precedingVerifiableShuffledVotes,
@@ -96,38 +94,14 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("shuffles and decryptions not having the same size throws IllegalArgumentException")
 	void differentSizeShufflesDecryptions() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, verifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions, verifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
 				));
 		assertEquals("The verifiable shuffles and verifiable decryptions lists must have the same size.",
 				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("shuffles containing null throws IllegalArgumentException")
-	void shuffleContainingNullThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(null);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(verifiableDecryptions);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
-				));
-		assertEquals("The verifiable shuffles must not contain any null.", Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("decryptions containing null throws IllegalArgumentException")
-	void decryptionsContainingNullThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(null);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
-				));
-		assertEquals("The verifiable decryptions must not contain any null.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -140,8 +114,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final VerifiableShuffle otherVerifiableShuffle = new VerifiableShuffle(otherCiphertexts,
 				otherVerifyMixDecOnlineHelper.createShuffleArgument(N, l));
 
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Arrays.asList(verifiableShuffle, otherVerifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, verifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle, otherVerifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions, verifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
@@ -156,8 +130,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final VerifiableShuffle otherVerifiableShuffle = new VerifiableShuffle(otherCiphertexts,
 				verifyMixDecOnlineHelper.createShuffleArgument(N, l + 1));
 
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Arrays.asList(verifiableShuffle, otherVerifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, verifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle, otherVerifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions, verifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
@@ -172,8 +146,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final VerifiableShuffle otherVerifiableShuffle = new VerifiableShuffle(otherCiphertexts,
 				verifyMixDecOnlineHelper.createShuffleArgument(N + 1, l));
 
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Arrays.asList(verifiableShuffle, otherVerifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, verifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle, otherVerifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions, verifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
@@ -192,8 +166,9 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final VerifiableDecryptions otherVerifiableDecryptions = new VerifiableDecryptions(otherCiphertexts, GroupVector.of(otherDecryptionProof,
 				otherDecryptionProof));
 
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Arrays.asList(verifiableShuffle, verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, otherVerifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle, verifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions,
+				otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
@@ -211,8 +186,9 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final VerifiableDecryptions otherVerifiableDecryptions = new VerifiableDecryptions(otherCiphertexts, GroupVector.of(otherDecryptionProof,
 				otherDecryptionProof));
 
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Arrays.asList(verifiableShuffle, verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, otherVerifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle, verifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions,
+				otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
@@ -229,8 +205,9 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions otherVerifiableDecryptions = new VerifiableDecryptions(otherCiphertexts, GroupVector.of(otherDecryptionProof));
 
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Arrays.asList(verifiableShuffle, verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Arrays.asList(verifiableDecryptions, otherVerifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle, verifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions,
+				otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
@@ -241,8 +218,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("initial and shuffled ciphertexts not having the same size throws IllegalArgumentException")
 	void initialShuffledCiphertextsDifferentSizeThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(verifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherInitialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N + 1, l);
 
@@ -256,8 +233,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("initial and shuffled ciphertexts not having the same element size throws IllegalArgumentException")
 	void initialShuffledCiphertextsDifferentElementSizeThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(verifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherInitialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l + 1);
 
@@ -271,7 +248,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("initial and shuffled ciphertexts not having the same element size throws IllegalArgumentException")
 	void initialDecryptionsCiphertextsDifferentSizeThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherCiphertexts = elGamalGenerator.genRandomCiphertextVector(1, l);
 
@@ -279,7 +256,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions otherVerifiableDecryptions = new VerifiableDecryptions(otherCiphertexts,
 				GroupVector.of(otherDecryptionProof));
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(otherVerifiableDecryptions);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
@@ -291,7 +268,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("initial and decryptions ciphertexts not having the same element size throws IllegalArgumentException")
 	void initialDecryptionsCiphertextsDifferentElementSizeThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l + 1);
 
@@ -299,7 +276,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementVector(l + 1));
 		final VerifiableDecryptions otherVerifiableDecryptions = new VerifiableDecryptions(otherCiphertexts,
 				GroupVector.of(otherDecryptionProof, otherDecryptionProof));
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(otherVerifiableDecryptions);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes
@@ -311,8 +288,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("initial and shuffled ciphertexts not having the same group throws IllegalArgumentException")
 	void initialShuffledCiphertextsDifferentGroupThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(verifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(verifiableDecryptions);
 
 		final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGqGroup);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherInitialCiphertexts = otherElGamalGenerator.genRandomCiphertextVector(N, l);
@@ -326,7 +303,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("initial and decrypted ciphertexts not having the same group throws IllegalArgumentException")
 	void initialDecryptedCiphertextsDifferentGroupThrows() {
-		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = Collections.singletonList(verifiableShuffle);
+		final ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes = ImmutableList.of(verifiableShuffle);
 
 		final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGqGroup);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherCiphertexts = otherElGamalGenerator.genRandomCiphertextVector(N, l);
@@ -335,7 +312,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 				otherZqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions otherVerifiableDecryptions = new VerifiableDecryptions(otherCiphertexts,
 				GroupVector.of(otherDecryptionProof, otherDecryptionProof));
-		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = Collections.singletonList(otherVerifiableDecryptions);
+		final ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes = ImmutableList.of(otherVerifiableDecryptions);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes

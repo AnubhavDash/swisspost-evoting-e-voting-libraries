@@ -49,10 +49,10 @@ public class IntegerToWriteInAlgorithm {
 
 		// Operation.
 		final LinkedList<String> s = new LinkedList<>();
-		while (x.compareTo(BigInteger.ZERO) > 0) {
+		while (x.signum() > 0) {
 			final BigInteger b = x.mod(a);
 			final String c = A_latin.get(b.intValueExact());
-			s.add(0, c);
+			s.addFirst(c);
 			x = x.subtract(b).divide(a);
 		}
 

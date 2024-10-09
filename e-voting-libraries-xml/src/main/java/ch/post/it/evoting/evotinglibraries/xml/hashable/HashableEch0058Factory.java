@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.xml.hashable;
 import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.fromDate;
 import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.fromNullable;
 import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.fromNullableBoolean;
+import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.fromNullableCollection;
 import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.fromNullableDate;
 import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.fromNullableString;
 import static ch.post.it.evoting.evotinglibraries.xml.hashable.HashableUtils.stringsToHashableList;
@@ -39,7 +40,7 @@ interface HashableEch0058Factory {
 				HashableString.from(deliveryHeader.getSenderId()),
 				fromNullableString(deliveryHeader.getOriginalSenderId(), "originalSenderId"),
 				fromNullableString(deliveryHeader.getDeclarationLocalReference(), "declarationLocalReference"),
-				deliveryHeader.getRecipientId().stream().collect(stringsToHashableList()),
+				fromNullableCollection(deliveryHeader.getRecipientId(), "recipientId", recipientId -> recipientId.stream().collect(stringsToHashableList())),
 				HashableString.from(deliveryHeader.getMessageId()),
 				fromNullableString(deliveryHeader.getReferenceMessageId(), "referenceMessageId"),
 				fromNullableString(deliveryHeader.getBusinessProcessId(), "businessProcessId"),
@@ -61,12 +62,13 @@ interface HashableEch0058Factory {
 				HashableString.from(Boolean.toString(deliveryHeader.isTestDeliveryFlag())),
 				fromNullableBoolean(deliveryHeader.isResponseExpected(), "responseExpected"),
 				fromNullableBoolean(deliveryHeader.isBusinessCaseClosed(), "businessCaseClosed"),
-				deliveryHeader.getNamedMetaData().stream().map(HashableEch0058Factory::fromNamedMetaData).collect(HashableList.toHashableList())
+				fromNullableCollection(deliveryHeader.getNamedMetaData(), "namedMetaData",
+						namedMetaData -> namedMetaData.stream().map(HashableEch0058Factory::fromNamedMetaData).collect(HashableList.toHashableList()))
 				// caveat: extensions are not supported in the signature
 		);
 	}
 
-	static Hashable fromSendingApplication(final SendingApplicationType sendingApplication) {
+	private static Hashable fromSendingApplication(final SendingApplicationType sendingApplication) {
 		return HashableList.of(
 				HashableString.from(sendingApplication.getManufacturer()),
 				HashableString.from(sendingApplication.getProduct()),
@@ -74,7 +76,7 @@ interface HashableEch0058Factory {
 		);
 	}
 
-	static Hashable fromPartialDelivery(final PartialDeliveryType partialDelivery) {
+	private static Hashable fromPartialDelivery(final PartialDeliveryType partialDelivery) {
 		return HashableList.of(
 				HashableString.from(partialDelivery.getUniqueIdDelivery()),
 				HashableBigInteger.from(BigInteger.valueOf(partialDelivery.getTotalNumberOfPackages())),
@@ -82,7 +84,7 @@ interface HashableEch0058Factory {
 		);
 	}
 
-	static Hashable fromNamedMetaData(final NamedMetaDataType namedMetaData) {
+	private static Hashable fromNamedMetaData(final NamedMetaDataType namedMetaData) {
 		return HashableList.of(
 				HashableString.from(namedMetaData.getMetaDataName()),
 				HashableString.from(namedMetaData.getMetaDataValue())

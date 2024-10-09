@@ -15,9 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.Ballot.CORRECTNESS_INFORMATION_CANDIDATE_PREFIX;
-import static ch.post.it.evoting.evotinglibraries.domain.election.Ballot.CORRECTNESS_INFORMATION_LIST_PREFIX;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_CANDIDATE_PREFIX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_LIST_PREFIX;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -41,7 +41,7 @@ class CorrectnessInformationValidationTest {
 				() -> CorrectnessInformationValidation.validate("|"));
 		final String expectedMessage = String.format(
 				"The correctness information should be either one identification or one prefix and one identification concatenated using %s.",
-				ALIAS_JOIN_DELIMITER);
+				CORRECTNESS_INFORMATION_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
 
@@ -52,7 +52,7 @@ class CorrectnessInformationValidationTest {
 				() -> CorrectnessInformationValidation.validate("L|3aa38c9e-6e93-3159-91e1-c3da90681572|3aa38c9e-6e93-3159-91e1-c3da90681572"));
 		final String expectedMessage = String.format(
 				"The correctness information should be either one identification or one prefix and one identification concatenated using %s.",
-				ALIAS_JOIN_DELIMITER);
+				CORRECTNESS_INFORMATION_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
 

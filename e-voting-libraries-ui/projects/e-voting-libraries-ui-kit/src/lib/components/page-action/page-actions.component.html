@@ -1,0 +1,27 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~    http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<div
+		class="alert page-actions"
+		[class.alert-info]="isReady"
+		[class.alert-primary]="isInProgress"
+		[class.alert-success]="isComplete"
+		[class.alert-danger]="isError"
+>
+	<ng-content *ngIf="isReady" select="[onReady]"></ng-content>
+	<ng-content *ngIf="isInProgress" select="[onProgress]"></ng-content>
+	<ng-content *ngIf="isComplete" select="[onComplete]"></ng-content>
+	<ng-content *ngIf="isError" select="[onError]"></ng-content>
+</div>

@@ -15,12 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 
@@ -31,6 +31,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -86,7 +87,7 @@ public class PrimesMappingTable implements HashableList {
 	 *                                  given list of primes mapping table entries is empty or has more than
 	 *                                  {@value VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} elements.
 	 */
-	public static PrimesMappingTable from(final List<PrimesMappingTableEntry> primesMappingTableEntries) {
+	public static PrimesMappingTable from(final ImmutableList<PrimesMappingTableEntry> primesMappingTableEntries) {
 		checkNotNull(primesMappingTableEntries);
 		final GroupVector<PrimesMappingTableEntry, GqGroup> primesMappingTableEntriesVector = GroupVector.from(primesMappingTableEntries);
 
@@ -99,7 +100,7 @@ public class PrimesMappingTable implements HashableList {
 
 		checkArgument(hasNoDuplicates(primesMappingTableEntriesVector.stream()
 						.map(PrimesMappingTableEntry::actualVotingOption)
-						.toList()),
+						.collect(toImmutableList())),
 				"The primes mapping table entries contain duplicated actual voting options.");
 
 		checkArgument(primesMappingTableEntriesVector.stream()
@@ -164,8 +165,8 @@ public class PrimesMappingTable implements HashableList {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup, pTable);
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(encryptionGroup, pTable);
 	}
 
 	@Override

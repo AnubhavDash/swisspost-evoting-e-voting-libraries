@@ -15,13 +15,14 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.stream.IntStream;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -50,7 +51,7 @@ final class GetActualVotingOptionsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	List<String> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
+	ImmutableList<String> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		checkNotNull(primesMappingTable);
 		checkNotNull(encodedVotingOptions);
@@ -87,13 +88,13 @@ final class GetActualVotingOptionsAlgorithm {
 			return pTable.stream()
 					.limit(m)
 					.map(PrimesMappingTableEntry::actualVotingOption)
-					.toList();
+					.collect(toImmutableList());
 		} else {
 			final int m = m_prime;
 
 			return IntStream.range(0, m)
 					.mapToObj(i -> primesMappingTable.getPrimesMappingTableEntry(p_tilde_prime_vector.get(i)).actualVotingOption())
-					.toList();
+					.collect(toImmutableList());
 		}
 	}
 

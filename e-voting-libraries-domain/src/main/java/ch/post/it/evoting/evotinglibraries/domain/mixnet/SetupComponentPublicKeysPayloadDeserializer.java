@@ -30,7 +30,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 
 public class SetupComponentPublicKeysPayloadDeserializer extends JsonDeserializer<SetupComponentPublicKeysPayload> {
 	@Override
-	public SetupComponentPublicKeysPayload deserialize(JsonParser parser, DeserializationContext deserializationContext)
+	public SetupComponentPublicKeysPayload deserialize(final JsonParser parser, final DeserializationContext deserializationContext)
 			throws IOException {
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 

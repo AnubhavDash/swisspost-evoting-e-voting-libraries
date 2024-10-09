@@ -19,7 +19,6 @@ import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LEN
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
-import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -29,6 +28,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
@@ -58,7 +59,7 @@ class SetupComponentTallyDataPayloadTest {
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String ballotBoxDefaultTitle = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
-		final List<String> verificationCardIds = List.of(
+		final ImmutableList<String> verificationCardIds = ImmutableList.of(
 				random.genRandomString(ID_LENGTH, base16Alphabet),
 				random.genRandomString(ID_LENGTH, base16Alphabet),
 				random.genRandomString(ID_LENGTH, base16Alphabet));
@@ -68,10 +69,9 @@ class SetupComponentTallyDataPayloadTest {
 				SerializationUtils.getPublicKey());
 
 		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, ballotBoxDefaultTitle,
-				encryptionGroup,
-				verificationCardIds, verificationCardPublicKeys);
+				encryptionGroup, verificationCardIds, verificationCardPublicKeys);
 
-		final byte[] payloadHash = hash.recursiveHash(setupComponentTallyDataPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentTallyDataPayload);
 
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentTallyDataPayload.setSignature(signature);

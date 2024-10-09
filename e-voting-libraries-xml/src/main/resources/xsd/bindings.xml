@@ -50,11 +50,6 @@
 			<namespace:prefix name="eCH-0058"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0110-4-0.xsd">
-		<jaxb:bindings>
-			<namespace:prefix name="eCH-0110"/>
-		</jaxb:bindings>
-	</jaxb:bindings>
 	<jaxb:bindings schemaLocation="eCH-0155-4-0.xsd">
 		<jaxb:bindings>
 			<namespace:prefix name="eCH-0155"/>

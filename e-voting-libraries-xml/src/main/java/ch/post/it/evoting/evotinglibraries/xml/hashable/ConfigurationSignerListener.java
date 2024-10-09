@@ -16,14 +16,11 @@
 package ch.post.it.evoting.evotinglibraries.xml.hashable;
 
 import java.security.SignatureException;
-import java.util.ArrayList;
-import java.util.List;
-
-import jakarta.xml.bind.Marshaller;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -33,10 +30,12 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
 
+import jakarta.xml.bind.Marshaller;
+
 public class ConfigurationSignerListener extends Marshaller.Listener {
 	private final Configuration configuration;
 	private final SignatureKeystore<Alias> signatureService;
-	private final List<Hashable> voterHashes = new ArrayList<>();
+	private ImmutableList<Hashable> voterHashes = ImmutableList.emptyList();
 
 	private static final Logger log = LoggerFactory.getLogger(ConfigurationSignerListener.class);
 
@@ -48,9 +47,9 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 	@Override
 	public void beforeMarshal(final Object source) {
 		super.beforeMarshal(source);
-		if (source instanceof VoterType voterType) {
+		if (source instanceof final VoterType voterType) {
 			try {
-				voterHashes.add(calculateVoterHash(voterType));
+				voterHashes = voterHashes.append(calculateVoterHash(voterType));
 			} catch (final Exception e) {
 				throw new IllegalStateException("Unable to compute voter hash", e);
 			}
@@ -71,15 +70,14 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 	}
 
 	private Hashable calculateConfigurationHash() {
-		return HashableCantonConfigFactory.fromConfigurationStreamedVoters(configuration, voterHashes.stream().collect(
-				HashableList.toHashableList()));
+		return HashableCantonConfigFactory.fromConfigurationStreamedVoters(configuration, HashableList.from(voterHashes));
 	}
 
 	private void signConfiguration(final Configuration configuration, final Hashable configurationHash) {
 		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
 		try {
 			log.info("Signing the configuration file");
-			configuration.setSignature(signatureService.generateSignature(configurationHash, additionalContextData));
+			configuration.setSignature(signatureService.generateSignature(configurationHash, additionalContextData).elements());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException("Unable to generate the signature", e);
 		}
