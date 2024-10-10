@@ -1,5 +1,12 @@
 # Changelog
 
+## Release 1.4.4
+
+Release 1.4.4 includes the following improvement:
+
+* Minor code improvements
+* Updated dependencies and third-party libraries.
+
 ## Release 1.4.3.2
 
 Release 1.4.3.2 includes the following improvement:
