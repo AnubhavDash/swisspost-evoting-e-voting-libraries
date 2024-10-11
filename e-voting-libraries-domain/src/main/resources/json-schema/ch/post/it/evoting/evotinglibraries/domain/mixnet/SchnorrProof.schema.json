@@ -1,0 +1,23 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/mixnet/SchnorrProof.schema.json",
+	"title": "Schnorr Proof",
+	"type": "object",
+	"properties": {
+		"_e": {
+			"type": "string",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"description": "The element e of the proof, base64 encoded"
+		},
+		"_z": {
+			"type": "string",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"description": "The z elements of the proof, base64 encoded"
+		}
+	},
+	"required": [
+		"_e",
+		"_z"
+	],
+	"additionalProperties": false
+}

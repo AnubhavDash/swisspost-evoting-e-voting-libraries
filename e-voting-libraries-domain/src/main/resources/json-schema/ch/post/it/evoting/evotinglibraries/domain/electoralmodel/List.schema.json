@@ -1,0 +1,77 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/electoralmodel/List.schema.json",
+	"title": "List",
+	"description": "A list of candidates in an election. An election has 0 to N lists.",
+	"type": "object",
+	"properties": {
+		"listIdentification": {
+			"type": "string",
+			"description": "An identifier of the list"
+		},
+		"listDescription": {
+			"type": "object",
+			"description": "The list's description"
+		},
+		"listOrderOfPrecedence": {
+			"type": "integer",
+			"description": "Position of the list in the total of all lists."
+		},
+		"candidatePositions": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"candidateListIdentification": {
+						"type": "string",
+						"description": "An identifier of the candidate in the list"
+					},
+					"positionOnList": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "The position of the candidate in the list"
+					},
+					"candidateIdentification": {
+						"type": "string",
+						"description": "An identifier of the candidate"
+					}
+				},
+				"required": [
+					"candidateListIdentification",
+					"positionOnList",
+					"candidateIdentification"
+				],
+				"additionalProperties": false
+			},
+			"minItems": 1
+		},
+		"displayListLine1": {
+			"type": "object",
+			"description": "The first line of the list description to be displayed. Usually consists of the combination of list indenture number and list description."
+		},
+		"displayListLine2": {
+			"type": "object",
+			"description": "The second line of the list description to be displayed. Usually used for the list union description (if present)."
+		},
+		"displayListLine3": {
+			"type": "object",
+			"description": "The third line of the list description to be displayed. Usually used for the sublist union description (if present)."
+		},
+		"displayListLine4": {
+			"type": "object",
+			"description": "The fourth line of the list description to be displayed"
+		},
+		"displayListLine5": {
+			"type": "object",
+			"description": "The fifth line of the list description to be displayed"
+		}
+	},
+	"required": [
+		"listIdentification",
+		"listDescription",
+		"listOrderOfPrecedence",
+		"candidatePositions",
+		"displayListLine1"
+	],
+	"additionalProperties": false
+}

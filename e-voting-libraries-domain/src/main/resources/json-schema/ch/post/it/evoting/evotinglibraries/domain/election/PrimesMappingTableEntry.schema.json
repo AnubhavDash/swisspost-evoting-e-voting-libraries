@@ -1,0 +1,36 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/election/PrimesMappingTableEntry.schema.json",
+	"title": "Primes Mapping Table Entry",
+	"description": "An entry in the primes mapping table consisting of the tuple of actual voting option, encoded voting option, semantic information and correctness information.",
+	"type": "object",
+	"properties": {
+		"actualVotingOption": {
+			"type": "string",
+			"pattern": "^[\\w\\-]{1,50}$",
+			"description": "One to three UUIDs separated by a pipe symbol"
+		},
+		"encodedVotingOption": {
+			"type": "integer",
+			"minimum": 5,
+			"description": "A prime number"
+		},
+		"semanticInformation": {
+			"type": "string",
+			"pattern": "^(NON_BLANK|BLANK|WRITE_IN)(\\|.+){1,4}$",
+			"description": "The semantic information describing voting option's meaning"
+		},
+		"correctnessInformation": {
+			"type": "string",
+			"pattern": "^([CL]\\|)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+			"description": "The correctness information showing the type of the voting option"
+		}
+	},
+	"required": [
+		"actualVotingOption",
+		"encodedVotingOption",
+		"semanticInformation",
+		"correctnessInformation"
+	],
+	"additionalProperties": false
+}

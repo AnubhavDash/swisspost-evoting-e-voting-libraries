@@ -41,8 +41,8 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 @DisplayName("A ControlComponentCodeSharesPayload")
 class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 
-	private static final String ELECTION_EVENT_ID = "4b7a8f063b564dbf8e24420d3f52f54f";
-	private static final String VERIFICATION_CARD_SET_ID = "cbf8ac1c1bcf444da0ccf5d7e956153b";
+	private static final String ELECTION_EVENT_ID = "4B7A8F063B564DBF8E24420D3F52F54F";
+	private static final String VERIFICATION_CARD_SET_ID = "4B7A8F063B564DBF8E24420D3F52F54F";
 	private static final int CHUNK_ID = 1;
 
 	private static final SecureRandom secureRandom = new SecureRandom();
@@ -101,8 +101,8 @@ class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 			verificationCardSetId = VERIFICATION_CARD_SET_ID;
 			encryptionGroup = SerializationTestData.getGqGroup();
 			controlComponentCodeShares = ImmutableList.of(
-					SerializationTestData.getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
-					SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"));
+					SerializationTestData.getReturnCodeGenerationOutput("1ECB40F5BAB5400E8166B63A04A0708D"),
+					SerializationTestData.getReturnCodeGenerationOutput("2ECB40F5BAB5400E8166B63A04A0708D"));
 			chunkId = secureRandom.nextInt(5);
 			nodeId = secureRandom.nextInt(4) + 1;
 		}
@@ -167,9 +167,9 @@ class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 		@DisplayName("the ControlComponentCodeShares' having the same verification card IDs throws IllegalArgumentException")
 		void constructWithIndistinctVerificationCardIds() {
 			final ImmutableList<ControlComponentCodeShare> controlComponentCodeSharesWithDuplicate = ImmutableList.of(
-					SerializationTestData.getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
-					SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"),
-					SerializationTestData.getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"));
+					SerializationTestData.getReturnCodeGenerationOutput("1ECB40F5BAB5400E8166B63A04A0708D"),
+					SerializationTestData.getReturnCodeGenerationOutput("2ECB40F5BAB5400E8166B63A04A0708D"),
+					SerializationTestData.getReturnCodeGenerationOutput("2ECB40F5BAB5400E8166B63A04A0708D"));
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, chunkId, encryptionGroup,
 							controlComponentCodeSharesWithDuplicate, nodeId));

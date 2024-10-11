@@ -1,0 +1,18 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
+	"title": "Crypto Primitives Signature",
+	"description": "A signature generated using the crypto-primitives library",
+	"type": "object",
+	"properties": {
+		"signatureContents": {
+			"type": "string",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"description": "The signature contents, base64 encoded"
+		}
+	},
+	"required": [
+		"signatureContents"
+	],
+	"additionalProperties": false
+}
