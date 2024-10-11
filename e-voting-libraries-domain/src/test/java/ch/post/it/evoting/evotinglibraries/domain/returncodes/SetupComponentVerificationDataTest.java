@@ -43,7 +43,7 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 @DisplayName("A SetupComponentVerificationData")
 class SetupComponentVerificationDataTest extends MapperSetUp {
 
-	private static final String VERIFICATION_CARD_ID = "4B7A8F063B564DBF8E24420D3F52F54F";
+	private static final String VERIFICATION_CARD_ID = "4b7a8f063b564dbf8e24420d3f52f54f";
 
 	private static SetupComponentVerificationData setupComponentVerificationData;
 	private static ObjectNode rootNode;

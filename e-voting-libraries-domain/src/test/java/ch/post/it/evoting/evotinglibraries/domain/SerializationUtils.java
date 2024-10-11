@@ -119,13 +119,15 @@ public class SerializationUtils {
 
 	public static ElGamalMultiRecipientPublicKey getPublicKey() {
 		final GroupVector<GqElement, GqGroup> keyElements = GroupVector.of(
-				GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup));
+				GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup),
+				GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
 		return new ElGamalMultiRecipientPublicKey(keyElements);
 	}
 
 	public static ElGamalMultiRecipientPrivateKey getPrivateKey() {
 		final GroupVector<ZqElement, ZqGroup> keyElements = GroupVector.of(
-				ZqElement.create(BigInteger.valueOf(2), zqGroup));
+				ZqElement.create(BigInteger.valueOf(2), zqGroup),
+				ZqElement.create(BigInteger.valueOf(3), zqGroup));
 		return new ElGamalMultiRecipientPrivateKey(keyElements);
 	}
 

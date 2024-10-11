@@ -400,8 +400,8 @@ public class SerializationTestData {
 			final int chunkId) {
 
 		final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares = ImmutableList.of(
-				getReturnCodeGenerationOutput("1ECB40F5BAB5400E8166B63A04A0708D"),
-				getReturnCodeGenerationOutput("2ECB40F5BAB5400E8166B63A04A0708D"));
+				getReturnCodeGenerationOutput("1ecb40f5bab5400e8166b63a04a0708d"),
+				getReturnCodeGenerationOutput("2ecb40f5bab5400e8166b63a04a0708d"));
 
 		final ControlComponentCodeSharesPayload responsePayload = new ControlComponentCodeSharesPayload(electionEventId,
 				verificationCardSetId, chunkId, gqGroup, controlComponentCodeShares, 1);
@@ -460,9 +460,9 @@ public class SerializationTestData {
 				gqGroupGenerator.genRandomGqElementVector(totalNumberOfVotingOptions));
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = getSingleElementPublicKey();
 		final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData = ImmutableList.of(
-				new SetupComponentVerificationData("1ECB40F5BAB5400E8166B63A04A0708D", verificationCardPublicKey, partialChoiceReturnCodes,
+				new SetupComponentVerificationData("1ecb40f5bab5400e8166b63a04a0708d", verificationCardPublicKey, partialChoiceReturnCodes,
 						confirmationKey),
-				new SetupComponentVerificationData("2ECB40F5BAB5400E8166B63A04A0708D", verificationCardPublicKey, partialChoiceReturnCodes,
+				new SetupComponentVerificationData("2ecb40f5bab5400e8166b63a04a0708d", verificationCardPublicKey, partialChoiceReturnCodes,
 						confirmationKey));
 
 		final ImmutableList<String> partialChoiceReturnCodesAllowList = IntStream.range(0,

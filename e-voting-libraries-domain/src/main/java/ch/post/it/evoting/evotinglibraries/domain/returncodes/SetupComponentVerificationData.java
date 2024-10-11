@@ -34,8 +34,7 @@ public record SetupComponentVerificationData(
 ) implements HashableList {
 
 	/**
-	 * Encapsulates the setup component's output when precomputing return codes (both choice return codes and vote cast return codes) in the setup 
-     * phase - namely in the algorithm GenVerDat.
+	 * Creates a record used as the input for return code (choice return codes and vote cast return codes) generation requests.
 	 *
 	 * @param verificationCardId                             the verification card identifier.
 	 * @param verificationCardPublicKey                      the verification card public key.

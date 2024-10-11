@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCSWithPrefix;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
@@ -47,7 +46,7 @@ public record VerificationCardSet(String id,
 	public VerificationCardSet {
 		validateUUID(id);
 		validateNonBlankUCSWithPrefix(defaultTitle, PREFIX);
-		validateNonBlankUCS(defaultDescription);
+		validateNonBlankUCSWithPrefix(defaultDescription, PREFIX);
 		validateXsToken(alias);
 		validateXsToken(status);
 		checkNotNull(electionEvent);

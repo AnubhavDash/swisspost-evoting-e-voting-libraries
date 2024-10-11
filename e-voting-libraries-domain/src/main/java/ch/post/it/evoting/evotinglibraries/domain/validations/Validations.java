@@ -38,8 +38,8 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
 public final class Validations {
 
-	private static final String BASE16_ALPHABET = "0-9A-F";
-	private static final String UUID_REGEX = String.format("^[%s]{%d}$", BASE16_ALPHABET, ID_LENGTH);
+	private static final String BASE16_ALPHABET_WITH_LOWERCASE = "0123456789abcdefABCDEF";
+	private static final String UUID_REGEX = String.format("^[%s]{%d}$", BASE16_ALPHABET_WITH_LOWERCASE, ID_LENGTH);
 	private static final Pattern UUID_PATTERN = Pattern.compile(UUID_REGEX);
 
 	private Validations() {
@@ -77,10 +77,10 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET}) and has length
+	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET_WITH_LOWERCASE}) and has length
 	 * {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#ID_LENGTH}.
 	 * <p>
-	 * The validation requires uppercase input.
+	 * The validation allows for both lowercase and uppercase input.
 	 * </p>
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
@@ -187,9 +187,9 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET}).
+	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET_WITH_LOWERCASE}).
 	 * <p>
-	 * The validation requires uppercase input.
+	 * The validation allows for both lowercase and uppercase input.
 	 * </p>
 	 *
 	 * @param toValidate        the string to validate. Must be non-null.
@@ -202,7 +202,7 @@ public final class Validations {
 		checkNotNull(toValidate);
 		checkArgument(minExpectedLength > 0, "The length must be strictly positive. [length: %s]", minExpectedLength);
 
-		final String regex = String.format("^[%s]{%d,%d}$", BASE16_ALPHABET, minExpectedLength, ID_LENGTH);
+		final String regex = String.format("^[%s]{%d,%d}$", BASE16_ALPHABET_WITH_LOWERCASE, minExpectedLength, ID_LENGTH);
 
 		return validateInAlphabet(toValidate, Pattern.compile(regex));
 	}

@@ -45,7 +45,7 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 @DisplayName("A ControlComponentCodeShare")
 class ControlComponentCodeShareTest extends MapperSetUp {
 
-	private static final String VERIFICATION_CARD_ID = "CBF8AC1C1BCF444DA0CCF5D7E956153B";
+	private static final String VERIFICATION_CARD_ID = "cbf8ac1c1bcf444da0ccf5d7e956153b";
 
 	private static ControlComponentCodeShare controlComponentCodeShare;
 	private static ObjectNode rootNode;

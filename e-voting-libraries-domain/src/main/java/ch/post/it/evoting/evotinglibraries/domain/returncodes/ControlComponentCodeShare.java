@@ -41,11 +41,11 @@ public record ControlComponentCodeShare(
 		ElGamalMultiRecipientPublicKey voterVoteCastReturnCodeGenerationPublicKey,
 
 		/* The squared, hashed partial Choice Return Codes that were
-		 * exponentiated to the Voter Choice Return Code Generation secret key and encrypted with the setup public key.
+		 * exponentiated to the Voter Choice Return Code Generation Private key and encrypted with the setup public key.
 		 */
 		ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes,
 
-		/* The squared, hashed confirmation key that was
+		/* The squared, hashed partial Choice Return Codes that were
 		 * exponentiated to the Voter Choice Return Code Generation Private key and encrypted with the setup public key.
 		 */
 		ElGamalMultiRecipientCiphertext exponentiatedEncryptedConfirmationKey,
@@ -56,7 +56,7 @@ public record ControlComponentCodeShare(
 		ExponentiationProof encryptedPartialChoiceReturnCodeExponentiationProof,
 
 		/* Proof that the confirmation key - hashed, squared, and encrypted with the setup public key - was exponentiated to the Voter Vote
-		 * Cast Return Code generation secret key.
+		 * Cast Return Code generation private key.
 		 */
 		ExponentiationProof encryptedConfirmationKeyExponentiationProof) implements HashableList {
 

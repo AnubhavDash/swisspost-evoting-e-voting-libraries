@@ -19,13 +19,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -47,7 +44,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class ElectionEventContextPayloadTest {
 
@@ -138,36 +134,6 @@ class ElectionEventContextPayloadTest {
 	void deserializePayload() throws IOException {
 		final ElectionEventContextPayload deserializedPayload = mapper.readValue(rootNode.toString(), ElectionEventContextPayload.class);
 		assertEquals(electionEventContextPayload, deserializedPayload);
-	}
-
-	static Stream<ObjectNode> getInvalidRootNode() {
-		final ObjectNode invalidEncryptionGroup = rootNode.deepCopy();
-		final ObjectNode encryptionGroupMissingG = mapper.createObjectNode();
-		encryptionGroupMissingG.put("p", "Ag==");
-		encryptionGroupMissingG.put("q", "Bx==");
-		invalidEncryptionGroup.set("encryptionGroup", encryptionGroupMissingG);
-
-		final ObjectNode invalidSmallPrimes = rootNode.deepCopy();
-		final ArrayNode invalidSmallPrimesNode = mapper.createArrayNode();
-		invalidSmallPrimesNode.add(5);
-		invalidSmallPrimes.set("smallPrimes", invalidSmallPrimesNode);
-
-		final ObjectNode invalidSeed = rootNode.deepCopy();
-		invalidSeed.put("seed", "Y1_n1289022_TT00");
-
-		final ObjectNode invalidSignature = rootNode.deepCopy();
-		final ObjectNode invalidSignatureNode = mapper.createObjectNode();
-		invalidSignatureNode.put("signatureContents", "invalidSignature");
-		invalidSignature.set("signature", invalidSignatureNode);
-
-		return Stream.of(invalidEncryptionGroup, invalidSmallPrimes, invalidSeed, invalidSignatureNode);
-	}
-
-	@ParameterizedTest
-	@MethodSource("getInvalidRootNode")
-	@DisplayName("deserialized with invalid structure throws a FailedValidationException")
-	void deserializeInvalidStructure(final ObjectNode invalidRootNode) {
-		assertThrows(FailedValidationException.class, () -> mapper.readValue(invalidRootNode.toString(), ElectionEventContextPayload.class));
 	}
 
 	@Test
