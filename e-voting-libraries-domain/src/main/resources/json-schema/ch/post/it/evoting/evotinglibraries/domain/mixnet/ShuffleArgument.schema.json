@@ -1,0 +1,42 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/mixnet/ShuffleArgument.schema.json",
+	"title": "Shuffle Argument",
+	"description": "An argument for the correctness of shuffling",
+	"type": "object",
+	"properties": {
+		"c_A": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+			},
+			"minItems": 1,
+			"description": "The c_A elements of the shuffle argument, base64 encoded"
+		},
+		"c_B": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+			},
+			"minItems": 1,
+			"description": "The c_B elements of the shuffle argument, base64 encoded"
+		},
+		"productArgument": {
+			"$ref": "https://evoting.ch/mixnet/ProductArgument.schema.json",
+			"description": "A product argument"
+		},
+		"multiExponentiationArgument": {
+			"$ref": "https://evoting.ch/mixnet/MultiExponentiationArgument.schema.json",
+			"description": "A multi exponentiation argument"
+		}
+	},
+	"required": [
+		"c_A",
+		"c_B",
+		"productArgument",
+		"multiExponentiationArgument"
+	],
+	"additionalProperties": false
+}

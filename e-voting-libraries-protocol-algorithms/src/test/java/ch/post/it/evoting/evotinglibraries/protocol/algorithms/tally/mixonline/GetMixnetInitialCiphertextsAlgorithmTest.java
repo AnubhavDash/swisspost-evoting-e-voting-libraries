@@ -94,11 +94,11 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final String verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
 
 		// To be able to verify order.
-		final String verificationCardId1 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+		final String verificationCardId1 = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
 		final ContextIds contextIds1 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId1);
-		final String verificationCardId2 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+		final String verificationCardId2 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 		final ContextIds contextIds2 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId2);
-		final String verificationCardId3 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab";
+		final String verificationCardId3 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB";
 		final ContextIds contextIds3 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId3);
 
 		encryptedVerifiableVote1 = genEncryptedVerifiableVote(elGamalGenerator, contextIds1);
@@ -192,8 +192,8 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@DisplayName("order correctly orders confirmed votes")
 	void correctlyOrdersVotes() {
 		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> votes = ImmutableMap.of(
-				"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
-				"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
+				"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
+				"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
 				"11111111111111111111111111111111", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
 				"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne)
 		);
@@ -202,9 +202,9 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 		final ImmutableList<String> verificationCardIds = orderedVotes.keySet().stream().collect(toImmutableList());
 		assertEquals("11111111111111111111111111111111", verificationCardIds.get(0));
-		assertEquals("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", verificationCardIds.get(1));
-		assertEquals("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", verificationCardIds.get(2));
-		assertEquals("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", verificationCardIds.get(3));
+		assertEquals("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", verificationCardIds.get(1));
+		assertEquals("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", verificationCardIds.get(2));
+		assertEquals("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", verificationCardIds.get(3));
 	}
 
 	private EncryptedVerifiableVote genEncryptedVerifiableVote(final ElGamalGenerator elGamalGenerator, final ContextIds contextIds) {

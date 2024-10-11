@@ -32,6 +32,7 @@
 	<properties>
 		<bouncycastle.version>1.78.1</bouncycastle.version>
 		<jackson.version>2.18.0</jackson.version>
+		<json-schema-validator.version>1.5.1</json-schema-validator.version>
 		<system-stubs-jupiter.version>2.1.7</system-stubs-jupiter.version>
 	</properties>
 
@@ -43,6 +44,11 @@
 				<version>${jackson.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>com.networknt</groupId>
+				<artifactId>json-schema-validator</artifactId>
+				<version>${json-schema-validator.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.bouncycastle</groupId>
@@ -91,6 +97,16 @@
 		<dependency>
 			<groupId>com.fasterxml.jackson.datatype</groupId>
 			<artifactId>jackson-datatype-jdk8</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.networknt</groupId>
+			<artifactId>json-schema-validator</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>io.undertow</groupId>
+					<artifactId>undertow-core</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>com.google.guava</groupId>

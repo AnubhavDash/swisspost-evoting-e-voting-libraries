@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.util.stream.IntStream;
@@ -26,6 +27,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -53,6 +56,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPubli
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class SetupComponentPublicKeysPayloadTest {
 
@@ -160,6 +164,26 @@ class SetupComponentPublicKeysPayloadTest {
 	void deserializePayload() throws IOException {
 		final SetupComponentPublicKeysPayload deserializedPayload = mapper.readValue(rootNode.toString(), SetupComponentPublicKeysPayload.class);
 		assertEquals(setupComponentPublicKeysPayload, deserializedPayload);
+	}
+
+	static Stream<ObjectNode> getInvalidObjectNodes() {
+		final ObjectNode invalidElectionEventId = rootNode.deepCopy();
+		invalidElectionEventId.put("electionEventId", "invalidId");
+
+		final ObjectNode invalidSignature = rootNode.deepCopy();
+		invalidSignature.put("signature", "invalidSignature");
+
+		final ObjectNode additionalValue = rootNode.deepCopy();
+		additionalValue.put("additionalValue", "additionalValue");
+
+		return Stream.of(invalidElectionEventId, invalidSignature, additionalValue);
+	}
+
+	@ParameterizedTest
+	@MethodSource("getInvalidObjectNodes")
+	@DisplayName("deserialized with invalid structure throws a FailedValidationException")
+	void deserializeWithInvalidStructure(final ObjectNode rootNode) {
+		assertThrows(FailedValidationException.class, () -> mapper.readValue(rootNode.toString(), SetupComponentPublicKeysPayload.class));
 	}
 
 	@Test

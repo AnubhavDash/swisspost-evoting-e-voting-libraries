@@ -67,7 +67,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.electionEventContext(invalidElectionEventId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -129,7 +129,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.controlComponentPublicKeys(nodeId, invalidElectionEventId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -175,7 +175,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentVerificationData(invalidElectionEventId, verificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -188,7 +188,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentVerificationData(electionEventId, invalidVerificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -248,7 +248,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.controlComponentCodeShares(nodeId, invalidElectionEventId, verificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -261,7 +261,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, invalidVerificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -307,7 +307,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentLVCCAllowList(invalidElectionEventId, verificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -320,7 +320,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, invalidVerificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -372,7 +372,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentCMTable(invalidElectionEventId, verificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -385,7 +385,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentCMTable(electionEventId, invalidVerificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -432,7 +432,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentVerificationCardKeystores(invalidElectionEventId, verificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -445,7 +445,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentVerificationCardKeystores(electionEventId, invalidVerificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -492,7 +492,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentVoterAuthenticationData(invalidElectionEventId, verificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -505,7 +505,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentVoterAuthenticationData(electionEventId, invalidVerificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -548,7 +548,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentPublicKeys(invalidElectionEventId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -594,7 +594,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentTallyData(invalidElectionEventId, verificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -607,7 +607,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentTallyData(electionEventId, invalidVerificationCardSetId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -650,7 +650,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.setupComponentElectoralBoardHashes(invalidElectionEventId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -702,7 +702,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.votingServerEncryptedVote(invalidElectionEventId, verificationCardSetId, verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -715,7 +715,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, invalidVerificationCardSetId, verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -728,7 +728,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, verificationCardSetId, invalidVerificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -794,7 +794,7 @@ class ChannelSecurityContextDataTest {
 							verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -808,7 +808,7 @@ class ChannelSecurityContextDataTest {
 							verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -822,7 +822,7 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -889,7 +889,7 @@ class ChannelSecurityContextDataTest {
 							verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -903,7 +903,7 @@ class ChannelSecurityContextDataTest {
 							verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -917,7 +917,7 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -968,7 +968,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.votingServerConfirm(invalidElectionEventId, verificationCardSetId, verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -981,7 +981,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.votingServerConfirm(electionEventId, invalidVerificationCardSetId, verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -994,7 +994,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.votingServerConfirm(electionEventId, verificationCardSetId, invalidVerificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1060,7 +1060,7 @@ class ChannelSecurityContextDataTest {
 							verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1074,7 +1074,7 @@ class ChannelSecurityContextDataTest {
 							verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1088,7 +1088,7 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1154,7 +1154,7 @@ class ChannelSecurityContextDataTest {
 							verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1168,7 +1168,7 @@ class ChannelSecurityContextDataTest {
 							verificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1182,7 +1182,7 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1241,7 +1241,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, invalidElectionEventId, ballotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1254,7 +1254,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, invalidBallotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1313,7 +1313,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.controlComponentBallotBox(nodeId, invalidElectionEventId, ballotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1326,7 +1326,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.controlComponentBallotBox(nodeId, electionEventId, invalidBallotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1385,7 +1385,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.controlComponentShuffle(nodeId, invalidElectionEventId, ballotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1398,7 +1398,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, invalidBallotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1444,7 +1444,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.tallyComponentShuffle(invalidElectionEventId, ballotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1457,7 +1457,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.tallyComponentShuffle(electionEventId, invalidBallotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1503,7 +1503,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.tallyComponentVotes(invalidElectionEventId, ballotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
@@ -1516,7 +1516,7 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.tallyComponentVotes(electionEventId, invalidBallotBoxId));
 
 			assertEquals(
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 

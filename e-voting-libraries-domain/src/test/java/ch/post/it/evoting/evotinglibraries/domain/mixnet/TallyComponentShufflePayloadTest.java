@@ -52,8 +52,8 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 
 @DisplayName("A TallyComponentShufflePayload")
 class TallyComponentShufflePayloadTest extends MapperSetUp {
-	private static final String ELECTION_EVENT_ID = "4b7a8f063b564dbf8e24420d3f52f54f";
-	private static final String BALLOT_BOX_ID = "cbf8ac1c1bcf444da0ccf5d7e956153b";
+	private static final String ELECTION_EVENT_ID = "4B7A8F063B564DBF8E24420D3F52F54F";
+	private static final String BALLOT_BOX_ID = "CBF8AC1C1BCF444DA0CCF5D7E956153B";
 	private static final int NBR_MESSAGES = 4;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];

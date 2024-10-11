@@ -23,12 +23,15 @@ import static org.mockito.Mockito.spy;
 
 import java.io.IOException;
 import java.security.SecureRandom;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -47,11 +50,12 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class ControlComponentShufflePayloadTest extends MapperSetUp {
 
-	private static final String ELECTION_EVENT_ID = "4b7a8f063b564dbf8e24420d3f52f54f";
-	private static final String BALLOT_BOX_ID = "cbf8ac1c1bcf444da0ccf5d7e956153b";
+	private static final String ELECTION_EVENT_ID = "4B7A8F063B564DBF8E24420D3F52F54F";
+	private static final String BALLOT_BOX_ID = "CBF8AC1C1BCF444DA0CCF5D7E956153B";
 	private static final int NBR_CIPHERTEXT = 4;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];
@@ -118,6 +122,34 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 		final ControlComponentShufflePayload deserializedPayload = mapper.readValue(rootNode.toString(), ControlComponentShufflePayload.class);
 
 		assertEquals(controlComponentShufflePayload, deserializedPayload);
+	}
+
+	static Stream<ObjectNode> getInvalidObjectNodes() {
+		final ObjectNode invalidElectionEventId = rootNode.deepCopy();
+		invalidElectionEventId.put("electionEventId", "invalidId");
+
+		final ObjectNode invalidBallotBoxId = rootNode.deepCopy();
+		invalidBallotBoxId.put("ballotBoxId", "invalidId");
+
+		final ObjectNode invalidVerifiableShuffle = rootNode.deepCopy();
+		invalidVerifiableShuffle.put("verifiableShuffle", "invalidVerifiableShuffle");
+
+		final ObjectNode invalidShuffleArgument = rootNode.deepCopy();
+		final ObjectNode invalidVerifiableShuffleNode = mapper.createObjectNode();
+		invalidVerifiableShuffleNode.put("verifiableShuffleArgument", "invalidShuffleArgument");
+		invalidShuffleArgument.set("verifiableShuffle", invalidVerifiableShuffleNode);
+
+		final ObjectNode additionalValue = rootNode.deepCopy();
+		additionalValue.put("additionalValue", "additionalValue");
+
+		return Stream.of(invalidElectionEventId, invalidBallotBoxId, invalidVerifiableShuffle, invalidShuffleArgument, additionalValue);
+	}
+
+	@ParameterizedTest
+	@MethodSource("getInvalidObjectNodes")
+	@DisplayName("deserialize with invalid structure throws a FailedValidationException")
+	void deserializeWithInvalidStructure(final ObjectNode rootNode) {
+		assertThrows(FailedValidationException.class, () -> mapper.readValue(rootNode.toString(), ControlComponentShufflePayload.class));
 	}
 
 	@Test

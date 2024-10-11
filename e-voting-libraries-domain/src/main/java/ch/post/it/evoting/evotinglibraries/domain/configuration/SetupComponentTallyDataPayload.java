@@ -116,8 +116,10 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 		checkArgument(!this.verificationCardPublicKeys.isEmpty(), "The verification card public keys list must be non-empty.");
 		checkArgument(allEqual(verificationCardPublicKeys.stream(), ElGamalMultiRecipientPublicKey::getGroup),
 				"All verification card public keys should have the same group.");
-		checkArgument(this.verificationCardPublicKeys.get(0).getGroup().equals(this.encryptionGroup),
+		checkArgument(this.verificationCardPublicKeys.getFirst().getGroup().equals(this.encryptionGroup),
 				"The encryption group must be the same as the group of the verification card public keys");
+		checkArgument(this.verificationCardPublicKeys.getElementSize() == 1,
+				"The size of the verification card public keys must be 1.");
 
 		checkArgument(this.verificationCardIds.size() == this.verificationCardPublicKeys.size(),
 				"The verification card ids list size must be equal to the verification card public keys list size.");
