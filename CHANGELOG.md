@@ -4,7 +4,8 @@
 
 Release 1.4.4 includes the following improvement:
 
-* Minor code improvements
+* Fixed an incorrect serialization of LocalDateTime in the election event context and verification card set context.
+* Minor code improvements.
 * Updated dependencies and third-party libraries.
 
 ## Release 1.4.3.2
