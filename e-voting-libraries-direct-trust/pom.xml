@@ -29,10 +29,6 @@
 	<name>Direct-trust e-voting library</name>
 	<description>E-voting library for direct-trust classes</description>
 
-	<properties>
-		<jackson.version>2.15.2</jackson.version>
-	</properties>
-
 	<dependencies>
 		<dependency>
 			<groupId>ch.post.it.evoting.evotinglibraries</groupId>
