@@ -38,9 +38,7 @@
 	"required": [
 		"election",
 		"candidates",
-		"lists",
-		"emptyList",
-		"writeInCandidates"
+		"emptyList"
 	],
 	"additionalProperties": false
 }
