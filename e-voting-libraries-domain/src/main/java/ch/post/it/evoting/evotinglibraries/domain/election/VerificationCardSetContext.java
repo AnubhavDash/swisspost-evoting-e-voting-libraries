@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -138,13 +138,12 @@ public final class VerificationCardSetContext implements HashableList {
 				HashableString.from(verificationCardSetAlias),
 				HashableString.from(verificationCardSetDescription),
 				HashableString.from(ballotBoxId),
-				HashableString.from(ballotBoxStartTime.toString()),
-				HashableString.from(ballotBoxFinishTime.toString()),
+				HashableString.from(ballotBoxStartTime.format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
+				HashableString.from(ballotBoxFinishTime.format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
 				HashableString.from(String.valueOf(testBallotBox)),
 				HashableBigInteger.from(BigInteger.valueOf(numberOfVotingCards)),
 				HashableBigInteger.from(BigInteger.valueOf(gracePeriod)),
-				primesMappingTable,
-				domainsOfInfluence.stream().map(HashableString::from).collect(toHashableList()));
+				primesMappingTable);
 	}
 
 	@Override

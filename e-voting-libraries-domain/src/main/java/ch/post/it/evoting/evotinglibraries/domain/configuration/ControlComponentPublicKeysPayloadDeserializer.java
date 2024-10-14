@@ -15,6 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.configuration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
+
 import java.io.IOException;
 
 import com.fasterxml.jackson.core.JsonParser;
@@ -37,7 +40,7 @@ public class ControlComponentPublicKeysPayloadDeserializer extends JsonDeseriali
 
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
-		final JsonNode node = mapper.readTree(parser);
+		final JsonNode node = validateJson(mapper.readTree(parser), CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);

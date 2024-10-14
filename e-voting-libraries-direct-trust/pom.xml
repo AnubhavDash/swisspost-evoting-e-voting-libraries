@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.0.0-b45</version>
+		<version>1.5.0.0-b46</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-direct-trust</artifactId>
@@ -28,10 +28,6 @@
 
 	<name>Direct-trust e-voting library</name>
 	<description>E-voting library for direct-trust classes</description>
-
-	<properties>
-		<jackson.version>2.15.2</jackson.version>
-	</properties>
 
 	<dependencies>
 		<dependency>

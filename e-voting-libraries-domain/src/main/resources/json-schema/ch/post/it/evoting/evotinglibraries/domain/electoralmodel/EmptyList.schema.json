@@ -1,0 +1,46 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/electoralmodel/EmptyList.schema.json",
+	"title": "Empty List",
+	"description": "A list without candidates to represent blank options. Every election has exactly one empty list.",
+	"type": "object",
+	"properties": {
+		"listIdentification": {
+			"type": "string",
+			"description": "The identifier of the empty list"
+		},
+		"listDescription": {
+			"type": "object",
+			"description": "The description of the empty list in all national languages"
+		},
+		"emptyPositions": {
+			"type": "array",
+			"items": {
+				"type": "object",
+				"properties": {
+					"emptyPositionIdentification": {
+						"type": "string",
+						"description": "An identifier of the empty position"
+					},
+					"positionOnList": {
+						"type": "integer",
+						"minimum": 0,
+						"description": "The position in the empty list"
+					},
+					"emptyPositionText": {
+						"type": "object",
+						"description": "The description of the empty position in all national languages"
+					}
+				}
+			},
+			"minItems": 1,
+			"description": "The empty positions in the empty list"
+		}
+	},
+	"required": [
+		"listIdentification",
+		"listDescription",
+		"emptyPositions"
+	],
+	"additionalProperties": false
+}

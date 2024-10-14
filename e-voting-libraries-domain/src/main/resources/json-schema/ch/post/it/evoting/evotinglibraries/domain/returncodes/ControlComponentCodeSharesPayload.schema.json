@@ -1,0 +1,56 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/returncodes/ControlComponentCodeSharesPayload.schema.json",
+	"title": "Control Component Code Shares Payload",
+	"description": "The payload encapsulating the control component code shares with associated context identifiers, encryption group, and digital signature. There is exactly one payload per control component and chunk; a verification card set having 1 to N chunks, and an election event having 1 to N verification card sets.",
+	"type": "object",
+	"properties": {
+		"electionEventId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the election event"
+		},
+		"verificationCardSetId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the verification card set. An election event has 1 to N verification card sets."
+		},
+		"chunkId": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "The chunk number. To keep the size of the payload manageable, we group the verification card set's control component code shares into chunks. Each verification card set has 1 to N chunks."
+		},
+		"encryptionGroup": {
+			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json",
+			"description" : "The encryption group of the election event"
+		},
+		"controlComponentCodeShares": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/returncodes/ControlComponentCodeShare.schema.json"
+			},
+			"minItems": 1,
+			"description": "The control component code shares"
+		},
+		"nodeId": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 4,
+			"description": "The node identifying the control component. Corresponds to the CC's index i in the specification."
+		},
+		"signature": {
+			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
+			"description": "The signature of the payload"
+		}
+	},
+	"required": [
+		"electionEventId",
+		"verificationCardSetId",
+		"chunkId",
+		"encryptionGroup",
+		"controlComponentCodeShares",
+		"nodeId",
+		"signature"
+	],
+	"additionalProperties": false
+}

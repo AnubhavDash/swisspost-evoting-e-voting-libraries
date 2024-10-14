@@ -15,6 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
+
 import java.io.IOException;
 
 import com.fasterxml.jackson.core.JsonParser;
@@ -34,7 +37,7 @@ public class SetupComponentVerificationDataPayloadDeserializer extends JsonDeser
 	public SetupComponentVerificationDataPayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = mapper.readTree(parser);
+		final JsonNode node = validateJson(mapper.readTree(parser), SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 		final String groupAttribute = "group";

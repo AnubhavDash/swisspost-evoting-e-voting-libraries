@@ -19,6 +19,7 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT;
 import static ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils.getEncryptionGroup;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -127,13 +128,12 @@ class GetHashElectionEventContextAlgorithmTest {
 							HashableString.from(v.getVerificationCardSetAlias()),
 							HashableString.from(v.getVerificationCardSetDescription()),
 							HashableString.from(v.getBallotBoxId()),
-							HashableString.from(v.getBallotBoxStartTime().toString()),
-							HashableString.from(v.getBallotBoxFinishTime().toString()),
+							HashableString.from(v.getBallotBoxStartTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
+							HashableString.from(v.getBallotBoxFinishTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
 							HashableString.from(String.valueOf(v.isTestBallotBox())),
 							HashableBigInteger.from(v.getNumberOfVotingCards()),
 							HashableBigInteger.from(v.getGracePeriod()),
-							h_pTable_j,
-							HashableList.from(v.getDomainsOfInfluence().stream().map(HashableString::from).collect(toImmutableList()))
+							h_pTable_j
 					);
 				}).collect(toImmutableList());
 
@@ -142,8 +142,8 @@ class GetHashElectionEventContextAlgorithmTest {
 				HashableString.from(electionEventContext.electionEventAlias()),
 				HashableString.from(electionEventContext.electionEventDescription()),
 				HashableList.from(h_vcs),
-				HashableString.from(electionEventContext.startTime().toString()),
-				HashableString.from(electionEventContext.finishTime().toString()),
+				HashableString.from(electionEventContext.startTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
+				HashableString.from(electionEventContext.finishTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
 				HashableBigInteger.from(electionEventContext.maximumNumberOfVotingOptions()),
 				HashableBigInteger.from(electionEventContext.maximumNumberOfSelections()),
 				HashableBigInteger.from(electionEventContext.maximumNumberOfWriteInsPlusOne())

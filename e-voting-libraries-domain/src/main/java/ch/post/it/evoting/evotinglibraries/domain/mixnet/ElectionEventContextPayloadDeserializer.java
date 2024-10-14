@@ -15,6 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.ELECTION_EVENT_CONTEXT_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
+
 import java.io.IOException;
 
 import com.fasterxml.jackson.core.JsonParser;
@@ -38,7 +41,8 @@ public class ElectionEventContextPayloadDeserializer extends JsonDeserializer<El
 
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = mapper.readTree(parser);
+		final JsonNode node = validateJson(mapper.readTree(parser), ELECTION_EVENT_CONTEXT_PAYLOAD_SCHEMA);
+
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 		final String groupAttribute = "group";

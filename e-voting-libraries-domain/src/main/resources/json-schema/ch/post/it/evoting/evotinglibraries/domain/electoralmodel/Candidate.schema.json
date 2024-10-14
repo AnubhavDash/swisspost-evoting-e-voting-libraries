@@ -1,0 +1,53 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/electoralmodel/Candidate.schema.json",
+	"title": "Candidate",
+	"description": "A candidate in an election",
+	"type": "object",
+	"properties": {
+		"candidateIdentification": {
+			"type": "string",
+			"description": "An identifier of the candidate"
+		},
+		"position": {
+			"type": "integer",
+			"description": "The position of the candidate in the candidate list"
+		},
+		"eligibility": {
+			"type": "string",
+			"enum": [
+				"EXPLICIT",
+				"IMPLICIT",
+				"IMPLICIT_DISCREET"
+			],
+			"description": "The type of eligibility of the candidate"
+		},
+		"displayCandidateLine1": {
+			"type": "object",
+			"description": "The first line of the candidate description to be displayed"
+		},
+		"displayCandidateLine2": {
+			"type": "object",
+			"description": "The second line of the candidate description to be displayed"
+		},
+		"displayCandidateLine3": {
+			"type": "object",
+			"description": "The third line of the candidate description to be displayed"
+		},
+		"displayCandidateLine4": {
+			"type": "object",
+			"description": "The fourth line of the candidate description to be displayed"
+		},
+		"displayCandidateLine5": {
+			"type": "object",
+			"description": "The fifth line of the candidate description to be displayed"
+		}
+	},
+	"required": [
+		"candidateIdentification",
+		"eligibility",
+		"displayCandidateLine1",
+		"displayCandidateLine2"
+	],
+	"additionalProperties": false
+}
