@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
@@ -27,6 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Arrays;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -41,7 +42,6 @@ import org.mockito.Mockito;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -105,7 +105,7 @@ class GetHashElectionEventContextAlgorithmTest {
 	}
 
 	private String getHashElectionEventContextSpec(final ElectionEventContext electionEventContext) {
-		final ImmutableList<HashableList> h_vcs = electionEventContext.verificationCardSetContexts().stream()
+		final List<HashableList> h_vcs = electionEventContext.verificationCardSetContexts().stream()
 				.map(v -> {
 					final PrimesMappingTable p = v.getPrimesMappingTable();
 					final GqGroup encryptionGroup = p.getEncryptionGroup();
@@ -113,13 +113,13 @@ class GetHashElectionEventContextAlgorithmTest {
 							HashableBigInteger.from(encryptionGroup.getP()),
 							HashableBigInteger.from(encryptionGroup.getQ()),
 							HashableBigInteger.from(encryptionGroup.getGenerator().getValue()));
-					final ImmutableList<HashableList> v_p_tau_sigma = p.getPTable().stream()
+					final List<HashableList> v_p_tau_sigma = p.getPTable().stream()
 							.map(pTable -> HashableList.of(
 									HashableString.from(pTable.actualVotingOption()),
 									HashableBigInteger.from(pTable.encodedVotingOption().getValue()),
 									HashableString.from(pTable.semanticInformation()),
 									HashableString.from(pTable.correctnessInformation())))
-							.collect(toImmutableList());
+							.toList();
 					final HashableList h_pTable_j = HashableList.of(p_q_g, HashableList.from(v_p_tau_sigma));
 
 					// h_vcs_j
@@ -135,7 +135,7 @@ class GetHashElectionEventContextAlgorithmTest {
 							HashableBigInteger.from(v.getGracePeriod()),
 							h_pTable_j
 					);
-				}).collect(toImmutableList());
+				}).toList();
 
 		final HashableList h = HashableList.of(
 				HashableString.from(electionEventContext.electionEventId()),
@@ -154,8 +154,7 @@ class GetHashElectionEventContextAlgorithmTest {
 
 	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
 		final URL url = GetHashElectionEventContextAlgorithm.class.getResource("/getHashElectionEventContext/get-hash-election-event-context.json");
-		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+		final List<TestParameters> parametersList = Arrays.asList(DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {

@@ -15,17 +15,18 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet.toImmutableSet;
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -35,23 +36,22 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SchnorrProofDeserializer;
 
-public record SetupComponentPublicKeys(ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
+public record SetupComponentPublicKeys(List<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
 									   ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
 									   @JsonDeserialize(using = SchnorrProofDeserializer.class)
 									   GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
 									   ElGamalMultiRecipientPublicKey electionPublicKey,
 									   ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) implements HashableList {
 
-	public SetupComponentPublicKeys(final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
+	public SetupComponentPublicKeys(final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
 			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
 			@JsonDeserialize(using = SchnorrProofDeserializer.class)
 			final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
 			final ElGamalMultiRecipientPublicKey electionPublicKey,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
-		this.combinedControlComponentPublicKeys = checkNotNull(combinedControlComponentPublicKeys);
+		this.combinedControlComponentPublicKeys = List.copyOf(checkNotNull(combinedControlComponentPublicKeys));
 		this.electoralBoardPublicKey = checkNotNull(electoralBoardPublicKey);
 		this.electoralBoardSchnorrProofs = checkNotNull(electoralBoardSchnorrProofs);
 		this.electionPublicKey = checkNotNull(electionPublicKey);
@@ -60,12 +60,12 @@ public record SetupComponentPublicKeys(ImmutableList<ControlComponentPublicKeys>
 		this.combinedControlComponentPublicKeys.forEach(Preconditions::checkNotNull);
 
 		final int combinedControlComponentPublicKeysSize = combinedControlComponentPublicKeys.size();
-		checkArgument(combinedControlComponentPublicKeysSize == ControlComponentNode.ids().size(),
+		checkArgument(combinedControlComponentPublicKeysSize == NODE_IDS.size(),
 				"CombinedControlComponentPublicKeys must contain the expected number of ControlComponentPublicKeys.");
-		checkArgument(ControlComponentNode.ids().equals(
+		checkArgument(NODE_IDS.equals(
 						combinedControlComponentPublicKeys.stream()
 								.map(ControlComponentPublicKeys::nodeId)
-								.collect(toImmutableSet())),
+								.collect(Collectors.toSet())),
 				"CombinedControlComponentPublicKeys must contain the expected node ids.");
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
@@ -102,8 +102,8 @@ public record SetupComponentPublicKeys(ImmutableList<ControlComponentPublicKeys>
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<Hashable> toHashableForm() {
+		return List.of(
 				HashableList.from(combinedControlComponentPublicKeys),
 				electoralBoardPublicKey,
 				electoralBoardSchnorrProofs,

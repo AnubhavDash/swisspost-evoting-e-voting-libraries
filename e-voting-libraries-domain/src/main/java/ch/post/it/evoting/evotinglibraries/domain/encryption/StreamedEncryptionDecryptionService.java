@@ -38,7 +38,6 @@ import javax.crypto.spec.SecretKeySpec;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -61,11 +60,11 @@ public class StreamedEncryptionDecryptionService {
 		this.argon2 = argon2;
 	}
 
-	public InputStream decrypt(final InputStream inputStream, final char[] password, final ImmutableByteArray associatedData) {
+	public InputStream decrypt(final InputStream inputStream, final char[] password, final byte[] associatedData) {
 		try {
-			final ImmutableByteArray salt = new ImmutableByteArray(inputStream.readNBytes(SALT_BYTE_LENGTH));
-			final ImmutableByteArray nonce = new ImmutableByteArray(inputStream.readNBytes(NONCE_BYTE_LENGTH));
-			final ImmutableByteArray derivedKey = argon2.getArgon2id(toBytes(password), salt);
+			final byte[] salt = inputStream.readNBytes(SALT_BYTE_LENGTH);
+			final byte[] nonce = inputStream.readNBytes(NONCE_BYTE_LENGTH);
+			final byte[] derivedKey = argon2.getArgon2id(toBytes(password), salt);
 			return decryptionStream(derivedKey, nonce, associatedData, inputStream);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
@@ -73,17 +72,16 @@ public class StreamedEncryptionDecryptionService {
 	}
 
 	public void encrypt(final OutputStream outputStream, final InputStream inputStream, final char[] password,
-			final ImmutableByteArray associatedData) {
+			final byte[] associatedData) {
 		try {
 			final Argon2Hash argon2Hash = argon2.genArgon2id(toBytes(password));
-			final ImmutableByteArray derivedKey = argon2Hash.tag();
-			final ImmutableByteArray salt = argon2Hash.salt();
-			final ImmutableByteArray nonce = new ImmutableByteArray(
-					random.genRandomString(NONCE_BYTE_LENGTH, Base16Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8));
+			final byte[] derivedKey = argon2Hash.getTag();
+			final byte[] salt = argon2Hash.getSalt();
+			final byte[] nonce = random.genRandomString(NONCE_BYTE_LENGTH, Base16Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8);
 
 			try (final CipherOutputStream cipherOutputStream = encryptionStream(derivedKey, nonce, associatedData, outputStream)) {
-				outputStream.write(salt.elements());
-				outputStream.write(nonce.elements());
+				outputStream.write(salt);
+				outputStream.write(nonce);
 				inputStream.transferTo(cipherOutputStream);
 			}
 		} catch (final IOException e) {
@@ -91,31 +89,29 @@ public class StreamedEncryptionDecryptionService {
 		}
 	}
 
-	private ImmutableByteArray toBytes(final char[] chars) {
+	private byte[] toBytes(final char[] chars) {
 		final CharBuffer charBuffer = CharBuffer.wrap(chars);
 		final ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(charBuffer);
 		final byte[] bytes = Arrays.copyOfRange(byteBuffer.array(), byteBuffer.position(), byteBuffer.limit());
 		Arrays.fill(byteBuffer.array(), (byte) 0);
-		return new ImmutableByteArray(bytes);
+		return bytes;
 	}
 
-	private CipherOutputStream encryptionStream(final ImmutableByteArray secretKey, final ImmutableByteArray nonce,
-			final ImmutableByteArray associatedData, final OutputStream output) {
+	private CipherOutputStream encryptionStream(final byte[] secretKey, final byte[] nonce, final byte[] associatedData, final OutputStream output) {
 		final Cipher cipher = getCipher(secretKey, nonce, Cipher.ENCRYPT_MODE);
-		cipher.updateAAD(associatedData.elements());
+		cipher.updateAAD(associatedData);
 
 		return new CipherOutputStream(output, cipher);
 	}
 
-	private CipherInputStream decryptionStream(final ImmutableByteArray secretKey, final ImmutableByteArray nonce,
-			final ImmutableByteArray associatedData, final InputStream input) {
+	private CipherInputStream decryptionStream(final byte[] secretKey, final byte[] nonce, final byte[] associatedData, final InputStream input) {
 		final Cipher cipher = getCipher(secretKey, nonce, Cipher.DECRYPT_MODE);
-		cipher.updateAAD(associatedData.elements());
+		cipher.updateAAD(associatedData);
 
 		return new CipherInputStream(input, cipher);
 	}
 
-	private Cipher getCipher(final ImmutableByteArray encryptionKey, final ImmutableByteArray nonce, final int opmode) {
+	private Cipher getCipher(final byte[] encryptionKey, final byte[] nonce, final int opmode) {
 		// Get Cipher Instance
 		final Cipher cipher;
 		try {
@@ -126,10 +122,10 @@ public class StreamedEncryptionDecryptionService {
 		}
 
 		// Create the encryptionKey
-		final Key key = new SecretKeySpec(encryptionKey.elements(), AES);
+		final Key key = new SecretKeySpec(encryptionKey, AES);
 
 		// Create the algorithm used for the authentication
-		final AlgorithmParameterSpec params = new GCMParameterSpec(AES_GCM_TAG_BYTE_LENGTH * 8, nonce.elements());
+		final AlgorithmParameterSpec params = new GCMParameterSpec(AES_GCM_TAG_BYTE_LENGTH * 8, nonce);
 
 		// Initialize Cipher for the authentication
 		try {

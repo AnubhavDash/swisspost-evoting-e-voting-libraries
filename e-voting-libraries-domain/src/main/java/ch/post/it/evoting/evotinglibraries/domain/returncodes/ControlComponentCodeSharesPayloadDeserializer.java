@@ -15,10 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA;
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
-
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.List;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -26,7 +25,6 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -37,7 +35,7 @@ public class ControlComponentCodeSharesPayloadDeserializer extends JsonDeseriali
 	public ControlComponentCodeSharesPayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = validateJson(mapper.readTree(parser), CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA);
+		final JsonNode node = mapper.readTree(parser);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 		final String groupAttribute = "group";
@@ -46,7 +44,7 @@ public class ControlComponentCodeSharesPayloadDeserializer extends JsonDeseriali
 		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
 		final int chunkId = mapper.readValue(node.get("chunkId").toString(), Integer.class);
 
-		final ImmutableList<ControlComponentCodeShare> returnCodeGenerationInputs = ImmutableList.of(mapper.reader()
+		final List<ControlComponentCodeShare> returnCodeGenerationInputs = Arrays.asList(mapper.reader()
 				.withAttribute(groupAttribute, encryptionGroup)
 				.readValue(node.get("controlComponentCodeShares").toString(), ControlComponentCodeShare[].class));
 

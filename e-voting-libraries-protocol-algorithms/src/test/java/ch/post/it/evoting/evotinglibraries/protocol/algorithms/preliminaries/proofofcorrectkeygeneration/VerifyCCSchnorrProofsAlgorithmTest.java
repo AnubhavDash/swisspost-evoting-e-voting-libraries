@@ -29,6 +29,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -38,7 +39,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -74,7 +74,7 @@ class VerifyCCSchnorrProofsAlgorithmTest extends TestGroupSetup {
 						.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
 						.collect(GroupVector.toGroupVector()))
 				.collect(GroupVector.toGroupVector());
-		final ImmutableList<String> additionalInformation = ImmutableList.of(createRandom().genRandomString(ID_LENGTH, base16Alphabet), "GenKeysCCR");
+		final List<String> additionalInformation = List.of(createRandom().genRandomString(ID_LENGTH, base16Alphabet), "GenKeysCCR");
 		input = new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, additionalInformation);
 
 		verifyCCSchnorrProofsAlgorithm = new VerifyCCSchnorrProofsAlgorithm(ZERO_KNOWLEDGE_PROOF);

@@ -240,7 +240,7 @@ class VerifyVotingClientProofsContextTest {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
 							invalidElectionEventId);
 
 			assertEquals(expectedMessage, ex.getMessage());
@@ -264,7 +264,7 @@ class VerifyVotingClientProofsContextTest {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
 							invalidVerificationCardSetId);
 
 			assertEquals(expectedMessage, ex.getMessage());

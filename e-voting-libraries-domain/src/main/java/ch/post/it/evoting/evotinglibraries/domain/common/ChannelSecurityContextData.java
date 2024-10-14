@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.common;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
@@ -24,7 +25,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -69,7 +69,7 @@ public final class ChannelSecurityContextData {
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentPublicKeys(final int nodeId, final String electionEventId) {
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 
 		return HashableList.of(
@@ -107,7 +107,7 @@ public final class ChannelSecurityContextData {
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentCodeShares(final int nodeId, final String electionEventId, final String verificationCardSetId) {
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
@@ -275,7 +275,7 @@ public final class ChannelSecurityContextData {
 	public static Hashable controlComponentPartialDecrypt(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
@@ -301,7 +301,7 @@ public final class ChannelSecurityContextData {
 	public static Hashable controlComponentLCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
@@ -348,7 +348,7 @@ public final class ChannelSecurityContextData {
 	public static Hashable controlComponenthlVCC(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
@@ -374,7 +374,7 @@ public final class ChannelSecurityContextData {
 	public static Hashable controlComponentlVCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
@@ -397,7 +397,7 @@ public final class ChannelSecurityContextData {
 	 */
 	public static Hashable controlComponentVotesHash(final int nodeId, final String electionEventId, final String ballotBoxId) {
 
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
@@ -420,7 +420,7 @@ public final class ChannelSecurityContextData {
 	 */
 	public static Hashable controlComponentBallotBox(final int nodeId, final String electionEventId, final String ballotBoxId) {
 
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
@@ -442,7 +442,7 @@ public final class ChannelSecurityContextData {
 	 */
 	public static Hashable controlComponentShuffle(final int nodeId, final String electionEventId, final String ballotBoxId) {
 
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
@@ -491,10 +491,24 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
+	 * @return The additional context data for the message evoting decrypt XML.
+	 */
+	public static Hashable tallyComponentDecrypt() {
+		return HashableString.from("evoting decrypt");
+	}
+
+	/**
 	 * @return The additional context data for the message eCH 0222 XML.
 	 */
 	public static Hashable tallyComponentEch0222() {
 		return HashableString.from("eCH 0222");
+	}
+
+	/**
+	 * @return The additional context data for the message eCH 0110 XML.
+	 */
+	public static Hashable tallyComponentEch0110() {
+		return HashableString.from("eCH 0110");
 	}
 
 }

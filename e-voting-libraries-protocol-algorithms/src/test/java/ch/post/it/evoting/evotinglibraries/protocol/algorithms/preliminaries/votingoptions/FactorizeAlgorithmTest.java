@@ -21,7 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -107,7 +109,9 @@ class FactorizeAlgorithmTest {
 	@Test
 	@DisplayName("encoding primes containing duplicates throws IllegalArgumentException")
 	void factorizeEncodingPrimesWithDuplicate() {
-		final GroupVector<PrimeGqElement, GqGroup> invalidEncodingPrimes = encodingPrimes.prepend(encodingPrimes.get(0));
+		final List<PrimeGqElement> listInvalidEncodingPrimes = new ArrayList<>(encodingPrimes);
+		listInvalidEncodingPrimes.add(encodingPrimes.get(0));
+		final GroupVector<PrimeGqElement, GqGroup> invalidEncodingPrimes = GroupVector.from(listInvalidEncodingPrimes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new FactorizeContext(gqGroup, invalidEncodingPrimes, psi));
 		assertEquals("The encoded voting options must not contain duplicates.", exception.getMessage());
