@@ -98,7 +98,7 @@ class VerificationCardSetContextTest {
 
 		assertAll(
 				() -> assertEquals(primesMappingTable.getNumberOfVotingOptions(), verificationCardSetContext.getNumberOfVotingOptions()),
-				() -> assertEquals(10, verificationCardSetContext.toHashableForm().size())
+				() -> assertEquals(11, verificationCardSetContext.toHashableForm().size())
 		);
 	}
 
