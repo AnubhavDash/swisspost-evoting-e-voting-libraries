@@ -15,13 +15,13 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_DELIMITER;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.stream.IntStream;
 
@@ -31,6 +31,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -48,17 +49,17 @@ class PrimesMappingTableTest {
 	private static final String CORRECTNESS_INFORMATION2 = "correctnessInformation2";
 	private static final String CORRECTNESS_INFORMATION3 = "correctnessInformation3";
 
-	private static List<PrimesMappingTableEntry> primesMappingTableEntries;
+	private static ImmutableList<PrimesMappingTableEntry> primesMappingTableEntries;
 	private static GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers;
-	private static List<String> actualVotingOptions;
+	private static ImmutableList<String> actualVotingOptions;
 
 	@BeforeAll
 	static void setUpAll() {
 		actualVotingOptions = IntStream.range(0, DESIRED_NUMBER_OF_PRIMES)
 				.mapToObj(i -> "nrw_test|1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4|" + i)
-				.toList();
+				.collect(toImmutableList());
 		smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP, DESIRED_NUMBER_OF_PRIMES + 1);
-		primesMappingTableEntries = List.of(
+		primesMappingTableEntries = ImmutableList.of(
 				new PrimesMappingTableEntry(actualVotingOptions.get(0), smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION, CORRECTNESS_INFORMATION),
 				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION,
 						CORRECTNESS_INFORMATION2),
@@ -81,7 +82,7 @@ class PrimesMappingTableTest {
 	@Test
 	@DisplayName("from an empty entry, throws an IllegalArgumentException.")
 	void addEmptyEntryThrows() {
-		final List<PrimesMappingTableEntry> emptyList = List.of();
+		final ImmutableList<PrimesMappingTableEntry> emptyList = ImmutableList.emptyList();
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> PrimesMappingTable.from(emptyList));
 
@@ -111,7 +112,7 @@ class PrimesMappingTableTest {
 	@DisplayName("from entries containing duplicated actual voting options, throws an IllegalArgumentException.")
 	void addAlreadyExistingActualVotingOptionEntryThrows() {
 
-		final List<PrimesMappingTableEntry> duplicatedPrimesMappingTableEntries = List.of(primesMappingTableEntries.get(0),
+		final ImmutableList<PrimesMappingTableEntry> duplicatedPrimesMappingTableEntries = ImmutableList.of(primesMappingTableEntries.get(0),
 				new PrimesMappingTableEntry(actualVotingOptions.get(0), smallPrimeGroupMembers.get(1), SEMANTIC_INFORMATION,
 						CORRECTNESS_INFORMATION));
 
@@ -126,8 +127,8 @@ class PrimesMappingTableTest {
 	@DisplayName("from entries containing duplicated encoded voting options, throws an IllegalArgumentException.")
 	void addAlreadyExistingEncodedVotingOptionEntryThrows() {
 
-		final List<PrimesMappingTableEntry> duplicatedPrimesMappingTableEntries = List.of(primesMappingTableEntries.get(0),
-				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION,
+		final ImmutableList<PrimesMappingTableEntry> duplicatedPrimesMappingTableEntries = ImmutableList.of(primesMappingTableEntries.get(0),
+				new PrimesMappingTableEntry(actualVotingOptions.get(1), smallPrimeGroupMembers.getFirst(), SEMANTIC_INFORMATION,
 						CORRECTNESS_INFORMATION));
 
 		final IllegalArgumentException illegalArgumentException =
@@ -141,7 +142,7 @@ class PrimesMappingTableTest {
 	@DisplayName("from entries not containing blank voting option, throws an IllegalArgumentException.")
 	void noBlankVotingOptionEntryThrows() {
 
-		final List<PrimesMappingTableEntry> noBlankVotingOptionPrimesMappingTableEntries = primesMappingTableEntries.subList(0, 2);
+		final ImmutableList<PrimesMappingTableEntry> noBlankVotingOptionPrimesMappingTableEntries = primesMappingTableEntries.subList(0, 2);
 
 		final IllegalArgumentException illegalArgumentException =
 				assertThrows(IllegalArgumentException.class, () -> PrimesMappingTable.from(noBlankVotingOptionPrimesMappingTableEntries));
@@ -157,7 +158,8 @@ class PrimesMappingTableTest {
 		final GroupVector<PrimesMappingTableEntry, GqGroup> entries = IntStream.range(0,
 						VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS
 								+ 1)
-				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(0) + "i", smallPrimeGroupMembers.get(0), SEMANTIC_INFORMATION,
+				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(0) + "i", smallPrimeGroupMembers.getFirst(),
+						SEMANTIC_INFORMATION,
 						CORRECTNESS_INFORMATION))
 				.collect(GroupVector.toGroupVector());
 
@@ -192,7 +194,7 @@ class PrimesMappingTableTest {
 	void getPrimesMappingTableEntryHappyPath() {
 
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(primesMappingTableEntries);
-		final PrimeGqElement encodedVotingOption = smallPrimeGroupMembers.get(0);
+		final PrimeGqElement encodedVotingOption = smallPrimeGroupMembers.getFirst();
 		final String actualVotingOption = actualVotingOptions.get(0);
 
 		final PrimesMappingTableEntry primesMappingTableEntry =
@@ -221,7 +223,7 @@ class PrimesMappingTableTest {
 				() -> primesMappingTable.getPrimesMappingTableEntry("one|two|three|four"));
 
 		assertEquals(String.format("The actual voting option should be either one, two or three identifications concatenated using %s.",
-				ALIAS_JOIN_DELIMITER), Throwables.getRootCause(illegalArgumentException).getMessage());
+				ACTUAL_VOTING_OPTION_DELIMITER), Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
 	@Test

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:print="http://www.evoting.ch/xmlns/print/2" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.evoting.ch/xmlns/print/2" elementFormDefault="qualified" attributeFormDefault="qualified" version="2.0">
+	<xs:element name="votingCardList">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="contest" type="print:contestType"/>
+				<xs:element name="signature" type="xs:base64Binary"/>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+	<xs:complexType name="contestType">
+		<xs:sequence>
+			<xs:element name="contestIdentification" type="xs:string"/>
+			<xs:element name="votingCard" type="print:votingCardType" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="votingCardType">
+		<xs:sequence>
+			<xs:element name="voterIdentification" type="xs:string"/>
+			<xs:element name="votingCardId" type="xs:string"/>
+			<xs:element name="startVotingKey" type="xs:string"/>
+			<xs:element name="ballotCastingKey" type="xs:string"/>
+			<xs:element name="voteCastReturnCode" type="xs:string"/>
+			<xs:element name="election" type="print:electionType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="vote" type="print:voteType" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="electionType">
+		<xs:sequence>
+			<xs:element name="electionIdentification" type="xs:string"/>
+			<xs:element name="list" type="print:listType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="emptyList" type="print:emptyListType"/>
+			<xs:element name="candidate" type="print:candidateType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="writeInCandidate" type="print:writeInCandidateType" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="writeInCandidateType">
+		<xs:sequence>
+			<xs:element name="writeInCandidateIdentification" type="xs:string"/>
+			<xs:element name="choiceReturnCode" type="xs:string"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="listType">
+		<xs:sequence>
+			<xs:element name="listIdentification" type="xs:string"/>
+			<xs:element name="choiceReturnCode" type="xs:string"/>
+			<xs:element name="candidate" type="print:candidateListType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="candidateListType">
+		<xs:sequence>
+			<xs:element name="candidateListIdentification" type="xs:string"/>
+			<xs:element name="choiceReturnCode" type="xs:string" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="emptyListType">
+		<xs:sequence>
+			<xs:element name="emptyListIdentification" type="xs:string"/>
+			<xs:element name="choiceReturnCode" type="xs:string" minOccurs="0"/>
+			<xs:element name="emptyPosition" type="print:emptyPositionType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="emptyPositionType">
+		<xs:sequence>
+			<xs:element name="emptyPositionIdentification" type="xs:string"/>
+			<xs:element name="choiceReturnCode" type="xs:string"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="candidateType">
+		<xs:sequence>
+			<xs:element name="candidateIdentification" type="xs:string"/>
+			<xs:element name="choiceReturnCode" type="xs:string" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="voteType">
+		<xs:sequence>
+			<xs:element name="voteIdentification" type="xs:string"/>
+			<xs:element name="question" type="print:questionType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="questionType">
+		<xs:sequence>
+			<xs:element name="questionIdentification" type="xs:string"/>
+			<xs:element name="answer" type="print:answerType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="answerType">
+		<xs:sequence>
+			<xs:element name="answerIdentification" type="xs:string"/>
+			<xs:element name="choiceReturnCode" type="xs:string"/>
+		</xs:sequence>
+	</xs:complexType>
+</xs:schema>

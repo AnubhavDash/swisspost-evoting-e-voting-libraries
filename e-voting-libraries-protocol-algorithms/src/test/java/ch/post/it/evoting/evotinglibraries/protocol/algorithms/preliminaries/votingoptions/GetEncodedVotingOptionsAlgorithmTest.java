@@ -19,14 +19,13 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.List;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -38,11 +37,11 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("A GetEncodedVotingOptionsAlgorithm calling getEncodedVotingOptions")
 class GetEncodedVotingOptionsAlgorithmTest {
 
-	private static final List<String> actualVotingOptions = List.of(
+	private static final ImmutableList<String> actualVotingOptions = ImmutableList.of(
 			"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
 			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 			"1-3");
-	private static final List<String> biggerActualVotingOptions = List.of(
+	private static final ImmutableList<String> biggerActualVotingOptions = ImmutableList.of(
 			"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
 			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
 			"1-3",
@@ -89,7 +88,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 	@DisplayName("with invalid xs:token actual voting options throws a FailedValidationException.")
 	@Test
 	void invalidXsTokenActualVotingOptionsThrows() {
-		final List<String> actualVotingOptionsNotValid = List.of(
+		final ImmutableList<String> actualVotingOptionsNotValid = ImmutableList.of(
 				"invalid|xstoken!",
 				"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
 				"b9c57a40-a555-35e1-972c-a1a6b7e03381"
@@ -102,7 +101,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 	@DisplayName("with actual voting options not subset of pTable throws an IllegalArgumentException.")
 	@Test
 	void actualVotingOptionsNotSubsetOfPTableThrows() {
-		final List<String> actualVotingOptionsNotSubset = List.of(
+		final ImmutableList<String> actualVotingOptionsNotSubset = ImmutableList.of(
 				actualVotingOptions.get(0),
 				actualVotingOptions.get(1),
 				"not-in-pTable"
@@ -113,7 +112,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 
 		assertEquals("Each actual voting option must be part of the pTable.", Throwables.getRootCause(illegalArgumentException1).getMessage());
 
-		final List<String> actualVotingOptionsNotSubset2 = List.of(
+		final ImmutableList<String> actualVotingOptionsNotSubset2 = ImmutableList.of(
 				actualVotingOptions.get(0),
 				actualVotingOptions.get(1),
 				actualVotingOptions.get(1)
@@ -129,7 +128,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 	@Test
 	void emptyEncodedVotingOptions() {
 		final GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions =
-				getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, List.of());
+				getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, ImmutableList.emptyList());
 
 		assertEquals(encodedVotingOptions, getEncodedVotingOptions);
 	}

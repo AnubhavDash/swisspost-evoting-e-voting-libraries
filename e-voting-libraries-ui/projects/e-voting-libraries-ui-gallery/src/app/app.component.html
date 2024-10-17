@@ -1,0 +1,124 @@
+<!--
+  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~    http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<main class="container my-5">
+	<h1>Component Gallery</h1>
+
+		<section>
+
+			<h2>ev-language-selector</h2>
+			<ev-language-selector></ev-language-selector>
+
+			<h2>ev-header</h2>
+			<ev-header [color]="'#088da5'" [title]="'project.title.key' | translate" [version]="'1.4.1.0-SNAPSHOT'">
+
+				<div>
+					I am the specific content of the header.
+				</div>
+
+			</ev-header>
+
+			<h2>ev-progressbar</h2>
+			<div class="mt-4 mb-3">
+				<ev-progressbar icon="memory" label="Physical memory in use by active processes" [value]="35"/>
+			</div>
+
+			<h2>ev-summary and ev-scrollbar</h2>
+			<div class="mt-4 mb-3 scrollbar-container">
+				<ev-scrollbar>
+					<ev-summary  [summary]="summary" [headingLevel]="3" />
+				</ev-scrollbar>
+			</div>
+
+			<h2>ev-page-action</h2>
+
+			<ev-page-actions [statusType]="status">
+
+				<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+				<p onReady>
+					Ready example.
+				</p>
+				<button (click)="action()" class="btn btn-primary" onReady type="button">
+					<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+					Action example
+				</button>
+
+				<div class="spinner" onProgress>
+					<span aria-hidden="true" class="spinner-border"></span>
+					<span class="visually-hidden" role="status">
+	  				</span>
+				</div>
+				<p onProgress>
+					On progress example.
+				</p>
+
+				<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+				<p onComplete>
+					On complete example.
+				</p>
+
+				<p onError>
+					Error example.
+				</p>
+
+			</ev-page-actions>
+
+			<ev-page-actions [statusType]="'READY'">
+
+				<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+				<p onReady>
+					Ready example.
+				</p>
+				<button (click)="action()" class="btn btn-primary" onReady type="button">
+					<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+					Action example
+				</button>
+
+			</ev-page-actions>
+
+			 <ev-page-actions [statusType]="'IN_PROGRESS'">
+
+				<div class="spinner" onProgress>
+					<span aria-hidden="true" class="spinner-border"></span>
+					<span class="visually-hidden" role="status">
+	  				</span>
+				</div>
+				<p onProgress>
+					On progress example.
+				</p>
+
+			</ev-page-actions>
+
+			<ev-page-actions
+					[statusType]="'COMPLETE'">
+
+				<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+				<p onComplete>
+					On complete example.
+				</p>
+
+			</ev-page-actions>
+
+			<ev-page-actions [statusType]="'ERROR'">
+
+				<p onError>
+					Error example.
+				</p>
+
+			</ev-page-actions>
+
+		</section>
+
+</main>

@@ -1,0 +1,30 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/common/ContextIds.schema.json",
+	"title": "ContextIds",
+	"description": "A verification card's identifiers of the election event context",
+	"type": "object",
+	"properties": {
+		"electionEventId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the election event. An election event has 1 to N verification card sets."
+		},
+		"verificationCardSetId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the verification card set. A verification card has 1 to N verification cards."
+		},
+		"verificationCardId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the verification card. We use the terms verification card and voting card interchangeably. Each voter receives exactly one voting card."
+		}
+	},
+	"required": [
+		"electionEventId",
+		"verificationCardSetId",
+		"verificationCardId"
+	],
+	"additionalProperties": false
+}

@@ -23,15 +23,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -75,19 +74,19 @@ class VerifyVotingClientProofsInputTest {
 			contextIds1.electionEventId(),
 			rand.genRandomString(ID_LENGTH, base16Alphabet),
 			rand.genRandomString(ID_LENGTH, base16Alphabet));
-	private final List<EncryptedVerifiableVote> encryptedVerifiableVotes = List.of(
+	private final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes = ImmutableList.of(
 			new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 					elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),
 			new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 					elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof));
-	private final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys = new HashMap<>();
+	private ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
 
 	@BeforeEach
 	void setUp() {
-		verificationCardPublicKeys.put(contextIds1.verificationCardId(),
-				new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)));
-		verificationCardPublicKeys.put(contextIds2.verificationCardId(),
-				new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)));
+		verificationCardPublicKeys = ImmutableMap.of(
+				contextIds1.verificationCardId(), new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)),
+				contextIds2.verificationCardId(), new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C))
+		);
 	}
 
 	@Test
@@ -138,7 +137,7 @@ class VerifyVotingClientProofsInputTest {
 		@Test
 		@DisplayName("encryptedVerifiableVotes is empty")
 		void constructWithEmptyEncryptedVerifiableVotes() {
-			final List<EncryptedVerifiableVote> emptyEncryptedVerifiableVotes = List.of();
+			final ImmutableList<EncryptedVerifiableVote> emptyEncryptedVerifiableVotes = ImmutableList.emptyList();
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 					() -> new VerifyVotingClientProofsInput(emptyEncryptedVerifiableVotes, verificationCardPublicKeys));
 
@@ -148,7 +147,7 @@ class VerifyVotingClientProofsInputTest {
 		@Test
 		@DisplayName("verificationCardPublicKeys is empty")
 		void constructWithEmptyVerificationCardPublicKeys() {
-			final Map<String, ElGamalMultiRecipientPublicKey> emptyVerificationCardPublicKeys = Map.of();
+			final ImmutableMap<String, ElGamalMultiRecipientPublicKey> emptyVerificationCardPublicKeys = ImmutableMap.emptyMap();
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 					() -> new VerifyVotingClientProofsInput(encryptedVerifiableVotes, emptyVerificationCardPublicKeys));
 
@@ -158,9 +157,9 @@ class VerifyVotingClientProofsInputTest {
 		@Test
 		@DisplayName("N_E < N_C")
 		void constructWithDifferentSizeVerificationCardPublicKeys() {
-			final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysM1 = new HashMap<>();
-			verificationCardPublicKeysM1.put(contextIds1.verificationCardId(),
-					new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX)));
+			final ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysM1 = ImmutableMap.of(
+					contextIds1.verificationCardId(), new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA_MAX))
+			);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 					() -> new VerifyVotingClientProofsInput(encryptedVerifiableVotes, verificationCardPublicKeysM1));

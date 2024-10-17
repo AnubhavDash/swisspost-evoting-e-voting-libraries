@@ -1,0 +1,41 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/electoralmodel/VoteTexts.schema.json",
+	"title": "Vote Texts",
+	"description": "The texts of a (popular) vote. In eCH-terminology, a vote consists of 1 to N ballots and a ballot contains one or multiple questions. A ballot can be a standard or variant ballot. A vote is always linked to a particular political level (federal, cantonal, municipal, etc.).",
+	"type": "object",
+	"properties": {
+		"voteIdentification": {
+			"type": "string",
+			"description": "An identifier of the (popular) vote"
+		},
+		"domainOfInfluence": {
+			"type": "string",
+			"description": ". The ability to vote for a citizen is given to a specific political area, which is the domain of influence. Each vote or election has exactly 1 domain of influence"
+		},
+		"votePosition": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "The position of the vote when displaying the election event"
+		},
+		"voteDescription": {
+			"type": "object"
+		},
+		"ballots": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/electoralmodel/Ballot.schema.json"
+			},
+			"minItems": 1,
+			"description": "The list of ballots of a vote. A vote consists of 1 to N ballots. A ballot can be a standard or variant ballot."
+		}
+	},
+	"required": [
+		"voteIdentification",
+		"domainOfInfluence",
+		"votePosition",
+		"voteDescription",
+		"ballots"
+	],
+	"additionalProperties": false
+}

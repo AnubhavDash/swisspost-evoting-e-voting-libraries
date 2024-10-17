@@ -16,7 +16,8 @@
 package ch.post.it.evoting.evotinglibraries.domain.common;
 
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 public final class Constants {
 
@@ -40,7 +41,7 @@ public final class Constants {
 	private static final String BIRTH_DATE_REGEX = "^\\d{4}-\\d{2}-\\d{2}$";
 	private static final int BIRTH_YEAR_LENGTH = 4;
 	private static final String BIRTH_YEAR_REGEX = "^\\d{4}$";
-	public static final Map<String, ExtendedAuthenticationFactor> EXTENDED_AUTHENTICATION_FACTORS = Map.of(
+	public static final ImmutableMap<String, ExtendedAuthenticationFactor> EXTENDED_AUTHENTICATION_FACTORS = ImmutableMap.of(
 			BIRTH_YEAR, new ExtendedAuthenticationFactor(BIRTH_YEAR, BIRTH_YEAR_LENGTH, BIRTH_YEAR_REGEX),
 			BIRTH_DATE, new ExtendedAuthenticationFactor(BIRTH_DATE, BIRTH_DATE_LENGTH, BIRTH_DATE_REGEX)
 	);

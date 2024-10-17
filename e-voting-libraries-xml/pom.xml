@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.4.4.0</version>
+		<version>1.5.0.0-b47</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-xml</artifactId>
@@ -140,31 +140,6 @@
 				<version>${jaxb-maven-plugin.version}</version>
 				<executions>
 					<execution>
-						<id>evoting-decrypt</id>
-						<goals>
-							<goal>generate</goal>
-						</goals>
-						<configuration>
-							<locale>en</locale>
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-decrypt-1-3.xsd</schemaIncludes>
-							<generateDirectory>${jaxb-target-directory}/evotingdecrypt</generateDirectory>
-							<generatePackage>${jaxb-target-package}.evotingdecrypt</generatePackage>
-							<episode>false</episode>
-							<args>
-								<arg>-Xfluent-api</arg>
-								<arg>-Xsetters</arg>
-							</args>
-							<plugins>
-								<plugin>
-									<groupId>org.jvnet.jaxb</groupId>
-									<artifactId>jaxb-plugins</artifactId>
-									<version>${jaxb-maven-plugin.version}</version>
-								</plugin>
-							</plugins>
-						</configuration>
-					</execution>
-					<execution>
 						<id>evoting-config</id>
 						<goals>
 							<goal>generate</goal>
@@ -172,7 +147,7 @@
 						<configuration>
 							<locale>en</locale>
 							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-config-6-0.xsd</schemaIncludes>
+							<schemaIncludes>evoting-config-7-0.xsd</schemaIncludes>
 							<generateDirectory>${jaxb-target-directory}/evotingconfig</generateDirectory>
 							<generatePackage>${jaxb-target-package}.evotingconfig</generatePackage>
 							<episode>false</episode>
@@ -226,7 +201,7 @@
 						<configuration>
 							<locale>en</locale>
 							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-print-1-3.xsd</schemaIncludes>
+							<schemaIncludes>evoting-print-2-0.xsd</schemaIncludes>
 							<generateDirectory>${jaxb-target-directory}/evotingprint</generateDirectory>
 							<generatePackage>${jaxb-target-package}.evotingprint</generatePackage>
 							<episode>false</episode>
@@ -257,6 +232,25 @@
 						<goals>
 							<goal>jar</goal>
 						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>create-testdata</id>
+						<phase>package</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+						<configuration>
+							<descriptors>
+								<descriptor>assembly.xml</descriptor>
+							</descriptors>
+							<appendAssemblyId>false</appendAssemblyId>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>

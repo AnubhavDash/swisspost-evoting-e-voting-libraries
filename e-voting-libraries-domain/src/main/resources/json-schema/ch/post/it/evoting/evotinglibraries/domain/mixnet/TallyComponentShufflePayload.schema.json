@@ -1,0 +1,44 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/mixnet/TallyComponentShufflePayload.schema.json",
+	"title": "Tally Component Shuffle Payload",
+	"description": "The payload containing the tally component shuffles and their proofs",
+	"type": "object",
+	"properties": {
+		"encryptionGroup": {
+			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json",
+			"description": "The encryption group used during the election event"
+		},
+		"electionEventId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the election event"
+		},
+		"ballotBoxId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the ballot box"
+		},
+		"verifiableShuffle": {
+			"$ref": "https://evoting.ch/mixnet/VerifiableShuffle.schema.json",
+			"description": "The result of the mixing and arguments of correctness"
+		},
+		"verifiablePlaintextDecryption": {
+			"$ref": "https://evoting.ch/mixnet/VerifiablePlaintextDecryption.schema.json",
+			"description": "The result of the final decryption and proofs of correctness"
+		},
+		"signature": {
+			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
+			"description": "The signature of the payload signed by the tally component"
+		}
+	},
+	"required": [
+		"encryptionGroup",
+		"electionEventId",
+		"ballotBoxId",
+		"verifiableShuffle",
+		"verifiablePlaintextDecryption",
+		"signature"
+	],
+	"additionalProperties": false
+}

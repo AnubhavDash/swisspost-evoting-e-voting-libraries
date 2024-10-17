@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import java.io.IOException;
-import java.util.List;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -24,6 +23,7 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
@@ -45,6 +45,6 @@ public class PrimesMappingTableDeserializer extends JsonDeserializer<PrimesMappi
 				.withAttribute("group", encryptionGroup)
 				.readValue(pTableNode, PrimesMappingTableEntry[].class);
 
-		return PrimesMappingTable.from(List.of(primesMappingTableEntries));
+		return PrimesMappingTable.from(ImmutableList.of(primesMappingTableEntries));
 	}
 }

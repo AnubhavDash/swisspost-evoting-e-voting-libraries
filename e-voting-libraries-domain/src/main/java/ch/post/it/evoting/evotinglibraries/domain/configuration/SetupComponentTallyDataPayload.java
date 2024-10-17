@@ -15,13 +15,13 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -29,9 +29,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -57,7 +57,7 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 	private final GqGroup encryptionGroup;
 
 	@JsonProperty
-	private final List<String> verificationCardIds;
+	private final ImmutableList<String> verificationCardIds;
 
 	@JsonProperty
 	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys;
@@ -80,7 +80,7 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 			final GqGroup encryptionGroup,
 
 			@JsonProperty("verificationCardIds")
-			final List<String> verificationCardIds,
+			final ImmutableList<String> verificationCardIds,
 
 			@JsonProperty("verificationCardPublicKeys")
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys,
@@ -97,7 +97,7 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 			final String verificationCardSetId,
 			final String ballotBoxDefaultTitle,
 			final GqGroup encryptionGroup,
-			final List<String> verificationCardIds,
+			final ImmutableList<String> verificationCardIds,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys) {
 
 		this.electionEventId = validateUUID(electionEventId);
@@ -107,7 +107,7 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 
 		checkArgument(!this.ballotBoxDefaultTitle.isBlank(), "The ballot box default title must not be blank.");
 
-		this.verificationCardIds = List.copyOf(checkNotNull(verificationCardIds));
+		this.verificationCardIds = checkNotNull(verificationCardIds);
 		checkArgument(!this.verificationCardIds.isEmpty(), "The verification card ids list must be non-empty.");
 		this.verificationCardIds.forEach(Validations::validateUUID);
 		checkArgument(hasNoDuplicates(this.verificationCardIds), "The verification card ids list must not contain any duplicated id.");
@@ -116,8 +116,10 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 		checkArgument(!this.verificationCardPublicKeys.isEmpty(), "The verification card public keys list must be non-empty.");
 		checkArgument(allEqual(verificationCardPublicKeys.stream(), ElGamalMultiRecipientPublicKey::getGroup),
 				"All verification card public keys should have the same group.");
-		checkArgument(this.verificationCardPublicKeys.get(0).getGroup().equals(this.encryptionGroup),
+		checkArgument(this.verificationCardPublicKeys.getFirst().getGroup().equals(this.encryptionGroup),
 				"The encryption group must be the same as the group of the verification card public keys");
+		checkArgument(this.verificationCardPublicKeys.getElementSize() == 1,
+				"The size of the verification card public keys must be 1.");
 
 		checkArgument(this.verificationCardIds.size() == this.verificationCardPublicKeys.size(),
 				"The verification card ids list size must be equal to the verification card public keys list size.");
@@ -139,8 +141,8 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 		return encryptionGroup;
 	}
 
-	public List<String> getVerificationCardIds() {
-		return List.copyOf(verificationCardIds);
+	public ImmutableList<String> getVerificationCardIds() {
+		return verificationCardIds;
 	}
 
 	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys() {
@@ -158,13 +160,13 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableString.from(ballotBoxDefaultTitle),
 				encryptionGroup,
-				HashableList.from(verificationCardIds.stream().map(HashableString::from).toList()),
+				verificationCardIds.stream().map(HashableString::from).collect(toHashableList()),
 				verificationCardPublicKeys);
 	}
 

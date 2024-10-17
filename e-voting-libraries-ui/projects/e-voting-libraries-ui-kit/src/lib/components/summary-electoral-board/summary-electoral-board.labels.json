@@ -1,0 +1,37 @@
+{
+  "de": {
+    "electoral-board": "Wahlbehörde",
+    "id": "Id",
+    "name": "Name",
+    "description": "Beschreibung",
+    "board-members": "Mitglieder der Wahlbehörde"
+  },
+  "fr": {
+    "electoral-board": "Commission électorale",
+    "id": "Identifiant",
+    "name": "Nom",
+    "description": "Description",
+    "board-members": "Membres de la commission"
+  },
+  "it": {
+    "electoral-board": "Scheda di elezione",
+    "id": "ID",
+    "name": "Nome",
+    "description": "Descrizione",
+    "board-members": "Membri della scheda"
+  },
+  "rm": {
+    "electoral-board": "Charta electorala",
+    "id": "ID",
+    "name": "Num",
+    "description": "Descripziun",
+    "board-members": "Commembers da la charta"
+  },
+  "en": {
+    "electoral-board": "Electoral Board",
+    "id": "Id",
+    "name": "Name",
+    "description": "Description",
+    "board-members": "Board Members"
+  }
+}

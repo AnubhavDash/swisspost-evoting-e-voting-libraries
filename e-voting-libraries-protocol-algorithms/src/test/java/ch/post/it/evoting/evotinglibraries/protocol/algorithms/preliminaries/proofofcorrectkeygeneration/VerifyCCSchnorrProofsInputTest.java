@@ -21,8 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -31,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -49,7 +48,7 @@ class VerifyCCSchnorrProofsInputTest extends TestGroupSetup {
 	private static int numberOfElementsOfPublicKey;
 	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys;
 	private static GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs;
-	private static List<String> additionalInformation;
+	private static ImmutableList<String> additionalInformation;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -64,28 +63,23 @@ class VerifyCCSchnorrProofsInputTest extends TestGroupSetup {
 						.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
 						.collect(GroupVector.toGroupVector()))
 				.collect(GroupVector.toGroupVector());
-		additionalInformation = List.of(createRandom().genRandomString(ID_LENGTH, base16Alphabet), "GenKeysCCR");
+		additionalInformation = ImmutableList.of(createRandom().genRandomString(ID_LENGTH, base16Alphabet), "GenKeysCCR");
 	}
 
 	@Test
 	@DisplayName("null parameters throws NullPointerException.")
 	void nullParametersThrows() {
-		final List<String> additionalInformationWithNull = new ArrayList<>(additionalInformation);
-		additionalInformationWithNull.add(null);
-
 		assertAll(
 				() -> assertThrows(NullPointerException.class, () -> new VerifyCCSchnorrProofsInput(null, schnorrProofs, additionalInformation)),
 				() -> assertThrows(NullPointerException.class, () -> new VerifyCCSchnorrProofsInput(publicKeys, null, additionalInformation)),
-				() -> assertThrows(NullPointerException.class, () -> new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, null)),
-				() -> assertThrows(NullPointerException.class,
-						() -> new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, additionalInformationWithNull))
+				() -> assertThrows(NullPointerException.class, () -> new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, null))
 		);
 	}
 
 	@Test
 	@DisplayName("non-UTF8 additional information throws FailedValidationException.")
 	void invalidAdditionalInformationThrows() {
-		final List<String> nonUTF8 = List.of("invalidAdditionalInformation\uDFFF");
+		final ImmutableList<String> nonUTF8 = ImmutableList.of("invalidAdditionalInformation\uDFFF");
 		assertThrows(FailedValidationException.class, () -> new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, nonUTF8));
 	}
 

@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -24,17 +24,18 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
@@ -48,7 +49,7 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 	private final String electionEventId;
 	private final String ballotBoxId;
 	private final int nodeId;
-	private final List<EncryptedVerifiableVote> confirmedEncryptedVotes;
+	private final ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes;
 	private CryptoPrimitivesSignature signature;
 
 	public ControlComponentBallotBoxPayload(
@@ -56,7 +57,7 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 			final String electionEventId,
 			final String ballotBoxId,
 			final int nodeId,
-			final List<EncryptedVerifiableVote> confirmedEncryptedVotes,
+			final ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes,
 			final CryptoPrimitivesSignature signature) {
 
 		this(encryptionGroup, electionEventId, ballotBoxId, nodeId, confirmedEncryptedVotes);
@@ -64,16 +65,16 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 	}
 
 	public ControlComponentBallotBoxPayload(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId, final int nodeId,
-			final List<EncryptedVerifiableVote> encryptedVerifiableVotes) {
+			final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes) {
 
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-		final List<EncryptedVerifiableVote> encryptedVerifiableVotesCopy = List.copyOf(checkNotNull(encryptedVerifiableVotes)).stream()
+		final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotesCopy = checkNotNull(encryptedVerifiableVotes).stream()
 				.sorted(Comparator.comparing(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId()))
-				.toList(); // Ensures list is ordered by verificationCardId.
+				.collect(toImmutableList()); // Ensures list is ordered by verificationCardId.
 
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		checkArgument(
 				allEqual(encryptedVerifiableVotesCopy.stream(), encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().electionEventId()),
 				"All confirmed votes must have the same election event id.");
@@ -85,7 +86,7 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 		checkArgument(hasNoDuplicates(encryptedVerifiableVotesCopy.stream()
 				.map(EncryptedVerifiableVote::contextIds)
 				.map(ContextIds::verificationCardId)
-				.toList()), "All confirmation votes must have a different verification card id.");
+				.collect(toImmutableList())), "All confirmation votes must have a different verification card id.");
 
 		checkArgument(
 				encryptedVerifiableVotesCopy.isEmpty() || encryptedVerifiableVotesCopy.get(0).contextIds().electionEventId().equals(electionEventId),
@@ -114,8 +115,8 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 		return nodeId;
 	}
 
-	public List<EncryptedVerifiableVote> getConfirmedEncryptedVotes() {
-		return List.copyOf(confirmedEncryptedVotes);
+	public ImmutableList<EncryptedVerifiableVote> getConfirmedEncryptedVotes() {
+		return confirmedEncryptedVotes;
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -128,19 +129,12 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		if (!confirmedEncryptedVotes.isEmpty()) {
-			return List.of(encryptionGroup,
-					HashableString.from(electionEventId),
-					HashableString.from(ballotBoxId),
-					HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-					HashableList.from(confirmedEncryptedVotes));
-		} else {
-			return List.of(encryptionGroup,
-					HashableString.from(electionEventId),
-					HashableString.from(ballotBoxId),
-					HashableBigInteger.from(BigInteger.valueOf(nodeId)));
-		}
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(encryptionGroup,
+				HashableString.from(electionEventId),
+				HashableString.from(ballotBoxId),
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
+				HashableList.from(confirmedEncryptedVotes));
 	}
 
 	@Override
