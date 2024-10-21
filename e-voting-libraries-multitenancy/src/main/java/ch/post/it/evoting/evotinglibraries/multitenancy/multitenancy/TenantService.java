@@ -47,7 +47,7 @@ public class TenantService {
 			try {
 				if (tenantProperty.getDirectTrust() != null) {
 					keystoreRepository = new KeystoreRepository(
-							Files.newInputStream(Paths.get(tenantProperty.getDirectTrust().getKeystoreLocation())),
+							new ImmutableByteArray(Files.readAllBytes(Paths.get(tenantProperty.getDirectTrust().getKeystoreLocation()))),
 							new ImmutableByteArray(Files.readAllBytes(Paths.get(tenantProperty.getDirectTrust().getPasswordLocation()))));
 				} else if (ensureDirectTrustPresence) {
 					throw new IllegalStateException(String.format("Direct trust configuration is missing for tenant [tenantId: %s]", e.getKey()));

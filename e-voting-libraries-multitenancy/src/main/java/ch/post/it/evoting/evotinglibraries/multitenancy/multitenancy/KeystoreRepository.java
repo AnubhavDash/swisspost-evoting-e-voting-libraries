@@ -17,6 +17,7 @@ package ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -25,10 +26,10 @@ import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
 
 public class KeystoreRepository {
 
-	private final InputStream keyStore;
+	private final ImmutableByteArray keyStore;
 	private final ImmutableByteArray keystorePassword;
 
-	public KeystoreRepository(final InputStream keyStore, final ImmutableByteArray keystorePassword) {
+	public KeystoreRepository(final ImmutableByteArray keyStore, final ImmutableByteArray keystorePassword) {
 		checkNotNull(keyStore);
 		checkNotNull(keystorePassword);
 		this.keyStore = keyStore;
@@ -40,7 +41,7 @@ public class KeystoreRepository {
 	 * @throws IOException if an I/O error occurs during the creation of the input stream.
 	 */
 	public InputStream getKeyStore() throws IOException {
-		return keyStore;
+		return new ByteArrayInputStream(keyStore.elements());
 	}
 
 	/**
