@@ -127,7 +127,7 @@ public class ElectionEventContextPayloadGenerator {
 				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes,
-				generateElectionEventContext(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+				generateElectionEventContext(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne), "NE");
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(electionEventContextPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
