@@ -40,7 +40,7 @@ final class GetWriteInEncodedVotingOptionsAlgorithm {
 		checkNotNull(primesMappingTable);
 
 		// Context.
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
 
 		// Operation.
 		return pTable.stream()

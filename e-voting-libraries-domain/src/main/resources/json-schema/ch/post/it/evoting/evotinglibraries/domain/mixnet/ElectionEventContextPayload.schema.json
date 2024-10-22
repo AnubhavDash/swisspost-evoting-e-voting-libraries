@@ -28,11 +28,6 @@
 			"$ref": "https://evoting.ch/election/ElectionEventContext.schema.json",
 			"description": "The context of the election event"
 		},
-		"tenantId": {
-			"type": "string",
-			"pattern": "^[A-Z\\-_]{2,32}$",
-			"description": "The tenant identifier used for defining the tenant in the server"
-		},
 		"signature": {
 			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
 			"description": "The signature of the payload"

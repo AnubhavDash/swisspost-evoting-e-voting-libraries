@@ -5,10 +5,6 @@
 	"description": "A table defining the encoding and the semantic meaning of the voting options. There is one primes mapping table per verification card set. An election event has 1 to N verification card sets.",
 	"type": "object",
 	"properties": {
-		"encryptionGroup": {
-			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json",
-			"description": "The encryption group of the election event"
-		},
 		"pTable": {
 			"type": "array",
 			"items": {
@@ -20,7 +16,6 @@
 		}
 	},
 	"required": [
-		"encryptionGroup",
 		"pTable"
 	],
 	"additionalProperties": false

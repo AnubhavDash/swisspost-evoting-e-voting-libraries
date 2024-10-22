@@ -7,8 +7,8 @@
 	"properties": {
 		"actualVotingOption": {
 			"type": "string",
-			"pattern": "^[\\w\\-]{1,50}$",
-			"description": "One to three UUIDs separated by a pipe symbol"
+			"pattern": "^([\\w-]{1,50}\\|?){2,3}$",
+			"description": "One to three xml xs:tokens of at most 50 characters separated by a pipe symbol"
 		},
 		"encodedVotingOption": {
 			"type": "integer",
@@ -22,7 +22,7 @@
 		},
 		"correctnessInformation": {
 			"type": "string",
-			"pattern": "^([CL]\\|)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+			"pattern": "^([CL]\\|)?[\\w-]{1,50}$",
 			"description": "The correctness information showing the type of the voting option"
 		}
 	},

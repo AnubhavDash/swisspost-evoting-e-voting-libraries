@@ -26,7 +26,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 
 public class PrimesMappingTableDeserializer extends JsonDeserializer<PrimesMappingTable> {
 
@@ -37,12 +36,11 @@ public class PrimesMappingTableDeserializer extends JsonDeserializer<PrimesMappi
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final JsonNode node = mapper.readTree(parser);
 
-		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
+		final GqGroup group = (GqGroup) context.getAttribute("group");
 
 		final JsonNode pTableNode = node.get("pTable");
 		final PrimesMappingTableEntry[] primesMappingTableEntries = mapper.reader()
-				.withAttribute("group", encryptionGroup)
+				.withAttribute("group", group)
 				.readValue(pTableNode, PrimesMappingTableEntry[].class);
 
 		return PrimesMappingTable.from(ImmutableList.of(primesMappingTableEntries));

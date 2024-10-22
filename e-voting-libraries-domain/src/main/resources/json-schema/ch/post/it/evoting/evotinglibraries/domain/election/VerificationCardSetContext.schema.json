@@ -12,7 +12,7 @@
 		},
 		"verificationCardSetAlias": {
 			"type": "string",
-			"pattern": "^[\\w\\-]{1,50}$",
+			"pattern": "^[\\w-]{1,50}$",
 			"description": "An alias of the verification card set"
 		},
 		"verificationCardSetDescription": {
@@ -38,10 +38,10 @@
 			"type": "boolean",
 			"description": "true if the ballot box is used for testing, false otherwise"
 		},
-		"numberOfVotingCards": {
+		"numberOfEligibleVoters": {
 			"type": "integer",
 			"minimum": 1,
-			"description": "The number of voting cards in this verification card set"
+			"description": "The number of eligible voters for this verification card set"
 		},
 		"gracePeriod": {
 			"type": "integer",
@@ -50,10 +50,7 @@
 			"description": "How many seconds after the closing of the ballot box, the sending and confirming of a vote can be finished"
 		},
 		"primesMappingTable": {
-			"type": "object",
-			"properties": {
-				"$ref": "https://evoting.ch/election/PrimesMappingTable.schema.json"
-			},
+			"$ref": "https://evoting.ch/election/PrimesMappingTable.schema.json",
 			"description": "The verification card set's primes mapping table"
 		},
 		"domainsOfInfluence": {
@@ -73,7 +70,7 @@
 		"ballotBoxStartTime",
 		"ballotBoxFinishTime",
 		"testBallotBox",
-		"numberOfVotingCards",
+		"numberOfEligibleVoters",
 		"gracePeriod",
 		"primesMappingTable",
 		"domainsOfInfluence"
