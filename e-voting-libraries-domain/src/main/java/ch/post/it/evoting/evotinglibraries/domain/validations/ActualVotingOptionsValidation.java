@@ -32,8 +32,8 @@ public class ActualVotingOptionsValidation {
 		checkNotNull(actualVotingOption);
 
 		final String[] identifications = actualVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
-		checkArgument(identifications.length == 1 || identifications.length == 2 || identifications.length == 3,
-				"The actual voting option should be either one, two or three identifications concatenated using %s.",
+		checkArgument(identifications.length == 2 || identifications.length == 3,
+				"The actual voting option should be either two or three identifications concatenated using %s.",
 				ACTUAL_VOTING_OPTION_DELIMITER);
 		Arrays.stream(identifications).forEach(Validations::validateXsToken);
 

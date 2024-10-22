@@ -101,7 +101,7 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.set("ballotBoxFinishTime",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getBallotBoxFinishTime())));
 			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.isTestBallotBox());
-			verificationCardSetContextNode.put("numberOfVotingCards", verificationCardSetContext.getNumberOfVotingCards());
+			verificationCardSetContextNode.put("numberOfEligibleVoters", verificationCardSetContext.getNumberOfEligibleVoters());
 			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.getGracePeriod());
 			verificationCardSetContextNode.set("primesMappingTable",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getPrimesMappingTable())));

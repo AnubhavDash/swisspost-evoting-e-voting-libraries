@@ -86,7 +86,7 @@ class ElectionEventContextTest {
 				.setBallotBoxStartTime(verificationCardSetContextOne.getBallotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContextOne.getBallotBoxFinishTime())
 				.setTestBallotBox(verificationCardSetContextOne.isTestBallotBox())
-				.setNumberOfVotingCards(verificationCardSetContextOne.getNumberOfVotingCards())
+				.setNumberOfEligibleVoters(verificationCardSetContextOne.getNumberOfEligibleVoters())
 				.setGracePeriod(verificationCardSetContextOne.getGracePeriod())
 				.setPrimesMappingTable(verificationCardSetContextOne.getPrimesMappingTable())
 				.setDomainsOfInfluence(verificationCardSetContextOne.getDomainsOfInfluence());

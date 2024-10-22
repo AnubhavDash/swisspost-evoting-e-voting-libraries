@@ -45,7 +45,6 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 @JsonPropertyOrder({ "encryptionGroup", "seed", "smallPrimes", "electionEventContext", "signature" })
 public class ElectionEventContextPayload implements SignedPayload {
 
-	// The encryptionGroup is included to simplify object deserialization, despite being redundant.
 	@JsonProperty
 	private final GqGroup encryptionGroup;
 

@@ -59,7 +59,7 @@ final class GetEncodedVotingOptionsAlgorithm {
 		checkNotNull(actualVotingOptions);
 
 		// Context.
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
 
 		// Input.
 		final ImmutableList<String> v_prime_vector = actualVotingOptions.stream()

@@ -56,7 +56,7 @@ public class GetHashElectionEventContextAlgorithm {
 	 *                                     <li>t<sub>s,bb</sub>, the ballot box start time.</li>
 	 *                                     <li>t<sub>f,bb</sub>, the ballot box finish time.</li>
 	 *                                     <li>testBallotBox, the test ballot box boolean.</li>
-	 *                                     <li>N<sub>E</sub>, the number of eligible voters for this verification card set. Equivalent to the number of voting cards for this verification card set.</li>
+	 *                                     <li>N<sub>E</sub>, the number of eligible voters for this verification card set.</li>
 	 *                                     <li>gracePeriod, the grace period.</li>
 	 *                                     <li>pTable, the {@link PrimesMappingTable}.</li>
 	 *                                  </ul></li>

@@ -39,6 +39,10 @@ import java.util.Arrays;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -212,8 +216,6 @@ class ValidationsTest {
 	@DisplayName("Calling validateXsToken with")
 	class validateXsTokenTest {
 
-		private final String validString = "valid_token";
-
 		@Test
 		@DisplayName("null string throws NullPointerException")
 		void nullStringThrows() {
@@ -224,16 +226,29 @@ class ValidationsTest {
 		@DisplayName("wrong length token throws FailedValidationException")
 		void wrongLengthTokenThrows() {
 			assertThrows(FailedValidationException.class, () -> validateXsToken(""));
-			assertThrows(FailedValidationException.class, () -> validateXsToken("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+			assertThrows(FailedValidationException.class, () -> validateXsToken("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY"));
 		}
 
-		@Test
-		@DisplayName("valid parameter does not throw")
-		void validParamDoesNotThrow() {
-			final String validatedString = assertDoesNotThrow(() -> validateXsToken(validString));
-			assertEquals(validString, validatedString);
+		@ParameterizedTest
+		@DisplayName("invalid xml xs:token throws a FailedValidationException.")
+		@ValueSource(strings = { " a  b", "abc  ", "apéosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ", "<ycx", " sfasdfa", "pk23]", "asdacà!32", " a p2o3m",
+				"<xyz>" })
+		void invalidXMLTokenForActualVotingOptions(final String invalidXsToken) {
+			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
+					() -> validateXsToken(invalidXsToken));
+
+			final String expectedMessage = String.format(
+					"The given string does not comply with the required format. [string: %s, format: ^[\\w-]{1,50}$].",
+					invalidXsToken);
+			assertEquals(expectedMessage, Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
+		@ParameterizedTest
+		@DisplayName("valid xml xs:token does not throw")
+		@ValueSource(strings = { "aposidvnbq13458z", "ab", "vaner82", "xyz", "a_token", "another-token" })
+		void validXMLTokenForActualVotingOptions(final String validXsToken) {
+			assertDoesNotThrow(() -> validateXsToken(validXsToken));
+		}
 	}
 
 	@Nested

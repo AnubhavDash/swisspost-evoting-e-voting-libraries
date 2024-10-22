@@ -59,7 +59,7 @@ class VerificationCardSetContextTest {
 	private static LocalDateTime ballotBoxStartTime;
 	private static LocalDateTime ballotBoxFinishTime;
 	private static boolean testBallotBox;
-	private static int numberOfVotingCards;
+	private static int numberOfEligibleVoters;
 	private static int gracePeriod;
 	private static PrimesMappingTable primesMappingTable;
 	private static String verificationCardSetId;
@@ -73,7 +73,7 @@ class VerificationCardSetContextTest {
 		ballotBoxStartTime = LocalDateTime.now();
 		ballotBoxFinishTime = ballotBoxStartTime.plusYears(5);
 		testBallotBox = Math.random() < 0.5;
-		numberOfVotingCards = 10;
+		numberOfEligibleVoters = 10;
 		gracePeriod = 900;
 		primesMappingTable = primesMappingTableGenerator.generate(2);
 	}
@@ -90,7 +90,7 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)
@@ -117,7 +117,7 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)::build
@@ -158,7 +158,7 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)::build);
@@ -184,7 +184,7 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)::build);
@@ -203,7 +203,7 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)::build);
@@ -230,7 +230,7 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)::build);
@@ -256,7 +256,7 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(tooLateBallotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)::build);
@@ -264,9 +264,9 @@ class VerificationCardSetContextTest {
 	}
 
 	@Test
-	@DisplayName("zero voting cards throws an IllegalArgumentException")
-	void zeroVotingCardsThrows() {
-		final int zeroNumberOfVotingCards = 0;
+	@DisplayName("zero eligible voters throws an IllegalArgumentException")
+	void zeroEligibleVotersThrows() {
+		final int zeroEligibleVoters = 0;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				new VerificationCardSetContext.Builder()
 						.setVerificationCardSetId(verificationCardSetId)
@@ -276,11 +276,11 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(zeroNumberOfVotingCards)
+						.setNumberOfEligibleVoters(zeroEligibleVoters)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)::build);
-		assertEquals("The number of voting cards must be strictly positive.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("The number of eligible voters must be strictly positive.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -295,7 +295,7 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(MINIMUM_GRACE_PERIOD - 1)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)::build);
@@ -316,7 +316,7 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(GracePeriodValidation.MAXIMUM_GRACE_PERIOD + 1)
 						.setPrimesMappingTable(primesMappingTable)
 						.setDomainsOfInfluence(domainsOfInfluence)::build);
