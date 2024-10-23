@@ -169,7 +169,7 @@ public final class Validations {
 	public static String validateXsToken(final String toValidate) {
 		checkNotNull(toValidate);
 		final Pattern validXmlTokenPattern = Pattern.compile(
-				String.format("^[\\w-]{1,%s}$", VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH));
+				String.format("^[\\w\\-]{1,%s}$", VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH));
 
 		return validateInAlphabet(toValidate, validXmlTokenPattern);
 	}

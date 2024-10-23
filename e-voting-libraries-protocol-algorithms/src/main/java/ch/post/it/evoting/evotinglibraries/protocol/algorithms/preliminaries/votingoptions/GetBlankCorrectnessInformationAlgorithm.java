@@ -43,7 +43,7 @@ final class GetBlankCorrectnessInformationAlgorithm {
 		checkNotNull(primesMappingTable);
 
 		// Context.
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
 
 		// Operation.
 		final ImmutableList<String> tau_hat_vector = pTable.stream()

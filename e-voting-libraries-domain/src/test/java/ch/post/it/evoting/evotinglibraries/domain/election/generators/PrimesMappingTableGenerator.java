@@ -209,7 +209,7 @@ public class PrimesMappingTableGenerator {
 
 	private ImmutableList<String> generateActualVotingOption(final int size) {
 		return IntStream.range(0, size)
-				.mapToObj(i -> "majorz_test|7a31df2c-f3fe-3187-8e3f-a88e3158" + i)
+				.mapToObj(i -> "7a31df2c-f3fe-3187-8e3f-a88e31582a" + i)
 				.collect(toImmutableList());
 	}
 

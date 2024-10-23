@@ -497,22 +497,4 @@ public final class ChannelSecurityContextData {
 		return HashableString.from("eCH 0222");
 	}
 
-	/**
-	 * @param nodeId          j, the node id. Must be part of the known node ids.
-	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ebb<sub>j</sub>.
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
-	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
-	 */
-	public static Hashable controlComponentExtractedBallotBoxes(final int nodeId, final String electionEventId) {
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-
-		return HashableList.of(
-				HashableString.from("extractedBallotBoxes"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId));
-	}
-
 }

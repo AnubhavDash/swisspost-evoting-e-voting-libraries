@@ -12,7 +12,7 @@
 		},
 		"electionEventAlias": {
 			"type": "string",
-			"pattern": "^[\\w-]{1,50}$",
+			"pattern": "^[\\w\\-]{1,50}$",
 			"description": "An alias of the election event"
 		},
 		"electionEventDescription": {

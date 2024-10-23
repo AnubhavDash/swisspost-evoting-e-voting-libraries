@@ -60,8 +60,10 @@ public class ElectionEventContextPayloadDeserializer extends JsonDeserializer<El
 				.withAttribute(groupAttribute, encryptionGroup)
 				.readValue(node.get("electionEventContext"), ElectionEventContext.class);
 
+		final String tenantId = mapper.readValue(node.get("tenantId").toString(), String.class);
+
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext, signature);
+		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext, tenantId, signature);
 	}
 }

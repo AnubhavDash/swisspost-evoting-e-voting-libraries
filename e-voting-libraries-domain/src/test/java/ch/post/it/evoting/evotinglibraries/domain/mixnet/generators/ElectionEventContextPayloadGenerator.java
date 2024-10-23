@@ -81,38 +81,38 @@ public class ElectionEventContextPayloadGenerator {
 		return generate(maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
 	}
 
-	public ElectionEventContextPayload generate(final int numberOfEligibleVoters) {
+	public ElectionEventContextPayload generate(final int numberOfVotingCards) {
 		final int maximumNumberOfSelections = 3;
 		final int maximumNumberOfWriteInsPlusOne = 1;
-		return generate(maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, numberOfEligibleVoters);
+		return generate(maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, numberOfVotingCards);
 	}
 
 	public ElectionEventContextPayload generate(final int maximumNumberOfSelections, final int maximumNumberOfWriteInsPlusOne) {
-		final int numberOfEligibleVoters = 10;
-		return generate(maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, numberOfEligibleVoters);
+		final int numberOfVotingCards = 10;
+		return generate(maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, numberOfVotingCards);
 	}
 
 	public ElectionEventContextPayload generate(final int maximumNumberOfSelections, final int maximumNumberOfWriteInsPlusOne,
-			final int numberOfEligibleVoters) {
+			final int numberOfVotingCards) {
 		final int numberOfVerificationCardSets = 2;
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> generateVerificationCardSetContext(
-						primesMappingTableGenerator.generate(maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne), numberOfEligibleVoters))
+						primesMappingTableGenerator.generate(maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne), numberOfVotingCards))
 				.collect(toImmutableList());
 
 		return generate(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
 	}
 
-	public ElectionEventContextPayload generate(final PrimesMappingTable primesMappingTable, final int numberOfEligibleVoters) {
+	public ElectionEventContextPayload generate(final PrimesMappingTable primesMappingTable, final int numberOfVotingCards) {
 		final int numberOfVerificationCardSets = 2;
 		final ImmutableList<VerificationCardSetContext> verificationCardSetContexts = IntStream.range(0, numberOfVerificationCardSets)
-				.mapToObj(i -> generateVerificationCardSetContext(primesMappingTable, numberOfEligibleVoters))
+				.mapToObj(i -> generateVerificationCardSetContext(primesMappingTable, numberOfVotingCards))
 				.collect(toImmutableList());
 
-		final int maximumNumberOfSelections = (int) primesMappingTable.pTable().stream()
+		final int maximumNumberOfSelections = (int) primesMappingTable.getPTable().stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
 				.count();
-		final int maximumNumberOfWriteInsPlusOne = (int) primesMappingTable.pTable().stream()
+		final int maximumNumberOfWriteInsPlusOne = (int) primesMappingTable.getPTable().stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 				.count() + 1;
 
@@ -127,7 +127,7 @@ public class ElectionEventContextPayloadGenerator {
 				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes,
-				generateElectionEventContext(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne));
+				generateElectionEventContext(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne), "NE");
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(electionEventContextPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
@@ -167,7 +167,7 @@ public class ElectionEventContextPayloadGenerator {
 	}
 
 	private VerificationCardSetContext generateVerificationCardSetContext(final PrimesMappingTable primesMappingTable,
-			final int numberOfEligibleVoters) {
+			final int numberOfVotingCards) {
 		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String verificationCardSetAlias = verificationCardSetId + "_alias";
 		final String verificationCardSetDescription = verificationCardSetId + "_description";
@@ -185,7 +185,7 @@ public class ElectionEventContextPayloadGenerator {
 				.setBallotBoxStartTime(startTime)
 				.setBallotBoxFinishTime(finishTime)
 				.setTestBallotBox(testBallotBox)
-				.setNumberOfEligibleVoters(numberOfEligibleVoters)
+				.setNumberOfVotingCards(numberOfVotingCards)
 				.setGracePeriod(gracePeriod)
 				.setPrimesMappingTable(primesMappingTable)
 				.setDomainsOfInfluence(ImmutableList.of("doid-ch1-mu", "doid-ct1-mu"))
