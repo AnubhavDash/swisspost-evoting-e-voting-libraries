@@ -33,12 +33,18 @@ class ActualVotingOptionsValidationTest {
 	}
 
 	@Test
+	@DisplayName("validate with empty string throws a IllegalArgumentException")
+	void validateWithEmptyStringThrows() {
+		assertThrows(IllegalArgumentException.class, () -> ActualVotingOptionsValidation.validate(""));
+	}
+
+	@Test
 	@DisplayName("validate without identification throws an IllegalArgumentException")
 	void validateWithoutIdentificationThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> ActualVotingOptionsValidation.validate("|"));
 		final String expectedMessage = String.format(
-				"The actual voting option should be either one, two or three identifications concatenated using %s.",
+				"The actual voting option should be either two or three identifications concatenated using %s.",
 				ACTUAL_VOTING_OPTION_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
@@ -49,7 +55,7 @@ class ActualVotingOptionsValidationTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> ActualVotingOptionsValidation.validate("a|b|c|d"));
 		final String expectedMessage = String.format(
-				"The actual voting option should be either one, two or three identifications concatenated using %s.",
+				"The actual voting option should be either two or three identifications concatenated using %s.",
 				ACTUAL_VOTING_OPTION_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
@@ -65,7 +71,6 @@ class ActualVotingOptionsValidationTest {
 	@Test
 	@DisplayName("validate with allowed number of identifications as xs tokens does not throw")
 	void validateWithValidActualVotingOptionsDoesNotThrow() {
-		assertDoesNotThrow(() -> ActualVotingOptionsValidation.validate("3aa38c9e-6e93-3159-91e1-c3da90681572"));
 		assertDoesNotThrow(() -> ActualVotingOptionsValidation.validate("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572"));
 		assertDoesNotThrow(() -> ActualVotingOptionsValidation.validate("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572|1"));
 	}

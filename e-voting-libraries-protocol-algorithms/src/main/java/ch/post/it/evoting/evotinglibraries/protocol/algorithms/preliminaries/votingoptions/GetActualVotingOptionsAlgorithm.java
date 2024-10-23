@@ -61,7 +61,7 @@ final class GetActualVotingOptionsAlgorithm {
 				"The context and input must have the same encryption group.");
 
 		// Context.
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
 
 		// Input.
 		final GroupVector<PrimeGqElement, GqGroup> p_tilde_prime_vector = encodedVotingOptions;
