@@ -18,7 +18,8 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pr
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -37,14 +38,15 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  */
 public record VerifyCCSchnorrProofsInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccPublicKeys,
 										 GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccSchnorrProofs,
-										 AuxiliaryInformation additionalInformation) {
+										 List<String> additionalInformation) {
 
 	public VerifyCCSchnorrProofsInput {
 		checkNotNull(ccPublicKeys);
 		checkNotNull(ccSchnorrProofs);
-		checkNotNull(additionalInformation);
 
-		additionalInformation.forEach(iAux -> Validations.validateNonBlankUCS(iAux.toString()));
+		additionalInformation = checkNotNull(additionalInformation).stream()
+				.map(Validations::validateNonBlankUCS)
+				.toList();
 
 		checkArgument(ccPublicKeys.getGroup().hasSameOrderAs(ccSchnorrProofs.getGroup()),
 				"The groups of the CC public keys and the CC Schnorr proofs must be of same order.");
@@ -52,5 +54,10 @@ public record VerifyCCSchnorrProofsInput(GroupVector<ElGamalMultiRecipientPublic
 				"The size of the CC public keys must be equal to the size of the CC Schnorr proofs.");
 		checkArgument(ccPublicKeys.getElementSize() == ccSchnorrProofs.getElementSize(),
 				"The CC public keys and the CC Schnorr proofs must be of same size.");
+	}
+
+	@Override
+	public List<String> additionalInformation() {
+		return List.copyOf(additionalInformation);
 	}
 }

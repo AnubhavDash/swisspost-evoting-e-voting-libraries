@@ -15,11 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
-import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -28,39 +28,37 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 @DisplayName("A GetActualVotingOptionsAlgorithm calling getActualVotingOptions")
 class GetActualVotingOptionsAlgorithmTest {
 
-	private static int desiredNumberOfPrimes;
-	private static PrimesMappingTable primesMappingTable;
-	private static ImmutableList<String> actualVotingOptions;
+	private static final List<String> actualVotingOptions = List.of(
+			"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
+			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
+			"1-3");
+
+	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
+	private static final int desiredNumberOfPrimes = 3;
+	private static GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
 	private static GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
 	private static GroupVector<PrimeGqElement, GqGroup> biggerEncodedVotingOptions;
-	private static GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
+	private static PrimesMappingTable primesMappingTable;
 
 	@BeforeAll
 	static void setUp() {
-		final GqGroup gqGroup = GroupTestData.getGroupP59();
-		desiredNumberOfPrimes = 3;
-		biggerEncodedVotingOptions = getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes + 1);
-		encodedVotingOptions = GroupVector.from(biggerEncodedVotingOptions.subVector(0, desiredNumberOfPrimes));
-
-		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
-		primesMappingTable = primesMappingTableGenerator.generate(encodedVotingOptions);
-		actualVotingOptions = primesMappingTable.pTable().stream()
-				.map(PrimesMappingTableEntry::actualVotingOption)
-				.collect(ImmutableList.toImmutableList());
 
 		getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
+		biggerEncodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes + 1);
+		encodedVotingOptions = GroupVector.from(biggerEncodedVotingOptions.subVector(0, desiredNumberOfPrimes));
+
+		primesMappingTable = primesMappingTableGenerator.generate(actualVotingOptions, encodedVotingOptions);
 	}
 
 	@DisplayName("with any null input throws a NullPointerException.")
@@ -132,7 +130,7 @@ class GetActualVotingOptionsAlgorithmTest {
 	@DisplayName("with empty encoded voting options returns all actual voting options.")
 	@Test
 	void emptyEncodedVotingOptions() {
-		final ImmutableList<String> getActualVotingOptions =
+		final List<String> getActualVotingOptions =
 				getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, GroupVector.of());
 
 		assertEquals(actualVotingOptions, getActualVotingOptions);
@@ -142,7 +140,7 @@ class GetActualVotingOptionsAlgorithmTest {
 	@Test
 	void happyPath() {
 		final int upperBound = desiredNumberOfPrimes - 1;
-		final ImmutableList<String> getActualVotingOptions =
+		final List<String> getActualVotingOptions =
 				getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, encodedVotingOptions.subVector(0, upperBound));
 
 		assertEquals(actualVotingOptions.subList(0, upperBound), getActualVotingOptions);

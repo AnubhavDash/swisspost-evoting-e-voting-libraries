@@ -15,9 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.ELECTION_EVENT_CONTEXT_PAYLOAD_SCHEMA;
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
-
 import java.io.IOException;
 
 import com.fasterxml.jackson.core.JsonParser;
@@ -41,8 +38,7 @@ public class ElectionEventContextPayloadDeserializer extends JsonDeserializer<El
 
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = validateJson(mapper.readTree(parser), ELECTION_EVENT_CONTEXT_PAYLOAD_SCHEMA);
-
+		final JsonNode node = mapper.readTree(parser);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 		final String groupAttribute = "group";
@@ -60,10 +56,8 @@ public class ElectionEventContextPayloadDeserializer extends JsonDeserializer<El
 				.withAttribute(groupAttribute, encryptionGroup)
 				.readValue(node.get("electionEventContext"), ElectionEventContext.class);
 
-		final String tenantId = mapper.readValue(node.get("tenantId").toString(), String.class);
-
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext, tenantId, signature);
+		return new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext, signature);
 	}
 }

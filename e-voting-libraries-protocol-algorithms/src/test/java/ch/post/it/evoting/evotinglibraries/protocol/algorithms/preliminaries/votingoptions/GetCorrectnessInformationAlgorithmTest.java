@@ -15,12 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -29,38 +29,40 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 @DisplayName("A GetCorrectnessInformationAlgorithm calling getCorrectnessInformation")
 class GetCorrectnessInformationAlgorithmTest {
 
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+	private static final List<String> actualVotingOptions = List.of(
+			"actualVotingOption0",
+			"actualVotingOption1",
+			"actualVotingOption2",
+			"actualVotingOption3",
+			"actualVotingOption4",
+			"actualVotingOption5",
+			"actualVotingOption6");
+	private static final List<String> correctnessInformation = List.of(
+			"CorrectnessInformation0",
+			"CorrectnessInformation1",
+			"CorrectnessInformation2",
+			"CorrectnessInformation3",
+			"CorrectnessInformation4",
+			"CorrectnessInformation5",
+			"CorrectnessInformation6");
+	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
+	private static final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm = new GetCorrectnessInformationAlgorithm();
 
 	private static PrimesMappingTable primesMappingTable;
-	private static ImmutableList<String> actualVotingOptions;
-	private static ImmutableList<String> correctnessInformation;
-	private static GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm;
 
 	@BeforeAll
 	static void setUp() {
-		final GqGroup gqGroup = GroupTestData.getGroupP59();
-		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
-
-		final int pTableSize = 7;
-		primesMappingTable = primesMappingTableGenerator.generate(pTableSize);
-		actualVotingOptions = primesMappingTable.pTable().stream()
-				.map(PrimesMappingTableEntry::actualVotingOption)
-				.collect(ImmutableList.toImmutableList());
-		correctnessInformation = primesMappingTable.pTable().stream()
-				.map(PrimesMappingTableEntry::correctnessInformation)
-				.collect(ImmutableList.toImmutableList());
-
-		getCorrectnessInformationAlgorithm = new GetCorrectnessInformationAlgorithm();
+		primesMappingTable = primesMappingTableGenerator.generate(actualVotingOptions, correctnessInformation);
 	}
 
 	@DisplayName("with any null input throws a NullPointerException.")
@@ -77,7 +79,7 @@ class GetCorrectnessInformationAlgorithmTest {
 	@DisplayName("with any list of invalid actual voting option input throws an IllegalArgumentException.")
 	@Test
 	void invalidInputThrows() {
-		final ImmutableList<String> otherActualVotingOptions = ImmutableList.of("otherActualVotingOption|otherId");
+		final List<String> otherActualVotingOptions = List.of("otherActualVotingOption");
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, otherActualVotingOptions));
@@ -88,7 +90,7 @@ class GetCorrectnessInformationAlgorithmTest {
 	@DisplayName("with any list of duplicated actual voting option input throws an IllegalArgumentException.")
 	@Test
 	void invalidDuplicatedActualVotingOptionsInputThrows() {
-		final ImmutableList<String> duplicatedActualVotingOptions = ImmutableList.of(actualVotingOptions.get(0), actualVotingOptions.get(0));
+		final List<String> duplicatedActualVotingOptions = List.of("actualVotingOption0", "actualVotingOption0");
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, duplicatedActualVotingOptions));
@@ -100,25 +102,20 @@ class GetCorrectnessInformationAlgorithmTest {
 	@Test
 	void happyPath() {
 
-		final ImmutableList<Integer> indexes = IntStream.range(0, actualVotingOptions.size())
+		final List<Integer> indexes = IntStream.range(0, actualVotingOptions.size())
 				.mapToObj(i -> SECURE_RANDOM.nextInt(0, actualVotingOptions.size()))
 				.distinct()
-				.collect(toImmutableList());
+				.toList();
 
-		final ImmutableList<String> actualVotingOptionsInput = indexes.stream()
-				.map(actualVotingOptions::get)
-				.collect(toImmutableList());
-		final ImmutableList<String> correctnessInformationOutput = indexes.stream()
-				.map(correctnessInformation::get)
-				.collect(toImmutableList());
+		final List<String> actualVotingOptionsInput = indexes.stream().map(actualVotingOptions::get).toList();
+		final List<String> correctnessInformationOutput = indexes.stream().map(correctnessInformation::get).toList();
 
 		// validates m_prime <> 0
 		assertEquals(correctnessInformationOutput,
 				getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, actualVotingOptionsInput));
 
 		// validates m_prime == 0
-		assertEquals(correctnessInformation,
-				getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, ImmutableList.emptyList()));
+		assertEquals(correctnessInformation, getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, List.of()));
 	}
 
 }

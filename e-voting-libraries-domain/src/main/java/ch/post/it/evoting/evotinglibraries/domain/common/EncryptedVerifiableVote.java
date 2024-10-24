@@ -18,7 +18,8 @@ package ch.post.it.evoting.evotinglibraries.domain.common;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -55,9 +56,9 @@ public record EncryptedVerifiableVote(ContextIds contextIds,
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 
-		return ImmutableList.of(contextIds,
+		return List.of(contextIds,
 				encryptedVote,
 				exponentiatedEncryptedVote,
 				encryptedPartialChoiceReturnCodes,

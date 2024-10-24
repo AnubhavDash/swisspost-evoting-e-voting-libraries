@@ -19,13 +19,14 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToStr
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -77,7 +78,7 @@ public class VerifyCCSchnorrProofsAlgorithm {
 		// Input.
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CC = input.ccPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_pkCC = input.ccSchnorrProofs();
-		final AuxiliaryInformation i_aux = input.additionalInformation();
+		final List<String> i_aux = input.additionalInformation();
 
 		// Cross-checks.
 		checkArgument(pk_CC.size() == N_V,
@@ -88,11 +89,14 @@ public class VerifyCCSchnorrProofsAlgorithm {
 				pk_CC.getElementSize());
 
 		// Operation.
-		return IntStream.range(0, N_V).parallel()
+		return IntStream.range(0, N_V)
 				// The specification uses 1 indexing, but we are bound to 0 indexing. The loop is equivalent to [1, N_V]
+				.parallel()
 				.mapToObj(j -> {
-					final AuxiliaryInformation i_aux_j = i_aux.append(integerToString(j + 1)); // Due to zero indexing
-					return IntStream.range(0, N_pk).parallel()
+					final List<String> i_aux_j = new ArrayList<>(i_aux);
+					i_aux_j.add(integerToString(j + 1)); // Due to zero indexing
+					return IntStream.range(0, N_pk)
+							.parallel()
 							.mapToObj(i -> {
 								final SchnorrProof pi_pkCC_j_i = pi_pkCC.get(j).get(i);
 								final GqElement pk_CC_j_i = pk_CC.get(j).get(i);

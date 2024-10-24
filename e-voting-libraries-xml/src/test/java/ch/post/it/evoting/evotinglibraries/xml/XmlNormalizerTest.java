@@ -24,6 +24,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import ch.ech.xmlns.ech_0110._4.CandidateResultType;
+import ch.ech.xmlns.ech_0110._4.CountingCircleResultsType;
+import ch.ech.xmlns.ech_0110._4.Delivery;
+import ch.ech.xmlns.ech_0110._4.ElectionGroupResultsType;
+import ch.ech.xmlns.ech_0110._4.ElectionResultType;
+import ch.ech.xmlns.ech_0110._4.EventResultDelivery;
 import ch.ech.xmlns.ech_0222._1.ElectionRawDataType;
 import ch.ech.xmlns.ech_0222._1.EventRawDataDelivery;
 import ch.ech.xmlns.ech_0222._1.RawDataType;
@@ -31,25 +37,70 @@ import ch.ech.xmlns.ech_0222._1.RawDataType;
 class XmlNormalizerTest {
 
 	@ParameterizedTest
-	@MethodSource("provideStringsForNormalizeOnEch0222DeliveryWithWriteIn")
-	void normalizeOnEch0222DeliveryWithWriteIn(final String inputWriteIn, final String expectedOutputWriteIn) {
-		final ch.ech.xmlns.ech_0222._1.Delivery delivery = createEch0222DeliveryWithWriteIn(inputWriteIn);
-		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0222(delivery);
+	@MethodSource("provideStringsForNormalizeOnDeliveryWithWriteIn")
+	void normalizeOnDeliveryWithWriteIn(final String inputWriteIn, final String expectedOutputWriteIn) {
+		final Delivery delivery = createEch0110DeliveryWithWriteIn(inputWriteIn);
+		final Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0110(delivery);
 		assertThat(normalizedDelivery)
 				.usingRecursiveComparison()
-				.isEqualTo(createEch0222DeliveryWithWriteIn(expectedOutputWriteIn));
+				.isEqualTo(createEch0110DeliveryWithWriteIn(expectedOutputWriteIn));
 	}
 
 	@Test
-	void normalizeOnEch0222DeliveryWithNoWriteIns() {
+	void normalizeOnDeliveryWithNoWriteIns() {
+		final Delivery delivery = new Delivery();
+		final Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0110(delivery);
+		assertThat(normalizedDelivery)
+				.usingRecursiveComparison()
+				.isEqualTo(new Delivery());
+	}
+
+	private static Stream<Arguments> provideStringsForNormalizeOnDeliveryWithWriteIn() {
+		return Stream.of(
+				Arguments.of(" ", "-"),
+				Arguments.of("test  two spaces", "test two spaces"),
+				Arguments.of("test two spaces", "test two spaces")
+		);
+	}
+
+	private Delivery createEch0110DeliveryWithWriteIn(final String writeIn) {
+		final CandidateResultType candidateResultType = new CandidateResultType().withWriteIn(writeIn);
+		final ElectionResultType.ProportionalElection proportionalElection = new ElectionResultType.ProportionalElection().withCandidate(
+				candidateResultType);
+		final ElectionResultType.MajoralElection majoralElection = new ElectionResultType.MajoralElection().withCandidate(candidateResultType);
+		final ElectionResultType.ElectedCandidate electedCandidate = new ElectionResultType.ElectedCandidate().withWriteIn(writeIn);
+		final ElectionResultType electionResultType = new ElectionResultType().withElectedCandidate(electedCandidate)
+				.withMajoralElection(majoralElection).withProportionalElection(proportionalElection);
+		final ElectionGroupResultsType electionGroupResultsType = new ElectionGroupResultsType().withElectionResults(electionResultType);
+		final CountingCircleResultsType countingCircleResultsType = new CountingCircleResultsType().withElectionGroupResults(
+				electionGroupResultsType);
+		final EventResultDelivery eventResultDelivery = new EventResultDelivery();
+		eventResultDelivery.withCountingCircleResults(countingCircleResultsType);
+		final Delivery delivery = new Delivery();
+		delivery.withResultDelivery(eventResultDelivery);
+		return delivery;
+	}
+
+	@ParameterizedTest
+	@MethodSource("provideStringsForNormalizeOnEch0220DeliveryWithWriteIn")
+	void normalizeOnEch0220DeliveryWithWriteIn(final String inputWriteIn, final String expectedOutputWriteIn) {
+		final ch.ech.xmlns.ech_0222._1.Delivery delivery = createEch0220DeliveryWithWriteIn(inputWriteIn);
+		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
+		assertThat(normalizedDelivery)
+				.usingRecursiveComparison()
+				.isEqualTo(createEch0220DeliveryWithWriteIn(expectedOutputWriteIn));
+	}
+
+	@Test
+	void normalizeOnEch0220DeliveryWithNoWriteIns() {
 		final ch.ech.xmlns.ech_0222._1.Delivery delivery = new ch.ech.xmlns.ech_0222._1.Delivery();
-		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0222(delivery);
+		final ch.ech.xmlns.ech_0222._1.Delivery normalizedDelivery = new XmlNormalizer().normalizeWriteInsEch0220(delivery);
 		assertThat(normalizedDelivery)
 				.usingRecursiveComparison()
 				.isEqualTo(new ch.ech.xmlns.ech_0222._1.Delivery());
 	}
 
-	private ch.ech.xmlns.ech_0222._1.Delivery createEch0222DeliveryWithWriteIn(final String writeIn) {
+	private ch.ech.xmlns.ech_0222._1.Delivery createEch0220DeliveryWithWriteIn(final String writeIn) {
 		final ElectionRawDataType.BallotRawData.BallotPosition.Candidate candidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate();
 		candidate.withWriteIn(writeIn);
 		final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition();
@@ -70,7 +121,7 @@ class XmlNormalizerTest {
 		return delivery.withRawDataDelivery(eventRawDataDelivery);
 	}
 
-	private static Stream<Arguments> provideStringsForNormalizeOnEch0222DeliveryWithWriteIn() {
+	private static Stream<Arguments> provideStringsForNormalizeOnEch0220DeliveryWithWriteIn() {
 		return Stream.of(
 				Arguments.of(" ", "-"),
 				Arguments.of("test  two spaces", "test two spaces"),

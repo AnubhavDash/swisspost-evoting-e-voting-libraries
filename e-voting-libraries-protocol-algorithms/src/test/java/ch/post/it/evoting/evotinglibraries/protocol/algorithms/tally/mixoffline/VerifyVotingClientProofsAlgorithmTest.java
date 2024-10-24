@@ -25,12 +25,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -108,15 +109,16 @@ class VerifyVotingClientProofsAlgorithmTest {
 		final PlaintextEqualityProof plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(2));
 
-		final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes = ImmutableList.of(
+		final List<EncryptedVerifiableVote> encryptedVerifiableVotes = List.of(
 				new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),
 				new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof));
-		final ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys = ImmutableMap.of(
-				contextIds1.verificationCardId(), new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)),
-				contextIds2.verificationCardId(), new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C))
-		);
+		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys = new HashMap<>();
+		verificationCardPublicKeys.put(contextIds1.verificationCardId(),
+				new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)));
+		verificationCardPublicKeys.put(contextIds2.verificationCardId(),
+				new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)));
 
 		verifyVotingClientProofsInput = new VerifyVotingClientProofsInput(encryptedVerifiableVotes, verificationCardPublicKeys);
 

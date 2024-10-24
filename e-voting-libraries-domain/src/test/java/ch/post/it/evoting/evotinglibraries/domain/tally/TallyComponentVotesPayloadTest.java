@@ -15,12 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -36,8 +36,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -61,10 +59,11 @@ class TallyComponentVotesPayloadTest {
 	private static ObjectNode rootNode;
 	private static TallyComponentVotesPayload tallyComponentVotesPayload;
 	private static String electionEventId;
+	private static String ballotId;
 	private static String ballotBoxId;
 	private static GqGroup gqGroup;
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-	private static ImmutableList<ImmutableList<String>> decodedWriteInVotes;
+	private static List<List<String>> decodedWriteInVotes;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -72,6 +71,7 @@ class TallyComponentVotesPayloadTest {
 
 		// Create payload.
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
 		gqGroup = GroupTestData.getLargeGqGroup();
@@ -82,21 +82,15 @@ class TallyComponentVotesPayloadTest {
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers),
 				GroupVector.from(primeGroupMembers));
 
-		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = votes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
-						.map(v -> "124124aa-154153|id-for-candidate")
-						.collect(toImmutableList()))
-				.collect(toImmutableList());
+		final List<List<String>> actualSelectedVotingOptions = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
 
 		decodedWriteInVotes = votes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
-						.map(v -> "James Bond")
-						.collect(toImmutableList()))
-				.collect(toImmutableList());
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
 
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, gqGroup, votes,
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, gqGroup, votes,
 				actualSelectedVotingOptions, decodedWriteInVotes);
-		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
+		final byte[] payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
 
@@ -107,6 +101,7 @@ class TallyComponentVotesPayloadTest {
 
 		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(gqGroup);
 		rootNode.put("electionEventId", electionEventId);
+		rootNode.put("ballotId", ballotId);
 		rootNode.put("ballotBoxId", ballotBoxId);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
@@ -153,23 +148,20 @@ class TallyComponentVotesPayloadTest {
 	@ParameterizedTest
 	@MethodSource("invalidActualVotingOptions")
 	@DisplayName("created with invalid actual voting options throws FailedValidationException.")
-	void invalidActualVotingOptionThrows(final ImmutableList<ImmutableList<String>> invalidVotingOptions) {
+	void invalidActualVotingOptionThrows(final List<List<String>> invalidVotingOptions) {
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> new TallyComponentVotesPayload(electionEventId, ballotBoxId, gqGroup, votes, invalidVotingOptions, decodedWriteInVotes));
+				() -> new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, gqGroup, votes, invalidVotingOptions,
+						decodedWriteInVotes));
 
 		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
 	}
 
 	private static Stream<Arguments> invalidActualVotingOptions() {
-		final ImmutableList<ImmutableList<String>> greaterThanMax = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("123456789101112131415161718192021222324252627282930|0", "valid|4", "valid|3"));
-		final ImmutableList<ImmutableList<String>> blank = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("   |  ", "valid|4", "valid|3"));
-		final ImmutableList<ImmutableList<String>> invalidXml = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("invalid| ", "valid|4", "valid|3"));
+		final List<List<String>> greaterThanMax = List.of(List.of("valid0", "valid1", "valid2"),
+				List.of("123456789101112131415161718192021222324252627282930", "valid4", "valid3"));
+		final List<List<String>> blank = List.of(List.of("valid0", "valid1", "valid2"), List.of("     ", "valid4", "valid3"));
+		final List<List<String>> invalidXml = List.of(List.of("valid0", "valid1", "valid2"),
+				List.of("invalid ", "valid4", "valid3"));
 
 		return Stream.of(
 				Arguments.of(greaterThanMax),

@@ -15,12 +15,13 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static java.util.function.Predicate.not;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -29,8 +30,6 @@ import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -66,11 +65,11 @@ public class VerifyMixDecOfflineAlgorithm {
 	 * @param context the context of the verification. Must be non-null.
 	 * @param input   the input to be verified. Must be non-null.
 	 * @return {@code true} if the input proofs verify, {@code false} otherwise.
-	 * @throws NullPointerException     if {@code context} or {@code input} is null.
-	 * @throws IllegalArgumentException if
+	 * @throws NullPointerException if {@code context} or {@code input} is null.
+     * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The {@code context} and the {@code input} have different groups.</li>
-	 *                                      <li>The initial ciphertexts' element size does not match the number of allowed write-ins + 1.</li>
+     *                                      <li>The initial ciphertexts' element size does not match the number of allowed write-ins + 1.</li>
 	 *                                      <li>There are less than two votes.</li>
 	 *                                  </ul>
 	 */
@@ -99,7 +98,7 @@ public class VerifyMixDecOfflineAlgorithm {
 		final GroupVector<ShuffleArgument, GqGroup> pi_mix = input.precedingVerifiableShuffledVotes().stream()
 				.map(VerifiableShuffle::shuffleArgument)
 				.collect(GroupVector.toGroupVector());
-		final ImmutableList<VerifiableDecryptions> c_dec_pi_dec = input.precedingVerifiableDecryptedVotes();
+		final List<VerifiableDecryptions> c_dec_pi_dec = input.precedingVerifiableDecryptedVotes();
 
 		// Cross-check.
 		checkArgument(c_init_1.getElementSize() == delta, "The votes must have exactly the number of allowed write-ins + 1 elements.");
@@ -108,16 +107,24 @@ public class VerifyMixDecOfflineAlgorithm {
 		final int N_c_hat = c_init_1.size();
 		checkArgument(N_c_hat >= 2, "There must be at least two mixed votes. [N_c_hat: %s]", N_c_hat);
 
-		// Operation.
-		final VerificationResult shuffleVerif_1 = mixnet.verifyShuffle(c_init_1, c_mix.get(0), pi_mix.get(0), EL_pk);
-		final AuxiliaryInformation i_aux_1 = AuxiliaryInformation.of(ee, bb, "MixDecOnline", integerToString(1));
-		final VerificationResult decryptVerif_1 = zeroKnowledgeProof.verifyDecryptions(c_mix.get(0), EL_pk_vector.get(0), c_dec_pi_dec.get(0),
-				i_aux_1);
+		final List<VerificationResult> shuffleVerif = new ArrayList<>();
+		final List<VerificationResult> decryptVerif = new ArrayList<>();
 
-		// The specification uses 1 indexing, but we are bound to 0 indexing
 		record Verifs(VerificationResult shuffleVerif, VerificationResult decryptVerif) {
 		}
-		final ImmutableList<Verifs> verifs = IntStream.rangeClosed(1, 3).parallel().mapToObj(j -> {
+
+		// Operation.
+		final VerificationResult shuffleVerif_1 = mixnet.verifyShuffle(c_init_1, c_mix.get(0), pi_mix.get(0), EL_pk);
+		shuffleVerif.add(shuffleVerif_1);
+
+		final List<String> i_aux_1 = List.of(ee, bb, "MixDecOnline", integerToString(1));
+
+		final VerificationResult decryptVerif_1 = zeroKnowledgeProof.verifyDecryptions(c_mix.get(0), EL_pk_vector.get(0), c_dec_pi_dec.get(0),
+				i_aux_1);
+		decryptVerif.add(decryptVerif_1);
+
+		// The specification uses 1 indexing, but we are bound to 0 indexing
+		final List<Verifs> verifs = IntStream.rangeClosed(1, 3).parallel().mapToObj(j -> {
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeysToCombine = Streams.concat(
 					IntStream.range(j, 4).mapToObj(EL_pk_vector::get), Stream.of(EB_pk)).collect(GroupVector.toGroupVector());
 			final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamal.combinePublicKeys(publicKeysToCombine);
@@ -127,31 +134,24 @@ public class VerifyMixDecOfflineAlgorithm {
 			final ShuffleArgument pi_mix_j = pi_mix.get(j);
 			final VerificationResult shuffleVerif_j = mixnet.verifyShuffle(c_dec_j_minus_1, c_mix_j, pi_mix_j, EL_pk_bar);
 
-			final AuxiliaryInformation i_aux_j = AuxiliaryInformation.of(ee, bb, "MixDecOnline", integerToString(j + 1)); // 0-indexing
+			final List<String> i_aux_j = List.of(ee, bb, "MixDecOnline", integerToString(j + 1)); // 0-indexing
 
 			final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_vector.get(j);
 			final VerifiableDecryptions c_dec_j_pi_dec_j = c_dec_pi_dec.get(j);
 			final VerificationResult decryptVerif_j = zeroKnowledgeProof.verifyDecryptions(c_mix_j, EL_pk_j, c_dec_j_pi_dec_j, i_aux_j);
 
 			return new Verifs(shuffleVerif_j, decryptVerif_j);
-		}).collect(toImmutableList());
+		}).toList();
 
-		final ImmutableList<VerificationResult> shuffleVerifs = Stream.concat(
-						Stream.of(shuffleVerif_1),
-						verifs.stream().map(Verifs::shuffleVerif))
-				.collect(toImmutableList());
+		shuffleVerif.addAll(verifs.stream().map(Verifs::shuffleVerif).toList());
+		decryptVerif.addAll(verifs.stream().map(Verifs::decryptVerif).toList());
 
-		final ImmutableList<VerificationResult> decryptVerifs = Stream.concat(
-						Stream.of(decryptVerif_1),
-						verifs.stream().map(Verifs::decryptVerif))
-				.collect(toImmutableList());
-
-		if (decryptVerifs.stream().allMatch(VerificationResult::isVerified) && shuffleVerifs.stream().allMatch(VerificationResult::isVerified)) {
+		if (decryptVerif.stream().allMatch(VerificationResult::isVerified) && shuffleVerif.stream().allMatch(VerificationResult::isVerified)) {
 			return true;
 		} else {
-			decryptVerifs.stream()
+			decryptVerif.stream()
 					.filter(not(VerificationResult::isVerified))
-					.forEach(verificationResult -> LOGGER.error(verificationResult.getErrorMessages().get(0)));
+					.forEach(verificationResult -> LOGGER.error(verificationResult.getErrorMessages().getFirst()));
 			return false;
 		}
 	}

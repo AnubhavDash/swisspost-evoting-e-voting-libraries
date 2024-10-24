@@ -25,7 +25,6 @@ import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateException;
-import java.util.Arrays;
 import java.util.stream.Stream;
 
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -77,8 +76,7 @@ public final class KeystoreFilesCreator {
 
 	private static void createEntriesForOtherComponents(final KeyStore keyStore, final String excludedAlias) {
 		Stream.of(Alias.values())
-				.filter(alias -> !alias.get().equals(excludedAlias) &&
-						Arrays.stream(Alias.values()).filter(Alias::hasPrivateKey).anyMatch(alias::equals))
+				.filter(alias -> !alias.get().equals(excludedAlias) && !alias.get().equals(Alias.VERIFIER.get()))
 				.forEach(alias -> {
 					final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate(alias.get());
 					try {

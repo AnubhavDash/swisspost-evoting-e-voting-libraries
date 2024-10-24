@@ -29,17 +29,15 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.regex.Pattern;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
 public final class Validations {
 
-	private static final String BASE16_ALPHABET = "0-9A-F";
-	private static final String UUID_REGEX = String.format("^[%s]{%d}$", BASE16_ALPHABET, ID_LENGTH);
+	private static final String BASE16_ALPHABET_WITH_LOWERCASE = "0123456789abcdefABCDEF";
+	private static final String UUID_REGEX = String.format("^[%s]{%d}$", BASE16_ALPHABET_WITH_LOWERCASE, ID_LENGTH);
 	private static final Pattern UUID_PATTERN = Pattern.compile(UUID_REGEX);
 
 	private Validations() {
@@ -49,38 +47,22 @@ public final class Validations {
 	/**
 	 * Checks the input has no duplicates.
 	 *
-	 * @param toValidate the {@link GroupVector} to validate. Must be non-null.
+	 * @param toValidate the collection to validate. Must be non-null.
 	 * @return true if the input does not have duplicates, false otherwise.
-	 * @throws NullPointerException if the {@link GroupVector} is null.
+	 * @throws NullPointerException if the collection is null or contains any null elements.
 	 */
-	public static boolean hasNoDuplicates(final GroupVector<?, ?> toValidate) {
+	public static boolean hasNoDuplicates(final Collection<?> toValidate) {
 		checkNotNull(toValidate);
+		toValidate.forEach(Preconditions::checkNotNull);
 
-		return hasNoDuplicatedElement(toValidate);
-	}
-
-	/**
-	 * Checks the input has no duplicates.
-	 *
-	 * @param toValidate the {@link ImmutableList} to validate. Must be non-null.
-	 * @return true if the input does not have duplicates, false otherwise.
-	 * @throws NullPointerException if the {@link ImmutableList} is null.
-	 */
-	public static boolean hasNoDuplicates(final ImmutableList<?> toValidate) {
-		checkNotNull(toValidate);
-
-		return hasNoDuplicatedElement(toValidate.asList());
-	}
-
-	private static boolean hasNoDuplicatedElement(final Collection<?> toValidate) {
 		return new HashSet<>(toValidate).size() == toValidate.size();
 	}
 
 	/**
-	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET}) and has length
+	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET_WITH_LOWERCASE}) and has length
 	 * {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#ID_LENGTH}.
 	 * <p>
-	 * The validation requires uppercase input.
+	 * The validation allows for both lowercase and uppercase input.
 	 * </p>
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
@@ -169,7 +151,7 @@ public final class Validations {
 	public static String validateXsToken(final String toValidate) {
 		checkNotNull(toValidate);
 		final Pattern validXmlTokenPattern = Pattern.compile(
-				String.format("^[\\w-]{1,%s}$", VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH));
+				String.format("^[\\w\\-]{1,%s}$", VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH));
 
 		return validateInAlphabet(toValidate, validXmlTokenPattern);
 	}
@@ -187,9 +169,9 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET}).
+	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET_WITH_LOWERCASE}).
 	 * <p>
-	 * The validation requires uppercase input.
+	 * The validation allows for both lowercase and uppercase input.
 	 * </p>
 	 *
 	 * @param toValidate        the string to validate. Must be non-null.
@@ -202,33 +184,15 @@ public final class Validations {
 		checkNotNull(toValidate);
 		checkArgument(minExpectedLength > 0, "The length must be strictly positive. [length: %s]", minExpectedLength);
 
-		final String regex = String.format("^[%s]{%d,%d}$", BASE16_ALPHABET, minExpectedLength, ID_LENGTH);
+		final String regex = String.format("^[%s]{%d,%d}$", BASE16_ALPHABET_WITH_LOWERCASE, minExpectedLength, ID_LENGTH);
 
 		return validateInAlphabet(toValidate, Pattern.compile(regex));
 	}
 
-	/**
-	 * Validates that the start date is before the end date.
-	 *
-	 * @param dateFrom the start date. Must be non-null.
-	 * @param dateTo   the end date. Must be non-null.
-	 */
 	public static void validateDateFromDateTo(final LocalDateTime dateFrom, final LocalDateTime dateTo) {
 		checkNotNull(dateFrom);
 		checkNotNull(dateTo);
 		checkArgument(dateFrom.isBefore(dateTo),
 				"The start date must be before the end date. [dateFrom: %s, dateTo:%s]", dateFrom, dateTo);
-	}
-
-	/**
-	 * Validates that the language map contains the expected number of languages. And the values are valid non blank UTF8 string.
-	 *
-	 * @param toValidate the language map to validate. Must be non-null.
-	 */
-	public static void validateLanguageMap(final ImmutableMap<Language, String> toValidate) {
-		checkNotNull(toValidate);
-		checkArgument(Language.values().length == toValidate.size(), "The language map must contain all languages.");
-
-		toValidate.forEach((language, text) -> validateNonBlankUCS(text));
 	}
 }

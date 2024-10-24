@@ -22,7 +22,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.ArrayList;
 import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -55,7 +54,7 @@ public class DecodeWriteInsAlgorithm {
 	 * @throws NullPointerException if the input is null.
 	 */
 	@SuppressWarnings("java:S117")
-	public ImmutableList<String> decodeWriteIns(final DecodeWriteInsContext context, final DecodeWriteInsInput input) {
+	public List<String> decodeWriteIns(final DecodeWriteInsContext context, final DecodeWriteInsInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
@@ -84,7 +83,7 @@ public class DecodeWriteInsAlgorithm {
 		// Operation.
 		final List<String> s_hat = new ArrayList<>();
 		if (delta == 1) {
-			return ImmutableList.from(s_hat);
+			return s_hat;
 		}
 		int k = 0;
 		final int l_w = VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
@@ -97,6 +96,6 @@ public class DecodeWriteInsAlgorithm {
 			}
 		}
 
-		return ImmutableList.from(s_hat);
+		return s_hat;
 	}
 }

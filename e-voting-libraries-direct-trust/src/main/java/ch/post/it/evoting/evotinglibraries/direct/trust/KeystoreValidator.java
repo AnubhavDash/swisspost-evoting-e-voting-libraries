@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.direct.trust;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -29,6 +28,7 @@ import java.security.cert.X509Certificate;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
@@ -39,7 +39,6 @@ import org.bouncycastle.asn1.x500.style.IETFUtils;
 import org.bouncycastle.cert.X509CertificateHolder;
 import org.bouncycastle.cert.jcajce.JcaX509CertificateHolder;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.internal.utils.Verifiable;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
@@ -108,7 +107,7 @@ public final class KeystoreValidator {
 			}, String.format("The signing key for the given alias is not present. [signingAlias: %s]",
 					signingAlias != null ? signingAlias.get() : ""));
 
-			final ImmutableList<X509Certificate> x509Certificates = Arrays.stream(aliases)
+			final List<X509Certificate> x509Certificates = Arrays.stream(aliases)
 					.map(alias -> {
 						try {
 							return keyStore.getCertificate(alias.get());
@@ -118,7 +117,7 @@ public final class KeystoreValidator {
 					})
 					.filter(Objects::nonNull)
 					.map(X509Certificate.class::cast)
-					.collect(toImmutableList());
+					.toList();
 
 			final Verifiable startTimesSimilar = validateStartTimes(x509Certificates);
 			final Verifiable finishTimesSimilar = validateFinishTimes(x509Certificates);
@@ -142,7 +141,7 @@ public final class KeystoreValidator {
 		}
 	}
 
-	private static Verifiable validateStartTimes(final ImmutableList<X509Certificate> x509Certificates) {
+	private static Verifiable validateStartTimes(final List<X509Certificate> x509Certificates) {
 		final Instant earliestStartTime = x509Certificates.stream()
 				.map(x509Certificate -> x509Certificate.getNotBefore().toInstant())
 				.min(Instant::compareTo)
@@ -158,7 +157,7 @@ public final class KeystoreValidator {
 						latestStartTime));
 	}
 
-	private static Verifiable validateFinishTimes(final ImmutableList<X509Certificate> x509Certificates) {
+	private static Verifiable validateFinishTimes(final List<X509Certificate> x509Certificates) {
 		final Instant earliestFinishTime = x509Certificates.stream()
 				.map(x509Certificate -> x509Certificate.getNotAfter().toInstant())
 				.min(Instant::compareTo)
@@ -187,7 +186,9 @@ public final class KeystoreValidator {
 								final RDN commonNameRDN = jcaX509CertificateHolder.getSubject().getRDNs(BCStyle.CN)[0];
 								final String commonName = IETFUtils.valueToString(commonNameRDN.getFirst().getValue());
 								checkState(commonName.equals(aliasComponentName));
-							} catch (final KeyStoreException | CertificateEncodingException e) {
+							} catch (final KeyStoreException ignored) {
+								return;
+							} catch (final CertificateEncodingException e) {
 								throw new IllegalStateException(e);
 							}
 						});
@@ -200,7 +201,7 @@ public final class KeystoreValidator {
 		return Verifiable.create(validateCommonNames, "The certificates' common name must be equal to the alias component name.");
 	}
 
-	private static Verifiable validateOrganisations(final ImmutableList<X509Certificate> x509Certificates) {
+	private static Verifiable validateOrganisations(final List<X509Certificate> x509Certificates) {
 		final BooleanSupplier validateOrganisation = () -> {
 			try {
 				return x509Certificates.stream()
