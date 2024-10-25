@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.4.4.2</version>
+	<version>1.4.4.3</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -40,7 +40,7 @@
 		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-10-24T16:32:49+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-10-25T14:33:03+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>10.0.4</dependency-check-maven.version>
@@ -53,7 +53,7 @@
 		<maven-source-plugin.version>3.3.1</maven-source-plugin.version>
 		<maven-surefire-plugin.version>3.5.0</maven-surefire-plugin.version>
 
-		<reproducible-build-maven-plugin.version>0.15.3</reproducible-build-maven-plugin.version>
+		<reproducible-build-maven-plugin.version>0.17.0</reproducible-build-maven-plugin.version>
 
 		<sonar.scm.disabled>true</sonar.scm.disabled>
 		<sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
@@ -62,7 +62,7 @@
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
 		<sonar-maven-plugin.version>3.11.0.3922</sonar-maven-plugin.version>
 
-		<crypto-primitives.version>1.4.4.2</crypto-primitives.version>
+		<crypto-primitives.version>1.4.4.3</crypto-primitives.version>
 		<guava.version>33.3.1-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.11.1</junit-jupiter.version>
