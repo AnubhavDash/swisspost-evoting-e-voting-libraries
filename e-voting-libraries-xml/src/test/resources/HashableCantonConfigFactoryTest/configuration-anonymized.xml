@@ -3790,7 +3790,6 @@
 		<authorization>
 			<authorizationIdentification>516e2551-ee42-3401-9988-7dfebd0ac0c0</authorizationIdentification>
 			<authorizationName>CH_Testurne1</authorizationName>
-			<authorizationAlias>516e2551-ee42-3401-9988-7dfebd0ac0c0</authorizationAlias>
 			<authorizationTest>true</authorizationTest>
 			<authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
 			<authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
@@ -3810,7 +3809,6 @@
 		<authorization>
 			<authorizationIdentification>ec1ce02e-9b9b-3756-8d99-5bfd68678f6b</authorizationIdentification>
 			<authorizationName>CH_Testurne2</authorizationName>
-			<authorizationAlias>ec1ce02e-9b9b-3756-8d99-5bfd68678f6b</authorizationAlias>
 			<authorizationTest>true</authorizationTest>
 			<authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
 			<authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
@@ -3841,7 +3839,6 @@
 		<authorization>
 			<authorizationIdentification>7228df42-9812-3434-a123-7af149a88672</authorizationIdentification>
 			<authorizationName>CH_Testurne3</authorizationName>
-			<authorizationAlias>7228df42-9812-3434-a123-7af149a88672</authorizationAlias>
 			<authorizationTest>true</authorizationTest>
 			<authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
 			<authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>
@@ -3861,7 +3858,6 @@
 		<authorization>
 			<authorizationIdentification>88ac0932-b73a-3d2b-b04a-44a16176a5e9</authorizationIdentification>
 			<authorizationName>CH_Testurne4</authorizationName>
-			<authorizationAlias>88ac0932-b73a-3d2b-b04a-44a16176a5e9</authorizationAlias>
 			<authorizationTest>true</authorizationTest>
 			<authorizationFromDate>2023-12-06T07:00:00+01:00</authorizationFromDate>
 			<authorizationToDate>2027-11-25T23:00:00+01:00</authorizationToDate>

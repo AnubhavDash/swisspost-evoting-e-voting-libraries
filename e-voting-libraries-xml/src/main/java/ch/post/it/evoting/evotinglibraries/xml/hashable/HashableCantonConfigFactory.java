@@ -696,7 +696,6 @@ public interface HashableCantonConfigFactory {
 		return HashableList.of(
 				HashableString.from(authorization.getAuthorizationIdentification()),
 				HashableString.from(authorization.getAuthorizationName()),
-				HashableString.from(authorization.getAuthorizationAlias()),
 				HashableString.from(Boolean.toString(authorization.isAuthorizationTest())),
 				HashableUtils.fromDate(authorization.getAuthorizationFromDate()),
 				HashableUtils.fromDate(authorization.getAuthorizationToDate()),
