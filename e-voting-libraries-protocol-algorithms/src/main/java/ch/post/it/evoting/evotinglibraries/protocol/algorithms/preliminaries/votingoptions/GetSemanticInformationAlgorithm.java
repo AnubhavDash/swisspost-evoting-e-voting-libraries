@@ -15,10 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -35,16 +35,16 @@ final class GetSemanticInformationAlgorithm {
 	 * @return &#40;&#963;<sub>0</sub>, ..., &#963;<sub>n-1</sub>&#41;, the list of semantic information.
 	 * @throws NullPointerException if the input is null.
 	 */
-	List<String> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
+	ImmutableList<String> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
 		// Context.
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
 
 		// Operation.
 		return pTable.stream()
 				.map(PrimesMappingTableEntry::semanticInformation)
-				.toList();
+				.collect(toImmutableList());
 	}
 
 }

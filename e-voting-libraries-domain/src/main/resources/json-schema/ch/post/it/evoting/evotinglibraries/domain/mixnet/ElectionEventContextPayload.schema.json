@@ -1,0 +1,49 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/mixnet/ElectionEventContextPayload.schema.json",
+	"title": "Election Event Context Payload",
+	"description": "A payload containing the election event context information",
+	"type": "object",
+	"properties": {
+		"encryptionGroup": {
+			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json"
+		},
+		"seed": {
+			"type": "string",
+			"pattern": "^[A-Z]{2}_[0-9]{8}_[PT]{2}[0-9]{2}$",
+			"description": "The seed used for generating the encryption group in the format CT_yyyyMMdd_[PT]{2}[0-9]{2}"
+		},
+		"smallPrimes": {
+			"type": "array",
+			"items": {
+				"type": "integer",
+				"minimum": 5
+			},
+			"minItems": 5000,
+			"maxItems": 5000,
+			"uniqueItems": true,
+			"description": "A list of small prime numbers, belonging to the encryption group"
+		},
+		"electionEventContext": {
+			"$ref": "https://evoting.ch/election/ElectionEventContext.schema.json",
+			"description": "The context of the election event"
+		},
+		"tenantId": {
+			"type": "string",
+			"pattern": "^[A-Z\\-_]{2,32}$",
+			"description": "The tenant identifier used for defining the tenant in the server"
+		},
+		"signature": {
+			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
+			"description": "The signature of the payload"
+		}
+	},
+	"required": [
+		"encryptionGroup",
+		"seed",
+		"smallPrimes",
+		"electionEventContext",
+		"signature"
+	],
+	"additionalProperties": false
+}

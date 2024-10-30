@@ -1,0 +1,79 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/election/VerificationCardSetContext.schema.json",
+	"title": "Verification Card Set Context",
+	"description": "The information describing the verification card set and its configuration.",
+	"type": "object",
+	"properties": {
+		"verificationCardSetId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the verification card set"
+		},
+		"verificationCardSetAlias": {
+			"type": "string",
+			"pattern": "^[\\w-]{1,50}$",
+			"description": "An alias of the verification card set"
+		},
+		"verificationCardSetDescription": {
+			"type": "string",
+			"description": "A description of the verification card set"
+		},
+		"ballotBoxId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the ballot box related to this verification card set"
+		},
+		"ballotBoxStartTime": {
+			"type": "string",
+			"format": "date-time",
+			"description": "The time the electronic ballot box opens"
+		},
+		"ballotBoxFinishTime": {
+			"type": "string",
+			"format": "date-time",
+			"description": "The time the electronic ballot box closes"
+		},
+		"testBallotBox": {
+			"type": "boolean",
+			"description": "true if the ballot box is used for testing, false otherwise"
+		},
+		"numberOfEligibleVoters": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The number of eligible voters for this verification card set"
+		},
+		"gracePeriod": {
+			"type": "integer",
+			"minimum": 0,
+			"maximum": 3600,
+			"description": "How many seconds after the closing of the ballot box, the sending and confirming of a vote can be finished"
+		},
+		"primesMappingTable": {
+			"$ref": "https://evoting.ch/election/PrimesMappingTable.schema.json",
+			"description": "The verification card set's primes mapping table"
+		},
+		"domainsOfInfluence": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"minItems": 1,
+			"description": "The domains of influence of the verification card set. The domain of influence corresponds to a voter's voting rights and the concept is explained in the eCH-0155 standard. A verification card set has 1 to N domains of influence."
+		}
+	},
+	"required": [
+		"verificationCardSetId",
+		"verificationCardSetAlias",
+		"verificationCardSetDescription",
+		"ballotBoxId",
+		"ballotBoxStartTime",
+		"ballotBoxFinishTime",
+		"testBallotBox",
+		"numberOfEligibleVoters",
+		"gracePeriod",
+		"primesMappingTable",
+		"domainsOfInfluence"
+	],
+	"additionalProperties": false
+}

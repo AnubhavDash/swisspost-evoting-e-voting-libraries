@@ -15,6 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
+
 import java.io.IOException;
 
 import com.fasterxml.jackson.core.JsonParser;
@@ -38,7 +41,7 @@ class ControlComponentShufflePayloadDeserializer extends JsonDeserializer<Contro
 	public ControlComponentShufflePayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = mapper.readTree(parser);
+		final JsonNode node = validateJson(mapper.readTree(parser), CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA);
 
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);

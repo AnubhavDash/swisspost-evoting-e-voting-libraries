@@ -15,22 +15,20 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
 import java.util.NoSuchElementException;
-import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.common.collect.MoreCollectors;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -50,28 +48,13 @@ import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
  * This class is immutable.
  */
 @JsonDeserialize(using = PrimesMappingTableDeserializer.class)
-@JsonPropertyOrder({ "encryptionGroup", "pTable" })
-public class PrimesMappingTable implements HashableList {
-
-	@JsonProperty
-	private GqGroup encryptionGroup;
-
-	@JsonProperty
-	private GroupVector<PrimesMappingTableEntry, GqGroup> pTable;
+public record PrimesMappingTable(GroupVector<PrimesMappingTableEntry, GqGroup> pTable) implements HashableList {
 
 	@JsonCreator
-	public PrimesMappingTable(
-			@JsonProperty(value = "encryptionGroup")
-			final GqGroup encryptionGroup,
-			@JsonProperty("pTable")
-			final GroupVector<PrimesMappingTableEntry, GqGroup> pTable) {
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.pTable = checkNotNull(pTable);
-
-		checkArgument(encryptionGroup.equals(pTable.getGroup()),
-				"The primes mapping table encryption group must be equal to the group of the primes mapping table entries.");
-		checkArgument(!this.pTable.isEmpty(), "The primes mapping table cannot be empty.");
-		checkArgument(this.pTable.size() <= VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+	public PrimesMappingTable {
+		checkNotNull(pTable);
+		checkArgument(!pTable.isEmpty(), "The primes mapping table cannot be empty.");
+		checkArgument(pTable.size() <= VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
 				"The primes mapping table cannot have more than n_sup elements. [n_sup: %s]",
 				VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 	}
@@ -86,7 +69,7 @@ public class PrimesMappingTable implements HashableList {
 	 *                                  given list of primes mapping table entries is empty or has more than
 	 *                                  {@value VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} elements.
 	 */
-	public static PrimesMappingTable from(final List<PrimesMappingTableEntry> primesMappingTableEntries) {
+	public static PrimesMappingTable from(final ImmutableList<PrimesMappingTableEntry> primesMappingTableEntries) {
 		checkNotNull(primesMappingTableEntries);
 		final GroupVector<PrimesMappingTableEntry, GqGroup> primesMappingTableEntriesVector = GroupVector.from(primesMappingTableEntries);
 
@@ -99,7 +82,7 @@ public class PrimesMappingTable implements HashableList {
 
 		checkArgument(hasNoDuplicates(primesMappingTableEntriesVector.stream()
 						.map(PrimesMappingTableEntry::actualVotingOption)
-						.toList()),
+						.collect(toImmutableList())),
 				"The primes mapping table entries contain duplicated actual voting options.");
 
 		checkArgument(primesMappingTableEntriesVector.stream()
@@ -107,11 +90,12 @@ public class PrimesMappingTable implements HashableList {
 						.anyMatch(semanticInformation -> semanticInformation.startsWith(VotingOptionType.BLANK.name())),
 				"The primes mapping table entries must contain at least one blank voting option.");
 
-		return new PrimesMappingTable(primesMappingTableEntriesVector.getGroup(), primesMappingTableEntriesVector);
+		return new PrimesMappingTable(primesMappingTableEntriesVector);
 	}
 
+	@JsonIgnore
 	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
+		return pTable.getGroup();
 	}
 
 	/**
@@ -119,6 +103,7 @@ public class PrimesMappingTable implements HashableList {
 	 *
 	 * @return the number of elements in this primes mapping table.
 	 */
+	@JsonIgnore
 	public int getNumberOfVotingOptions() {
 		return pTable.size();
 	}
@@ -158,32 +143,8 @@ public class PrimesMappingTable implements HashableList {
 				.collect(MoreCollectors.onlyElement());
 	}
 
-	@JsonIgnore
-	public GroupVector<PrimesMappingTableEntry, GqGroup> getPTable() {
-		return pTable;
-	}
-
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup, pTable);
-	}
-
-	@Override
-	public boolean equals(final Object o) {
-		if (this == o) {
-			return true;
-		}
-
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
-
-		final PrimesMappingTable that = (PrimesMappingTable) o;
-		return encryptionGroup.equals(that.encryptionGroup) && pTable.equals(that.pTable);
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(encryptionGroup, pTable);
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(pTable);
 	}
 }

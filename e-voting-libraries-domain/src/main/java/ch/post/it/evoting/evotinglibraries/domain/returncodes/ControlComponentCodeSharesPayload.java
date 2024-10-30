@@ -15,15 +15,14 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -31,6 +30,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -38,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
@@ -60,7 +60,7 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 	private final GqGroup encryptionGroup;
 
 	@JsonProperty
-	private final List<ControlComponentCodeShare> controlComponentCodeShares;
+	private final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares;
 
 	@JsonProperty
 	private final int nodeId;
@@ -84,7 +84,7 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 			final GqGroup encryptionGroup,
 
 			@JsonProperty("controlComponentCodeShares")
-			final List<ControlComponentCodeShare> controlComponentCodeShares,
+			final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares,
 
 			@JsonProperty("nodeId")
 			final int nodeId,
@@ -96,20 +96,20 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 		this.signature = checkNotNull(signature);
 	}
 
-	public ControlComponentCodeSharesPayload(final String electionEventId, final String verificationCardSetId,
-			final int chunkId, final GqGroup encryptionGroup, final List<ControlComponentCodeShare> controlComponentCodeShares, final int nodeId) {
+	public ControlComponentCodeSharesPayload(final String electionEventId, final String verificationCardSetId, final int chunkId,
+			final GqGroup encryptionGroup, final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares, final int nodeId) {
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.chunkId = chunkId;
 		checkArgument(chunkId >= 0, "The chunk id must be non-negative.");
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;
 		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.controlComponentCodeShares = List.copyOf(checkNotNull(controlComponentCodeShares));
+		this.controlComponentCodeShares = checkNotNull(controlComponentCodeShares);
 
 		checkArgument(!this.controlComponentCodeShares.isEmpty(), "The list of control component code shares must not be empty.");
-		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId),
+		checkArgument(ControlComponentNode.ids().contains(nodeId),
 				"The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		checkArgument(allEqual(this.controlComponentCodeShares.stream()
@@ -125,7 +125,7 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 
 		checkArgument(hasNoDuplicates(this.controlComponentCodeShares.stream()
 				.map(ControlComponentCodeShare::verificationCardId)
-				.toList()), "The verification card IDs must all be distinct.");
+				.collect(toImmutableList())), "The verification card IDs must all be distinct.");
 	}
 
 	public String getElectionEventId() {
@@ -144,7 +144,7 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 		return encryptionGroup;
 	}
 
-	public List<ControlComponentCodeShare> getControlComponentCodeShares() {
+	public ImmutableList<ControlComponentCodeShare> getControlComponentCodeShares() {
 		return controlComponentCodeShares;
 	}
 
@@ -185,8 +185,8 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(HashableString.from(electionEventId),
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableBigInteger.from(BigInteger.valueOf(chunkId)),
 				encryptionGroup,

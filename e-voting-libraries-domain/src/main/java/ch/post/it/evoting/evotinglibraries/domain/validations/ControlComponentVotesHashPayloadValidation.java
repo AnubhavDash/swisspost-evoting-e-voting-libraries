@@ -15,17 +15,15 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
-import com.google.common.base.Preconditions;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 
 public class ControlComponentVotesHashPayloadValidation {
@@ -34,18 +32,16 @@ public class ControlComponentVotesHashPayloadValidation {
 		// Intentionally left blank.
 	}
 
-	public static List<ControlComponentVotesHashPayload> validate(final String electionEventId, final String ballotBoxId,
-			final List<ControlComponentVotesHashPayload> toValidate) {
+	public static void validate(final String electionEventId, final String ballotBoxId,
+			final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads) {
 
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
+		checkNotNull(controlComponentVotesHashPayloads);
 
-		final List<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = checkNotNull(toValidate).stream()
-				.map(Preconditions::checkNotNull)
-				.toList();
-
-		checkArgument(controlComponentVotesHashPayloads.size() == NODE_IDS.size(), "There must be exactly %s Control Component Votes Hash Payloads.",
-				NODE_IDS.size());
+		checkArgument(controlComponentVotesHashPayloads.size() == ControlComponentNode.ids().size(),
+				"There must be exactly %s Control Component Votes Hash Payloads.",
+				ControlComponentNode.ids().size());
 		checkArgument(controlComponentVotesHashPayloads.get(0).getElectionEventId().equals(electionEventId),
 				"The election event id must match the election event id of the Control Component Votes Hash Payloads.");
 		checkArgument(controlComponentVotesHashPayloads.get(0).getBallotBoxId().equals(ballotBoxId),
@@ -56,9 +52,8 @@ public class ControlComponentVotesHashPayloadValidation {
 				"All Control Component Votes Hash Payloads must have the same ballot box id.");
 		checkArgument(allEqual(controlComponentVotesHashPayloads.stream(), ControlComponentVotesHashPayload::getEncryptedConfirmedVotesHash),
 				"All Control Component Votes Hash Payloads must have the same encrypted confirmed votes hash.");
-		checkArgument(hasNoDuplicates(controlComponentVotesHashPayloads.stream().map(ControlComponentVotesHashPayload::getNodeId).toList()),
+		checkArgument(hasNoDuplicates(
+						controlComponentVotesHashPayloads.stream().map(ControlComponentVotesHashPayload::getNodeId).collect(toImmutableList())),
 				"There must be no duplicated Control Component Votes Hash payload node id.");
-
-		return controlComponentVotesHashPayloads;
 	}
 }

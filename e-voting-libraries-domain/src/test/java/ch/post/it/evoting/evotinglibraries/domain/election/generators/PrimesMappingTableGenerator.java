@@ -15,14 +15,15 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election.generators;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.election.Ballot.CORRECTNESS_INFORMATION_CANDIDATE_PREFIX;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_CANDIDATE_PREFIX;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.CORRECTNESS_INFORMATION_DELIMITER;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -63,31 +64,33 @@ public class PrimesMappingTableGenerator {
 		return generate(generateActualVotingOption(encodedVotingOptions.size()), encodedVotingOptions);
 	}
 
-	public PrimesMappingTable generate(final List<String> actualVotingOptions, final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
+	public PrimesMappingTable generate(final ImmutableList<String> actualVotingOptions,
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		final int pTableSize = actualVotingOptions.size();
 		return generate(actualVotingOptions, encodedVotingOptions, generateSemanticInformation(pTableSize),
 				generateCorrectnessInformation(pTableSize));
 	}
 
-	public PrimesMappingTable generate(final List<String> actualVotingOptions, final List<String> correctnessInformation) {
+	public PrimesMappingTable generate(final ImmutableList<String> actualVotingOptions, final ImmutableList<String> correctnessInformation) {
 		final int pTableSize = actualVotingOptions.size();
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getSmallPrimeGroupMembers(encryptionGroup, pTableSize);
 		return generate(actualVotingOptions, encodedVotingOptions, generateSemanticInformation(pTableSize), correctnessInformation);
 	}
 
-	public PrimesMappingTable generate(final List<String> semanticInformation) {
+	public PrimesMappingTable generate(final ImmutableList<String> semanticInformation) {
 		final int pTableSize = semanticInformation.size();
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getSmallPrimeGroupMembers(encryptionGroup, pTableSize);
 		return generate(generateActualVotingOption(pTableSize), encodedVotingOptions, semanticInformation,
 				generateCorrectnessInformation(pTableSize));
 	}
 
-	public PrimesMappingTable generate(final List<String> actualVotingOptions, final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
-			final List<String> semanticInformation, final List<String> correctnessInformation) {
+	public PrimesMappingTable generate(final ImmutableList<String> actualVotingOptions,
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions, final ImmutableList<String> semanticInformation,
+			final ImmutableList<String> correctnessInformation) {
 		return PrimesMappingTable.from(IntStream.range(0, encodedVotingOptions.size())
 				.mapToObj(i -> new PrimesMappingTableEntry(actualVotingOptions.get(i), encodedVotingOptions.get(i), semanticInformation.get(i),
 						correctnessInformation.get(i)))
-				.toList());
+				.collect(toImmutableList()));
 	}
 
 	/**
@@ -97,9 +100,10 @@ public class PrimesMappingTableGenerator {
 		final int pTableSize = 24;
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getSmallPrimeGroupMembers(encryptionGroup, pTableSize);
 
-		final List<PrimesMappingTableEntry> primesMappingTableEntries = new ArrayList<>();
-		primesMappingTableEntries.addAll(generatePrimesMappingTableEntriesWriteIns(encodedVotingOptions));
-		primesMappingTableEntries.addAll(generatePrimesMappingTableEntriesVote(encodedVotingOptions.subVector(12, 24)));
+		final ImmutableList<PrimesMappingTableEntry> primesMappingTableEntries = Stream.concat(
+				generatePrimesMappingTableEntriesWriteIns(encodedVotingOptions).stream(),
+				generatePrimesMappingTableEntriesVote(encodedVotingOptions.subVector(12, 24)).stream()
+		).collect(toImmutableList());
 
 		return PrimesMappingTable.from(primesMappingTableEntries);
 	}
@@ -108,11 +112,12 @@ public class PrimesMappingTableGenerator {
 	 * @return a list of {@link PrimesMappingTableEntry} representing a simple election with write-ins. There are 12 options where 3 are write-ins and
 	 * 3 are blanks.
 	 */
-	private List<PrimesMappingTableEntry> generatePrimesMappingTableEntriesWriteIns(
+	private ImmutableList<PrimesMappingTableEntry> generatePrimesMappingTableEntriesWriteIns(
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
-		final String correctnessInformation = String.join(ALIAS_JOIN_DELIMITER, CORRECTNESS_INFORMATION_CANDIDATE_PREFIX, "majorz_test");
+		final String correctnessInformation = String.join(CORRECTNESS_INFORMATION_DELIMITER, CORRECTNESS_INFORMATION_CANDIDATE_PREFIX,
+				"majorz_test");
 
-		return List.of(
+		return ImmutableList.of(
 				// Candidates.
 				new PrimesMappingTableEntry("majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a", encodedVotingOptions.get(0),
 						"NON_BLANK|Rot|Doris|Doris|1961-11-29", correctnessInformation),
@@ -148,13 +153,14 @@ public class PrimesMappingTableGenerator {
 	/**
 	 * @return a list of {@link PrimesMappingTableEntry} representing a vote. There are 12 options where 4 are blank.
 	 */
-	private List<PrimesMappingTableEntry> generatePrimesMappingTableEntriesVote(final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
+	private ImmutableList<PrimesMappingTableEntry> generatePrimesMappingTableEntriesVote(
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		final String firstQuestionCorrectnessInformation = "806f52e6-9d49-4906-b2a8-7c89dfdf53e2";
 		final String firstStandardQuestionCorrectnessInformation = "16f99be5-0ce6-4a81-ae8b-1817ceecaebc";
 		final String secondStandardQuestionCorrectnessInformation = "b173aebb-7b2c-476a-97fa-c81d640e498a";
 		final String firstTiebreakQuestionCorrectnessInformation = "1129f74b-1e49-4636-9731-84dba618bec6";
 
-		return List.of(
+		return ImmutableList.of(
 				// Standard ballot - question 1.
 				new PrimesMappingTableEntry("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572", encodedVotingOptions.get(0),
 						"NON_BLANK|Wollen Sie den ersten Vorschlag annehmen?|Acceptez-vous la première proposition ?|accettate la prima proposta ?|acceptar l’emprima proposta ?|Ja|Oui|Si|Gea",
@@ -201,35 +207,30 @@ public class PrimesMappingTableGenerator {
 		);
 	}
 
-	private List<String> generateActualVotingOption(final int size) {
+	private ImmutableList<String> generateActualVotingOption(final int size) {
 		return IntStream.range(0, size)
-				.mapToObj(i -> "7a31df2c-f3fe-3187-8e3f-a88e31582a" + i)
-				.toList();
+				.mapToObj(i -> "majorz_test|7a31df2c-f3fe-3187-8e3f-a88e3158" + i)
+				.collect(toImmutableList());
 	}
 
-	private List<String> generateSemanticInformation(final int size) {
+	private ImmutableList<String> generateSemanticInformation(final int size) {
 		return IntStream.range(0, size)
 				.mapToObj(i -> i % 3 == 0 ? "BLANK|semantic information " + i : "NON_BLANK|semantic information " + i)
-				.toList();
+				.collect(toImmutableList());
 	}
 
-	private List<String> generateSemanticInformation(final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
-		final List<String> semanticInformation = new ArrayList<>();
-		semanticInformation.addAll(IntStream.range(0, numberOfSelectableVotingOptions)
-				.mapToObj(i -> "BLANK|EMPTY_CANDIDATE_POSITION-" + i)
-				.toList());
-		semanticInformation.addAll(IntStream.range(0, numberOfAllowedWriteInsPlusOne - 1)
-				.mapToObj(i -> "WRITE_IN|WRITE_IN_POSITION-" + i)
-				.toList());
-		semanticInformation.addAll(IntStream.range(0, 2 * numberOfSelectableVotingOptions)
-				.mapToObj(i -> "NON_BLANK|option number " + i)
-				.toList());
-		return semanticInformation;
+	private ImmutableList<String> generateSemanticInformation(final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
+		return Stream.concat(
+				IntStream.range(0, numberOfSelectableVotingOptions).mapToObj(i -> "BLANK|EMPTY_CANDIDATE_POSITION-" + i),
+				Stream.concat(
+						IntStream.range(0, numberOfAllowedWriteInsPlusOne - 1).mapToObj(i -> "WRITE_IN|WRITE_IN_POSITION-" + i),
+						IntStream.range(0, 2 * numberOfSelectableVotingOptions).mapToObj(i -> "NON_BLANK|option number " + i))
+		).collect(toImmutableList());
 	}
 
-	private List<String> generateCorrectnessInformation(final int size) {
+	private ImmutableList<String> generateCorrectnessInformation(final int size) {
 		return IntStream.range(0, size)
 				.mapToObj(i -> "1129f74b-1e49-4636-9731-84dba618bec6")
-				.toList();
+				.collect(toImmutableList());
 	}
 }

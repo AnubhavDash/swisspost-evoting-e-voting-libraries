@@ -22,7 +22,7 @@ public class FailedValidationException extends RuntimeException {
 
 	private static final long serialVersionUID = 1L;
 
-	public FailedValidationException(String message) {
+	public FailedValidationException(final String message) {
 		super(message);
 	}
 }

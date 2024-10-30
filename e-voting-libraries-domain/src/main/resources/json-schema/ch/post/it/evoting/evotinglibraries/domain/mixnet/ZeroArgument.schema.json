@@ -1,0 +1,72 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/mixnet/ZeroArgument.schema.json",
+	"title": "Zero Argument",
+	"description": "An argument for the correctness of the product of two single values",
+	"type": "object",
+	"properties": {
+		"c_A_0": {
+			"type": "string",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"description": "The c_A_0 element of the zero argument, base64 encoded"
+		},
+		"c_B_m": {
+			"type": "string",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"description": "The c_B_m element of the zero argument, base64 encoded"
+		},
+		"c_d": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+			},
+			"minItems": 1,
+			"description": "The c_d elements of the zero argument, base64 encoded"
+		},
+		"a_prime": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+			},
+			"minItems": 1,
+			"description": "The a_prime elements of the zero argument, base64 encoded"
+		},
+		"b_prime": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+			},
+			"minItems": 1,
+			"description": "The b_prime elements of the zero argument, base64 encoded"
+		},
+		"r_prime": {
+			"type": "string",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"description": "The r_prime element of the zero argument, base64 encoded"
+		},
+		"s_prime": {
+			"type": "string",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"description": "The s_prime element of the zero argument, base64 encoded"
+		},
+		"t_prime": {
+			"type": "string",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"description": "The t_prime element of the zero argument, base64 encoded"
+		}
+	},
+	"required": [
+		"c_A_0",
+		"c_B_m",
+		"c_d",
+		"a_prime",
+		"b_prime",
+		"r_prime",
+		"s_prime",
+		"t_prime"
+	],
+	"additionalProperties": false
+}
