@@ -1,11 +1,11 @@
 /*
- * Copyright 2024 Swiss Post Ltd
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ *    http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -16,6 +16,8 @@
 package ch.post.it.evoting.evotinglibraries.architecture;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import java.time.LocalDateTime;
 
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -29,4 +31,7 @@ public class ArchitectureRulesTest {
 
 	@ArchTest
 	static final ArchRule NO_CLASSES_SHOULD_CALL_TO_UPPER_CASE_WITHOUT_LOCALE = noClasses().should().callMethod(String.class, "toUpperCase");
+
+	@ArchTest
+	static final ArchRule NO_CLASSES_SHOULD_CALL_LOCAL_DATE_TIME_TO_STRING = noClasses().should().callMethod(LocalDateTime.class, "toString");
 }

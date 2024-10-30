@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.Entry.comparingByKey;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -202,7 +203,7 @@ public class RawDataDeliveryMapper {
 
 	private static XMLGregorianCalendar currentXMLGregorianCalendar() {
 		try {
-			return DatatypeFactory.newInstance().newXMLGregorianCalendar(LocalDateTime.now().toString());
+			return DatatypeFactory.newInstance().newXMLGregorianCalendar(LocalDateTime.now().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT));
 		} catch (final DatatypeConfigurationException e) {
 			throw new IllegalStateException("Could not instantiate message date.", e);
 		}
