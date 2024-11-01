@@ -30,7 +30,7 @@
 		},
 		"tenantId": {
 			"type": "string",
-			"pattern": "^[A-Z\\-_]{2,32}$",
+			"pattern": "^[a-z0-9]{2,32}$",
 			"description": "The tenant identifier used for defining the tenant in the server"
 		},
 		"signature": {
