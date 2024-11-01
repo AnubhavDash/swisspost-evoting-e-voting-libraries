@@ -17,6 +17,8 @@ package ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Locale;
+
 import org.slf4j.MDC;
 
 import io.micrometer.context.ContextRegistry;
@@ -49,11 +51,11 @@ public class ContextHolder {
 	}
 
 	public void setTenantId(final String tenantId) {
-		checkNotNull(tenantId);
-		if (!tenantService.existTenant(tenantId)) {
-			throw new IllegalArgumentException("Tenant does not exist");
+		final String tenantLowercase = checkNotNull(tenantId).toLowerCase(Locale.ENGLISH);
+		if (!tenantService.existTenant(tenantLowercase)) {
+			throw new IllegalArgumentException(String.format("Tenant does not exist. [tenantId: %s]", tenantLowercase));
 		}
-		MDC.put(TENANT_ID, tenantId);
+		MDC.put(TENANT_ID, tenantLowercase);
 	}
 
 	public void clear() {
