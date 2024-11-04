@@ -40,6 +40,7 @@ public interface ElectionInformationMapper {
 	@Mapping(target = "candidates", source = "candidate")
 	@Mapping(target = "lists", source = "list")
 	@Mapping(target = "writeInCandidates", source = "writeInCandidate")
+	@Mapping(target = "implicitWriteInCandidates", source = "implicitWriteInCandidate")
 	ElectionInformation electionInformationTypeToElectionInformation(final ElectionInformationType electionInformationType);
 
 	default ImmutableList<Candidate> mapCandidates(final List<CandidateType> values) {
@@ -58,5 +59,9 @@ public interface ElectionInformationMapper {
 		return values.stream()
 				.map(WriteInCandidateMapper.INSTANCE::mapWriteInCandidateType)
 				.collect(toImmutableList());
+	}
+
+	default ImmutableList<String> mapImplicitWriteInCandidates(final List<String> values) {
+		return values.stream().collect(toImmutableList());
 	}
 }

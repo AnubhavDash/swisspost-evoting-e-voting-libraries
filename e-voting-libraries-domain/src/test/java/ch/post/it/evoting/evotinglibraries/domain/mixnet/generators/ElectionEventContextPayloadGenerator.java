@@ -239,9 +239,11 @@ public class ElectionEventContextPayloadGenerator {
 				"Write-in description",
 				"Write-in description");
 		final WriteInCandidate writeInCandidate = new WriteInCandidate("f71ffce9-78c9-3621-895b-aebcc0849ad1", 1, writeInDescriptions);
+		final String implicitWriteInCandidate = "Abc .def";
 		final ElectionInformation electionInformation = new ElectionInformation(election, ImmutableList.of(candidate1, candidate2),
 				ImmutableList.emptyList(), emptyList,
-				ImmutableList.of(writeInCandidate));
+				ImmutableList.of(writeInCandidate),
+				ImmutableList.of(implicitWriteInCandidate));
 
 		return new ElectionTexts("majorz_test", "doid-ct1-mu", 3, ImmutableList.of(electionInformation));
 	}

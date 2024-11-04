@@ -17,8 +17,7 @@
 			"type": "string",
 			"enum": [
 				"EXPLICIT",
-				"IMPLICIT",
-				"IMPLICIT_DISCREET"
+				"IMPLICIT"
 			],
 			"description": "The type of eligibility of the candidate"
 		},
