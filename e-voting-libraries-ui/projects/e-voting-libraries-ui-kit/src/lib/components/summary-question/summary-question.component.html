@@ -1,0 +1,25 @@
+<p class="m-0">
+	{{ question.questionNumber }}.
+</p>
+
+<div class="flex-fill">
+	<ul class="list-unstyled mb-3">
+		@for (language of OFFICIAL_LANGUAGES; track language) {
+			@if (questionInfoByLanguage.get(language); as questionInfo) {
+				<li [innerHTML]="questionInfo.longDescription | markdown: { inline: true } | async"></li>
+			}
+		}
+	</ul>
+
+	<div class="row">
+		<div *ngFor="let answer of answers" class="col d-flex gap-2">
+			<p class="m-0">{{ answer.answerPosition }}.</p>
+
+			<ul class="list-unstyled">
+				<li *ngFor="let language of OFFICIAL_LANGUAGES">
+					{{ answer.answerInfo[language] }}
+				</li>
+			</ul>
+		</div>
+	</div>
+</div>

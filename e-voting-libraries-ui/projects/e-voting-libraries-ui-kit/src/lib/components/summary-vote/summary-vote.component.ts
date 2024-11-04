@@ -23,6 +23,7 @@ import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {LabelledComponent} from '../../utilities/labels/labelled.directive';
 import {SummaryAuthorizationsLiteComponent} from '../summary-authorizations-lite/summary-authorizations-lite.component';
+import {SummaryQuestionComponent} from "../summary-question/summary-question.component";
 import labels from './summary-vote.labels.json';
 
 @Component({
@@ -33,6 +34,7 @@ import labels from './summary-vote.labels.json';
 		SummaryAuthorizationsLiteComponent,
 		LabelPipe,
 		MarkdownPipe,
+		SummaryQuestionComponent,
 	],
 	templateUrl: './summary-vote.component.html',
 	providers: [
