@@ -737,9 +737,9 @@
 					"primarySecondaryType": 0,
 					"electionDescription": [
 						{
-							"language": "de",
-							"shortDescription": "Beispielwahl mit Write-Ins",
-							"longDescription": "Beispielwahl mit Write-Ins"
+							"language": "it",
+							"shortDescription": "Elezioni d'esempio con Write-Ins",
+							"longDescription": "Elezioni d'esempio con Write-Ins"
 						},
 						{
 							"language": "fr",
@@ -747,14 +747,14 @@
 							"longDescription": "Election d'exemple avec Write-Ins"
 						},
 						{
-							"language": "it",
-							"shortDescription": "Elezioni d'esempio con Write-Ins",
-							"longDescription": "Elezioni d'esempio con Write-Ins"
-						},
-						{
 							"language": "rm",
 							"shortDescription": "Elecziuns d'exempel cun Write-Ins",
 							"longDescription": "Elecziuns d'exempel cun Write-Ins"
+						},
+						{
+							"language": "de",
+							"shortDescription": "Beispielwahl mit Write-Ins",
+							"longDescription": "Beispielwahl mit Write-Ins"
 						}
 					],
 					"numberOfMandates": 1,
@@ -889,9 +889,9 @@
 							"questionNumber": "1",
 							"questionInfo": [
 								{
-									"language": "de",
-									"shortDescription": "Erster Vorschlag",
-									"longDescription": "Wollen Sie den ersten «**Vorschlag**» annehmen?"
+									"language": "rm",
+									"shortDescription": "Emprima Proposta",
+									"longDescription": "acceptar l’emprima «**proposta**» ?"
 								},
 								{
 									"language": "fr",
@@ -904,21 +904,12 @@
 									"longDescription": "accettate la prima «**proposta**» ?"
 								},
 								{
-									"language": "rm",
-									"shortDescription": "Emprima Proposta",
-									"longDescription": "acceptar l’emprima «**proposta**» ?"
+									"language": "de",
+									"shortDescription": "Erster Vorschlag",
+									"longDescription": "Wollen Sie den ersten «**Vorschlag**» annehmen?"
 								}
 							],
 							"answers": [
-								{
-									"answerPosition": 1,
-									"answerInfo": {
-										"de": "Ja",
-										"it": "Si",
-										"rm": "Gea",
-										"fr": "Oui"
-									}
-								},
 								{
 									"answerPosition": 2,
 									"answerInfo": {
@@ -935,6 +926,15 @@
 										"it": "Bianco",
 										"rm": "Vid",
 										"fr": "Blanc"
+									}
+								},
+								{
+									"answerPosition": 1,
+									"answerInfo": {
+										"de": "Ja",
+										"it": "Si",
+										"rm": "Gea",
+										"fr": "Oui"
 									}
 								}
 							]

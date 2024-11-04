@@ -19,7 +19,7 @@ import {HeadingLevel} from '../../types/heading-level';
 import {ElectionGroup, Summary, Vote} from '../../types/summary';
 import {SummaryAuthorizationsComponent} from '../summary-authorizations/summary-authorizations.component';
 import {SummaryElectionEventComponent} from '../summary-election-event/summary-election-event.component';
-import {SummaryElectionGroupComponent} from '../summary-election-group/summary-election-group.component';
+import {SummaryElectionComponent} from '../summary-election/summary-election.component';
 import {SummaryElectoralBoardComponent} from '../summary-electoral-board/summary-electoral-board.component';
 import {SummaryVoteComponent} from '../summary-vote/summary-vote.component';
 
@@ -31,7 +31,7 @@ import {SummaryVoteComponent} from '../summary-vote/summary-vote.component';
 		SummaryElectionEventComponent,
 		SummaryElectoralBoardComponent,
 		SummaryVoteComponent,
-		SummaryElectionGroupComponent,
+		SummaryElectionComponent,
 		SummaryAuthorizationsComponent,
 	],
 	templateUrl: './summary.component.html'

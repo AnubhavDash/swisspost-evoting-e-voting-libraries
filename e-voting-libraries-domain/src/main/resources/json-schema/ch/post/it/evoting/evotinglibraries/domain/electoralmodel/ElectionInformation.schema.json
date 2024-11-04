@@ -33,6 +33,14 @@
 				"$ref": "https://evoting.ch/electoralmodel/WriteInCandidate.schema.json"
 			},
 			"description": "The positions of write-in candidates of the election, if write-ins are allowed. An election has 0 to N writeInCandidates."
+		},
+		"implicitWriteInCandidates": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"pattern": "^[# '(),-\\./0-9A-Za-z¢ŠšŽžŒœŸÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ]{1,400}$"
+			},
+			"description": "The names of implicitly eligible candidates, e.g. candidates that were elected in the first round of a a primary election but that do not run for the secondary election in the second round."
 		}
 	},
 	"required": [
