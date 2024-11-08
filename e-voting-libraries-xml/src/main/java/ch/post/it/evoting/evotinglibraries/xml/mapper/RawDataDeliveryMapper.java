@@ -153,7 +153,7 @@ public class RawDataDeliveryMapper {
 							.collect(MoreCollectors.onlyElement());
 					final TallyComponentVotesPayload tallyComponentVotesPayload = entry.value();
 
-					final Map<String, List<String>> countingCircleIdToDomainOfInfluenceIds = authorizationType.getAuthorizationObject().stream()
+					final Map<String, List<String>> ccIdsToDoiIds = authorizationType.getAuthorizationObject().stream()
 							.map(authorizationObjectType -> new AbstractMap.SimpleEntry<>(
 									authorizationObjectType.getCountingCircle().getCountingCircleIdentification(),
 									authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification()
@@ -163,35 +163,36 @@ public class RawDataDeliveryMapper {
 									Collectors.mapping(AbstractMap.SimpleEntry::getValue, Collectors.toList())
 							));
 
-					return countingCircleIdToDomainOfInfluenceIds.entrySet().stream()
-							.map(ccIdToDoiId -> {
-								final String countingCircleId = ccIdToDoiId.getKey();
-								final List<String> domainOfInfluenceIds = ccIdToDoiId.getValue();
+					return ccIdsToDoiIds.entrySet().stream()
+							.map(ccIdToDoiIds -> {
+								final String ccId = ccIdToDoiIds.getKey();
+								final List<String> doiIds = ccIdToDoiIds.getValue();
 
 								final ContestType contest = configuration.getContest();
+
 								final List<VoteType> voteTypes = contest.getVoteInformation().stream()
 										.map(VoteInformationType::getVote)
-										.filter(voteType -> domainOfInfluenceIds.contains(voteType.getDomainOfInfluence()))
+										.filter(voteType -> doiIds.contains(voteType.getDomainOfInfluence()))
 										.toList();
+								final List<VoteRawDataType> voteRawData = createVoteRawData(voteTypes, tallyComponentVotesPayload);
 
 								final List<ElectionGroupBallotType> electionGroupBallotTypes = contest.getElectionGroupBallot().stream()
-										.filter(electionGroupBallotType -> domainOfInfluenceIds.contains(
+										.filter(electionGroupBallotType -> doiIds.contains(
 												electionGroupBallotType.getDomainOfInfluence()))
 										.toList();
+								final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = createElectionGroupBallotRawData(
+										electionGroupBallotTypes, tallyComponentVotesPayload);
 
 								final RawDataType.CountingCircleRawData countingCircleRawData = new RawDataType.CountingCircleRawData()
-										.withCountingCircleId(countingCircleId);
+										.withCountingCircleId(ccId);
 
 								if (tallyComponentVotesPayload.getVotes().isEmpty()) {
 									return countingCircleRawData;
 								}
 
-								final List<VoteRawDataType> voteRawData = createVoteRawData(voteTypes, tallyComponentVotesPayload);
 								if (!voteRawData.isEmpty()) {
 									countingCircleRawData.setVoteRawData(voteRawData);
 								}
-								final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = createElectionGroupBallotRawData(
-										electionGroupBallotTypes, tallyComponentVotesPayload);
 								if (!electionGroupBallotRawData.isEmpty()) {
 									countingCircleRawData.setElectionGroupBallotRawData(electionGroupBallotRawData);
 								}
