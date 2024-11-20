@@ -239,7 +239,7 @@
 								</xs:restriction>
 							</xs:simpleType>
 						</xs:element>
-						<xs:element name="partyAffiliationLong" minOccurs="0">
+						<xs:element name="partyAffiliationLong">
 							<xs:simpleType>
 								<xs:restriction base="xs:token">
 									<xs:minLength value="1"/>
@@ -258,7 +258,7 @@
 				<xs:complexType>
 					<xs:sequence>
 						<xs:element name="language" type="config:languageType"/>
-						<xs:element name="listDescriptionShort" minOccurs="0">
+						<xs:element name="listDescriptionShort">
 							<xs:simpleType>
 								<xs:restriction base="xs:token">
 									<xs:minLength value="1"/>
