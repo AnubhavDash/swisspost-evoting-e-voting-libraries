@@ -12,20 +12,20 @@
 		"electionEventId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the election event"
+			"description": "A random 32 characters hexadecimal string identifying the election event. Corresponds to ee in the specification."
 		},
 		"ballotBoxId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the ballot box"
+			"description": "A random 32 characters hexadecimal string identifying the ballot box. Corresponds to bb in the specification."
 		},
 		"verifiableShuffle": {
 			"$ref": "https://evoting.ch/mixnet/VerifiableShuffle.schema.json",
-			"description": "The result of the mixing and arguments of correctness"
+			"description": "The tally control component's shuffled ciphertexts and the corresponding proofs of correctness of the shuffle. Corresponds to c_mix_5 and pi_mix_5 in the specification."
 		},
 		"verifiablePlaintextDecryption": {
 			"$ref": "https://evoting.ch/mixnet/VerifiablePlaintextDecryption.schema.json",
-			"description": "The result of the final decryption and proofs of correctness"
+			"description": "The tally control component's final decryption of the votes and proofs of correct decryption. Corresponds to m and pi_dec_5 in the specification."
 		},
 		"signature": {
 			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",

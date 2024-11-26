@@ -2,7 +2,7 @@
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://evoting.ch/electoralmodel/Ballot.schema.json",
 	"title": "Ballot",
-	"description": "The ballot of a vote",
+	"description": "A ballot of a (popular) vote. A vote consists of 1 to N ballots. A ballot can be a standard or variant ballot.",
 	"type": "object",
 	"properties": {
 		"ballotIdentification": {
@@ -12,7 +12,7 @@
 		"ballotPosition": {
 			"type": "integer",
 			"minimum": 0,
-			"description": "The position of the ballot in the vote"
+			"description": "The position of the ballot in the vote. A ballot in that context signifies a proposal submitted to the voters."
 		}
 	},
 	"required": [

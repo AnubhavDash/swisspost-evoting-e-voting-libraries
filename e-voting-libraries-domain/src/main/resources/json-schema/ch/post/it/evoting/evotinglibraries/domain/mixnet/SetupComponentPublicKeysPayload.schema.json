@@ -12,7 +12,7 @@
 		"electionEventId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the election event"
+			"description": "A random 32 characters hexadecimal string identifying the election event. Corresponds to ee in the specification."
 		},
 		"setupComponentPublicKeys": {
 			"$ref": "https://evoting.ch/election/SetupComponentPublicKeys.schema.json",

@@ -12,12 +12,12 @@
 		"electionEventId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the election event"
+			"description": "A random 32 characters hexadecimal string identifying the election event. Corresponds to ee in the specification."
 		},
 		"ballotBoxId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the ballot box. An election event has 1 to N ballot boxes."
+			"description": "A random 32 characters hexadecimal string identifying the ballot box. Corresponds to bb in the specification. An election event has 1 to N ballot boxes."
 		},
 		"nodeId": {
 			"type": "integer",

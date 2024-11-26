@@ -10,14 +10,14 @@
       "items" : {
         "$ref" : "https://evoting.ch/mixnet/ElGamalMultiRecipientMessage.schema.json"
       },
-      "description": "A list of decrypted votes"
+      "description": "A list of plaintexts after the decryption operation."
     },
     "decryptionProofs" : {
       "type" : "array",
       "items" : {
         "$ref" : "https://evoting.ch/mixnet/DecryptionProof.schema.json"
       },
-      "description": "A list of decryption proofs for the decrypted votes"
+      "description": "A corresponding list of decryption proofs. There is one decryption proof per plaintext."
     }
   },
   "required": [

@@ -8,12 +8,12 @@
 		"electionEventId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the election event"
+			"description": "A random 32 characters hexadecimal string identifying the election event. Corresponds to ee in the specification."
 		},
 		"verificationCardSetId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the verification card set. An election event has 1 to N verification card sets."
+			"description": "A random 32 characters hexadecimal string identifying the verification card set. Corresponds to vcs in the specification. An election event has 1 to N verification card sets."
 		},
 		"chunkId": {
 			"type": "integer",
@@ -22,7 +22,7 @@
 		},
 		"encryptionGroup": {
 			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json",
-			"description" : "The encryption group of the election event"
+			"description" : "The encryption group of the election event."
 		},
 		"controlComponentCodeShares": {
 			"type": "array",
@@ -30,7 +30,7 @@
 				"$ref": "https://evoting.ch/returncodes/ControlComponentCodeShare.schema.json"
 			},
 			"minItems": 1,
-			"description": "The control component code shares"
+			"description": "The control component code shares encapsulating a control component's output when generating return codes (both choice return codes and vote cast return codes) in the setup phase."
 		},
 		"nodeId": {
 			"type": "integer",

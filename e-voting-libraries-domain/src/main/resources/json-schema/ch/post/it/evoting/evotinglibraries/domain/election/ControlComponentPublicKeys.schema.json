@@ -26,7 +26,7 @@
         "$ref" : "https://evoting.ch/mixnet/SchnorrProof.schema.json"
       },
       "minItems": 1,
-      "description": "The schnorr proofs proving knowledge of the CCRj Choice Return Codes encryption secret key. Has length psi_max, where psi_max is the maximum number of selections in the election event. Corresponds to pi_pkCCRj in the specification."
+      "description": "The Schnorr proofs proving knowledge of the CCRj Choice Return Codes encryption secret key. Has length psi_max, where psi_max is the maximum number of selections in the election event. Corresponds to pi_pkCCRj in the specification."
     },
     "ccmjElectionPublicKey" : {
       "type" : "array",

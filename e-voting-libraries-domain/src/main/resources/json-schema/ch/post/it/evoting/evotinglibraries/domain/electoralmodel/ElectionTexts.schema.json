@@ -16,7 +16,7 @@
 		"electionGroupPosition": {
 			"type": "integer",
 			"minimum": 0,
-			"description": "The position of the election group when displaying the election event"
+			"description": "The position of the election group when displaying the election event. The positions of the election groups and votes must form a continuous sequence starting from 1."
 		},
 		"electionsInformation": {
 			"type": "array",

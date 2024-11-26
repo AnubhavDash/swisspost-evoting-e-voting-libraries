@@ -8,7 +8,7 @@
 		"verificationCardId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the verification card"
+			"description": "A random 32 characters hexadecimal string identifying the verification card. Corresponds to vc in the specification."
 		},
 		"verificationCardPublicKey": {
 			"type": "array",
@@ -18,7 +18,7 @@
 			},
 			"minItems": 1,
 			"maxItems": 1,
-			"description": "The verification card public key, base64 encoded. Each verification card has exactly one verification card public key with exactly one element."
+			"description": "The verification card public key, base64 encoded. Each verification card has exactly one verification card public key with exactly one element. Corresponds to K in the specification."
 		},
 		"encryptedHashedSquaredPartialChoiceReturnCodes": {
 			"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json",

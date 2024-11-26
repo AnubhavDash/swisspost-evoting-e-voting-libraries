@@ -24,16 +24,16 @@
 				"properties": {
 					"candidateListIdentification": {
 						"type": "string",
-						"description": "An identifier of the candidate in the list"
+						"description": "An identifier of the candidatePosition in the list"
 					},
 					"positionOnList": {
 						"type": "integer",
 						"minimum": 0,
-						"description": "The position of the candidate in the list"
+						"description": "The position of the candidatePosition in the list."
 					},
 					"candidateIdentification": {
 						"type": "string",
-						"description": "An identifier of the candidate"
+						"description": "The identifier of the candidate in this candidatePosition. If candidateAccumluation is larger than 1, the same candidate can have at most candidateAccumulation candidatePositions in a list."
 					}
 				},
 				"required": [
@@ -43,7 +43,8 @@
 				],
 				"additionalProperties": false
 			},
-			"minItems": 1
+			"minItems": 1,
+			"description": "Each list contains at least 1 candidate position and at most as many candidate positions as there are mandates in the election. If candidateAccumulation equals 1, each candidate must be in exactly 1 candidatePosition. If candidateAccumulation equals 2 or 3, each candidate is at least in 1 candidatePosition in at most candidateAccumlation candidatePositions."
 		},
 		"displayListLine1": {
 			"type": "object",
@@ -59,11 +60,11 @@
 		},
 		"displayListLine4": {
 			"type": "object",
-			"description": "The fourth line of the list description to be displayed"
+			"description": "The fourth line of the list description to be displayed."
 		},
 		"displayListLine5": {
 			"type": "object",
-			"description": "The fifth line of the list description to be displayed"
+			"description": "The fifth line of the list description to be displayed."
 		}
 	},
 	"required": [
