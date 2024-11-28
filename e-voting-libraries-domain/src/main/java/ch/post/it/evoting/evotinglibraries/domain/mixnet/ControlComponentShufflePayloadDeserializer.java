@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
 
 import java.io.IOException;
 
@@ -41,7 +41,7 @@ class ControlComponentShufflePayloadDeserializer extends JsonDeserializer<Contro
 	public ControlComponentShufflePayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = validate(mapper.readTree(parser), CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA);
+		final JsonNode node = validateJson(mapper.readTree(parser), CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA);
 
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);
@@ -63,7 +63,6 @@ class ControlComponentShufflePayloadDeserializer extends JsonDeserializer<Contro
 		final CryptoPrimitivesSignature signature = mapper.reader()
 				.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ControlComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions,
-				signature);
+		return new ControlComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions, signature);
 	}
 }

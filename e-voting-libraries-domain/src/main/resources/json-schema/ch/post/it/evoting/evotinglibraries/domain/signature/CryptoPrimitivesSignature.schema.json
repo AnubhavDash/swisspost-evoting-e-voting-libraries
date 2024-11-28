@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
+	"$id": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
 	"title": "Crypto Primitives Signature",
 	"description": "A signature generated using the crypto-primitives library",
 	"type": "object",

@@ -239,7 +239,7 @@
 								</xs:restriction>
 							</xs:simpleType>
 						</xs:element>
-						<xs:element name="partyAffiliationLong">
+						<xs:element name="partyAffiliationLong" minOccurs="0">
 							<xs:simpleType>
 								<xs:restriction base="xs:token">
 									<xs:minLength value="1"/>
@@ -258,7 +258,7 @@
 				<xs:complexType>
 					<xs:sequence>
 						<xs:element name="language" type="config:languageType"/>
-						<xs:element name="listDescriptionShort">
+						<xs:element name="listDescriptionShort" minOccurs="0">
 							<xs:simpleType>
 								<xs:restriction base="xs:token">
 									<xs:minLength value="1"/>
@@ -370,15 +370,6 @@
 			<xs:element name="emptyList" type="config:emptyListType"/>
 			<xs:element name="listUnion" type="config:listUnionType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="writeInCandidate" type="config:writeInCandidateType" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="implicitWriteInCandidate" minOccurs="0" maxOccurs="unbounded">
-				<xs:simpleType>
-					<xs:restriction base="xs:token">
-						<xs:pattern value="[# '(),-\./0-9A-Za-z¢ŠšŽžŒœŸÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ]+"/>
-						<xs:minLength value="1"/>
-						<xs:maxLength value="400"/>
-					</xs:restriction>
-				</xs:simpleType>
-			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="incumbentTextInfoType">
@@ -409,6 +400,7 @@
 		<xs:restriction base="xs:token">
 			<xs:enumeration value="explicit"/>
 			<xs:enumeration value="implicit"/>
+			<xs:enumeration value="implicitDiscreet"/>
 		</xs:restriction>
 	</xs:simpleType>
 	<xs:complexType name="candidateType">
@@ -858,7 +850,6 @@
 			<xs:element name="voteDescription" type="config:voteDescriptionInformationType"/>
 			<xs:element name="votePosition" type="xs:nonNegativeInteger"/>
 			<xs:element name="ballot" type="config:ballotType" maxOccurs="unbounded"/>
-			<xs:element name="abstentionAllowed" type="xs:boolean"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="voteInformationType">
@@ -893,7 +884,6 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="abstentionAllowed" type="xs:boolean"/>
 			<xs:element name="electionInformation" type="config:electionInformationType" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -1150,6 +1140,14 @@
 		<xs:sequence>
 			<xs:element name="authorizationIdentification" type="config:identifierType"/>
 			<xs:element name="authorizationName">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="250"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="authorizationAlias">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:minLength value="1"/>

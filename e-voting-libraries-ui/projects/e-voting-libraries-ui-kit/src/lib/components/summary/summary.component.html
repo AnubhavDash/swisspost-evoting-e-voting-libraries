@@ -19,13 +19,12 @@
 
 	<ev-summary-authorizations [headingLevel]="headingLevel" [authorizations]="summary.authorizations" />
 
-	@for (contest of contests; track $index) {
-		@if (isVote(contest)) {
-			<ev-summary-vote [headingLevel]="headingLevel" [vote]="contest"/>
-		} @else {
-			@for (election of contest.elections; track $index) {
-				<ev-summary-election [headingLevel]="headingLevel" [electionGroup]="contest" [election]="election"/>
-			}
-		}
-	}
+	<ng-container *ngFor="let contest of contests">
+		<ng-container *ngIf="isVote(contest)">
+			<ev-summary-vote [headingLevel]="headingLevel" [vote]="contest"></ev-summary-vote>
+		</ng-container>
+		<ng-container *ngIf="isElectionGroup(contest)">
+			<ev-summary-election-group [headingLevel]="headingLevel" [electionGroup]="contest"></ev-summary-election-group>
+		</ng-container>
+	</ng-container>
 </div>

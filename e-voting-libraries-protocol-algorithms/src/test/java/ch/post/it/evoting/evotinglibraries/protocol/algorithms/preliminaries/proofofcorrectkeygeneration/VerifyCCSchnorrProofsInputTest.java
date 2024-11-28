@@ -29,7 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
@@ -48,7 +48,7 @@ class VerifyCCSchnorrProofsInputTest extends TestGroupSetup {
 	private static int numberOfElementsOfPublicKey;
 	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys;
 	private static GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs;
-	private static AuxiliaryInformation additionalInformation;
+	private static ImmutableList<String> additionalInformation;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -63,7 +63,7 @@ class VerifyCCSchnorrProofsInputTest extends TestGroupSetup {
 						.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
 						.collect(GroupVector.toGroupVector()))
 				.collect(GroupVector.toGroupVector());
-		additionalInformation = AuxiliaryInformation.of(createRandom().genRandomString(ID_LENGTH, base16Alphabet), "GenKeysCCR");
+		additionalInformation = ImmutableList.of(createRandom().genRandomString(ID_LENGTH, base16Alphabet), "GenKeysCCR");
 	}
 
 	@Test
@@ -79,7 +79,7 @@ class VerifyCCSchnorrProofsInputTest extends TestGroupSetup {
 	@Test
 	@DisplayName("non-UTF8 additional information throws FailedValidationException.")
 	void invalidAdditionalInformationThrows() {
-		final AuxiliaryInformation nonUTF8 = AuxiliaryInformation.of("invalidAdditionalInformation\uDFFF");
+		final ImmutableList<String> nonUTF8 = ImmutableList.of("invalidAdditionalInformation\uDFFF");
 		assertThrows(FailedValidationException.class, () -> new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, nonUTF8));
 	}
 

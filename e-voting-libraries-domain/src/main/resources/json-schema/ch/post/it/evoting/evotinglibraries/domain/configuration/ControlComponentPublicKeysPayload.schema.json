@@ -1,25 +1,25 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/evotinglibraries/configuration/ControlComponentPublicKeysPayload.schema.json",
+	"$id": "https://evoting.ch/configuration/ControlComponentPublicKeysPayload.schema.json",
 	"title": "Control Component Public Keys Payload",
 	"description": "A payload encompassing a control component's public keys and the corresponding zero-knowledge proofs of correct key generation, the encryption group, the election event identifier, and the digital signature",
 	"type": "object",
 	"properties": {
 		"encryptionGroup": {
-			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
+			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json",
 			"description": "The encryption group of the election event"
 		},
 		"electionEventId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the election event. Corresponds to ee in the specification."
+			"description": "A random 32 characters hexadecimal string identifying the election event"
 		},
 		"controlComponentPublicKeys": {
-			"$ref": "https://evoting.ch/evotinglibraries/election/ControlComponentPublicKeys.schema.json",
-			"description": "The control component's public keys and the corresponding zero-knowledge proofs of correct key generation."
+			"$ref": "https://evoting.ch/election/ControlComponentPublicKeys.schema.json",
+			"description": "The control component's public keys and the corresponding zero-knowledge proofs of correct key generation"
 		},
 		"signature": {
-			"$ref": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
+			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
 			"description": "The signature of the payload"
 		}
 	},

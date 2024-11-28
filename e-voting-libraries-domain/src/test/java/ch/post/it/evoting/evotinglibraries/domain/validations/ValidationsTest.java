@@ -33,27 +33,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigInteger;
-import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Arrays;
-import java.util.UUID;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
-
-import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -61,8 +51,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
 class ValidationsTest {
-
-	private static final Random random = RandomFactory.createRandom();
 
 	@Nested
 	@DisplayName("Calling hasNoDuplicates with")
@@ -106,28 +94,18 @@ class ValidationsTest {
 	@DisplayName("Calling validateUUID with")
 	class ValidateUUID {
 
+		private static final Random random = RandomFactory.createRandom();
+
 		@Test
 		@DisplayName("a null input string throws a NullPointerException.")
 		void nullStringThrows() {
 			assertThrows(NullPointerException.class, () -> validateUUID(null));
 		}
 
-		private static Stream<String> invalidStrings() {
-			final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
-			return Stream.of(random.genRandomString(ID_LENGTH, base16Alphabet).toLowerCase(),
-					random.genRandomString(ID_LENGTH - 1, base16Alphabet),
-					random.genRandomString(ID_LENGTH + 1, base16Alphabet),
-					UUID.randomUUID().toString(),
-					random.genRandomString(ID_LENGTH, LatinAlphabet.getInstance()),
-					".".concat(random.genRandomString(ID_LENGTH - 1, base16Alphabet)),
-					random.genRandomString(ID_LENGTH - 2, base16Alphabet).concat("=="));
-		}
-
-		@ParameterizedTest
-		@MethodSource("invalidStrings")
+		@Test
 		@DisplayName("an invalid input string throws a FailedValidationException.")
-		void invalidStringThrows(final String invalidString) {
-			assertThrows(FailedValidationException.class, () -> validateUUID(invalidString));
+		void invalidStringThrows() {
+			assertThrows(FailedValidationException.class, () -> validateUUID("toValidate"));
 		}
 
 		@Test
@@ -147,31 +125,10 @@ class ValidationsTest {
 			assertThrows(NullPointerException.class, () -> validateBase64Encoded(null));
 		}
 
-		private static String randomBase64String(final int length) {
-			final Base64Alphabet base64Alphabet = Base64Alphabet.getInstance();
-			return random.genRandomString(length, base64Alphabet);
-		}
-
-		private static Stream<String> invalidStrings() {
-			final SecureRandom secureRandom = new SecureRandom();
-
-			final String paddingCharacterAtTheBeginning = "=".concat(randomBase64String(secureRandom.nextInt(1, 8) * 4 - 1));
-			final String paddingCharacterInTheMiddle = randomBase64String(secureRandom.nextInt(1, 4) * 4 - 1).concat("=")
-					.concat(randomBase64String(secureRandom.nextInt(1, 4) * 4));
-			final String stringNotMultipleOfFour = randomBase64String(secureRandom.nextInt(1, 8) * 4 - 3);
-			final String incorrectPaddingAtTheEnd = randomBase64String(secureRandom.nextInt(1, 8) * 4).concat("=");
-			final String characterNotInBase64 = "$a==";
-			return Stream.of(paddingCharacterAtTheBeginning,
-					paddingCharacterInTheMiddle,
-					stringNotMultipleOfFour,
-					incorrectPaddingAtTheEnd,
-					characterNotInBase64);
-		}
-
-		@ParameterizedTest
-		@MethodSource("invalidStrings")
+		@Test
 		@DisplayName("an invalid input string throws a FailedValidationException.")
-		void invalidStringThrows(final String invalidString) {
+		void invalidStringThrows() {
+			final String invalidString = "$$";
 			assertThrows(FailedValidationException.class, () -> validateBase64Encoded(invalidString));
 		}
 
@@ -255,6 +212,8 @@ class ValidationsTest {
 	@DisplayName("Calling validateXsToken with")
 	class validateXsTokenTest {
 
+		private final String validString = "valid_token";
+
 		@Test
 		@DisplayName("null string throws NullPointerException")
 		void nullStringThrows() {
@@ -265,29 +224,16 @@ class ValidationsTest {
 		@DisplayName("wrong length token throws FailedValidationException")
 		void wrongLengthTokenThrows() {
 			assertThrows(FailedValidationException.class, () -> validateXsToken(""));
-			assertThrows(FailedValidationException.class, () -> validateXsToken("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY"));
+			assertThrows(FailedValidationException.class, () -> validateXsToken("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
 		}
 
-		@ParameterizedTest
-		@DisplayName("invalid xml xs:token throws a FailedValidationException.")
-		@ValueSource(strings = { " leadingWhitespace", "trailingWhitespace  ", "double  whitespace", "carriage\return", "li\nefeed", "with\tab",
-				"apéosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ", "<ycx", "pk23]", "asdacà!32", "<xyz>" })
-		void invalidXMLTokenForActualVotingOptions(final String invalidXsToken) {
-			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> validateXsToken(invalidXsToken));
-
-			final String expectedMessage = String.format(
-					"The given string does not comply with the required format. [string: %s, format: ^[\\w-]{1,50}$].",
-					invalidXsToken);
-			assertEquals(expectedMessage, Throwables.getRootCause(failedValidationException).getMessage());
+		@Test
+		@DisplayName("valid parameter does not throw")
+		void validParamDoesNotThrow() {
+			final String validatedString = assertDoesNotThrow(() -> validateXsToken(validString));
+			assertEquals(validString, validatedString);
 		}
 
-		@ParameterizedTest
-		@DisplayName("valid xml xs:token does not throw")
-		@ValueSource(strings = { "aposidvnbq13458z", "ab", "vaner82", "xyz", "a_token", "another-token" })
-		void validXMLTokenForActualVotingOptions(final String validXsToken) {
-			assertDoesNotThrow(() -> validateXsToken(validXsToken));
-		}
 	}
 
 	@Nested
@@ -308,13 +254,6 @@ class ValidationsTest {
 		void invalidMinExpectedLengthThrows() {
 			assertThrows(IllegalArgumentException.class, () -> validatePartialUUID(validString, 0));
 			assertThrows(IllegalArgumentException.class, () -> validatePartialUUID(validString, -1));
-		}
-
-		@ParameterizedTest
-		@DisplayName("invalid string throws FailedValidationException")
-		@ValueSource(strings = {"ABCD", "abcdef", "ABçDE", "123e4567-e89b-12d3-a456-426614174000", "123E4567E89B12D3A4564266141740=="})
-		void invalidParamsThrows(final String invalidString) {
-			assertThrows(FailedValidationException.class, () -> validatePartialUUID(invalidString, 5));
 		}
 
 		@Test

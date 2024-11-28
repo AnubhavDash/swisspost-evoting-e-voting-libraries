@@ -14,19 +14,19 @@
  * limitations under the License.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {SummaryElectionComponent} from './summary-election.component';
+import {SummaryElectionGroupComponent} from './summary-election-group.component';
 
-describe('SummaryElectionComponent', () => {
-	let component: SummaryElectionComponent;
-	let fixture: ComponentFixture<SummaryElectionComponent>;
+describe('SummaryElectionGroupComponent', () => {
+	let component: SummaryElectionGroupComponent;
+	let fixture: ComponentFixture<SummaryElectionGroupComponent>;
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [SummaryElectionComponent]
+			imports: [SummaryElectionGroupComponent]
 		})
 			.compileComponents();
 
-		fixture = TestBed.createComponent(SummaryElectionComponent);
+		fixture = TestBed.createComponent(SummaryElectionGroupComponent);
 		component = fixture.componentInstance;
 		fixture.detectChanges();
 	});

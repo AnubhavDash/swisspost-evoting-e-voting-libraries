@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 public enum Eligibility {
 
 	EXPLICIT,
-	IMPLICIT
+	IMPLICIT,
+	IMPLICIT_DISCREET
 
 }

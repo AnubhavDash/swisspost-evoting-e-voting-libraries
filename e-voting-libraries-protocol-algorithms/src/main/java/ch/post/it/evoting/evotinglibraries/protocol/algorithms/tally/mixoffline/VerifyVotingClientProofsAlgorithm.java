@@ -25,7 +25,6 @@ import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -102,8 +101,8 @@ public class VerifyVotingClientProofsAlgorithm {
 		final ImmutableMap<String, ElGamalMultiRecipientPublicKey> KMap = input.getVerificationCardPublicKeys();
 
 		// Cross-checks.
-		checkArgument(E2_1.getFirst().size() == psi, "The size of each encrypted, partial Choice Return Code should be equal to psi. [psi: %s]", psi);
-		checkArgument(E1_1.getFirst().size() == delta, "The size of each encrypted, confirmed vote should be equal to delta. [delta: %s]",
+		checkArgument(E2_1.get(0).size() == psi, "The size of each encrypted, partial Choice Return Code should be equal to psi. [psi: %s]", psi);
+		checkArgument(E1_1.get(0).size() == delta, "The size of each encrypted, confirmed vote should be equal to delta. [delta: %s]",
 				delta);
 		checkArgument(KMap.size() == N_E, "The size of the KMap should be equal to the number of eligible voters. [KMap_size: %s, N_E: %s]",
 				KMap.size(), N_E);
@@ -134,13 +133,13 @@ public class VerifyVotingClientProofsAlgorithm {
 					final ElGamalMultiRecipientCiphertext E2_i_tilde = ElGamalMultiRecipientCiphertext.create(gamma_2,
 							GroupVector.of(E2_1_i.getPhis().stream().limit(psi).reduce(identity, GqElement::multiply)));
 
-					final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
+					final ImmutableList<String> i_aux = Streams.concat(
 							Stream.of("CreateVote", vc_1_i, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 							Stream.of(integerToString(E1_1_i.getGamma().getValue())),
 							E1_1_i.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
 							Stream.of(integerToString(gamma_2.getValue())),
 							E2_1_i.getPhis().stream().map(Phi_2_i -> integerToString(Phi_2_i.getValue()))
-					).collect(toImmutableList()));
+					).collect(toImmutableList());
 
 					final GqElement gamma_1 = E1_1_i.getGamma();
 					final GqElement Phi_1_0 = E1_1_i.get(0);

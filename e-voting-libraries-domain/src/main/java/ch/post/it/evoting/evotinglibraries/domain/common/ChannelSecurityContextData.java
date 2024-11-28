@@ -298,7 +298,7 @@ public final class ChannelSecurityContextData {
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
-	public static Hashable controlComponentlCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
+	public static Hashable controlComponentLCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
 		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
@@ -340,12 +340,12 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message hlVCC<sub>j,id</sub>.
+	 * @return The additional context data for the message hlVCC<sub>id,j</sub>.
 	 * @throws NullPointerException      if any input id is null.
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
-	public static Hashable controlComponenthlVCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
+	public static Hashable controlComponenthlVCC(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
 		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
@@ -366,7 +366,7 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message lVCC<sub>j,id</sub>.
+	 * @return The additional context data for the message lVCC<sub>id,j</sub>.
 	 * @throws NullPointerException      if any input id is null.
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
@@ -495,24 +495,6 @@ public final class ChannelSecurityContextData {
 	 */
 	public static Hashable tallyComponentEch0222() {
 		return HashableString.from("eCH 0222");
-	}
-
-	/**
-	 * @param nodeId          j, the node id. Must be part of the known node ids.
-	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ebb<sub>j</sub>.
-	 * @throws NullPointerException      if the election event id is null.
-	 * @throws FailedValidationException if the election event id is not a valid UUID.
-	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
-	 */
-	public static Hashable controlComponentExtractedBallotBoxes(final int nodeId, final String electionEventId) {
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-
-		return HashableList.of(
-				HashableString.from("extractedBallotBoxes"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId));
 	}
 
 }

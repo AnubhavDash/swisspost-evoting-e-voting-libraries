@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.configuration;
 
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.SETUP_COMPONENT_TALLY_DATA_PAYLOAD_SCHEMA;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.SETUP_COMPONENT_TALLY_DATA_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
 
 import java.io.IOException;
 
@@ -42,7 +42,7 @@ public class SetupComponentTallyDataPayloadDeserializer extends JsonDeserializer
 
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
-		final JsonNode node = validate(mapper.readTree(parser), SETUP_COMPONENT_TALLY_DATA_PAYLOAD_SCHEMA);
+		final JsonNode node = validateJson(mapper.readTree(parser), SETUP_COMPONENT_TALLY_DATA_PAYLOAD_SCHEMA);
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
 		final String ballotBoxDefaultTitle = mapper.readValue(node.get("ballotBoxDefaultTitle").toString(), String.class);

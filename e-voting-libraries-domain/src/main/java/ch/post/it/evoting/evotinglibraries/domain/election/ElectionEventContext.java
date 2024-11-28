@@ -123,7 +123,7 @@ public record ElectionEventContext(String electionEventId,
 		checkArgument(maximumNumberOfSelections == this.verificationCardSetContexts.stream()
 				.parallel()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
-				.map(primesMappingTable -> primesMappingTable.pTable().stream()
+				.map(primesMappingTable -> primesMappingTable.getPTable().stream()
 						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
 						.count())
 				.max(Long::compareTo)
@@ -131,7 +131,7 @@ public record ElectionEventContext(String electionEventId,
 		checkArgument(maximumNumberOfWriteInsPlusOne == this.verificationCardSetContexts.stream()
 				.parallel()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
-				.map(primesMappingTable -> primesMappingTable.pTable().stream()
+				.map(primesMappingTable -> primesMappingTable.getPTable().stream()
 						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 						.count() + 1)
 				.max(Long::compareTo)
@@ -147,8 +147,7 @@ public record ElectionEventContext(String electionEventId,
 
 	@Override
 	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(encryptionGroup(),
-				HashableString.from(electionEventId),
+		return ImmutableList.of(HashableString.from(electionEventId),
 				HashableString.from(electionEventAlias),
 				HashableString.from(electionEventDescription),
 				HashableList.from(verificationCardSetContexts),

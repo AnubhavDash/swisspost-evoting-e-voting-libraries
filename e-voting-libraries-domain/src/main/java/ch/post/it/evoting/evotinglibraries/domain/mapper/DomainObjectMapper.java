@@ -135,7 +135,7 @@ public class DomainObjectMapper {
 		return module;
 	}
 
-	static SimpleModule newImmutableByteArray() {
+	private static SimpleModule newImmutableByteArray() {
 		final SimpleModule module = new SimpleModule();
 		module.addSerializer(ImmutableByteArray.class, new ImmutableByteArraySerializer());
 		module.addDeserializer(ImmutableByteArray.class, new ImmutableByteArrayDeserializer());

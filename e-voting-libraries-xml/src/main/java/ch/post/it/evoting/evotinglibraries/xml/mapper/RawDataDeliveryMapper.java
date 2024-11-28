@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.Entry.comparingByKey;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -153,7 +152,7 @@ public class RawDataDeliveryMapper {
 							.collect(MoreCollectors.onlyElement());
 					final TallyComponentVotesPayload tallyComponentVotesPayload = entry.value();
 
-					final Map<String, List<String>> ccIdsToDoiIds = authorizationType.getAuthorizationObject().stream()
+					final Map<String, List<String>> countingCircleIdToDomainOfInfluenceIds = authorizationType.getAuthorizationObject().stream()
 							.map(authorizationObjectType -> new AbstractMap.SimpleEntry<>(
 									authorizationObjectType.getCountingCircle().getCountingCircleIdentification(),
 									authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification()
@@ -163,36 +162,35 @@ public class RawDataDeliveryMapper {
 									Collectors.mapping(AbstractMap.SimpleEntry::getValue, Collectors.toList())
 							));
 
-					return ccIdsToDoiIds.entrySet().stream()
-							.map(ccIdToDoiIds -> {
-								final String ccId = ccIdToDoiIds.getKey();
-								final List<String> doiIds = ccIdToDoiIds.getValue();
+					return countingCircleIdToDomainOfInfluenceIds.entrySet().stream()
+							.map(ccIdToDoiId -> {
+								final String countingCircleId = ccIdToDoiId.getKey();
+								final List<String> domainOfInfluenceIds = ccIdToDoiId.getValue();
 
 								final ContestType contest = configuration.getContest();
-
 								final List<VoteType> voteTypes = contest.getVoteInformation().stream()
 										.map(VoteInformationType::getVote)
-										.filter(voteType -> doiIds.contains(voteType.getDomainOfInfluence()))
+										.filter(voteType -> domainOfInfluenceIds.contains(voteType.getDomainOfInfluence()))
 										.toList();
-								final List<VoteRawDataType> voteRawData = createVoteRawData(voteTypes, tallyComponentVotesPayload);
 
 								final List<ElectionGroupBallotType> electionGroupBallotTypes = contest.getElectionGroupBallot().stream()
-										.filter(electionGroupBallotType -> doiIds.contains(
+										.filter(electionGroupBallotType -> domainOfInfluenceIds.contains(
 												electionGroupBallotType.getDomainOfInfluence()))
 										.toList();
-								final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = createElectionGroupBallotRawData(
-										electionGroupBallotTypes, tallyComponentVotesPayload);
 
 								final RawDataType.CountingCircleRawData countingCircleRawData = new RawDataType.CountingCircleRawData()
-										.withCountingCircleId(ccId);
+										.withCountingCircleId(countingCircleId);
 
 								if (tallyComponentVotesPayload.getVotes().isEmpty()) {
 									return countingCircleRawData;
 								}
 
+								final List<VoteRawDataType> voteRawData = createVoteRawData(voteTypes, tallyComponentVotesPayload);
 								if (!voteRawData.isEmpty()) {
 									countingCircleRawData.setVoteRawData(voteRawData);
 								}
+								final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = createElectionGroupBallotRawData(
+										electionGroupBallotTypes, tallyComponentVotesPayload);
 								if (!electionGroupBallotRawData.isEmpty()) {
 									countingCircleRawData.setElectionGroupBallotRawData(electionGroupBallotRawData);
 								}
@@ -204,7 +202,7 @@ public class RawDataDeliveryMapper {
 
 	private static XMLGregorianCalendar currentXMLGregorianCalendar() {
 		try {
-			return DatatypeFactory.newInstance().newXMLGregorianCalendar(LocalDateTime.now().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT));
+			return DatatypeFactory.newInstance().newXMLGregorianCalendar(LocalDateTime.now().toString());
 		} catch (final DatatypeConfigurationException e) {
 			throw new IllegalStateException("Could not instantiate message date.", e);
 		}

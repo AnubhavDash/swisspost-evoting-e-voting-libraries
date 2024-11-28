@@ -29,7 +29,6 @@ import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -110,7 +109,7 @@ public class VerifyMixDecOfflineAlgorithm {
 
 		// Operation.
 		final VerificationResult shuffleVerif_1 = mixnet.verifyShuffle(c_init_1, c_mix.get(0), pi_mix.get(0), EL_pk);
-		final AuxiliaryInformation i_aux_1 = AuxiliaryInformation.of(ee, bb, "MixDecOnline", integerToString(1));
+		final ImmutableList<String> i_aux_1 = ImmutableList.of(ee, bb, "MixDecOnline", integerToString(1));
 		final VerificationResult decryptVerif_1 = zeroKnowledgeProof.verifyDecryptions(c_mix.get(0), EL_pk_vector.get(0), c_dec_pi_dec.get(0),
 				i_aux_1);
 
@@ -127,7 +126,7 @@ public class VerifyMixDecOfflineAlgorithm {
 			final ShuffleArgument pi_mix_j = pi_mix.get(j);
 			final VerificationResult shuffleVerif_j = mixnet.verifyShuffle(c_dec_j_minus_1, c_mix_j, pi_mix_j, EL_pk_bar);
 
-			final AuxiliaryInformation i_aux_j = AuxiliaryInformation.of(ee, bb, "MixDecOnline", integerToString(j + 1)); // 0-indexing
+			final ImmutableList<String> i_aux_j = ImmutableList.of(ee, bb, "MixDecOnline", integerToString(j + 1)); // 0-indexing
 
 			final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_vector.get(j);
 			final VerifiableDecryptions c_dec_j_pi_dec_j = c_dec_pi_dec.get(j);

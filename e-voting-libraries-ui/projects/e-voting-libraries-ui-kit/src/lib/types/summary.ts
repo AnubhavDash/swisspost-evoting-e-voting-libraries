@@ -113,8 +113,6 @@ export enum PrimarySecondaryType {
  */
 
 export interface Description {
-	language: string;
-	shortDescription: string;
 	longDescription: string;
 }
 

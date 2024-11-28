@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/evotinglibraries/mixnet/HadamardArgument.schema.json",
+	"$id": "https://evoting.ch/mixnet/HadamardArgument.schema.json",
 	"title": "Hadamard Argument",
 	"description": "An hadamard argument",
 	"type": "object",
@@ -15,7 +15,7 @@
 			"description": "The c_b elements of the hadamard argument, base64 encoded"
 		},
 		"zeroArgument": {
-			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ZeroArgument.schema.json",
+			"$ref": "https://evoting.ch/mixnet/ZeroArgument.schema.json",
 			"description": "A zero argument"
 		}
 	},

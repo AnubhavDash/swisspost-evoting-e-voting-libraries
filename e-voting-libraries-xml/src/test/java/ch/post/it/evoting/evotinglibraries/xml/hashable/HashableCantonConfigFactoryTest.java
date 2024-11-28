@@ -43,7 +43,7 @@ class HashableCantonConfigFactoryTest {
 	@Test
 	void fromConfiguration() throws JAXBException, ParserConfigurationException, SAXException {
 		try (final InputStream inputXml = this.getClass().getClassLoader()
-				.getResourceAsStream("testdata/election-events/Post_E2E_DEV/D1/data-integration-service/configuration-anonymized.xml")) {
+				.getResourceAsStream("HashableCantonConfigFactoryTest/configuration-anonymized.xml")) {
 			final JAXBContext context = JAXBContext.newInstance(Configuration.class);
 			final Unmarshaller unmarshaller = context.createUnmarshaller();
 

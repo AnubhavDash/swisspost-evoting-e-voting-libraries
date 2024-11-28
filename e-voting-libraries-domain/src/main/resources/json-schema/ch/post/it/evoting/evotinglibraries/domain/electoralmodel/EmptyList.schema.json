@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/EmptyList.schema.json",
+	"$id": "https://evoting.ch/electoralmodel/EmptyList.schema.json",
 	"title": "Empty List",
 	"description": "A list without candidates to represent blank options. Every election has exactly one empty list.",
 	"type": "object",

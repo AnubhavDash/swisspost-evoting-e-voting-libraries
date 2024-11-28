@@ -14,43 +14,32 @@
  * limitations under the License.
  */
 import {CommonModule} from '@angular/common';
-import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
-import {Description, Election, ElectionGroup, ElectionType, PrimarySecondaryType} from '../../types/summary';
+import {Component, Input} from '@angular/core';
+import {ElectionGroup, ElectionType, PrimarySecondaryType} from '../../types/summary';
 import {HeadingLevel} from '../../types/heading-level';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
+import {HostlessComponent} from '../../utilities/hostless/hostless.directive';
 import {SummaryAuthorizationsLiteComponent} from '../summary-authorizations-lite/summary-authorizations-lite.component';
-import labels from './summary-election.labels.json';
-import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
+import labels from './summary-election-group.labels.json';
 
 @Component({
-	selector: 'ev-summary-election',
+	selector: 'ev-summary-election-group',
 	standalone: true,
-	templateUrl: './summary-election.component.html',
+	templateUrl: './summary-election-group.component.html',
 	imports: [CommonModule, LabelPipe, SummaryAuthorizationsLiteComponent],
 	providers: [LabelService],
 })
-export class SummaryElectionComponent implements OnChanges {
+export class SummaryElectionGroupComponent extends HostlessComponent {
 	@Input({required: true}) electionGroup!: ElectionGroup;
-	@Input({required: true}) election!: Election;
 	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
-	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
 	readonly ElectionType = ElectionType;
 	readonly PrimarySecondaryType = PrimarySecondaryType;
-	descriptionByLanguage = new Map<Description['language'], Description>;
 
 	constructor(
 		private readonly labelService: LabelService,
 	) {
+		super();
 		this.labelService.register(labels);
-	}
-
-	ngOnChanges(changes: SimpleChanges) {
-		if ('election' in changes && this.election) {
-			this.descriptionByLanguage.clear();
-			this.election.electionDescription.forEach(description => {
-				this.descriptionByLanguage.set(description.language, description);
-			});
-		}
 	}
 }

@@ -1,28 +1,28 @@
 {
-	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
-	"title": "ElGamal Multi Recipient Ciphertext",
-	"description": "An ElGamal ciphertext with possibly several phi elements",
-	"type": "object",
-	"properties": {
-		"gamma": {
-			"type": "string",
-			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
-			"description": "The gamma element, base64 encoded"
-		},
-		"phis": {
-			"type": "array",
-			"items": {
-				"type": "string",
-				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
-			},
-			"minItems": 1,
-			"description": "The list of phi elements, base64 encoded"
-		}
-	},
-	"required": [
-		"gamma",
-		"phis"
-	],
-	"additionalProperties": false
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+  "title": "ElGamal Multi Recipient Ciphertext",
+  "description": "An ElGamal ciphertext with possibly several phi elements",
+  "type" : "object",
+  "properties" : {
+    "gamma" : {
+      "type" : "string",
+      "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+      "description": "The gamma element, base64 encoded"
+    },
+    "phis" : {
+      "type" : "array",
+      "items" : {
+        "type" : "string",
+        "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+      },
+      "minItems": 1,
+      "description": "The list of phi elements, base64 encoded"
+    }
+  },
+  "required": [
+    "gamma",
+    "phis"
+  ],
+  "additionalProperties" : false
 }

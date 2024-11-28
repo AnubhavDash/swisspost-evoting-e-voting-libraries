@@ -124,7 +124,7 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 		assertEquals(controlComponentShufflePayload, deserializedPayload);
 	}
 
-	static Stream<String> getInvalidStructure() {
+	static Stream<ObjectNode> getInvalidObjectNodes() {
 		final ObjectNode invalidElectionEventId = rootNode.deepCopy();
 		invalidElectionEventId.put("electionEventId", "invalidId");
 
@@ -142,15 +142,14 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 		final ObjectNode additionalValue = rootNode.deepCopy();
 		additionalValue.put("additionalValue", "additionalValue");
 
-		return Stream.of(invalidElectionEventId.toString(), invalidBallotBoxId.toString(), invalidVerifiableShuffle.toString(),
-				invalidShuffleArgument.toString(), additionalValue.toString());
+		return Stream.of(invalidElectionEventId, invalidBallotBoxId, invalidVerifiableShuffle, invalidShuffleArgument, additionalValue);
 	}
 
 	@ParameterizedTest
-	@MethodSource("getInvalidStructure")
+	@MethodSource("getInvalidObjectNodes")
 	@DisplayName("deserialize with invalid structure throws a FailedValidationException")
-	void deserializeWithInvalidStructure(final String invalidStructure) {
-		assertThrows(FailedValidationException.class, () -> mapper.readValue(invalidStructure, ControlComponentShufflePayload.class));
+	void deserializeWithInvalidStructure(final ObjectNode rootNode) {
+		assertThrows(FailedValidationException.class, () -> mapper.readValue(rootNode.toString(), ControlComponentShufflePayload.class));
 	}
 
 	@Test

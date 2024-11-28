@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_SCHEMA;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
 
 import java.io.IOException;
 
@@ -39,7 +39,7 @@ public class ControlComponentBallotBoxPayloadDeserializer extends JsonDeserializ
 	public ControlComponentBallotBoxPayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
-		final JsonNode node = validate(mapper.readTree(parser), CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_SCHEMA);
+		final JsonNode node = validateJson(mapper.readTree(parser), CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 

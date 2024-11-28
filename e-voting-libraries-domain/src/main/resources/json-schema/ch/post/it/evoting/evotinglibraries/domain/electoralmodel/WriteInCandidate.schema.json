@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/Candidate.schema.json",
+	"$id": "https://evoting.ch/electoralmodel/Candidate.schema.json",
 	"title": "Write-In Candidate",
 	"description": "A write-in candidate in an election",
 	"type": "object",

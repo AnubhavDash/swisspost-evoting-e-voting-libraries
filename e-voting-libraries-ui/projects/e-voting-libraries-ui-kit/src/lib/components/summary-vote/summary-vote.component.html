@@ -48,8 +48,31 @@
 			</dt>
 			<dd>
 				<ul aria-labelledby="questions" class="list-group list-group-flush">
-					<li *ngFor="let question of questions" class="list-group-item py-3 px-0">
-						<ev-summary-question class="d-flex gap-2" [question]="question"/>
+					<li *ngFor="let question of questions" class="list-group-item py-3 px-0 d-flex gap-2">
+						<p class="m-0">
+							{{ question.questionNumber }}.
+						</p>
+
+						<div class="flex-fill">
+							<ul class="list-unstyled mb-3">
+								<li
+									*ngFor="let questionInfo of question.questionInfo"
+									[innerHTML]="questionInfo.longDescription | markdown: { inline: true } | async"
+								></li>
+							</ul>
+
+							<div class="row">
+								<div *ngFor="let answer of question.answers" class="col d-flex gap-2">
+									<p class="m-0">{{ answer.answerPosition }}.</p>
+
+									<ul class="list-unstyled">
+										<li *ngFor="let language of OFFICIAL_LANGUAGES">
+											{{ answer.answerInfo[language] }}
+										</li>
+									</ul>
+								</div>
+							</div>
+						</div>
 					</li>
 				</ul>
 			</dd>

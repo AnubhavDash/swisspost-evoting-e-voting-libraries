@@ -51,6 +51,7 @@
 				{
 					"authorizationId": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 					"authorizationName": "CH_Testurne1",
+					"authorizationAlias": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 					"fromDate": 1701842400000,
 					"toDate": 1827180000000,
 					"numberOfVoters": 1,
@@ -68,6 +69,7 @@
 				{
 					"authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 					"authorizationName": "CH_Testurne2",
+					"authorizationAlias": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 					"fromDate": 1701842400000,
 					"toDate": 1827180000000,
 					"numberOfVoters": 5,
@@ -92,6 +94,7 @@
 				{
 					"authorizationId": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 					"authorizationName": "CH_Testurne4",
+					"authorizationAlias": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 					"fromDate": 1701842400000,
 					"toDate": 1827180000000,
 					"numberOfVoters": 32,
@@ -690,6 +693,7 @@
 				{
 					"authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 					"authorizationName": "CH_Testurne2",
+					"authorizationAlias": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 					"fromDate": 1701842400000,
 					"toDate": 1827180000000,
 					"numberOfVoters": 5,
@@ -714,6 +718,7 @@
 				{
 					"authorizationId": "7228df42-9812-3434-a123-7af149a88672",
 					"authorizationName": "CH_Testurne3",
+					"authorizationAlias": "7228df42-9812-3434-a123-7af149a88672",
 					"fromDate": 1701842400000,
 					"toDate": 1827180000000,
 					"numberOfVoters": 5,
@@ -737,9 +742,9 @@
 					"primarySecondaryType": 0,
 					"electionDescription": [
 						{
-							"language": "it",
-							"shortDescription": "Elezioni d'esempio con Write-Ins",
-							"longDescription": "Elezioni d'esempio con Write-Ins"
+							"language": "de",
+							"shortDescription": "Beispielwahl mit Write-Ins",
+							"longDescription": "Beispielwahl mit Write-Ins"
 						},
 						{
 							"language": "fr",
@@ -747,14 +752,14 @@
 							"longDescription": "Election d'exemple avec Write-Ins"
 						},
 						{
+							"language": "it",
+							"shortDescription": "Elezioni d'esempio con Write-Ins",
+							"longDescription": "Elezioni d'esempio con Write-Ins"
+						},
+						{
 							"language": "rm",
 							"shortDescription": "Elecziuns d'exempel cun Write-Ins",
 							"longDescription": "Elecziuns d'exempel cun Write-Ins"
-						},
-						{
-							"language": "de",
-							"shortDescription": "Beispielwahl mit Write-Ins",
-							"longDescription": "Beispielwahl mit Write-Ins"
 						}
 					],
 					"numberOfMandates": 1,
@@ -802,6 +807,7 @@
 				{
 					"authorizationId": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 					"authorizationName": "CH_Testurne1",
+					"authorizationAlias": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 					"fromDate": 1701842400000,
 					"toDate": 1827180000000,
 					"numberOfVoters": 1,
@@ -819,6 +825,7 @@
 				{
 					"authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 					"authorizationName": "CH_Testurne2",
+					"authorizationAlias": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 					"fromDate": 1701842400000,
 					"toDate": 1827180000000,
 					"numberOfVoters": 5,
@@ -843,6 +850,7 @@
 				{
 					"authorizationId": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 					"authorizationName": "CH_Testurne4",
+					"authorizationAlias": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 					"fromDate": 1701842400000,
 					"toDate": 1827180000000,
 					"numberOfVoters": 32,
@@ -889,9 +897,9 @@
 							"questionNumber": "1",
 							"questionInfo": [
 								{
-									"language": "rm",
-									"shortDescription": "Emprima Proposta",
-									"longDescription": "acceptar l’emprima «**proposta**» ?"
+									"language": "de",
+									"shortDescription": "Erster Vorschlag",
+									"longDescription": "Wollen Sie den ersten «**Vorschlag**» annehmen?"
 								},
 								{
 									"language": "fr",
@@ -904,12 +912,21 @@
 									"longDescription": "accettate la prima «**proposta**» ?"
 								},
 								{
-									"language": "de",
-									"shortDescription": "Erster Vorschlag",
-									"longDescription": "Wollen Sie den ersten «**Vorschlag**» annehmen?"
+									"language": "rm",
+									"shortDescription": "Emprima Proposta",
+									"longDescription": "acceptar l’emprima «**proposta**» ?"
 								}
 							],
 							"answers": [
+								{
+									"answerPosition": 1,
+									"answerInfo": {
+										"de": "Ja",
+										"it": "Si",
+										"rm": "Gea",
+										"fr": "Oui"
+									}
+								},
 								{
 									"answerPosition": 2,
 									"answerInfo": {
@@ -926,15 +943,6 @@
 										"it": "Bianco",
 										"rm": "Vid",
 										"fr": "Blanc"
-									}
-								},
-								{
-									"answerPosition": 1,
-									"answerInfo": {
-										"de": "Ja",
-										"it": "Si",
-										"rm": "Gea",
-										"fr": "Oui"
 									}
 								}
 							]
@@ -1138,6 +1146,7 @@
 		{
 			"authorizationId": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 			"authorizationName": "CH_Testurne1",
+			"authorizationAlias": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
 			"fromDate": 1701842400000,
 			"toDate": 1827180000000,
 			"numberOfVoters": 1,
@@ -1155,6 +1164,7 @@
 		{
 			"authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 			"authorizationName": "CH_Testurne2",
+			"authorizationAlias": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
 			"fromDate": 1701842400000,
 			"toDate": 1827180000000,
 			"numberOfVoters": 5,
@@ -1179,6 +1189,7 @@
 		{
 			"authorizationId": "7228df42-9812-3434-a123-7af149a88672",
 			"authorizationName": "CH_Testurne3",
+			"authorizationAlias": "7228df42-9812-3434-a123-7af149a88672",
 			"fromDate": 1701842400000,
 			"toDate": 1827180000000,
 			"numberOfVoters": 5,
@@ -1196,6 +1207,7 @@
 		{
 			"authorizationId": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 			"authorizationName": "CH_Testurne4",
+			"authorizationAlias": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
 			"fromDate": 1701842400000,
 			"toDate": 1827180000000,
 			"numberOfVoters": 32,

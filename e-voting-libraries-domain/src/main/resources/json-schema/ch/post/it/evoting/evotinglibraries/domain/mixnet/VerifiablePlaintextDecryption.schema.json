@@ -1,28 +1,28 @@
 {
-	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/evotinglibraries/mixnet/VerifiablePlaintextDecryption.schema.json",
-	"title": "Verifiable Plaintext Decryption",
-	"description": "Plaintexts with proofs of correct decryption",
-	"type": "object",
-	"properties": {
-		"decryptedVotes": {
-			"type": "array",
-			"items": {
-				"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientMessage.schema.json"
-			},
-			"description": "A list of plaintexts after the decryption operation."
-		},
-		"decryptionProofs": {
-			"type": "array",
-			"items": {
-				"$ref": "https://evoting.ch/evotinglibraries/mixnet/DecryptionProof.schema.json"
-			},
-			"description": "A corresponding list of decryption proofs. There is one decryption proof per plaintext."
-		}
-	},
-	"required": [
-		"decryptedVotes",
-		"decryptionProofs"
-	],
-	"additionalProperties": false
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://evoting.ch/mixnet/VerifiablePlaintextDecryption.schema.json",
+  "title": "Verifiable Plaintext Decryption",
+  "description": "Plaintexts with proofs of correct decryption",
+  "type" : "object",
+  "properties" : {
+    "decryptedVotes" : {
+      "type" : "array",
+      "items" : {
+        "$ref" : "https://evoting.ch/mixnet/ElGamalMultiRecipientMessage.schema.json"
+      },
+      "description": "A list of decrypted votes"
+    },
+    "decryptionProofs" : {
+      "type" : "array",
+      "items" : {
+        "$ref" : "https://evoting.ch/mixnet/DecryptionProof.schema.json"
+      },
+      "description": "A list of decryption proofs for the decrypted votes"
+    }
+  },
+  "required": [
+    "decryptedVotes",
+    "decryptionProofs"
+  ],
+  "additionalProperties" : false
 }

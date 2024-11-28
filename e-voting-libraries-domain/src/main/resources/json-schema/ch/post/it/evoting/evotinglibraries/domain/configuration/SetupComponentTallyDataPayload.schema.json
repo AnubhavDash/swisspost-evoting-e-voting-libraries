@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/evotinglibraries/configuration/SetupComponentTallyDatePayload.schema.json",
+	"$id": "https://evoting.ch/configuration/SetupComponentTallyDatePayload.schema.json",
 	"title": "Setup Component Tally Data Payload",
 	"description": "The payload containing the setup component tally data. It contains the verification card public key of each verification card in the election event.",
 	"type": "object",
@@ -8,19 +8,19 @@
 		"electionEventId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the election event. Corresponds to ee in the specification."
+			"description": "A random 32 characters hexadecimal string identifying the election event"
 		},
 		"verificationCardSetId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the verification card set. Corresponds to vcs in the specification. Each election event has 1 to N verification card sets."
+			"description": "A random 32 characters hexadecimal string identifying the verification card set. Each election event has 1 to N verification card sets."
 		},
 		"ballotBoxDefaultTitle": {
 			"type": "string",
 			"description": "The default title used for the ballot box. Each verification card set has exactly one ballotBoxDefaultTitle."
 		},
 		"encryptionGroup": {
-			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
+			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json",
 			"description": "The encryption group of the election event"
 		},
 		"verificationCardIds": {
@@ -30,7 +30,7 @@
 				"pattern": "^[0-9A-F]{32}$"
 			},
 			"minItems": 1,
-			"description": "Random 32 characters hexadecimal strings identifying the verification cards contained in the verification card set. Corresponds to vc in the specification. Each verification card set has 1 to N verification cards."
+			"description": "Random 32 characters hexadecimal strings identifying the verification cards contained in the verification card set. Each verification card set has 1 to N verification cards."
 		},
 		"verificationCardPublicKeys": {
 			"type": "array",
@@ -42,13 +42,13 @@
 				},
 				"minItems": 1,
 				"maxItems": 1,
-				"description": "The single element of the verification card public key."
+				"description": "The single element of the verification card public key"
 			},
 			"minItems": 1,
-			"description": "The array of verification card public keys of a given verification card set. Corresponds to K in the specification."
+			"description": "The array of verification card public keys of a given verification card set."
 		},
 		"signature": {
-			"$ref": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
+			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
 			"description": "The signature of the payload"
 		}
 	},

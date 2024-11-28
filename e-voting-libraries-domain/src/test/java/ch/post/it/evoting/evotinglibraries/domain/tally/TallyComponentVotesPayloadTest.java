@@ -84,7 +84,7 @@ class TallyComponentVotesPayloadTest {
 
 		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
-						.map(v -> "124124aa-154153|id-for-candidate")
+						.map(v -> "124124aa-154153")
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 
@@ -162,14 +162,14 @@ class TallyComponentVotesPayloadTest {
 
 	private static Stream<Arguments> invalidActualVotingOptions() {
 		final ImmutableList<ImmutableList<String>> greaterThanMax = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("123456789101112131415161718192021222324252627282930|0", "valid|4", "valid|3"));
+				ImmutableList.of("valid0", "valid1", "valid2"),
+				ImmutableList.of("123456789101112131415161718192021222324252627282930", "valid4", "valid3"));
 		final ImmutableList<ImmutableList<String>> blank = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("   |  ", "valid|4", "valid|3"));
+				ImmutableList.of("valid0", "valid1", "valid2"),
+				ImmutableList.of("     ", "valid4", "valid3"));
 		final ImmutableList<ImmutableList<String>> invalidXml = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("invalid| ", "valid|4", "valid|3"));
+				ImmutableList.of("valid0", "valid1", "valid2"),
+				ImmutableList.of("invalid ", "valid4", "valid3"));
 
 		return Stream.of(
 				Arguments.of(greaterThanMax),
