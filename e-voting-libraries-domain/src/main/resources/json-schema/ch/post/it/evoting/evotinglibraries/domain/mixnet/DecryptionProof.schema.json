@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/DecryptionProof.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/DecryptionProof.schema.json",
 	"title": "Decryption Proof",
 	"description": "Proof of correct decryption",
 	"type": "object",

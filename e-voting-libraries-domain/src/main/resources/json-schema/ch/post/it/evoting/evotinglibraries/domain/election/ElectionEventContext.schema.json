@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/election/ElectionEventContext.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/election/ElectionEventContext.schema.json",
 	"title": "Election Event Context",
 	"description": "The information describing the election event and its configuration.",
 	"type": "object",
@@ -22,7 +22,7 @@
 		"verificationCardSetContexts": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/election/VerificationCardSetContext.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/election/VerificationCardSetContext.schema.json"
 			},
 			"minItems": 1,
 			"description": "The contexts describing the different verification card sets"
@@ -58,14 +58,14 @@
 		"votesTexts": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/electoralmodel/VoteTexts.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/VoteTexts.schema.json"
 			},
 			"description": "The texts of the (popular) votes belonging to this election event"
 		},
 		"electionsTexts": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/electoralmodel/ElectionTexts.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/ElectionTexts.schema.json"
 			},
 			"description": "The texts of the elections belonging to this election event"
 		}

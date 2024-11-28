@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/electoralmodel/List.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/List.schema.json",
 	"title": "List",
 	"description": "A list of candidates in an election. An election has 0 to N lists.",
 	"type": "object",

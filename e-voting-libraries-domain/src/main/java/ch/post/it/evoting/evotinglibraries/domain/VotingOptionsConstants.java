@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain;
 
-public class VotingOptionsConstants {
+public final class VotingOptionsConstants {
 
 	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS = 5000;
 	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS = 120;

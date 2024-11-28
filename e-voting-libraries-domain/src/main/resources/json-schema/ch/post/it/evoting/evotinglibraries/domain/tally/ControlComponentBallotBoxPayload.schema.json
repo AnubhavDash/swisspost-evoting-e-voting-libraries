@@ -1,12 +1,12 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/tally/ControlComponentBallotBoxPayload.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/tally/ControlComponentBallotBoxPayload.schema.json",
 	"title": "Control Component Ballot Box Payload",
 	"description": "The payload encapsulating the control component's ballot box. The ballot box consists of the confirmed encrypted verifiable votes - including the encrypted vote, the encrypted partial Choice Return Codes and the corresponding zero-knowledge proofs. There is exactly one payload per control component and per ballot box; an election event having 1 to N ballot boxes.",
 	"type": "object",
 	"properties": {
 		"encryptionGroup": {
-			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
 			"description": "The encryption group of the election event"
 		},
 		"electionEventId": {
@@ -28,12 +28,12 @@
 		"confirmedEncryptedVotes": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/common/EncryptedVerifiableVote.schema.json",
+				"$ref": "https://evoting.ch/evotinglibraries/common/EncryptedVerifiableVote.schema.json",
 				"description": "The list of confirmed encrypted verifiable votes containing the encrypted vote, the encrypted partial Choice Return Codes, and zero-knowledge proofs demonstrating the equivalence between them. The encrypted verifiable vote corresponds to the output of the CreateVote algorithm executed by the voting client. The encrypted verifiable votes are ordered lexicographically by the verification card ID. Is an empty list if no votes were confirmed in this ballot box."
 			}
 		},
 		"signature": {
-			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
 			"description": "The signature of the payload"
 		}
 	},

@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/configuration/SetupComponentTallyDatePayload.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/configuration/SetupComponentTallyDatePayload.schema.json",
 	"title": "Setup Component Tally Data Payload",
 	"description": "The payload containing the setup component tally data. It contains the verification card public key of each verification card in the election event.",
 	"type": "object",
@@ -20,7 +20,7 @@
 			"description": "The default title used for the ballot box. Each verification card set has exactly one ballotBoxDefaultTitle."
 		},
 		"encryptionGroup": {
-			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
 			"description": "The encryption group of the election event"
 		},
 		"verificationCardIds": {
@@ -48,7 +48,7 @@
 			"description": "The array of verification card public keys of a given verification card set. Corresponds to K in the specification."
 		},
 		"signature": {
-			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
 			"description": "The signature of the payload"
 		}
 	},

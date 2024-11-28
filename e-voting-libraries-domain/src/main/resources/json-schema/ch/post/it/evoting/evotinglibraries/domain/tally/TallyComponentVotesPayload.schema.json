@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/tally/TallyComponentVotesPayload.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/tally/TallyComponentVotesPayload.schema.json",
 	"title": "Tally Component Votes Payload",
 	"description": "Encapsulates the tally component's output when processing the plaintext votes in the tally phase - namely in the algorithm ProcessPlaintexts. There is exactly one payload per ballot box; an election event having 1 to N ballot boxes.",
 	"type": "object",
@@ -16,7 +16,7 @@
 			"description": "A random 32 characters hexadecimal string identifying the ballot box. Corresponds to bb in the specification. An election event has 1 to N ballot boxes."
 		},
 		"encryptionGroup": {
-			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
 			"description": "The encryption group of the election event"
 		},
 		"votes": {
@@ -55,7 +55,7 @@
 			"description": "The list of all decoded write-ins of a ballot box. Has length N_C, where N_C is the number of confirmed votes of a ballot box. Is an empty list if no votes were confirmed in this ballot box. Corresponds to L_writeIns in the specification"
 		},
 		"signature": {
-			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
 			"description": "The signature of the payload signed by the tally component"
 		}
 	},

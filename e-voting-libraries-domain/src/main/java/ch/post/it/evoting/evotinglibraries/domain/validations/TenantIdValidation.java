@@ -17,8 +17,6 @@ package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.math.UsabilityBase32Alphabet;
-
 public class TenantIdValidation {
 
 	private static final String REGEX = "^[a-z0-9]{2,32}$";

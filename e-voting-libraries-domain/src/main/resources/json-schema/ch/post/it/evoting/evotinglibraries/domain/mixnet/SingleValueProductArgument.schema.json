@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/SingleValueProductArgument.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/SingleValueProductArgument.schema.json",
 	"title": "Single Value Product Argument",
 	"description": "An argument for the correctness of the product of two single values",
 	"type": "object",

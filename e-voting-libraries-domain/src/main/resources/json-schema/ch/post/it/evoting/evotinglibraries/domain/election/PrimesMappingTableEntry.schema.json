@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/election/PrimesMappingTableEntry.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/election/PrimesMappingTableEntry.schema.json",
 	"title": "Primes Mapping Table Entry",
 	"description": "An entry in the primes mapping table consisting of the tuple of actual voting option, encoded voting option, semantic information and correctness information.",
 	"type": "object",

@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/common/ContextIds.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/common/ContextIds.schema.json",
 	"title": "ContextIds",
 	"description": "A verification card's identifiers of the election event context",
 	"type": "object",

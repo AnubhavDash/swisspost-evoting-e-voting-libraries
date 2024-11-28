@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/returncodes/SetupComponentVerificationData.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/returncodes/SetupComponentVerificationData.schema.json",
 	"title": "Setup Component Verification Data",
 	"description": "Encapsulates the setup component's output when precomputing return codes (both choice return codes and vote cast return codes) in the setup phase - namely in the algorithm GenVerDat. There is exactly one setup component verification data object per verification card.",
 	"type": "object",
@@ -21,11 +21,11 @@
 			"description": "The verification card public key, base64 encoded. Each verification card has exactly one verification card public key with exactly one element. Corresponds to K in the specification."
 		},
 		"encryptedHashedSquaredPartialChoiceReturnCodes": {
-			"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
 			"description": "The squared, hashed partial choice return codes encrypted with the setup public key. An ElGamal ciphertext of size n, where n is the number of voting options in this verification card set. Corresponds to c_pCC in the specification."
 		},
 		"encryptedHashedSquaredConfirmationKey": {
-			"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
 			"description": "The squared, hashed confirmation key encrypted with the setup public key. An ElGamal ciphertext of size 1. Corresponds to c_ck in the specification."
 		}
 	},

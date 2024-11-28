@@ -39,6 +39,24 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("ChannelSecurityContextData calling")
 class ChannelSecurityContextDataTest {
 
+	@Test
+	@DisplayName("cantonConfig returns expected value")
+	void cantonConfig() {
+		assertEquals("configuration", ChannelSecurityContextData.cantonConfig().toHashableForm());
+	}
+
+	@Test
+	@DisplayName("setupComponentEvotingPrint returns expected value")
+	void setupComponentEvotingPrint() {
+		assertEquals("evoting print", ChannelSecurityContextData.setupComponentEvotingPrint().toHashableForm());
+	}
+
+	@Test
+	@DisplayName("tallyComponentEch0222 returns expected value")
+	void tallyComponentEch0222() {
+		assertEquals("eCH 0222", ChannelSecurityContextData.tallyComponentEch0222().toHashableForm());
+	}
+
 	@Nested
 	@DisplayName("electionEventContext")
 	class ElectionEventContext {
@@ -80,12 +98,6 @@ class ChannelSecurityContextDataTest {
 			assertNotNull(hashable);
 		}
 
-	}
-
-	@Test
-	@DisplayName("cantonConfig returns expected value")
-	void cantonConfig() {
-		assertEquals("configuration", ChannelSecurityContextData.cantonConfig().toHashableForm());
 	}
 
 	@Nested
@@ -333,12 +345,6 @@ class ChannelSecurityContextDataTest {
 			assertNotNull(hashable);
 		}
 
-	}
-
-	@Test
-	@DisplayName("setupComponentEvotingPrint returns expected value")
-	void setupComponentEvotingPrint() {
-		assertEquals("evoting print", ChannelSecurityContextData.setupComponentEvotingPrint().toHashableForm());
 	}
 
 	@Nested
@@ -860,11 +866,11 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void nullValues() {
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentLCCShare(nodeId, null, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, null, verificationCardSetId, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId, null, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, null, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId, verificationCardSetId, null));
+					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, verificationCardSetId, null));
 		}
 
 		@DisplayName("with an invalid node id throws.")
@@ -873,7 +879,7 @@ class ChannelSecurityContextDataTest {
 			final int invalidNodeId = -1;
 
 			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-					() -> ChannelSecurityContextData.controlComponentLCCShare(-1, electionEventId, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlCCShare(-1, electionEventId, verificationCardSetId, verificationCardId));
 
 			assertEquals(String.format(NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, invalidNodeId),
 					Throwables.getRootCause(illegalArgumentException).getMessage());
@@ -885,7 +891,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentLCCShare(nodeId, invalidElectionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, invalidElectionEventId, verificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -899,7 +905,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidVerificationCardSetId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId, invalidVerificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, invalidVerificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -913,7 +919,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidVerificationCardId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, verificationCardSetId,
 							invalidVerificationCardId));
 
 			assertEquals(
@@ -925,7 +931,7 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, verificationCardSetId, verificationCardId));
 
 			assertNotNull(hashable);
 		}
@@ -1031,11 +1037,11 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void nullValues() {
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCC(nodeId, null, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, null, verificationCardSetId, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCC(nodeId, electionEventId, null, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, null, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCC(nodeId, electionEventId, verificationCardSetId, null));
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, verificationCardSetId, null));
 		}
 
 		@DisplayName("with an invalid node id throws.")
@@ -1044,7 +1050,7 @@ class ChannelSecurityContextDataTest {
 			final int invalidNodeId = -1;
 
 			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCC(-1, electionEventId, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(-1, electionEventId, verificationCardSetId, verificationCardId));
 
 			assertEquals(String.format(NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, invalidNodeId),
 					Throwables.getRootCause(illegalArgumentException).getMessage());
@@ -1056,7 +1062,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCC(nodeId, invalidElectionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, invalidElectionEventId, verificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -1070,7 +1076,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidVerificationCardSetId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCC(nodeId, electionEventId, invalidVerificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, invalidVerificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -1084,7 +1090,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidVerificationCardId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCC(nodeId, electionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, verificationCardSetId,
 							invalidVerificationCardId));
 
 			assertEquals(
@@ -1096,7 +1102,7 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponenthlVCC(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, verificationCardSetId, verificationCardId));
 
 			assertNotNull(hashable);
 		}
@@ -1529,11 +1535,5 @@ class ChannelSecurityContextDataTest {
 			assertNotNull(hashable);
 		}
 
-	}
-
-	@Test
-	@DisplayName("tallyComponentEch0222 returns expected value")
-	void tallyComponentEch0222() {
-		assertEquals("eCH 0222", ChannelSecurityContextData.tallyComponentEch0222().toHashableForm());
 	}
 }

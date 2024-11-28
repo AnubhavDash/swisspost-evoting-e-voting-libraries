@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/election/VerificationCardSetContext.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/election/VerificationCardSetContext.schema.json",
 	"title": "Verification Card Set Context",
 	"description": "The information describing the verification card set and its configuration.",
 	"type": "object",
@@ -50,7 +50,7 @@
 			"description": "How many seconds after the closing of the ballot box, the sending and confirming of a vote can be finished. Corresponds to gracePeriod in the specification."
 		},
 		"primesMappingTable": {
-			"$ref": "https://evoting.ch/election/PrimesMappingTable.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/election/PrimesMappingTable.schema.json",
 			"description": "The verification card set's primes mapping table. Corresponds to pTable in the specification."
 		},
 		"domainsOfInfluence": {

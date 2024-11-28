@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/VerifiableShuffle.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/VerifiableShuffle.schema.json",
 	"title": "Verifiable Shuffle",
 	"description": "Ciphertexts with proofs of correct shuffling",
 	"type": "object",
@@ -8,13 +8,13 @@
 		"shuffledCiphertexts": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json"
 			},
 			"minItems": 2,
 			"description": "The permuted and re-encrypted ciphertexts after the cryptographic mixing."
 		},
 		"shuffleArgument": {
-			"$ref": "https://evoting.ch/mixnet/ShuffleArgument.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ShuffleArgument.schema.json",
 			"description": "The shuffle proofs allowing a verifier to verify the correctness of the mixing"
 		}
 	},
