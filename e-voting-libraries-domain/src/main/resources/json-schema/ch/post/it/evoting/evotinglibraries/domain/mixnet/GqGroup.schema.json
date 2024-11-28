@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/GqGroup.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
 	"title": "Gq Group",
 	"description": "A Gq group represented by the parameters p, q, and g",
 	"type": "object",

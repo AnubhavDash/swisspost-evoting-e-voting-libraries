@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA;
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
 import java.io.IOException;
 
@@ -37,7 +37,7 @@ public class ControlComponentCodeSharesPayloadDeserializer extends JsonDeseriali
 	public ControlComponentCodeSharesPayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = validateJson(mapper.readTree(parser), CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA);
+		final JsonNode node = validate(mapper.readTree(parser), CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 		final String groupAttribute = "group";

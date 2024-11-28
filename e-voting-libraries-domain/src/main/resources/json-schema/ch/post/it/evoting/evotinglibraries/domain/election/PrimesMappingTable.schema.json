@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/election/PrimesMappingTable.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/election/PrimesMappingTable.schema.json",
 	"title": "Primes Mapping Table",
 	"description": "A table defining the encoding and the semantic meaning of the voting options. There is one primes mapping table per verification card set. An election event has 1 to N verification card sets.",
 	"type": "object",
@@ -8,7 +8,7 @@
 		"pTable": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/election/PrimesMappingTableEntry.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/election/PrimesMappingTableEntry.schema.json"
 			},
 			"minItems": 1,
 			"maxItems": 5000,

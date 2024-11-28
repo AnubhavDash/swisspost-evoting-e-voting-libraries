@@ -1,12 +1,12 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/ElectionEventContextPayload.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/ElectionEventContextPayload.schema.json",
 	"title": "Election Event Context Payload",
 	"description": "A payload containing the election event context information",
 	"type": "object",
 	"properties": {
 		"encryptionGroup": {
-			"$ref": "https://evoting.ch/mixnet/GqGroup.schema.json"
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json"
 		},
 		"seed": {
 			"type": "string",
@@ -25,7 +25,7 @@
 			"description": "A list of small prime numbers, belonging to the encryption group"
 		},
 		"electionEventContext": {
-			"$ref": "https://evoting.ch/election/ElectionEventContext.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/election/ElectionEventContext.schema.json",
 			"description": "The context of the election event"
 		},
 		"tenantId": {
@@ -34,7 +34,7 @@
 			"description": "The tenant identifier used for defining the tenant in the server"
 		},
 		"signature": {
-			"$ref": "https://evoting.ch/signature/CryptoPrimitivesSignature.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
 			"description": "The signature of the payload"
 		}
 	},

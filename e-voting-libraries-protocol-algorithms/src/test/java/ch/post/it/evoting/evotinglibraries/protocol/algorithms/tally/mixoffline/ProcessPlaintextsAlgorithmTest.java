@@ -25,8 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import java.io.IOException;
 import java.math.BigInteger;
+import java.net.URL;
 import java.security.SecureRandom;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -38,6 +41,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -53,11 +58,14 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.cryptoprimitives.utils.Strings;
 import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
@@ -503,6 +511,73 @@ class ProcessPlaintextsAlgorithmTest {
 				"A decrypted vote contains an invalid combination of voting options. [tau_hat: %s, tau_prime: %s]", blankCorrectnessInformation,
 				invalidVoteCI);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+	}
+
+	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+		final URL url = ProcessPlaintextsAlgorithm.class.getResource(
+				"/processPlaintexts/process-plaintexts.json");
+
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
+				objectMapper.readValue(url, TestParameters[].class));
+
+		return parametersList.stream().parallel().map(testParameters -> {
+			try {
+				// Context.
+				final JsonData context = testParameters.getContext();
+				final GqGroup encryptionGroup = objectMapper.readValue(context.getJsonData("encryptionGroup").jsonNode().toString(), GqGroup.class);
+				final PrimesMappingTable primesMappingTable = objectMapper.reader()
+						.withAttribute("group", encryptionGroup)
+						.readValue(context.getJsonData("primesMappingTable").jsonNode().toString(), PrimesMappingTable.class);
+
+				final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(encryptionGroup, primesMappingTable);
+
+				// Input.
+				final JsonData input = testParameters.getInput();
+				final List<ElGamalMultiRecipientMessage> plaintextVotesList = objectMapper.reader()
+						.withAttribute("group", encryptionGroup)
+						.readValue(input.getJsonData("plaintextVotes").jsonNode().traverse(), new TypeReference<>() {
+						});
+				final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.from(plaintextVotesList);
+
+				// Output.
+				final JsonData output = testParameters.getOutput();
+				final List<List<PrimeGqElement>> selectedEncodedVotingOptionsList = objectMapper.reader()
+						.withAttribute("group", encryptionGroup)
+						.readValue(output.getJsonData("selectedEncodedVotingOptions").jsonNode().traverse(), new TypeReference<>() {
+						});
+				final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = selectedEncodedVotingOptionsList.stream()
+						.map(option -> option.stream()
+								.collect(GroupVector.toGroupVector())
+						)
+						.collect(GroupVector.toGroupVector());
+				final ImmutableList<ImmutableList<String>> selectedDecodedVotingOptions = ImmutableList.from(objectMapper.reader()
+						.readValue(output.getJsonData("selectedDecodedVotingOptions").jsonNode().traverse(), new TypeReference<>() {
+						}));
+				final ImmutableList<ImmutableList<String>> selectedDecodedWriteInVotes = ImmutableList.from(objectMapper.reader()
+						.readValue(output.getJsonData("selectedDecodedWriteInVotes").jsonNode().traverse(), new TypeReference<>() {
+						}));
+
+				final ProcessPlaintextsOutput processPlaintextsOutput = new ProcessPlaintextsOutput.Builder()
+						.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions)
+						.setSelectedDecodedVotingOptions(selectedDecodedVotingOptions)
+						.setSelectedDecodedWriteInVotes(selectedDecodedWriteInVotes)
+						.build();
+
+				return Arguments.of(processPlaintextsContext, plaintextVotes, processPlaintextsOutput, testParameters.getDescription());
+			} catch (final Exception e) {
+				throw new RuntimeException("Failed to read json test file.", e);
+			}
+		});
+	}
+
+	@ParameterizedTest
+	@DisplayName("processPlaintexts with real values gives expected result")
+	@MethodSource("jsonFileArgumentProvider")
+	void realValuesDoesNotThrow(final ProcessPlaintextsContext context, final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes,
+			final ProcessPlaintextsOutput expected, final String description) {
+		final ProcessPlaintextsOutput output = processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes);
+		assertEquals(expected, output, String.format("assertion failed for: %s", description));
 	}
 
 	private GqElement writeInToQuadraticResidue(final String s) {

@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/ProductArgument.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/ProductArgument.schema.json",
 	"title": "Product Argument",
 	"description": "An argument for the correctness of a product",
 	"type": "object",
@@ -11,11 +11,11 @@
 			"description": "The c_b element of the product argument, base64 encoded"
 		},
 		"hadamardArgument": {
-			"$ref": "https://evoting.ch/mixnet/HadamardArgument.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/HadamardArgument.schema.json",
 			"description": "The hadamard argument of the product argument"
 		},
 		"singleValueProductArgument": {
-			"$ref": "https://evoting.ch/mixnet/SingleValueProductArgument.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/SingleValueProductArgument.schema.json",
 			"description": "The single value product argument of the product argument"
 		}
 	},

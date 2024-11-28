@@ -1,13 +1,13 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/electoralmodel/Election.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/Election.schema.json",
 	"title": "Election",
-	"description": "An election",
+	"description": "An election containing the parameters of a particular election. Part of the election information object. An election event can have 0 to N elections.",
 	"type": "object",
 	"properties": {
 		"electionIdentification": {
 			"type": "string",
-			"description": "An election"
+			"description": "An election identifier."
 		},
 		"electionDescription": {
 			"type": "object",
@@ -15,12 +15,12 @@
 		},
 		"electionRulesExplanation": {
 			"type": "object",
-			"description": "The explanation of the election rules in all national languages"
+			"description": "The explanation of the election rules in all national languages. This object can be empty."
 		},
 		"electionPosition": {
 			"type": "integer",
 			"minimum": 0,
-			"description": "The position of the election within the election group."
+			"description": "The position of the election within the election group. The election positions within an election group must form a continuous sequence starting from 1."
 		},
 		"numberOfMandates": {
 			"type": "integer",

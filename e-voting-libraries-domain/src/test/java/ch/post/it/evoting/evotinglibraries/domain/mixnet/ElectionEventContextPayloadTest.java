@@ -144,7 +144,7 @@ class ElectionEventContextPayloadTest {
 		assertEquals(electionEventContextPayload, deserializedPayload);
 	}
 
-	static Stream<ObjectNode> getInvalidRootNode() {
+	static Stream<String> getInvalidStructure() {
 		final ObjectNode invalidEncryptionGroup = rootNode.deepCopy();
 		final ObjectNode encryptionGroupMissingG = mapper.createObjectNode();
 		encryptionGroupMissingG.put("p", "Ag==");
@@ -164,14 +164,14 @@ class ElectionEventContextPayloadTest {
 		invalidSignatureNode.put("signatureContents", "invalidSignature");
 		invalidSignature.set("signature", invalidSignatureNode);
 
-		return Stream.of(invalidEncryptionGroup, invalidSmallPrimes, invalidSeed, invalidSignatureNode);
+		return Stream.of(invalidEncryptionGroup.toString(), invalidSmallPrimes.toString(), invalidSeed.toString(), invalidSignatureNode.toString());
 	}
 
 	@ParameterizedTest
-	@MethodSource("getInvalidRootNode")
+	@MethodSource("getInvalidStructure")
 	@DisplayName("deserialized with invalid structure throws a FailedValidationException")
-	void deserializeInvalidStructure(final ObjectNode invalidRootNode) {
-		assertThrows(FailedValidationException.class, () -> mapper.readValue(invalidRootNode.toString(), ElectionEventContextPayload.class));
+	void deserializeInvalidStructure(final String invalidStructure) {
+		assertThrows(FailedValidationException.class, () -> mapper.readValue(invalidStructure, ElectionEventContextPayload.class));
 	}
 
 	@Test
@@ -187,10 +187,12 @@ class ElectionEventContextPayloadTest {
 	@DisplayName("construct with null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(null, seed, smallPrimes, electionEventContext, tenantId));
-		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, null, smallPrimes, electionEventContext, tenantId));
+		assertThrows(NullPointerException.class,
+				() -> new ElectionEventContextPayload(encryptionGroup, null, smallPrimes, electionEventContext, tenantId));
 		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, null, electionEventContext, tenantId));
 		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, null, tenantId));
-		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext, null));
+		assertThrows(NullPointerException.class,
+				() -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext, null));
 	}
 
 	@Test

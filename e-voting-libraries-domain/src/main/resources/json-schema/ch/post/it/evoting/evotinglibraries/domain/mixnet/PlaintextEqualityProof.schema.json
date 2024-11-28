@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/PlaintextEqualityProof.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/PlaintextEqualityProof.schema.json",
 	"title": "Plaintext Equality Proof",
 	"description": "A proof that two ciphertexts encrypt the same plaintext",
 	"type": "object",

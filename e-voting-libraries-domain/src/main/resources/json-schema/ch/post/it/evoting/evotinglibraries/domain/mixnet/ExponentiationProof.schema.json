@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/ExponentiationProof.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/ExponentiationProof.schema.json",
 	"title": "Exponentiation Proof",
 	"description": "A proof of correct exponentiation",
 	"type": "object",

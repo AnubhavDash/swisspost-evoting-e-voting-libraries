@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA;
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
 import java.io.IOException;
 
@@ -37,7 +37,7 @@ public class SetupComponentPublicKeysPayloadDeserializer extends JsonDeserialize
 			throws IOException {
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = validateJson(mapper.readTree(parser), SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA);
+		final JsonNode node = validate(mapper.readTree(parser), SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 

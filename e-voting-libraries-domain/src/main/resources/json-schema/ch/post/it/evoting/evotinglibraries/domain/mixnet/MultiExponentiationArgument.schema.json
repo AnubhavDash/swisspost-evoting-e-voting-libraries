@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/MultiExponentiationArgument.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/MultiExponentiationArgument.schema.json",
 	"title": "Multi Exponentiation Argument",
 	"description": "An argument for the correctness of the exponentiation of multiple elements",
 	"type": "object",
@@ -22,7 +22,7 @@
 		"E": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json"
 			},
 			"minItems": 1,
 			"description": "The E elements of the multi exponentiation argument, base64 encoded ciphertexts"

@@ -1,17 +1,17 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/electoralmodel/Candidate.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/Candidate.schema.json",
 	"title": "Candidate",
 	"description": "A candidate in an election",
 	"type": "object",
 	"properties": {
 		"candidateIdentification": {
 			"type": "string",
-			"description": "An identifier of the candidate"
+			"description": "An identifier of the candidate."
 		},
 		"position": {
 			"type": "integer",
-			"description": "The position of the candidate in the candidate list"
+			"description": "The position of the candidate in the candidate list."
 		},
 		"eligibility": {
 			"type": "string",
@@ -19,7 +19,7 @@
 				"EXPLICIT",
 				"IMPLICIT"
 			],
-			"description": "The type of eligibility of the candidate"
+			"description": "The type of eligibility of the candidate. Per default, a candidate is explicitly eligible. A candidate can be implicitly eligible in the second round of a secondary election when the candidate was already elected in the first round of the primary election."
 		},
 		"displayCandidateLine1": {
 			"type": "object",
