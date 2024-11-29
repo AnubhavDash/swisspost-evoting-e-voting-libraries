@@ -1,8 +1,8 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/mixnet/ShuffleArgument.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/mixnet/ShuffleArgument.schema.json",
 	"title": "Shuffle Argument",
-	"description": "An argument for the correctness of shuffling",
+	"description": "An object containing the arguments for the correctness of shuffling. This object allows a verifier to check the correctness of the cryptographic mixing.",
 	"type": "object",
 	"properties": {
 		"c_A": {
@@ -24,11 +24,11 @@
 			"description": "The c_B elements of the shuffle argument, base64 encoded"
 		},
 		"productArgument": {
-			"$ref": "https://evoting.ch/mixnet/ProductArgument.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ProductArgument.schema.json",
 			"description": "A product argument"
 		},
 		"multiExponentiationArgument": {
-			"$ref": "https://evoting.ch/mixnet/MultiExponentiationArgument.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/MultiExponentiationArgument.schema.json",
 			"description": "A multi exponentiation argument"
 		}
 	},

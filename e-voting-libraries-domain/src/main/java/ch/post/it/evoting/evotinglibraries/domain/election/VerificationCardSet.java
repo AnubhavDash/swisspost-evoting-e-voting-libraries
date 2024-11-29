@@ -35,7 +35,7 @@ public record VerificationCardSet(String id,
 								  String defaultTitle,
 								  String defaultDescription,
 								  String alias,
-								  Integer numberOfVotingCardsToGenerate,
+								  Integer numberOfEligibleVoters,
 								  String status,
 								  Identifier electionEvent,
 								  Identifier ballotBox,
@@ -53,9 +53,9 @@ public record VerificationCardSet(String id,
 		checkNotNull(electionEvent);
 		checkNotNull(ballotBox);
 
-		checkArgument(numberOfVotingCardsToGenerate > 0,
-				"The number of voting cards to generate must be strictly positive. [numberOfVotingCardsToGenerate: %s, verificationCardSetId: %s]",
-				numberOfVotingCardsToGenerate, id);
+		checkArgument(numberOfEligibleVoters > 0,
+				"The number of eligible voters must be strictly positive. [numberOfEligibleVoters: %s, verificationCardSetId: %s]",
+				numberOfEligibleVoters, id);
 		checkNotNull(domainsOfInfluence);
 		checkArgument(!domainsOfInfluence.isEmpty(), "There must be at least one domain of influence. [verificationCardSetId: %s]", id);
 	}
@@ -65,7 +65,7 @@ public record VerificationCardSet(String id,
 		private String defaultTitle;
 		private String defaultDescription;
 		private String alias;
-		private Integer numberOfVotingCardsToGenerate;
+		private Integer numberOfEligibleVoters;
 		private String status;
 		private Identifier electionEvent;
 		private Identifier ballotBox;
@@ -91,8 +91,8 @@ public record VerificationCardSet(String id,
 			return this;
 		}
 
-		public VerificationCardSetBuilder setNumberOfVotingCardsToGenerate(final Integer numberOfVotingCardsToGenerate) {
-			this.numberOfVotingCardsToGenerate = numberOfVotingCardsToGenerate;
+		public VerificationCardSetBuilder setNumberOfEligibleVoters(final Integer numberOfEligibleVoters) {
+			this.numberOfEligibleVoters = numberOfEligibleVoters;
 			return this;
 		}
 
@@ -117,7 +117,7 @@ public record VerificationCardSet(String id,
 		}
 
 		public VerificationCardSet build() {
-			return new VerificationCardSet(id, defaultTitle, defaultDescription, alias, numberOfVotingCardsToGenerate, status, electionEvent,
+			return new VerificationCardSet(id, defaultTitle, defaultDescription, alias, numberOfEligibleVoters, status, electionEvent,
 					ballotBox, domainsOfInfluence);
 		}
 	}

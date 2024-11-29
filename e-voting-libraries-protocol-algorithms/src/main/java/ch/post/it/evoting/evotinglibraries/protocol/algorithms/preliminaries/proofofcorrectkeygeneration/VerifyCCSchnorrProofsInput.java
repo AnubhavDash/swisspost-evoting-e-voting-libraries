@@ -18,7 +18,7 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.pr
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -37,14 +37,14 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  */
 public record VerifyCCSchnorrProofsInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccPublicKeys,
 										 GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> ccSchnorrProofs,
-										 ImmutableList<String> additionalInformation) {
+										 AuxiliaryInformation additionalInformation) {
 
 	public VerifyCCSchnorrProofsInput {
 		checkNotNull(ccPublicKeys);
 		checkNotNull(ccSchnorrProofs);
 		checkNotNull(additionalInformation);
 
-		additionalInformation.forEach(Validations::validateNonBlankUCS);
+		additionalInformation.forEach(iAux -> Validations.validateNonBlankUCS(iAux.toString()));
 
 		checkArgument(ccPublicKeys.getGroup().hasSameOrderAs(ccSchnorrProofs.getGroup()),
 				"The groups of the CC public keys and the CC Schnorr proofs must be of same order.");

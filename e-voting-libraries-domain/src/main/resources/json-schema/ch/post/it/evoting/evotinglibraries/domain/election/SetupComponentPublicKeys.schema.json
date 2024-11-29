@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/SetupComponentPublicKeys.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/SetupComponentPublicKeys.schema.json",
 	"title": "Setup Component Public Keys",
 	"description": "The setup component's public keys and the corresponding zero-knowledge proofs of correct key generation. The object also contains the 4 control components' public keys and their proofs.",
 	"type": "object",
@@ -8,7 +8,7 @@
 		"combinedControlComponentPublicKeys": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/election/ControlComponentPublicKeys.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/election/ControlComponentPublicKeys.schema.json"
 			},
 			"minItems": 4,
 			"maxItems": 4,
@@ -26,7 +26,7 @@
 		"electoralBoardSchnorrProofs": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/mixnet/SchnorrProof.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/mixnet/SchnorrProof.schema.json"
 			},
 			"minItems": 1,
 			"description": "The schnorr proofs proving knowledge of the electoral board secret key. Has length delta_max, where delta_max is the maximum number of write-ins + 1 in the election event. Corresponds to pi_EB in the specification."

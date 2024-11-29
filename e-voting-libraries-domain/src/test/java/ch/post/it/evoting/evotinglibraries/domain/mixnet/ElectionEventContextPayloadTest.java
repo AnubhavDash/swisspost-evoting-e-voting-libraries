@@ -60,6 +60,7 @@ class ElectionEventContextPayloadTest {
 	private static GroupVector<PrimeGqElement, GqGroup> smallPrimes;
 	private static ElectionEventContext electionEventContext;
 	private static ElectionEventContextPayload electionEventContextPayload;
+	private static String tenantId;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
@@ -71,6 +72,7 @@ class ElectionEventContextPayloadTest {
 		seed = electionEventContextPayload.getSeed();
 		smallPrimes = electionEventContextPayload.getSmallPrimes();
 		electionEventContext = electionEventContextPayload.getElectionEventContext();
+		tenantId = electionEventContextPayload.getTenantId();
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(electionEventContextPayload);
 
@@ -101,7 +103,7 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.set("ballotBoxFinishTime",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getBallotBoxFinishTime())));
 			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.isTestBallotBox());
-			verificationCardSetContextNode.put("numberOfVotingCards", verificationCardSetContext.getNumberOfVotingCards());
+			verificationCardSetContextNode.put("numberOfEligibleVoters", verificationCardSetContext.getNumberOfEligibleVoters());
 			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.getGracePeriod());
 			verificationCardSetContextNode.set("primesMappingTable",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getPrimesMappingTable())));
@@ -122,6 +124,8 @@ class ElectionEventContextPayloadTest {
 
 		rootNode.set("electionEventContext", electionEventContextNode);
 
+		rootNode.put("tenantId", tenantId);
+
 		final JsonNode signatureNode = SerializationTestData.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);
 	}
@@ -140,7 +144,7 @@ class ElectionEventContextPayloadTest {
 		assertEquals(electionEventContextPayload, deserializedPayload);
 	}
 
-	static Stream<ObjectNode> getInvalidRootNode() {
+	static Stream<String> getInvalidStructure() {
 		final ObjectNode invalidEncryptionGroup = rootNode.deepCopy();
 		final ObjectNode encryptionGroupMissingG = mapper.createObjectNode();
 		encryptionGroupMissingG.put("p", "Ag==");
@@ -160,14 +164,14 @@ class ElectionEventContextPayloadTest {
 		invalidSignatureNode.put("signatureContents", "invalidSignature");
 		invalidSignature.set("signature", invalidSignatureNode);
 
-		return Stream.of(invalidEncryptionGroup, invalidSmallPrimes, invalidSeed, invalidSignatureNode);
+		return Stream.of(invalidEncryptionGroup.toString(), invalidSmallPrimes.toString(), invalidSeed.toString(), invalidSignatureNode.toString());
 	}
 
 	@ParameterizedTest
-	@MethodSource("getInvalidRootNode")
+	@MethodSource("getInvalidStructure")
 	@DisplayName("deserialized with invalid structure throws a FailedValidationException")
-	void deserializeInvalidStructure(final ObjectNode invalidRootNode) {
-		assertThrows(FailedValidationException.class, () -> mapper.readValue(invalidRootNode.toString(), ElectionEventContextPayload.class));
+	void deserializeInvalidStructure(final String invalidStructure) {
+		assertThrows(FailedValidationException.class, () -> mapper.readValue(invalidStructure, ElectionEventContextPayload.class));
 	}
 
 	@Test
@@ -182,10 +186,13 @@ class ElectionEventContextPayloadTest {
 	@Test
 	@DisplayName("construct with null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
-		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(null, seed, smallPrimes, electionEventContext));
-		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, null, smallPrimes, electionEventContext));
-		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, null, electionEventContext));
-		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, null));
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(null, seed, smallPrimes, electionEventContext, tenantId));
+		assertThrows(NullPointerException.class,
+				() -> new ElectionEventContextPayload(encryptionGroup, null, smallPrimes, electionEventContext, tenantId));
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, null, electionEventContext, tenantId));
+		assertThrows(NullPointerException.class, () -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, null, tenantId));
+		assertThrows(NullPointerException.class,
+				() -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes, electionEventContext, null));
 	}
 
 	@Test
@@ -193,7 +200,7 @@ class ElectionEventContextPayloadTest {
 	void constructWithInconsistentGroupsThrows() {
 		final GqGroup differentEncryptionGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ElectionEventContextPayload(differentEncryptionGroup, seed, smallPrimes, electionEventContext));
+				() -> new ElectionEventContextPayload(differentEncryptionGroup, seed, smallPrimes, electionEventContext, tenantId));
 		assertEquals("The groups of the smallPrimes and the encryptionGroup must be equal.",
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -207,7 +214,7 @@ class ElectionEventContextPayloadTest {
 				smallPrimes.subVector(2, smallPrimes.size()).prepend(smallPrimes.get(0)).prepend(smallPrimes.get(1));
 
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
-				() -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimesNonAscending, electionEventContext));
+				() -> new ElectionEventContextPayload(encryptionGroup, seed, smallPrimesNonAscending, electionEventContext, tenantId));
 
 		assertEquals("The elements of smallPrimes must be in ascending order.", ex.getMessage());
 	}

@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA;
-import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaValidation.validateJson;
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
 import java.io.IOException;
 
@@ -40,7 +40,7 @@ class TallyComponentShufflePayloadDeserializer extends JsonDeserializer<TallyCom
 	public TallyComponentShufflePayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = validateJson(mapper.readTree(parser), TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA);
+		final JsonNode node = validate(mapper.readTree(parser), TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA);
 
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);

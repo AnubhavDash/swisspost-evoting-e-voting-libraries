@@ -1,6 +1,6 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
-	"$id": "https://evoting.ch/returncodes/ControlComponentCodeShares.schema.json",
+	"$id": "https://evoting.ch/evotinglibraries/returncodes/ControlComponentCodeShares.schema.json",
 	"title": "Control Component Code Shares",
 	"description": "Encapsulates a control component's output when generating return codes (both choice return codes and vote cast return codes) in the setup phase - namely in the algorithm GenEncLongCodeShares. There is exactly one setup component verification data object per verification card.",
 	"type": "object",
@@ -8,7 +8,7 @@
 		"verificationCardId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
-			"description": "A random 32 characters hexadecimal string identifying the verification card"
+			"description": "A random 32 characters hexadecimal string identifying the verification card. Corresponds to vc in the specification."
 		},
 		"voterChoiceReturnCodeGenerationPublicKey": {
 			"type": "array",
@@ -31,19 +31,19 @@
 			"description": "The Voter Vote Cast Return Code Generation public key, base64 encoded. Has length 1. Corresponds to Kc_j in the specification."
 		},
 		"exponentiatedEncryptedPartialChoiceReturnCodes": {
-			"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
 			"description": "The squared, hashed partial Choice Return Codes that were exponentiated to the Voter Choice Return Code Generation secret key and encrypted with the setup public key. The array has length n + 1, where n corresponds to the number of voting options of this verification card set. Corresponds to c_expPCCj in the specification."
 		},
 		"exponentiatedEncryptedConfirmationKey": {
-			"$ref": "https://evoting.ch/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
 			"description": "The squared, hashed confirmation key that was exponentiated to the Voter Vote Cast Return Code Generation secret key and encrypted with the setup public key. The array has length n + 1, where n corresponds to the number of voting options of this verification card set. Corresponds to c_expCKj in the specification."
 		},
 		"encryptedPartialChoiceReturnCodeExponentiationProof": {
-			"$ref": "https://evoting.ch/mixnet/ExponentiationProof.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ExponentiationProof.schema.json",
 			"description": "Proof that the partial choice return code - hashed, squared, and encrypted with the setup public key - was exponentiated to the Voter Choice Return Code generation secret key. Corresponds to pi_expPCC,j in the specification."
 		},
 		"encryptedConfirmationKeyExponentiationProof": {
-			"$ref": "https://evoting.ch/mixnet/ExponentiationProof.schema.json",
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ExponentiationProof.schema.json",
 			"description": "Proof that the confirmation key - hashed, squared, and encrypted with the setup public key - was exponentiated to the Voter Vote Cast Return Code generation secret key. Corresponds to pi_expCK,j in the specification."
 		}
 	},

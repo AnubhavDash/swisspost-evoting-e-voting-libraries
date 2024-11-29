@@ -107,7 +107,7 @@ class SetupComponentTallyDataPayloadTest {
 		assertEquals(setupComponentTallyDataPayload, deserializedPayload);
 	}
 
-	static Stream<ObjectNode> getInvalidObjectNodes() {
+	static Stream<String> getInvalidStructure() {
 		final ObjectNode invalidElectionEventId = rootNode.deepCopy();
 		invalidElectionEventId.put("electionEventId", "invalidId");
 
@@ -120,14 +120,15 @@ class SetupComponentTallyDataPayloadTest {
 		final ObjectNode additionalValue = rootNode.deepCopy();
 		additionalValue.put("additionalValue", "additionalValue");
 
-		return Stream.of(invalidElectionEventId, invalidVerificationCardSetId, invalidSignature, additionalValue);
+		return Stream.of(invalidElectionEventId.toString(), invalidVerificationCardSetId.toString(), invalidSignature.toString(),
+				additionalValue.toString());
 	}
 
 	@ParameterizedTest
-	@MethodSource("getInvalidObjectNodes")
+	@MethodSource("getInvalidStructure")
 	@DisplayName("deserialized with invalid structure throws a FailedValidationException")
-	void deserializeWithInvalidStructure(final ObjectNode rootNode) {
-		assertThrows(FailedValidationException.class, () -> mapper.readValue(rootNode.toString(), SetupComponentTallyDataPayload.class));
+	void deserializeWithInvalidStructure(final String invalidStructure) {
+		assertThrows(FailedValidationException.class, () -> mapper.readValue(invalidStructure, SetupComponentTallyDataPayload.class));
 	}
 
 	@Test

@@ -80,7 +80,7 @@ public final class Validations {
 	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET}) and has length
 	 * {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#ID_LENGTH}.
 	 * <p>
-	 * The validation requires uppercase input.
+	 * The validation requires uppercase input and does not follow RFC-4122.
 	 * </p>
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
@@ -94,7 +94,12 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is a valid Base64 encoded string.
+	 * Validates that the input string is a valid Base64 encoded string following <a href="https://www.rfc-editor.org/rfc/inline-errata/rfc4648.html">RFC-4648</a>.
+	 * <ul>
+	 * <li>The Base64 alphabet includes A-Z, a-z, 0-9, +, and /.</li>
+	 * <li>The input must be padded with = characters if necessary to make the total length of the Base64 encoded string a multiple of 4.</li>
+	 * <li>The length of the Base64 encoded string must be a multiple of 4 characters.</li>
+	 * </ul>
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
 	 * @return the validated input string.
@@ -160,7 +165,10 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is a xml xs:token of at most {@value VotingOptionsConstants#MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH} characters.
+	 * Validates that the input string is a xml <a href="https://www.w3.org/TR/xmlschema-2/#token">xs:token</a> of at most {@value VotingOptionsConstants#MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH} characters.
+	 * <p>
+	 * If whitespace normalization is needed, it must be done before the validation.
+	 * </p>
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
 	 * @throws NullPointerException      if the string is null.
@@ -169,7 +177,7 @@ public final class Validations {
 	public static String validateXsToken(final String toValidate) {
 		checkNotNull(toValidate);
 		final Pattern validXmlTokenPattern = Pattern.compile(
-				String.format("^[\\w\\-]{1,%s}$", VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH));
+				String.format("^[\\w-]{1,%s}$", VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH));
 
 		return validateInAlphabet(toValidate, validXmlTokenPattern);
 	}
@@ -187,9 +195,9 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET}).
+	 * Validates that the input string is in Base16 alphabet ({@value BASE16_ALPHABET}) and is at least the expected length.
 	 * <p>
-	 * The validation requires uppercase input.
+	 * The validation requires uppercase input and does not follow RFC-4122.
 	 * </p>
 	 *
 	 * @param toValidate        the string to validate. Must be non-null.
@@ -221,7 +229,7 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the language map contains the expected number of languages. And the values are valid non blank UTF8 string.
+	 * Validates that the language map contains the expected number of languages and that the values are valid non blank UTF8 string.
 	 *
 	 * @param toValidate the language map to validate. Must be non-null.
 	 */

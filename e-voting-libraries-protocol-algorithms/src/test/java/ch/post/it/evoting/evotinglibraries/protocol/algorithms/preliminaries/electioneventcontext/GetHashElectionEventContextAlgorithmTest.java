@@ -17,6 +17,7 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.el
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
+import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT;
@@ -108,19 +109,14 @@ class GetHashElectionEventContextAlgorithmTest {
 		final ImmutableList<HashableList> h_vcs = electionEventContext.verificationCardSetContexts().stream()
 				.map(v -> {
 					final PrimesMappingTable p = v.getPrimesMappingTable();
-					final GqGroup encryptionGroup = p.getEncryptionGroup();
-					final HashableList p_q_g = HashableList.of(
-							HashableBigInteger.from(encryptionGroup.getP()),
-							HashableBigInteger.from(encryptionGroup.getQ()),
-							HashableBigInteger.from(encryptionGroup.getGenerator().getValue()));
-					final ImmutableList<HashableList> v_p_tau_sigma = p.getPTable().stream()
+					final ImmutableList<HashableList> v_p_tau_sigma = p.pTable().stream()
 							.map(pTable -> HashableList.of(
 									HashableString.from(pTable.actualVotingOption()),
 									HashableBigInteger.from(pTable.encodedVotingOption().getValue()),
 									HashableString.from(pTable.semanticInformation()),
 									HashableString.from(pTable.correctnessInformation())))
 							.collect(toImmutableList());
-					final HashableList h_pTable_j = HashableList.of(p_q_g, HashableList.from(v_p_tau_sigma));
+					final HashableList h_pTable_j = HashableList.of(HashableList.from(v_p_tau_sigma));
 
 					// h_vcs_j
 					return HashableList.of(
@@ -131,13 +127,20 @@ class GetHashElectionEventContextAlgorithmTest {
 							HashableString.from(v.getBallotBoxStartTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
 							HashableString.from(v.getBallotBoxFinishTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
 							HashableString.from(String.valueOf(v.isTestBallotBox())),
-							HashableBigInteger.from(v.getNumberOfVotingCards()),
+							HashableBigInteger.from(v.getNumberOfEligibleVoters()),
 							HashableBigInteger.from(v.getGracePeriod()),
-							h_pTable_j
+							h_pTable_j,
+							v.getDomainsOfInfluence().stream().map(HashableString::from).collect(toHashableList())
 					);
 				}).collect(toImmutableList());
 
+		final GqGroup encryptionGroup = electionEventContext.encryptionGroup();
+		final HashableList p_q_g = HashableList.of(
+				HashableBigInteger.from(encryptionGroup.getP()),
+				HashableBigInteger.from(encryptionGroup.getQ()),
+				HashableBigInteger.from(encryptionGroup.getGenerator().getValue()));
 		final HashableList h = HashableList.of(
+				p_q_g,
 				HashableString.from(electionEventContext.electionEventId()),
 				HashableString.from(electionEventContext.electionEventAlias()),
 				HashableString.from(electionEventContext.electionEventDescription()),
