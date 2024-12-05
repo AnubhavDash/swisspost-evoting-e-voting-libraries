@@ -31,8 +31,8 @@
 
 	<properties>
 		<bouncycastle.version>1.79</bouncycastle.version>
-		<jackson.version>2.18.1</jackson.version>
-		<json-schema-validator.version>1.5.3</json-schema-validator.version>
+		<jackson.version>2.18.2</jackson.version>
+		<json-schema-validator.version>1.5.4</json-schema-validator.version>
 		<system-stubs-jupiter.version>2.1.7</system-stubs-jupiter.version>
 	</properties>
 
