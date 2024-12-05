@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -94,7 +95,7 @@ public class ElectionEventContextPayload implements SignedPayload {
 		this.seed = validateSeed(seed);
 		this.smallPrimes = checkNotNull(smallPrimes);
 		this.electionEventContext = checkNotNull(electionEventContext);
-		this.tenantId = checkNotNull(tenantId);
+		this.tenantId = validateTenantId(tenantId);
 
 		checkArgument(!smallPrimes.isEmpty(), "The smallPrimes must not be empty.");
 		checkArgument(VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS == smallPrimes.size(),
