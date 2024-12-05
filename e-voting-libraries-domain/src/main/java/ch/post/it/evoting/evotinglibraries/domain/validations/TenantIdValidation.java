@@ -33,7 +33,7 @@ public class TenantIdValidation {
 	 * @throws NullPointerException      if the input string is null.
 	 * @throws FailedValidationException if the input string validation fails.
 	 */
-	public static String validate(final String toValidate) {
+	public static String validateTenantId(final String toValidate) {
 		checkNotNull(toValidate);
 
 		if (!toValidate.matches(REGEX)) {

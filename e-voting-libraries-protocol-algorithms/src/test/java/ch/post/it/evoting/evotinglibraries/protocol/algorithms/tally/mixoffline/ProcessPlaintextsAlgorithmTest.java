@@ -17,6 +17,7 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory.fromValue;
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -54,14 +55,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.cryptoprimitives.utils.Strings;
-import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -222,7 +221,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
 
-		assertEquals(Strings.truncate(writeIn, VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH),
+		assertEquals(Strings.truncate(writeIn, MAXIMUM_WRITE_IN_OPTION_LENGTH),
 				output.getSelectedDecodedWriteInVotes().get(1).get(0));
 	}
 
@@ -281,7 +280,9 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(encodedVotingOptions.get(15)) // Variant ballot - standard question 1 - YES answer
 				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
 				.multiply(encodedVotingOptions.get(21)); // Variant ballot - tiebreak question 1 - YES answer
-		final String maximumLengthWriteIn = RandomFactory.createRandom().genRandomString(MAXIMUM_WRITE_IN_OPTION_LENGTH, LatinAlphabet.getInstance());
+
+		// Hardcode first character to 'a' in order to avoid '#' as first character.
+		final String maximumLengthWriteIn = 'a' + createRandom().genRandomString(MAXIMUM_WRITE_IN_OPTION_LENGTH - 1, LatinAlphabet.getInstance());
 		final GqElement tooLongWriteInResidue = writeInToQuadraticResidue(maximumLengthWriteIn + "a");
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotesVector = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote1, writeIn1, writeIn2, writeIn3)),

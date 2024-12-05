@@ -24,17 +24,33 @@ import org.springframework.jdbc.datasource.lookup.AbstractRoutingDataSource;
 public class TenantRoutingDataSource extends AbstractRoutingDataSource {
 
 	private final ContextHolder contextHolder;
+	private boolean applicationStarted = false;
 
 	public TenantRoutingDataSource(final ContextHolder contextHolder, final TenantService tenantService) {
 		this.contextHolder = contextHolder;
 		checkState(!tenantService.getTenants().isEmpty(), "No tenants found");
 		this.setTargetDataSources(tenantService.getTenants().stream().collect(Collectors.toMap(Tenant::id, Tenant::dataSource)));
 		this.setLenientFallback(false);
-		this.setDefaultTargetDataSource(tenantService.getTenants().get(0).dataSource());
+
+		// Enable the default data source for the initialization of the application, needed for
+		// the automatic configuration of Hibernate
+		this.setDefaultTargetDataSource(tenantService.getTenants().getFirst().dataSource());
+	}
+
+	/**
+	 * Sets that the application is started.
+	 * This will check that a tenant is mandatory
+	 */
+	public void setApplicationAsStarted() {
+		applicationStarted = true;
 	}
 
 	@Override
 	protected Object determineCurrentLookupKey() {
-		return contextHolder.getTenantId();
+		final String tenantId = contextHolder.getTenantId();
+		if (applicationStarted) {
+			checkState(tenantId != null, "No tenant defined");
+		}
+		return tenantId;
 	}
 }
