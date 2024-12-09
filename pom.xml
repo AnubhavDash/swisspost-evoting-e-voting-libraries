@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.5.0.0-b68</version>
+	<version>1.5.0.0-b69</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -43,13 +43,13 @@
 		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2024-12-05T16:55:00+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2024-12-09T10:24:43+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>11.1.0</dependency-check-maven.version>
 		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
 		<maven-deploy-plugin.version>3.1.3</maven-deploy-plugin.version>
-		<maven-enforcer-plugin.requiredJavaVersion>[21.0.4]</maven-enforcer-plugin.requiredJavaVersion>
+		<maven-enforcer-plugin.requiredJavaVersion>[21.0.5]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.9]</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-enforcer-plugin.version>3.5.0</maven-enforcer-plugin.version>
 		<maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
@@ -67,7 +67,7 @@
 		<sonar-maven-plugin.version>5.0.0.4389</sonar-maven-plugin.version>
 
 		<archunit.version>1.3.0</archunit.version>
-		<crypto-primitives.version>1.5.0.0-b19</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-b20</crypto-primitives.version>
 		<guava.version>33.3.1-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.11.3</junit-jupiter.version>
@@ -321,6 +321,12 @@
 				<artifactId>maven-dependency-plugin</artifactId>
 				<version>${maven-dependency-plugin.version}</version>
 				<executions>
+					<!-- Generate properties pointing to artifacts. Used for Mockito in javaagent for example. -->
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
 					<execution>
 						<id>unpack-testdata</id>
 						<phase>generate-test-resources</phase>

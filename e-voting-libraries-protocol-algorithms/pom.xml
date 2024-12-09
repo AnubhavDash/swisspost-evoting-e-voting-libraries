@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.0.0-b68</version>
+		<version>1.5.0.0-b69</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-protocol-algorithms</artifactId>
@@ -55,6 +55,11 @@
 		</dependency>
 		<dependency>
 			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito</groupId>
 			<artifactId>mockito-junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
@@ -81,6 +86,7 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
+					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
 					<environmentVariables>
 						<SECURITY_LEVEL>TESTING_ONLY</SECURITY_LEVEL>
 					</environmentVariables>
