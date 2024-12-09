@@ -22,7 +22,7 @@ rem ****************************************************************************
 SETLOCAL
 set maven.version=3.9.9
 set ant.version=1.7.0
-set java.version=jdk21.0.4_7
+set java.version=jdk21.0.5_11
 set eclipse.version=4.2.2-2.0.0
 set eclipse-workspace.version=4.2.2-2.0.0
 set tomcat.version=8.0.18-x64
@@ -36,7 +36,7 @@ set eclipse.optional=true
 set eclipse-workspace.optional=true
 set java.optional=false
 set tomcat.optional=true
-set node.optional=true
+set node.optional=false
 set spark.optional=true
 set hadoop.optional=true
 set scala.optional=true
