@@ -70,33 +70,45 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
-		final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotesCopy = checkNotNull(encryptedVerifiableVotes).stream()
+		final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotesOrderByVerificationCardId = checkNotNull(
+				encryptedVerifiableVotes).stream()
 				.sorted(Comparator.comparing(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId()))
 				.collect(toImmutableList()); // Ensures list is ordered by verificationCardId.
 
 		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		checkArgument(
-				allEqual(encryptedVerifiableVotesCopy.stream(), encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().electionEventId()),
+				allEqual(encryptedVerifiableVotesOrderByVerificationCardId.stream(),
+						encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().electionEventId()),
 				"All confirmed votes must have the same election event id.");
 		checkArgument(
-				allEqual(encryptedVerifiableVotesCopy.stream(),
+				allEqual(encryptedVerifiableVotesOrderByVerificationCardId.stream(),
 						encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardSetId()),
 				"All confirmed votes must have the same verification card set id.");
 
-		checkArgument(hasNoDuplicates(encryptedVerifiableVotesCopy.stream()
+		checkArgument(
+				allEqual(encryptedVerifiableVotesOrderByVerificationCardId.stream(),
+						encryptedVerifiableVote -> encryptedVerifiableVote.encryptedVote().getGroup()),
+				"All confirmed votes must have the same group.");
+
+		checkArgument(encryptedVerifiableVotesOrderByVerificationCardId.isEmpty() ||
+						encryptionGroup.equals(encryptedVerifiableVotesOrderByVerificationCardId.get(0).encryptedVote().getGroup()),
+				"The confirmed votes must have the same encryption group as the payload.");
+
+		checkArgument(hasNoDuplicates(encryptedVerifiableVotesOrderByVerificationCardId.stream()
 				.map(EncryptedVerifiableVote::contextIds)
 				.map(ContextIds::verificationCardId)
 				.collect(toImmutableList())), "All confirmation votes must have a different verification card id.");
 
 		checkArgument(
-				encryptedVerifiableVotesCopy.isEmpty() || encryptedVerifiableVotesCopy.get(0).contextIds().electionEventId().equals(electionEventId),
+				encryptedVerifiableVotesOrderByVerificationCardId.isEmpty() || encryptedVerifiableVotesOrderByVerificationCardId.get(0).contextIds()
+						.electionEventId().equals(electionEventId),
 				"The confirmed votes must have the same election event id as the payload.");
 
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
 		this.ballotBoxId = ballotBoxId;
 		this.nodeId = nodeId;
-		this.confirmedEncryptedVotes = encryptedVerifiableVotesCopy;
+		this.confirmedEncryptedVotes = encryptedVerifiableVotesOrderByVerificationCardId;
 	}
 
 	public GqGroup getEncryptionGroup() {
