@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package ch.post.it.evoting.evotinglibraries.domain.encryption;
+package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -35,10 +35,10 @@ import ch.post.it.evoting.cryptoprimitives.internal.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 
-class StreamedEncryptionDecryptionServiceTest {
+class StreamableSymmetricEncryptionDecryptionServiceTest {
 	private final Argon2 argon2 = Argon2Factory.createArgon2(Argon2Profile.TEST);
 	private final Random random = new RandomService();
-	private final StreamedEncryptionDecryptionService streamedEncryptionDecryptionService = new StreamedEncryptionDecryptionService(random, argon2);
+	private final StreamableSymmetricEncryptionDecryptionService streamableSymmetricEncryptionDecryptionService = new StreamableSymmetricEncryptionDecryptionService(random, argon2);
 
 	private final byte[] BYTES = random.genRandomString(4096, Base32Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8);
 	private final char[] PASSWORD = "password".toCharArray();
@@ -46,31 +46,31 @@ class StreamedEncryptionDecryptionServiceTest {
 	private final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.EMPTY;
 
 	@Test
-	void encryptAndDecrypt() throws IOException {
+	void genStreamCiphertextAndGetStreamPlaintext() throws IOException {
 
 		try (final ByteArrayInputStream dataStream = new ByteArrayInputStream(BYTES);
 				final ByteArrayOutputStream encryptedStream = new ByteArrayOutputStream()) {
 
-			streamedEncryptionDecryptionService.encrypt(encryptedStream, dataStream, PASSWORD, ASSOCIATED_DATA);
+			streamableSymmetricEncryptionDecryptionService.genStreamCiphertext(encryptedStream, dataStream, PASSWORD, ASSOCIATED_DATA);
 
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(encryptedStream.toByteArray())) {
-				final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(is, PASSWORD, ASSOCIATED_DATA);
+				final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA);
 				assertArrayEquals(BYTES, decryptedStream.readAllBytes());
 			}
 		}
 	}
 
 	@Test
-	void encryptAndDecryptWrongPassword() throws IOException {
+	void genStreamCiphertextAndGetStreamPlaintextWrongPassword() throws IOException {
 
 		try (final ByteArrayInputStream dataStream = new ByteArrayInputStream(BYTES);
 				final ByteArrayOutputStream encryptedStream = new ByteArrayOutputStream()) {
 
-			streamedEncryptionDecryptionService.encrypt(encryptedStream, dataStream, PASSWORD, ASSOCIATED_DATA);
+			streamableSymmetricEncryptionDecryptionService.genStreamCiphertext(encryptedStream, dataStream, PASSWORD, ASSOCIATED_DATA);
 
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(encryptedStream.toByteArray())) {
 				final IOException exception = assertThrows(IOException.class, () -> {
-					final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(is, "ANOTHER_PASSWORD".toCharArray(),
+					final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, "ANOTHER_PASSWORD".toCharArray(),
 							ASSOCIATED_DATA);
 					decryptedStream.readAllBytes();
 				});
@@ -80,16 +80,16 @@ class StreamedEncryptionDecryptionServiceTest {
 	}
 
 	@Test
-	void encryptAndDecryptWrongAssociatedData() throws IOException {
+	void genStreamCiphertextAndGetStreamPlaintextWrongAssociatedData() throws IOException {
 
 		try (final ByteArrayInputStream dataStream = new ByteArrayInputStream(BYTES);
 				final ByteArrayOutputStream encryptedStream = new ByteArrayOutputStream()) {
 
-			streamedEncryptionDecryptionService.encrypt(encryptedStream, dataStream, PASSWORD, ASSOCIATED_DATA);
+			streamableSymmetricEncryptionDecryptionService.genStreamCiphertext(encryptedStream, dataStream, PASSWORD, ASSOCIATED_DATA);
 
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(encryptedStream.toByteArray())) {
 				final IOException exception = assertThrows(IOException.class, () -> {
-					final InputStream decryptedStream = streamedEncryptionDecryptionService.decrypt(is, PASSWORD,
+					final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD,
 							ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3));
 					decryptedStream.readAllBytes();
 				});

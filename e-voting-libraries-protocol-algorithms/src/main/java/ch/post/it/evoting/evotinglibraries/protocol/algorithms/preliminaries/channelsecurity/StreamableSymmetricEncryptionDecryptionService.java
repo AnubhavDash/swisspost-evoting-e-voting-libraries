@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package ch.post.it.evoting.evotinglibraries.domain.encryption;
+package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.channelsecurity;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -44,7 +44,10 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 
-public class StreamedEncryptionDecryptionService {
+/**
+ * Class implementing the {@code genStreamCiphertext} and {@code getStreamPlaintext} algorithms.
+ */
+public class StreamableSymmetricEncryptionDecryptionService {
 
 	private static final String AES = "AES";
 	private static final int AES_GCM_TAG_BYTE_LENGTH = 16;
@@ -55,24 +58,31 @@ public class StreamedEncryptionDecryptionService {
 	private final Random random;
 	private final Argon2 argon2;
 
-	public StreamedEncryptionDecryptionService(final Random random, final Argon2 argon2) {
+	public StreamableSymmetricEncryptionDecryptionService(final Random random, final Argon2 argon2) {
 
 		this.random = random;
 		this.argon2 = argon2;
 	}
 
-	public InputStream decrypt(final InputStream inputStream, final char[] password, final ImmutableByteArray associatedData) {
-		try {
-			final ImmutableByteArray salt = new ImmutableByteArray(inputStream.readNBytes(SALT_BYTE_LENGTH));
-			final ImmutableByteArray nonce = new ImmutableByteArray(inputStream.readNBytes(NONCE_BYTE_LENGTH));
-			final ImmutableByteArray derivedKey = argon2.getArgon2id(toBytes(password), salt);
-			return decryptionStream(derivedKey, nonce, associatedData, inputStream);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(e);
-		}
-	}
-
-	public void encrypt(final OutputStream outputStream, final InputStream inputStream, final char[] password,
+	/**
+	 * Symmetrically encrypts a streamable byte array using a key derived from a password.
+	 * The key derivation uses the memory-hard Argon2 PBKDF to enhance security against brute-force attacks.
+	 * <p>
+	 * The method leverages Java's built-in objects for stream handling, which introduces slight deviations from the pseudo-code specification.
+	 * Instead of accepting a byte array as input, the method takes an input stream as argument. Rather than returning an explicit result,
+	 * the method writes the algorithm's output directly to a stream.
+	 * Internally, the method does not explicitly use a while loop with endOfData and readNextBlock methods.
+	 * Instead, it employs an equivalent stream cipher object to process the data.
+	 * <p>
+	 * Be aware that the security of this mechanism depends on ensuring that nonces are never reused.
+	 * Consequently, operational measures must guarantee that the system calling this method has access to a source of high-quality entropy.
+	 *
+	 * @param outputStream the ciphertext resulting from the encryption.
+	 * @param inputStream the plaintext to be encrypted.
+	 * @param password the password to be used.
+	 * @param associatedData additional, non-encrypted input that is authenticated during encryption.
+	 */
+	public void genStreamCiphertext(final OutputStream outputStream, final InputStream inputStream, final char[] password,
 			final ImmutableByteArray associatedData) {
 		try {
 			final Argon2Hash argon2Hash = argon2.genArgon2id(toBytes(password));
@@ -81,11 +91,37 @@ public class StreamedEncryptionDecryptionService {
 			final ImmutableByteArray nonce = new ImmutableByteArray(
 					random.genRandomString(NONCE_BYTE_LENGTH, Base16Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8));
 
+			// This is equivalent to the for loop in the specification
 			try (final CipherOutputStream cipherOutputStream = encryptionStream(derivedKey, nonce, associatedData, outputStream)) {
 				outputStream.write(salt.elements());
 				outputStream.write(nonce.elements());
 				inputStream.transferTo(cipherOutputStream);
 			}
+		} catch (final IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	/**
+	 * Symmetrically decrypts a streamable byte array representation of the ciphertext using a key derived from a password.
+	 * The key derivation uses the memory-hard Argon2 PBKDF to enhance security against brute-force attacks.
+	 * <p>
+	 * The method leverages Java's built-in objects for stream handling, which introduces slight deviations from the pseudo-code specification.
+	 * Instead of accepting a byte array as input, the method takes an input stream and an output stream as arguments.
+	 * Internally, the method does not explicitly use a while loop with endOfData and readNextBlock methods.
+	 * Instead, it employs an equivalent stream cipher object to process the data.
+	 * </p>
+	 * @param inputStream the ciphertext to be decrypted.
+	 * @param password the password to be used.
+	 * @param associatedData additional, non-encrypted input that is authenticated during decryption.
+	 * @return the plaintext
+	 */
+	public InputStream getStreamPlaintext(final InputStream inputStream, final char[] password, final ImmutableByteArray associatedData) {
+		try {
+			final ImmutableByteArray salt = new ImmutableByteArray(inputStream.readNBytes(SALT_BYTE_LENGTH));
+			final ImmutableByteArray nonce = new ImmutableByteArray(inputStream.readNBytes(NONCE_BYTE_LENGTH));
+			final ImmutableByteArray derivedKey = argon2.getArgon2id(toBytes(password), salt);
+			return decryptionStream(derivedKey, nonce, associatedData, inputStream);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
