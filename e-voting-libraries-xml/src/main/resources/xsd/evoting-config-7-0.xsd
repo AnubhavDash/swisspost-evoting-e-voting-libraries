@@ -894,7 +894,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="abstentionAllowed" type="xs:boolean"/>
-			<xs:element name="electionInformation" type="config:electionInformationType" maxOccurs="unbounded"/>
+			<xs:element name="electionInformation" type="config:electionInformationType" maxOccurs="2"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="electionGroupDescriptionInformationType">
