@@ -205,7 +205,8 @@ class GetHashContextAlgorithmTest {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = GetHashContextAlgorithmTest.class.getResource("/getHashContext/get-hash-context.json");
+		final URL url = GetHashContextAlgorithmTest.class.getResource(
+				"/getHashContext/get-hash-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
 

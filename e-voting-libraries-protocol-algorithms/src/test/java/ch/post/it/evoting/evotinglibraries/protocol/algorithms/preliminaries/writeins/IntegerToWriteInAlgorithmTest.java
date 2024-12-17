@@ -107,7 +107,8 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 	}
 
 	private Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = QuadraticResidueToWriteInAlgorithmTest.class.getResource("/toWriteIn/integer-to-write-in.json");
+		final URL url = IntegerToWriteInAlgorithmTest.class.getResource(
+				"/integerToWriteIn/integer-to-write-in.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
 
