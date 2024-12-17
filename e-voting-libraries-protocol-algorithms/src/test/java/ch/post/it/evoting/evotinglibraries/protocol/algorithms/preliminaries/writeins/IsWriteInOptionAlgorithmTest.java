@@ -81,7 +81,8 @@ class IsWriteInOptionAlgorithmTest {
 	}
 
 	private static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = IsWriteInOptionAlgorithmTest.class.getResource("/isWriteInOption/is-write-in-option.json");
+		final URL url = IsWriteInOptionAlgorithmTest.class.getResource(
+				"/isWriteInOption/is-write-in-option.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
 

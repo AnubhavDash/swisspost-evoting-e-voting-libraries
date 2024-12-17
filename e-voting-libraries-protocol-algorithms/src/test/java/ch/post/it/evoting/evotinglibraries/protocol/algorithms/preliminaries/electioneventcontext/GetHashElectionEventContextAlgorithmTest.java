@@ -156,7 +156,8 @@ class GetHashElectionEventContextAlgorithmTest {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = GetHashElectionEventContextAlgorithm.class.getResource("/getHashElectionEventContext/get-hash-election-event-context.json");
+		final URL url = GetHashElectionEventContextAlgorithm.class.getResource(
+				"/getHashElectionEventContext/get-hash-election-event-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
 

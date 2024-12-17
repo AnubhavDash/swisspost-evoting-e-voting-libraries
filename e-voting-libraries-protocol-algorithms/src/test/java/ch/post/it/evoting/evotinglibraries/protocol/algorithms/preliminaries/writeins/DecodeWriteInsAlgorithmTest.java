@@ -41,12 +41,10 @@ import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -191,14 +189,16 @@ class DecodeWriteInsAlgorithmTest {
 		final int numberOfSelections = 3;
 		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = getSmallPrimeGroupMembers(gqGroup, numberOfSelections);
 		final GroupVector<PrimeGqElement, GqGroup> encodedWriteInVotingOptions = selectedEncodedVotingOptions.subVector(0, 2);
-		final DecodeWriteInsContext decodeWriteInsContext = new DecodeWriteInsContext(encodedWriteInVotingOptions, numberOfSelections, numberOfAllowedWriteInsPlusOne);
+		final DecodeWriteInsContext decodeWriteInsContext = new DecodeWriteInsContext(encodedWriteInVotingOptions, numberOfSelections,
+				numberOfAllowedWriteInsPlusOne);
 		final DecodeWriteInsInput decodeWriteInsInput = new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns);
 		final ImmutableList<String> decodedWriteIns = decodeWriteInsAlgorithm.decodeWriteIns(decodeWriteInsContext, decodeWriteInsInput);
 		assertEquals(writeIns, decodedWriteIns);
 	}
 
 	private static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = DecodeWriteInsAlgorithmTest.class.getResource("/decodeWriteIns/decode-write-ins.json");
+		final URL url = DecodeWriteInsAlgorithmTest.class.getResource(
+				"/decodeWriteIns/decode-write-ins.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
 
