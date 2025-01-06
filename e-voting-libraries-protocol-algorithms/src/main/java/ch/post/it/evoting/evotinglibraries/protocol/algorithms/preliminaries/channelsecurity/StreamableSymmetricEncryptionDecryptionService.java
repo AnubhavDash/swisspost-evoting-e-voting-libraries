@@ -38,6 +38,8 @@ import javax.crypto.spec.SecretKeySpec;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
+import com.google.common.annotations.VisibleForTesting;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
@@ -65,21 +67,20 @@ public class StreamableSymmetricEncryptionDecryptionService {
 	}
 
 	/**
-	 * Symmetrically encrypts a streamable byte array using a key derived from a password.
-	 * The key derivation uses the memory-hard Argon2 PBKDF to enhance security against brute-force attacks.
+	 * Symmetrically encrypts a streamable byte array using a key derived from a password. The key derivation uses the memory-hard Argon2 PBKDF to
+	 * enhance security against brute-force attacks.
 	 * <p>
 	 * The method leverages Java's built-in objects for stream handling, which introduces slight deviations from the pseudo-code specification.
-	 * Instead of accepting a byte array as input, the method takes an input stream as argument. Rather than returning an explicit result,
-	 * the method writes the algorithm's output directly to a stream.
-	 * Internally, the method does not explicitly use a while loop with endOfData and readNextBlock methods.
-	 * Instead, it employs an equivalent stream cipher object to process the data.
+	 * Instead of accepting a byte array as input, the method takes an input stream as argument. Rather than returning an explicit result, the method
+	 * writes the algorithm's output directly to a stream. Internally, the method does not explicitly use a while loop with endOfData and
+	 * readNextBlock methods. Instead, it employs an equivalent stream cipher object to process the data.
 	 * <p>
-	 * Be aware that the security of this mechanism depends on ensuring that nonces are never reused.
-	 * Consequently, operational measures must guarantee that the system calling this method has access to a source of high-quality entropy.
+	 * Be aware that the security of this mechanism depends on ensuring that nonces are never reused. Consequently, operational measures must
+	 * guarantee that the system calling this method has access to a source of high-quality entropy.
 	 *
-	 * @param outputStream the ciphertext resulting from the encryption.
-	 * @param inputStream the plaintext to be encrypted.
-	 * @param password the password to be used.
+	 * @param outputStream   the ciphertext resulting from the encryption.
+	 * @param inputStream    the plaintext to be encrypted.
+	 * @param password       the password to be used.
 	 * @param associatedData additional, non-encrypted input that is authenticated during encryption.
 	 */
 	public void genStreamCiphertext(final OutputStream outputStream, final InputStream inputStream, final char[] password,
@@ -103,16 +104,17 @@ public class StreamableSymmetricEncryptionDecryptionService {
 	}
 
 	/**
-	 * Symmetrically decrypts a streamable byte array representation of the ciphertext using a key derived from a password.
-	 * The key derivation uses the memory-hard Argon2 PBKDF to enhance security against brute-force attacks.
+	 * Symmetrically decrypts a streamable byte array representation of the ciphertext using a key derived from a password. The key derivation uses
+	 * the memory-hard Argon2 PBKDF to enhance security against brute-force attacks.
 	 * <p>
 	 * The method leverages Java's built-in objects for stream handling, which introduces slight deviations from the pseudo-code specification.
-	 * Instead of accepting a byte array as input, the method takes an input stream and an output stream as arguments.
-	 * Internally, the method does not explicitly use a while loop with endOfData and readNextBlock methods.
-	 * Instead, it employs an equivalent stream cipher object to process the data.
+	 * Instead of accepting a byte array as input, the method takes an input stream and an output stream as arguments. Internally, the method does not
+	 * explicitly use a while loop with endOfData and readNextBlock methods. Instead, it employs an equivalent stream cipher object to process the
+	 * data.
 	 * </p>
-	 * @param inputStream the ciphertext to be decrypted.
-	 * @param password the password to be used.
+	 *
+	 * @param inputStream    the ciphertext to be decrypted.
+	 * @param password       the password to be used.
 	 * @param associatedData additional, non-encrypted input that is authenticated during decryption.
 	 * @return the plaintext
 	 */
@@ -127,7 +129,8 @@ public class StreamableSymmetricEncryptionDecryptionService {
 		}
 	}
 
-	private ImmutableByteArray toBytes(final char[] chars) {
+	@VisibleForTesting
+	ImmutableByteArray toBytes(final char[] chars) {
 		final CharBuffer charBuffer = CharBuffer.wrap(chars);
 		final ByteBuffer byteBuffer = StandardCharsets.UTF_8.encode(charBuffer);
 		final byte[] bytes = Arrays.copyOfRange(byteBuffer.array(), byteBuffer.position(), byteBuffer.limit());

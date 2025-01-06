@@ -100,7 +100,7 @@ class GetHashElectionEventContextAlgorithmTest {
 
 	@Test
 	@DisplayName("implementation aligned to spec gives same result")
-	void getHashContextSpecAlignment() {
+	void getHashElectionEventContextSpecAlignment() {
 		final String expected = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
 		assertEquals(expected, getHashElectionEventContextSpec(electionEventContext));
 	}
