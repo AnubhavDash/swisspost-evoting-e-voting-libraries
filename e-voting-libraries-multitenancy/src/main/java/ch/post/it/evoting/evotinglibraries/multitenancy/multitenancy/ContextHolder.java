@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Locale;
+import java.util.Optional;
 
 import org.slf4j.MDC;
 
@@ -27,9 +28,9 @@ import reactor.core.publisher.Hooks;
 public class ContextHolder {
 
 	public static final String TENANT_ID = "tenantId";
-	private final TenantService tenantService;
+	private final Optional<TenantService> tenantService;
 
-	public ContextHolder(final TenantService tenantService) {
+	public ContextHolder(final Optional<TenantService> tenantService) {
 		this.tenantService = tenantService;
 		initialize();
 	}
@@ -52,7 +53,7 @@ public class ContextHolder {
 
 	public void setTenantId(final String tenantId) {
 		final String tenantLowercase = checkNotNull(tenantId).toLowerCase(Locale.ENGLISH);
-		if (!tenantService.existTenant(tenantLowercase)) {
+		if (tenantService.isPresent() && !tenantService.get().existTenant(tenantLowercase)) {
 			throw new IllegalArgumentException(String.format("Tenant does not exist. [tenantId: %s]", tenantLowercase));
 		}
 		MDC.put(TENANT_ID, tenantLowercase);
