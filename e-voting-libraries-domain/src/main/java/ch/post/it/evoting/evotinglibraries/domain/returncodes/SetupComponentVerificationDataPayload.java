@@ -44,10 +44,13 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
-@JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "partialChoiceReturnCodesAllowList", "chunkId", "encryptionGroup",
+@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "verificationCardSetId", "chunkId", "partialChoiceReturnCodesAllowList",
 		"setupComponentVerificationData", "signature" })
 @JsonDeserialize(using = SetupComponentVerificationDataPayloadDeserializer.class)
 public class SetupComponentVerificationDataPayload implements SignedPayload {
+
+	@JsonProperty
+	private final GqGroup encryptionGroup;
 
 	@JsonProperty
 	private final String electionEventId;
@@ -56,13 +59,10 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 	private final String verificationCardSetId;
 
 	@JsonProperty
-	private final ImmutableList<String> partialChoiceReturnCodesAllowList;
-
-	@JsonProperty
 	private final int chunkId;
 
 	@JsonProperty
-	private final GqGroup encryptionGroup;
+	private final ImmutableList<String> partialChoiceReturnCodesAllowList;
 
 	@JsonProperty
 	private final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData;
@@ -73,20 +73,20 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 	@JsonCreator
 	public SetupComponentVerificationDataPayload(
 
+			@JsonProperty("encryptionGroup")
+			final GqGroup encryptionGroup,
+
 			@JsonProperty("electionEventId")
 			final String electionEventId,
 
 			@JsonProperty("verificationCardSetId")
 			final String verificationCardSetId,
 
-			@JsonProperty("partialChoiceReturnCodesAllowList")
-			final ImmutableList<String> partialChoiceReturnCodesAllowList,
-
 			@JsonProperty("chunkId")
 			final int chunkId,
 
-			@JsonProperty("encryptionGroup")
-			final GqGroup encryptionGroup,
+			@JsonProperty("partialChoiceReturnCodesAllowList")
+			final ImmutableList<String> partialChoiceReturnCodesAllowList,
 
 			@JsonProperty("setupComponentVerificationData")
 			final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData,
@@ -94,20 +94,20 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this(electionEventId, verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, encryptionGroup,
+		this(encryptionGroup, electionEventId, verificationCardSetId, chunkId, partialChoiceReturnCodesAllowList,
 				setupComponentVerificationData);
 		this.signature = checkNotNull(signature);
 	}
 
-	public SetupComponentVerificationDataPayload(final String electionEventId, final String verificationCardSetId,
-			final ImmutableList<String> partialChoiceReturnCodesAllowList, final int chunkId, final GqGroup encryptionGroup,
+	public SetupComponentVerificationDataPayload(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
+			final int chunkId, final ImmutableList<String> partialChoiceReturnCodesAllowList,
 			final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData) {
 
+		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.partialChoiceReturnCodesAllowList = checkNotNull(partialChoiceReturnCodesAllowList);
 		this.chunkId = chunkId;
-		this.encryptionGroup = checkNotNull(encryptionGroup);
+		this.partialChoiceReturnCodesAllowList = checkNotNull(partialChoiceReturnCodesAllowList);
 		this.setupComponentVerificationData = checkNotNull(setupComponentVerificationData);
 
 		checkNotNull(this.partialChoiceReturnCodesAllowList);
@@ -135,6 +135,10 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 				.collect(toImmutableList())), "The verification card IDs must all be distinct.");
 	}
 
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
+	}
+
 	public String getElectionEventId() {
 		return electionEventId;
 	}
@@ -143,16 +147,12 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 		return verificationCardSetId;
 	}
 
-	public ImmutableList<String> getPartialChoiceReturnCodesAllowList() {
-		return partialChoiceReturnCodesAllowList;
-	}
-
 	public int getChunkId() {
 		return chunkId;
 	}
 
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
+	public ImmutableList<String> getPartialChoiceReturnCodesAllowList() {
+		return partialChoiceReturnCodesAllowList;
 	}
 
 	public ImmutableList<SetupComponentVerificationData> getSetupComponentVerificationData() {
@@ -177,17 +177,17 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 		}
 		final SetupComponentVerificationDataPayload that = (SetupComponentVerificationDataPayload) o;
 		return chunkId == that.chunkId &&
-				electionEventId.equals(that.electionEventId) &&
-				verificationCardSetId.equals(that.verificationCardSetId) &&
-				partialChoiceReturnCodesAllowList.equals(that.partialChoiceReturnCodesAllowList) &&
-				encryptionGroup.equals(that.encryptionGroup) &&
-				setupComponentVerificationData.equals(that.setupComponentVerificationData) &&
+				Objects.equals(encryptionGroup, that.encryptionGroup) &&
+				Objects.equals(electionEventId, that.electionEventId) &&
+				Objects.equals(verificationCardSetId, that.verificationCardSetId) &&
+				Objects.equals(partialChoiceReturnCodesAllowList, that.partialChoiceReturnCodesAllowList) &&
+				Objects.equals(setupComponentVerificationData, that.setupComponentVerificationData) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, encryptionGroup,
+		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, chunkId, partialChoiceReturnCodesAllowList,
 				setupComponentVerificationData, signature);
 	}
 
@@ -198,11 +198,11 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 				.collect(toHashableList());
 
 		return ImmutableList.of(
+				encryptionGroup,
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
-				hashableAllowList,
 				HashableBigInteger.from(BigInteger.valueOf(chunkId)),
-				encryptionGroup,
+				hashableAllowList,
 				HashableList.from(setupComponentVerificationData));
 	}
 }

@@ -73,8 +73,9 @@ class SetupComponentTallyDataPayloadTest {
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());
 
-		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, ballotBoxDefaultTitle,
-				encryptionGroup, verificationCardIds, verificationCardPublicKeys);
+		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(encryptionGroup, electionEventId, verificationCardSetId,
+				verificationCardIds, ballotBoxDefaultTitle,
+				verificationCardPublicKeys);
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentTallyDataPayload);
 
@@ -83,11 +84,11 @@ class SetupComponentTallyDataPayloadTest {
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();
+		rootNode.set("encryptionGroup", mapper.readTree(mapper.writeValueAsString(encryptionGroup)));
 		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(electionEventId)));
 		rootNode.set("verificationCardSetId", mapper.readTree(mapper.writeValueAsString(verificationCardSetId)));
-		rootNode.set("ballotBoxDefaultTitle", mapper.readTree(mapper.writeValueAsString(ballotBoxDefaultTitle)));
-		rootNode.set("encryptionGroup", mapper.readTree(mapper.writeValueAsString(encryptionGroup)));
 		rootNode.set("verificationCardIds", mapper.readTree(mapper.writeValueAsString(verificationCardIds)));
+		rootNode.set("ballotBoxDefaultTitle", mapper.readTree(mapper.writeValueAsString(ballotBoxDefaultTitle)));
 		rootNode.set("verificationCardPublicKeys", mapper.readTree(mapper.writeValueAsString(verificationCardPublicKeys)));
 		rootNode.set("signature", mapper.readTree(mapper.writeValueAsString(signature)));
 

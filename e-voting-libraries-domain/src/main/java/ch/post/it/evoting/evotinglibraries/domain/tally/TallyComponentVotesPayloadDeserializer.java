@@ -42,11 +42,11 @@ public class TallyComponentVotesPayloadDeserializer extends JsonDeserializer<Tal
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 		final JsonNode node = mapper.readTree(parser);
-		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
-		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);
-
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
+		
+		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
+		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes = Arrays.stream(mapper.reader()
 						.withAttribute("group", encryptionGroup)
@@ -68,7 +68,7 @@ public class TallyComponentVotesPayloadDeserializer extends JsonDeserializer<Tal
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new TallyComponentVotesPayload(electionEventId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes,
+		return new TallyComponentVotesPayload(encryptionGroup, electionEventId, ballotBoxId, votes, actualSelectedVotingOptions, decodedWriteInVotes,
 				signature);
 	}
 }

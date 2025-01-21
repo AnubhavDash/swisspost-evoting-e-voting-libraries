@@ -56,8 +56,8 @@ public class SetupComponentVerificationDataPayloadDeserializer extends JsonDeser
 		final CryptoPrimitivesSignature signature = mapper.reader()
 				.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new SetupComponentVerificationDataPayload(electionEventId, verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId,
-				encryptionGroup, setupComponentVerificationData, signature);
+		return new SetupComponentVerificationDataPayload(encryptionGroup, electionEventId, verificationCardSetId, chunkId,
+				partialChoiceReturnCodesAllowList, setupComponentVerificationData, signature);
 	}
 
 }

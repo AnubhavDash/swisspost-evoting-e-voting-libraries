@@ -44,18 +44,19 @@ public class ControlComponentCodeSharesPayloadDeserializer extends JsonDeseriali
 
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
+
+		final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
+
 		final int chunkId = mapper.readValue(node.get("chunkId").toString(), Integer.class);
 
 		final ImmutableList<ControlComponentCodeShare> returnCodeGenerationInputs = ImmutableList.of(mapper.reader()
 				.withAttribute(groupAttribute, encryptionGroup)
 				.readValue(node.get("controlComponentCodeShares").toString(), ControlComponentCodeShare[].class));
 
-		final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
-
 		final CryptoPrimitivesSignature signature = mapper.reader().readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, chunkId, encryptionGroup, returnCodeGenerationInputs,
-				nodeId, signature);
+		return new ControlComponentCodeSharesPayload(encryptionGroup, electionEventId, verificationCardSetId, nodeId, chunkId,
+				returnCodeGenerationInputs, signature);
 	}
 
 }

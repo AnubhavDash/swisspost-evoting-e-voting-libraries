@@ -40,9 +40,12 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 
 @JsonDeserialize(using = SetupComponentTallyDataPayloadDeserializer.class)
-@JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "ballotBoxDefaultTitle", "encryptionGroup", "verificationCardIds",
+@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "verificationCardSetId", "verificationCardIds", "ballotBoxDefaultTitle",
 		"verificationCardPublicKeys", "signature" })
 public class SetupComponentTallyDataPayload implements SignedPayload {
+
+	@JsonProperty
+	private final GqGroup encryptionGroup;
 
 	@JsonProperty
 	private final String electionEventId;
@@ -51,13 +54,10 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 	private final String verificationCardSetId;
 
 	@JsonProperty
-	private final String ballotBoxDefaultTitle;
-
-	@JsonProperty
-	private final GqGroup encryptionGroup;
-
-	@JsonProperty
 	private final ImmutableList<String> verificationCardIds;
+
+	@JsonProperty
+	private final String ballotBoxDefaultTitle;
 
 	@JsonProperty
 	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys;
@@ -67,20 +67,20 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 
 	@JsonCreator
 	public SetupComponentTallyDataPayload(
+			@JsonProperty("encryptionGroup")
+			final GqGroup encryptionGroup,
+
 			@JsonProperty("electionEventId")
 			final String electionEventId,
 
 			@JsonProperty("verificationCardSetId")
 			final String verificationCardSetId,
 
-			@JsonProperty("ballotBoxDefaultTitle")
-			final String ballotBoxDefaultTitle,
-
-			@JsonProperty("encryptionGroup")
-			final GqGroup encryptionGroup,
-
 			@JsonProperty("verificationCardIds")
 			final ImmutableList<String> verificationCardIds,
+
+			@JsonProperty("ballotBoxDefaultTitle")
+			final String ballotBoxDefaultTitle,
 
 			@JsonProperty("verificationCardPublicKeys")
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys,
@@ -88,29 +88,29 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this(electionEventId, verificationCardSetId, ballotBoxDefaultTitle, encryptionGroup, verificationCardIds, verificationCardPublicKeys);
+		this(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, ballotBoxDefaultTitle, verificationCardPublicKeys);
 		this.signature = checkNotNull(signature);
 	}
 
 	public SetupComponentTallyDataPayload(
+			final GqGroup encryptionGroup,
 			final String electionEventId,
 			final String verificationCardSetId,
-			final String ballotBoxDefaultTitle,
-			final GqGroup encryptionGroup,
 			final ImmutableList<String> verificationCardIds,
+			final String ballotBoxDefaultTitle,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys) {
 
+		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.ballotBoxDefaultTitle = checkNotNull(ballotBoxDefaultTitle);
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-
-		checkArgument(!this.ballotBoxDefaultTitle.isBlank(), "The ballot box default title must not be blank.");
 
 		this.verificationCardIds = checkNotNull(verificationCardIds);
 		checkArgument(!this.verificationCardIds.isEmpty(), "The verification card ids list must be non-empty.");
 		this.verificationCardIds.forEach(Validations::validateUUID);
 		checkArgument(hasNoDuplicates(this.verificationCardIds), "The verification card ids list must not contain any duplicated id.");
+
+		this.ballotBoxDefaultTitle = checkNotNull(ballotBoxDefaultTitle);
+		checkArgument(!this.ballotBoxDefaultTitle.isBlank(), "The ballot box default title must not be blank.");
 
 		this.verificationCardPublicKeys = checkNotNull(verificationCardPublicKeys);
 		checkArgument(!this.verificationCardPublicKeys.isEmpty(), "The verification card public keys list must be non-empty.");
@@ -125,6 +125,10 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 				"The verification card ids list size must be equal to the verification card public keys list size.");
 	}
 
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
+	}
+
 	public String getElectionEventId() {
 		return electionEventId;
 	}
@@ -133,16 +137,12 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 		return verificationCardSetId;
 	}
 
-	public String getBallotBoxDefaultTitle() {
-		return ballotBoxDefaultTitle;
-	}
-
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
-	}
-
 	public ImmutableList<String> getVerificationCardIds() {
 		return verificationCardIds;
+	}
+
+	public String getBallotBoxDefaultTitle() {
+		return ballotBoxDefaultTitle;
 	}
 
 	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys() {
@@ -160,17 +160,6 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId),
-				HashableString.from(ballotBoxDefaultTitle),
-				encryptionGroup,
-				verificationCardIds.stream().map(HashableString::from).collect(toHashableList()),
-				verificationCardPublicKeys);
-	}
-
-	@Override
 	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
@@ -179,16 +168,30 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 			return false;
 		}
 		final SetupComponentTallyDataPayload that = (SetupComponentTallyDataPayload) o;
-		return electionEventId.equals(that.electionEventId) && verificationCardSetId.equals(that.verificationCardSetId)
-				&& ballotBoxDefaultTitle.equals(
-				that.ballotBoxDefaultTitle) && encryptionGroup.equals(that.encryptionGroup) && verificationCardIds.equals(that.verificationCardIds)
-				&& verificationCardPublicKeys.equals(that.verificationCardPublicKeys) && Objects.equals(signature, that.signature);
+		return Objects.equals(encryptionGroup, that.encryptionGroup) &&
+				Objects.equals(electionEventId, that.electionEventId) &&
+				Objects.equals(verificationCardSetId, that.verificationCardSetId) &&
+				Objects.equals(verificationCardIds, that.verificationCardIds) &&
+				Objects.equals(ballotBoxDefaultTitle, that.ballotBoxDefaultTitle) &&
+				Objects.equals(verificationCardPublicKeys, that.verificationCardPublicKeys) &&
+				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, verificationCardSetId, ballotBoxDefaultTitle, encryptionGroup, verificationCardIds,
-				verificationCardPublicKeys,
-				signature);
+		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, ballotBoxDefaultTitle,
+				verificationCardPublicKeys, signature);
+	}
+
+	@Override
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				encryptionGroup,
+				HashableString.from(electionEventId),
+				HashableString.from(verificationCardSetId),
+				verificationCardIds.stream().map(HashableString::from).collect(toHashableList()),
+				HashableString.from(ballotBoxDefaultTitle),
+				verificationCardPublicKeys
+		);
 	}
 }

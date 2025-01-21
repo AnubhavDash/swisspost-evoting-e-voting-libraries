@@ -5,6 +5,10 @@
 	"description": "The payload containing the setup component tally data. It contains the verification card public key of each verification card in the election event.",
 	"type": "object",
 	"properties": {
+		"encryptionGroup": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
+			"description": "The encryption group of the election event."
+		},
 		"electionEventId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
@@ -15,14 +19,6 @@
 			"pattern": "^[0-9A-F]{32}$",
 			"description": "A random 32 characters hexadecimal string identifying the verification card set. Corresponds to vcs in the specification. Each election event has 1 to N verification card sets."
 		},
-		"ballotBoxDefaultTitle": {
-			"type": "string",
-			"description": "The default title used for the ballot box. Each verification card set has exactly one ballotBoxDefaultTitle."
-		},
-		"encryptionGroup": {
-			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
-			"description": "The encryption group of the election event"
-		},
 		"verificationCardIds": {
 			"type": "array",
 			"items": {
@@ -31,6 +27,10 @@
 			},
 			"minItems": 1,
 			"description": "Random 32 characters hexadecimal strings identifying the verification cards contained in the verification card set. Corresponds to vc in the specification. Each verification card set has 1 to N verification cards."
+		},
+		"ballotBoxDefaultTitle": {
+			"type": "string",
+			"description": "The default title used for the ballot box. Each verification card set has exactly one ballotBoxDefaultTitle."
 		},
 		"verificationCardPublicKeys": {
 			"type": "array",
@@ -49,15 +49,15 @@
 		},
 		"signature": {
 			"$ref": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
-			"description": "The signature of the payload"
+			"description": "The signature of the payload."
 		}
 	},
 	"required": [
+		"encryptionGroup",
 		"electionEventId",
 		"verificationCardSetId",
-		"ballotBoxDefaultTitle",
-		"encryptionGroup",
 		"verificationCardIds",
+		"ballotBoxDefaultTitle",
 		"verificationCardPublicKeys",
 		"signature"
 	],
