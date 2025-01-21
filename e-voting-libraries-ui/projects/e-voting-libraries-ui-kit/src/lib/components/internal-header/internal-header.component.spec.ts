@@ -14,18 +14,18 @@
  * limitations under the License.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {HeaderComponent} from "./header.component";
+import {InternalHeaderComponent} from "./internal-header.component";
 
-describe('HeaderComponent', () => {
-  let component: HeaderComponent;
-  let fixture: ComponentFixture<HeaderComponent>;
+describe('InternalHeaderComponent', () => {
+  let component: InternalHeaderComponent;
+  let fixture: ComponentFixture<InternalHeaderComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HeaderComponent],
+      imports: [InternalHeaderComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(HeaderComponent);
+    fixture = TestBed.createComponent(InternalHeaderComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

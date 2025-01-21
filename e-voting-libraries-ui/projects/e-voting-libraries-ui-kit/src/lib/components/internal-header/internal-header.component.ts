@@ -1,20 +1,19 @@
 import {Component, Input, SimpleChanges} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {TranslateModule} from '@ngx-translate/core';
 import {NgbDropdownModule} from '@ng-bootstrap/ng-bootstrap';
-import {LanguageSelectorComponent} from '../language-selector/language-selector.component';
 import {LabelPipe} from "../../utilities/labels/label.pipe";
 import {LabelService} from "../../utilities/labels/label.service";
 import {LabelledHostlessComponent} from "../../utilities/labels/labelled.directive";
+import {LanguageSelectorComponent} from '../language-selector/language-selector.component';
 
 @Component({
-	selector: 'ev-header',
-	templateUrl: './header.component.html',
+	selector: 'ev-internal-header',
+	templateUrl: './internal-header.component.html',
 	standalone: true,
 	imports: [CommonModule, NgbDropdownModule, LanguageSelectorComponent, LabelPipe],
 	providers: [LabelService]
 })
-export class HeaderComponent extends LabelledHostlessComponent {
+export class InternalHeaderComponent extends LabelledHostlessComponent {
 	/**
 	 * The `color` property should be a string representing a color in hexadecimal format.
 	 *
