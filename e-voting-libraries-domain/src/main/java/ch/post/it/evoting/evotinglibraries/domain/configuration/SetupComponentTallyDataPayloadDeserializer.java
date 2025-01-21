@@ -43,18 +43,18 @@ public class SetupComponentTallyDataPayloadDeserializer extends JsonDeserializer
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 		final JsonNode node = validate(mapper.readTree(parser), SETUP_COMPONENT_TALLY_DATA_PAYLOAD_SCHEMA);
-		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
-		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
-		final String ballotBoxDefaultTitle = mapper.readValue(node.get("ballotBoxDefaultTitle").toString(), String.class);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
+		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
+		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
 		final String[] verificationCardIds = mapper.readValue(node.get("verificationCardIds").toString(), String[].class);
+		final String ballotBoxDefaultTitle = mapper.readValue(node.get("ballotBoxDefaultTitle").toString(), String.class);
 		final ElGamalMultiRecipientPublicKey[] verificationCardPublicKeys = mapper.reader()
 				.withAttribute("group", encryptionGroup)
 				.readValue(node.get("verificationCardPublicKeys"), ElGamalMultiRecipientPublicKey[].class);
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, ballotBoxDefaultTitle, encryptionGroup,
-				ImmutableList.of(verificationCardIds), GroupVector.of(verificationCardPublicKeys), signature);
+		return new SetupComponentTallyDataPayload(encryptionGroup, electionEventId, verificationCardSetId, ImmutableList.of(verificationCardIds),
+				ballotBoxDefaultTitle, GroupVector.of(verificationCardPublicKeys), signature);
 	}
 }

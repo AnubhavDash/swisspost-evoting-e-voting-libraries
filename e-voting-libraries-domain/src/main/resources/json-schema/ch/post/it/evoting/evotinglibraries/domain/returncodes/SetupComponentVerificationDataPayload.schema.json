@@ -5,6 +5,10 @@
 	"description": "The payload containing the setup component verification data and the associated context identifiers, the partial Choice Return Codes allow list, encryption group, and digital signature. There is exactly one payload per chunk; a verification card set having 1 to N chunks, and an election event having 1 to N verification card sets.",
 	"type": "object",
 	"properties": {
+		"encryptionGroup": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
+			"description": "The encryption group of the election event."
+		},
 		"electionEventId": {
 			"type": "string",
 			"pattern": "^[0-9A-F]{32}$",
@@ -15,6 +19,11 @@
 			"pattern": "^[0-9A-F]{32}$",
 			"description": "A random 32 characters hexadecimal string identifying the verification card set. Corresponds to vcs in the specification. Each election event has 1 to N verification card sets."
 		},
+		"chunkId": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "The chunk number. To keep the size of the payload manageable, we group the verification card set's control component code shares into chunks. Each verification card set has 1 to N chunks."
+		},
 		"partialChoiceReturnCodesAllowList": {
 			"type": "array",
 			"items": {
@@ -23,34 +32,25 @@
 			"minItems": 1,
 			"description": "The list containing the hash values of the allowed partial choice return codes. Corresponds to L_pCC in the specification."
 		},
-		"chunkId": {
-			"type": "integer",
-			"minimum": 0,
-			"description": "The chunk number. To keep the size of the payload manageable, we group the verification card set's control component code shares into chunks. Each verification card set has 1 to N chunks."
-		},
-		"encryptionGroup": {
-			"$ref": "https://evoting.ch/evotinglibraries/mixnet/GqGroup.schema.json",
-			"description": "The encryption group of the election event"
-		},
 		"setupComponentVerificationData": {
 			"type": "array",
 			"items": {
 				"$ref": "https://evoting.ch/evotinglibraries/returncodes/SetupComponentVerificationData.schema.json"
 			},
 			"minItems": 1,
-			"description": "The setup component verification data"
+			"description": "The setup component verification data."
 		},
 		"signature": {
 			"$ref": "https://evoting.ch/evotinglibraries/signature/CryptoPrimitivesSignature.schema.json",
-			"description": "The signature of the payload"
+			"description": "The signature of the payload."
 		}
 	},
 	"required": [
+		"encryptionGroup",
 		"electionEventId",
 		"verificationCardSetId",
-		"partialChoiceReturnCodesAllowList",
 		"chunkId",
-		"encryptionGroup",
+		"partialChoiceReturnCodesAllowList",
 		"setupComponentVerificationData",
 		"signature"
 	],

@@ -94,7 +94,7 @@ class TallyComponentVotesPayloadTest {
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotBoxId, gqGroup, votes,
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(gqGroup, electionEventId, ballotBoxId, votes,
 				actualSelectedVotingOptions, decodedWriteInVotes);
 		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
@@ -106,10 +106,9 @@ class TallyComponentVotesPayloadTest {
 		rootNode = objectMapper.createObjectNode();
 
 		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(gqGroup);
+		rootNode.set("encryptionGroup", encryptionGroupNode);
 		rootNode.put("electionEventId", electionEventId);
 		rootNode.put("ballotBoxId", ballotBoxId);
-		rootNode.set("encryptionGroup", encryptionGroupNode);
-		rootNode.set("encryptionGroup", encryptionGroupNode);
 
 		final JsonNode votesNode = SerializationUtils.createVotesNode(votes);
 		rootNode.set("votes", votesNode);
@@ -155,7 +154,7 @@ class TallyComponentVotesPayloadTest {
 	@DisplayName("created with invalid actual voting options throws FailedValidationException.")
 	void invalidActualVotingOptionThrows(final ImmutableList<ImmutableList<String>> invalidVotingOptions) {
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> new TallyComponentVotesPayload(electionEventId, ballotBoxId, gqGroup, votes, invalidVotingOptions, decodedWriteInVotes));
+				() -> new TallyComponentVotesPayload(gqGroup, electionEventId, ballotBoxId, votes, invalidVotingOptions, decodedWriteInVotes));
 
 		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
 	}

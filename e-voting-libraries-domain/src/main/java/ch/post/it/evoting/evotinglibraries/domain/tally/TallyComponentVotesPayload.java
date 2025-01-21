@@ -38,43 +38,43 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 
-@JsonPropertyOrder({ "electionEventId", "ballotBoxId", "encryptionGroup", "votes", "actualSelectedVotingOptions", "decodedWriteInVotes",
+@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "ballotBoxId", "votes", "actualSelectedVotingOptions", "decodedWriteInVotes",
 		"signature" })
 @JsonDeserialize(using = TallyComponentVotesPayloadDeserializer.class)
 public class TallyComponentVotesPayload implements SignedPayload {
 
+	private final GqGroup encryptionGroup;
 	private final String electionEventId;
 	private final String ballotBoxId;
-	private final GqGroup encryptionGroup;
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
 	private final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions;
 	private final ImmutableList<ImmutableList<String>> decodedWriteInVotes;
 	private CryptoPrimitivesSignature signature;
 
 	public TallyComponentVotesPayload(
+			final GqGroup encryptionGroup,
 			final String electionEventId,
 			final String ballotBoxId,
-			final GqGroup encryptionGroup,
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
 			final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions,
 			final ImmutableList<ImmutableList<String>> decodedWriteInVotes,
 			final CryptoPrimitivesSignature signature
 	) {
-		this(electionEventId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes);
+		this(encryptionGroup, electionEventId, ballotBoxId, votes, actualSelectedVotingOptions, decodedWriteInVotes);
 		this.signature = checkNotNull(signature);
 	}
 
 	public TallyComponentVotesPayload(
+			final GqGroup encryptionGroup,
 			final String electionEventId,
 			final String ballotBoxId,
-			final GqGroup encryptionGroup,
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
 			final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions,
 			final ImmutableList<ImmutableList<String>> decodedWriteInVotes
 	) {
+		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
-		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.votes = checkNotNull(votes);
 		this.actualSelectedVotingOptions = checkNotNull(actualSelectedVotingOptions);
 
@@ -97,16 +97,16 @@ public class TallyComponentVotesPayload implements SignedPayload {
 				"The number of write-in voting options must not exceed %s", MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS);
 	}
 
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
+	}
+
 	public String getElectionEventId() {
 		return electionEventId;
 	}
 
 	public String getBallotBoxId() {
 		return ballotBoxId;
-	}
-
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
 	}
 
 	public GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> getVotes() {
@@ -132,39 +132,6 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-
-		if (!votes.isEmpty()) {
-			return ImmutableList.of(
-					HashableString.from(electionEventId),
-					HashableString.from(ballotBoxId),
-					encryptionGroup,
-					votes.stream()
-							.map(vote -> vote.stream()
-									.map(PrimeGqElement::getValue)
-									.map(HashableBigInteger::from)
-									.collect(toHashableList()))
-							.collect(toHashableList()),
-					actualSelectedVotingOptions.stream()
-							.map(votingOption -> votingOption.stream()
-									.map(HashableString::from)
-									.collect(toHashableList()))
-							.collect(toHashableList()),
-					decodedWriteInVotes.stream()
-							.map(decodedWriteInVote -> decodedWriteInVote.stream()
-									.map(HashableString::from)
-									.collect(toHashableList()))
-							.collect(toHashableList()));
-		} else {
-
-			return ImmutableList.of(
-					HashableString.from(electionEventId),
-					HashableString.from(ballotBoxId),
-					encryptionGroup);
-		}
-	}
-
-	@Override
 	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
@@ -173,18 +140,40 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			return false;
 		}
 		final TallyComponentVotesPayload that = (TallyComponentVotesPayload) o;
-		return electionEventId.equals(that.electionEventId) &&
-				ballotBoxId.equals(that.ballotBoxId)
-				&& encryptionGroup.equals(that.encryptionGroup) &&
-				votes.equals(that.votes) &&
-				actualSelectedVotingOptions.equals(that.actualSelectedVotingOptions) &&
-				decodedWriteInVotes.equals(that.decodedWriteInVotes) &&
+		return Objects.equals(encryptionGroup, that.encryptionGroup) &&
+				Objects.equals(electionEventId, that.electionEventId) &&
+				Objects.equals(ballotBoxId, that.ballotBoxId) &&
+				Objects.equals(votes, that.votes) && Objects.equals(actualSelectedVotingOptions, that.actualSelectedVotingOptions) &&
+				Objects.equals(decodedWriteInVotes, that.decodedWriteInVotes) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes,
-				signature);
+		return Objects.hash(encryptionGroup, electionEventId, ballotBoxId, votes, actualSelectedVotingOptions, decodedWriteInVotes, signature);
+	}
+
+	@Override
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				encryptionGroup,
+				HashableString.from(electionEventId),
+				HashableString.from(ballotBoxId),
+				votes.stream()
+						.map(vote -> vote.stream()
+								.map(PrimeGqElement::getValue)
+								.map(HashableBigInteger::from)
+								.collect(toHashableList()))
+						.collect(toHashableList()),
+				actualSelectedVotingOptions.stream()
+						.map(votingOption -> votingOption.stream()
+								.map(HashableString::from)
+								.collect(toHashableList()))
+						.collect(toHashableList()),
+				decodedWriteInVotes.stream()
+						.map(decodedWriteInVote -> decodedWriteInVote.stream()
+								.map(HashableString::from)
+								.collect(toHashableList()))
+						.collect(toHashableList()));
 	}
 }

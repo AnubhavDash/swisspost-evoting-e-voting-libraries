@@ -417,18 +417,17 @@ public class SerializationTestData {
 
 	public static ObjectNode createResponsePayloadNode(final ControlComponentCodeSharesPayload responsePayload) throws JsonProcessingException {
 		final ObjectNode rootNode = mapper.createObjectNode();
-		rootNode.put("electionEventId", responsePayload.getElectionEventId());
-		rootNode.put("verificationCardSetId", responsePayload.getVerificationCardSetId());
-		rootNode.put("chunkId", responsePayload.getChunkId());
-
 		final JsonNode encryptionGroupNode = SerializationTestData.createEncryptionGroupNode(gqGroup);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
+
+		rootNode.put("electionEventId", responsePayload.getElectionEventId());
+		rootNode.put("verificationCardSetId", responsePayload.getVerificationCardSetId());
+		rootNode.put("nodeId", 1);
+		rootNode.put("chunkId", responsePayload.getChunkId());
 
 		final JsonNode returnCodeGenerationOutputsNode = mapper.readTree(
 				mapper.writer().writeValueAsString(responsePayload.getControlComponentCodeShares()));
 		rootNode.set("controlComponentCodeShares", returnCodeGenerationOutputsNode);
-
-		rootNode.put("nodeId", 1);
 
 		final JsonNode signatureNode = SerializationTestData.createSignatureNode(responsePayload.getSignature());
 		rootNode.set("signature", signatureNode);
@@ -473,8 +472,8 @@ public class SerializationTestData {
 				.map(BaseEncodingFactory.createBase64()::base64Encode)
 				.collect(toImmutableList());
 
-		final SetupComponentVerificationDataPayload requestPayload = new SetupComponentVerificationDataPayload(electionEventId,
-				verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, gqGroup, setupComponentVerificationData);
+		final SetupComponentVerificationDataPayload requestPayload = new SetupComponentVerificationDataPayload(gqGroup, electionEventId,
+				verificationCardSetId, chunkId, partialChoiceReturnCodesAllowList, setupComponentVerificationData);
 
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
@@ -487,17 +486,17 @@ public class SerializationTestData {
 
 	public static ObjectNode createRequestPayloadNode(final SetupComponentVerificationDataPayload requestPayload) throws JsonProcessingException {
 		final ObjectNode rootNode = mapper.createObjectNode();
+
+		final JsonNode encryptionGroupNode = SerializationTestData.createEncryptionGroupNode(gqGroup);
+		rootNode.set("encryptionGroup", encryptionGroupNode);
+
 		rootNode.put("electionEventId", requestPayload.getElectionEventId());
 		rootNode.put("verificationCardSetId", requestPayload.getVerificationCardSetId());
+		rootNode.put("chunkId", requestPayload.getChunkId());
 
 		final JsonNode partialChoiceReturnCodesAllowListNode = mapper.readTree(
 				mapper.writeValueAsString(requestPayload.getPartialChoiceReturnCodesAllowList()));
 		rootNode.set("partialChoiceReturnCodesAllowList", partialChoiceReturnCodesAllowListNode);
-
-		rootNode.put("chunkId", requestPayload.getChunkId());
-
-		final JsonNode encryptionGroupNode = SerializationTestData.createEncryptionGroupNode(gqGroup);
-		rootNode.set("encryptionGroup", encryptionGroupNode);
 
 		final JsonNode returnCodeGenerationInputsNode = mapper.readTree(
 				mapper.writer().writeValueAsString(requestPayload.getSetupComponentVerificationData()));
