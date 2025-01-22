@@ -958,6 +958,7 @@
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="1"/>
 						<xs:enumeration value="2"/>
+						<xs:enumeration value="3"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -1298,6 +1299,7 @@
 						<xs:enumeration value="OG"/>
 						<xs:enumeration value="KO"/>
 						<xs:enumeration value="SK"/>
+						<xs:enumeration value="GT"/>
 						<xs:enumeration value="AN"/>
 					</xs:restriction>
 				</xs:simpleType>
