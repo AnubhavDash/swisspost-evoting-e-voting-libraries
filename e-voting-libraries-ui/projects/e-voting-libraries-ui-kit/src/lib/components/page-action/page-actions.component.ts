@@ -16,7 +16,7 @@
 import { Component, Input, OnChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
-import {StatusType} from "../../types/status-type";
+import {Status} from "../../types/status";
 
 @Component({
   selector: 'ev-page-actions',
@@ -25,22 +25,22 @@ import {StatusType} from "../../types/status-type";
   templateUrl: './page-actions.component.html',
 })
 export class PageActionsComponent {
-  @Input() statusType = '';
+  @Input() status = '';
 
   get isReady(): boolean {
-    return this.statusType === StatusType.Ready;
+    return this.status === Status.Ready;
   }
 
   get isInProgress(): boolean {
-    return this.statusType === StatusType.InProgress;
+    return this.status === Status.InProgress;
   }
 
   get isComplete(): boolean {
-    return this.statusType === StatusType.Complete;
+    return this.status === Status.Complete;
   }
 
   get isError(): boolean {
-    return this.statusType === StatusType.Error;
+    return this.status === Status.Error;
   }
 
 }
