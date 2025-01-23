@@ -56,7 +56,8 @@ export class SummaryVoteComponent extends LabelledComponent implements OnChanges
 	}
 
 	private updateQuestions() {
-		this.questions = this.vote.ballots.flatMap(
+		const sortedBallots = this.vote.ballots.sort((a, b) => a.ballotPosition - b.ballotPosition);
+		this.questions = sortedBallots.flatMap(
 			(ballot) => ballot.questions,
 		);
 	}

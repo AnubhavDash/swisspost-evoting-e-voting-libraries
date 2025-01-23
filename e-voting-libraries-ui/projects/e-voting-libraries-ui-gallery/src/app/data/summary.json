@@ -859,88 +859,7 @@
 				}
 			],
 			"ballots": [
-				{
-					"ballotId": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
-					"ballotPosition": 1,
-					"ballotDescription": [
-						{
-							"language": "de",
-							"shortDescription": "1. Vorschlag",
-							"longDescription": "1. Vorschlag zur Abstimmung"
-						},
-						{
-							"language": "fr",
-							"shortDescription": "1. proposition",
-							"longDescription": "1. Proposition de vote"
-						},
-						{
-							"language": "it",
-							"shortDescription": "1. proposta",
-							"longDescription": "1. Proposta di votazione"
-						},
-						{
-							"language": "rm",
-							"shortDescription": "1. proposta",
-							"longDescription": "1. Proposta electorala"
-						}
-					],
-					"questions": [
-						{
-							"questionNumber": "1",
-							"questionInfo": [
-								{
-									"language": "rm",
-									"shortDescription": "Emprima Proposta",
-									"longDescription": "acceptar l’emprima «**proposta**» ?"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "Première Proposition",
-									"longDescription": "Acceptez-vous la première «**proposition**» ?"
-								},
-								{
-									"language": "it",
-									"shortDescription": "Prima Proposta",
-									"longDescription": "accettate la prima «**proposta**» ?"
-								},
-								{
-									"language": "de",
-									"shortDescription": "Erster Vorschlag",
-									"longDescription": "Wollen Sie den ersten «**Vorschlag**» annehmen?"
-								}
-							],
-							"answers": [
-								{
-									"answerPosition": 2,
-									"answerInfo": {
-										"de": "Nein",
-										"it": "No",
-										"rm": "Na",
-										"fr": "Non"
-									}
-								},
-								{
-									"answerPosition": 3,
-									"answerInfo": {
-										"de": "Leer",
-										"it": "Bianco",
-										"rm": "Vid",
-										"fr": "Blanc"
-									}
-								},
-								{
-									"answerPosition": 1,
-									"answerInfo": {
-										"de": "Ja",
-										"it": "Si",
-										"rm": "Gea",
-										"fr": "Oui"
-									}
-								}
-							]
-						}
-					]
-				},
+
 				{
 					"ballotId": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
 					"ballotPosition": 2,
@@ -1125,6 +1044,88 @@
 										"it": "Bianco",
 										"rm": "Vid",
 										"fr": "Blanc"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"ballotId": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
+					"ballotPosition": 1,
+					"ballotDescription": [
+						{
+							"language": "de",
+							"shortDescription": "1. Vorschlag",
+							"longDescription": "1. Vorschlag zur Abstimmung"
+						},
+						{
+							"language": "fr",
+							"shortDescription": "1. proposition",
+							"longDescription": "1. Proposition de vote"
+						},
+						{
+							"language": "it",
+							"shortDescription": "1. proposta",
+							"longDescription": "1. Proposta di votazione"
+						},
+						{
+							"language": "rm",
+							"shortDescription": "1. proposta",
+							"longDescription": "1. Proposta electorala"
+						}
+					],
+					"questions": [
+						{
+							"questionNumber": "1",
+							"questionInfo": [
+								{
+									"language": "rm",
+									"shortDescription": "Emprima Proposta",
+									"longDescription": "acceptar l’emprima «**proposta**» ?"
+								},
+								{
+									"language": "fr",
+									"shortDescription": "Première Proposition",
+									"longDescription": "Acceptez-vous la première «**proposition**» ?"
+								},
+								{
+									"language": "it",
+									"shortDescription": "Prima Proposta",
+									"longDescription": "accettate la prima «**proposta**» ?"
+								},
+								{
+									"language": "de",
+									"shortDescription": "Erster Vorschlag",
+									"longDescription": "Wollen Sie den ersten «**Vorschlag**» annehmen?"
+								}
+							],
+							"answers": [
+								{
+									"answerPosition": 2,
+									"answerInfo": {
+										"de": "Nein",
+										"it": "No",
+										"rm": "Na",
+										"fr": "Non"
+									}
+								},
+								{
+									"answerPosition": 3,
+									"answerInfo": {
+										"de": "Leer",
+										"it": "Bianco",
+										"rm": "Vid",
+										"fr": "Blanc"
+									}
+								},
+								{
+									"answerPosition": 1,
+									"answerInfo": {
+										"de": "Ja",
+										"it": "Si",
+										"rm": "Gea",
+										"fr": "Oui"
 									}
 								}
 							]
