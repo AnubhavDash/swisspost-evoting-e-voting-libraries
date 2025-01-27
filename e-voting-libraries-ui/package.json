@@ -1,6 +1,6 @@
 {
 	"name": "e-voting-libraries-ui",
-	"version": "1.5.0-0-SNAPSHOT",
+	"version": "1.5.0-0-b76",
 	"scripts": {
 		"ng": "ng",
 		"start": "npm-run-all --parallel --print-label start:**",
@@ -49,7 +49,7 @@
 		"rimraf": "6.0.1",
 		"typescript": "5.5.4",
 		"wait-on": "8.0.1",
-    "ng-mocks": "14.13.1",
-    "@types/jest": "29.5.14"
-  }
+		"ng-mocks": "14.13.1",
+		"@types/jest": "29.5.14"
+	}
 }
