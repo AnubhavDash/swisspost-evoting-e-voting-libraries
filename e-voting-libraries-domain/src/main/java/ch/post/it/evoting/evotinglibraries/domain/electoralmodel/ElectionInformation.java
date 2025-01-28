@@ -40,15 +40,11 @@ public record ElectionInformation(Election election,
 		this.writeInCandidates = writeInCandidates != null ? writeInCandidates : ImmutableList.emptyList();
 		this.implicitWriteInCandidates = implicitWriteInCandidates != null ? implicitWriteInCandidates : ImmutableList.emptyList();
 
-		if (lists != null && !lists.isEmpty()) {
-			checkArgument(!election.writeInsAllowed(), "The election allows write-ins.");
-		}
-
 		checkArgument(emptyList.emptyPositions().size() == election.numberOfMandates(),
 				"There must be as many empty positions as number of mandates.");
 
 		if (election().writeInsAllowed()) {
-			checkArgument(writeInCandidates != null && !writeInCandidates().isEmpty(), "The election allows write-ins.");
+			checkArgument(writeInCandidates != null && !writeInCandidates().isEmpty(), "The election must have writeInCandidates since it allows write-ins.");
 			checkArgument(writeInCandidates.size() == election.numberOfMandates(),
 					"The size of the write-in candidates list must be equal to the number of mandates.");
 		} else {
