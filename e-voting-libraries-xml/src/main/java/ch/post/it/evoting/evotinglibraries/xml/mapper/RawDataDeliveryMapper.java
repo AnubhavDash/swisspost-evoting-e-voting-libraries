@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,12 +16,11 @@
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.Entry.comparingByKey;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT;
+import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.currentXMLGregorianCalendar;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.time.LocalDateTime;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -33,10 +32,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
-
-import javax.xml.datatype.DatatypeConfigurationException;
-import javax.xml.datatype.DatatypeFactory;
-import javax.xml.datatype.XMLGregorianCalendar;
 
 import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
@@ -200,14 +195,6 @@ public class RawDataDeliveryMapper {
 							});
 				})
 				.toList();
-	}
-
-	private static XMLGregorianCalendar currentXMLGregorianCalendar() {
-		try {
-			return DatatypeFactory.newInstance().newXMLGregorianCalendar(LocalDateTime.now().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT));
-		} catch (final DatatypeConfigurationException e) {
-			throw new IllegalStateException("Could not instantiate message date.", e);
-		}
 	}
 
 	private static List<VoteRawDataType> createVoteRawData(final List<VoteType> voteTypes,
