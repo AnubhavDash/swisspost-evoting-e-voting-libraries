@@ -369,7 +369,7 @@
 			<xs:element name="list" type="config:listType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="emptyList" type="config:emptyListType"/>
 			<xs:element name="listUnion" type="config:listUnionType" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="writeInCandidate" type="config:writeInCandidateType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="writeInPosition" type="config:writeInPositionType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="implicitWriteInCandidate" minOccurs="0" maxOccurs="unbounded">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
@@ -1212,9 +1212,9 @@
 			<xs:element name="referencedList" type="config:identifierType" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="writeInCandidateType">
+	<xs:complexType name="writeInPositionType">
 		<xs:sequence>
-			<xs:element name="writeInCandidateIdentification" type="config:identifierType"/>
+			<xs:element name="writeInPositionIdentification" type="config:identifierType"/>
 			<xs:element name="position">
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
@@ -1415,10 +1415,10 @@
 			<xs:selector xpath="config:contest/config:electionGroupBallot/config:electionInformation/config:listUnion"/>
 			<xs:field xpath="config:listUnionIdentification"/>
 		</xs:unique>
-		<!-- Prevent write in candidate identification duplicates -->
-		<xs:unique name="writeInCandidateIdentificationUniquenessConstraint">
-			<xs:selector xpath="config:contest/config:electionGroupBallot/config:electionInformation/config:writeInCandidate"/>
-			<xs:field xpath="config:writeInCandidateIdentification"/>
+		<!-- Prevent write in position identification duplicates -->
+		<xs:unique name="writeInPositionIdentificationUniquenessConstraint">
+			<xs:selector xpath="config:contest/config:electionGroupBallot/config:electionInformation/config:writeInPosition"/>
+			<xs:field xpath="config:writeInPositionIdentification"/>
 		</xs:unique>
 	</xs:element>
 </xs:schema>

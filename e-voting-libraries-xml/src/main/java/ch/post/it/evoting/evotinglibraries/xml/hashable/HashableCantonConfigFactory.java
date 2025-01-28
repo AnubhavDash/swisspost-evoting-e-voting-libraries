@@ -84,7 +84,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescripti
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType;
 
 public interface HashableCantonConfigFactory {
 
@@ -214,18 +214,18 @@ public interface HashableCantonConfigFactory {
 				fromEmptyList(electionInformation.getEmptyList()),
 				HashableUtils.fromNullableCollection(electionInformation.getListUnion(), "listUnion",
 						HashableCantonConfigFactory::fromListUnion),
-				HashableUtils.fromNullableCollection(electionInformation.getWriteInCandidate(), "writeInCandidate",
-						HashableCantonConfigFactory::fromWriteInCandidate)
+				HashableUtils.fromNullableCollection(electionInformation.getWriteInPosition(), "writeInPosition",
+						HashableCantonConfigFactory::fromWriteInPosition)
 		);
 	}
 
-	private static Hashable fromWriteInCandidate(final List<WriteInCandidateType> writeInCandidate) {
-		return writeInCandidate.stream().map(HashableCantonConfigFactory::fromWriteInCandidate).collect(HashableList.toHashableList());
+	private static Hashable fromWriteInPosition(final List<WriteInPositionType> writeInCandidate) {
+		return writeInCandidate.stream().map(HashableCantonConfigFactory::fromWriteInPosition).collect(HashableList.toHashableList());
 	}
 
-	private static Hashable fromWriteInCandidate(final WriteInCandidateType writeInCandidate) {
+	private static Hashable fromWriteInPosition(final WriteInPositionType writeInCandidate) {
 		return HashableList.of(
-				HashableString.from(writeInCandidate.getWriteInCandidateIdentification()),
+				HashableString.from(writeInCandidate.getWriteInPositionIdentification()),
 				HashableBigInteger.from(writeInCandidate.getPosition()),
 				fromPositionTextInfo(writeInCandidate.getReturnCodeWriteInDescriptionInfo())
 		);

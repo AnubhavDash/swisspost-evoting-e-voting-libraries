@@ -65,7 +65,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuest
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInCandidateType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType;
 
 public class RawDataDeliveryMapper {
 
@@ -434,11 +434,11 @@ public class RawDataDeliveryMapper {
 						ballotPositions.add(ballotPosition);
 					});
 
-					final Optional<WriteInCandidateType> writeInCandidate = electionInformationType.getWriteInCandidate().stream()
-							.filter(writeInCandidateType -> writeInCandidateType.getWriteInCandidateIdentification().equals(answerId))
+					final Optional<WriteInPositionType> writeInPosition = electionInformationType.getWriteInPosition().stream()
+							.filter(writeInPositionType -> writeInPositionType.getWriteInPositionIdentification().equals(answerId))
 							.findFirst();
 
-					writeInCandidate.ifPresent(writeInCandidateType -> {
+					writeInPosition.ifPresent(writeInCandidateType -> {
 						final ElectionRawDataType.BallotRawData.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate()
 								.withWriteIn(decodedWriteInVotesPerVoter.get(writeInIndex.getAndIncrement()));
 

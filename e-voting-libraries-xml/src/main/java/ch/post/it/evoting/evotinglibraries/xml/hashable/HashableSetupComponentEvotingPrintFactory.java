@@ -30,7 +30,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.QuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.VotingCardType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.WriteInCandidateType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint.WriteInPositionType;
 
 public interface HashableSetupComponentEvotingPrintFactory {
 	static Hashable fromVotingCardList(final VotingCardList votingCardList) {
@@ -105,20 +105,20 @@ public interface HashableSetupComponentEvotingPrintFactory {
 				HashableString.from(election.getElectionIdentification()),
 				HashableUtils.fromNullableCollection(election.getList(), "list", HashableSetupComponentEvotingPrintFactory::fromLists),
 				HashableUtils.fromNullableCollection(election.getCandidate(), "candidate", HashableSetupComponentEvotingPrintFactory::fromCandidates),
-				HashableUtils.fromNullableCollection(election.getWriteInCandidate(), "writeInCandidate",
-						HashableSetupComponentEvotingPrintFactory::fromWriteInCandidates)
+				HashableUtils.fromNullableCollection(election.getWriteInPosition(), "writeInPosition",
+						HashableSetupComponentEvotingPrintFactory::fromWriteInPositions)
 		);
 	}
 
-	private static Hashable fromWriteInCandidates(final List<WriteInCandidateType> writeInCandidates) {
-		return writeInCandidates.stream().map(HashableSetupComponentEvotingPrintFactory::fromWriteInCandidate)
+	private static Hashable fromWriteInPositions(final List<WriteInPositionType> writeInCandidates) {
+		return writeInCandidates.stream().map(HashableSetupComponentEvotingPrintFactory::fromWriteInPosition)
 				.collect(HashableList.toHashableList());
 	}
 
-	private static Hashable fromWriteInCandidate(final WriteInCandidateType writeInCandidateType) {
+	private static Hashable fromWriteInPosition(final WriteInPositionType writeInPositionType) {
 		return HashableList.of(
-				HashableString.from(writeInCandidateType.getWriteInCandidateIdentification()),
-				HashableString.from(writeInCandidateType.getChoiceReturnCode())
+				HashableString.from(writeInPositionType.getWriteInPositionIdentification()),
+				HashableString.from(writeInPositionType.getChoiceReturnCode())
 		);
 	}
 
