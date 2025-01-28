@@ -38,12 +38,12 @@
 			<xs:element name="list" type="print:listType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="emptyList" type="print:emptyListType"/>
 			<xs:element name="candidate" type="print:candidateType" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="writeInCandidate" type="print:writeInCandidateType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="writeInPosition" type="print:writeInPositionType" minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="writeInCandidateType">
+	<xs:complexType name="writeInPositionType">
 		<xs:sequence>
-			<xs:element name="writeInCandidateIdentification" type="print:identifierType"/>
+			<xs:element name="writeInPositionIdentification" type="print:identifierType"/>
 			<xs:element name="choiceReturnCode" type="xs:string"/>
 		</xs:sequence>
 	</xs:complexType>
