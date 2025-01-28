@@ -546,6 +546,7 @@
 			<xs:element name="displayListLine3" type="config:displayLineInformationType" minOccurs="0"/>
 			<xs:element name="displayListLine4" type="config:displayLineInformationType" minOccurs="0"/>
 			<xs:element name="displayListLine5" type="config:displayLineInformationType" minOccurs="0"/>
+			<xs:element name="listUnionBallotText" type="config:listUnionBallotTextType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="emptyListType">
@@ -569,6 +570,25 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="emptyPosition" type="config:emptyPositionType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="listUnionBallotTextType">
+		<xs:sequence>
+			<xs:element name="listUnionBallotTextInfo" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="language" type="config:languageType"/>
+						<xs:element name="listUnionBallotText">
+							<xs:simpleType>
+								<xs:restriction base="xs:token">
+									<xs:minLength value="1"/>
+									<xs:maxLength value="500"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="dwellingAddressType">
