@@ -337,7 +337,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
+						<xs:maxInclusive value="150"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -534,7 +534,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
+						<xs:maxInclusive value="150"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -565,7 +565,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
+						<xs:maxInclusive value="150"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -643,7 +643,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
+						<xs:maxInclusive value="150"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -666,7 +666,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
+						<xs:maxInclusive value="150"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -680,7 +680,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
+						<xs:maxInclusive value="150"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -759,7 +759,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
+						<xs:maxInclusive value="150"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -795,7 +795,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
+						<xs:maxInclusive value="150"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -1219,7 +1219,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="120"/>
+						<xs:maxInclusive value="150"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>

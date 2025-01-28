@@ -18,7 +18,7 @@ package ch.post.it.evoting.evotinglibraries.domain;
 public final class VotingOptionsConstants {
 
 	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS = 5000;
-	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS = 120;
+	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS = 150;
 	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS = 30;
 	public static final int MAXIMUM_WRITE_IN_OPTION_LENGTH = 400;
 	public static final int MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH = 50;

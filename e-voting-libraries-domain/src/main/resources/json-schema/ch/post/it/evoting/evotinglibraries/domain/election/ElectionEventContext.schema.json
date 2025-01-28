@@ -46,7 +46,7 @@
 		"maximumNumberOfSelections": {
 			"type": "integer",
 			"minimum": 1,
-			"maximum": 120,
+			"maximum": 150,
 			"description": "The maximum number of voting options that can be selected in this election event."
 		},
 		"maximumNumberOfWriteInsPlusOne": {
