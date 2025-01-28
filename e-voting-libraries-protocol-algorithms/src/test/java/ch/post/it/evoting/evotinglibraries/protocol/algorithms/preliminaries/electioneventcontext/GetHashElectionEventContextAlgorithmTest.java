@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,6 @@ import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT;
 import static ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils.getEncryptionGroup;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -51,6 +50,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -124,8 +124,8 @@ class GetHashElectionEventContextAlgorithmTest {
 							HashableString.from(v.getVerificationCardSetAlias()),
 							HashableString.from(v.getVerificationCardSetDescription()),
 							HashableString.from(v.getBallotBoxId()),
-							HashableString.from(v.getBallotBoxStartTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
-							HashableString.from(v.getBallotBoxFinishTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
+							HashableString.from(LocalDateTimeUtils.format(v.getBallotBoxStartTime())),
+							HashableString.from(LocalDateTimeUtils.format(v.getBallotBoxFinishTime())),
 							HashableString.from(String.valueOf(v.isTestBallotBox())),
 							HashableBigInteger.from(v.getNumberOfEligibleVoters()),
 							HashableBigInteger.from(v.getGracePeriod()),
@@ -145,8 +145,8 @@ class GetHashElectionEventContextAlgorithmTest {
 				HashableString.from(electionEventContext.electionEventAlias()),
 				HashableString.from(electionEventContext.electionEventDescription()),
 				HashableList.from(h_vcs),
-				HashableString.from(electionEventContext.startTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
-				HashableString.from(electionEventContext.finishTime().format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
+				HashableString.from(LocalDateTimeUtils.format(electionEventContext.startTime())),
+				HashableString.from(LocalDateTimeUtils.format(electionEventContext.finishTime())),
 				HashableBigInteger.from(electionEventContext.maximumNumberOfVotingOptions()),
 				HashableBigInteger.from(electionEventContext.maximumNumberOfSelections()),
 				HashableBigInteger.from(electionEventContext.maximumNumberOfWriteInsPlusOne())

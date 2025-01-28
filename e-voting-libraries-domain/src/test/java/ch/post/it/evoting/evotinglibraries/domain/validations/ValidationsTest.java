@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -58,6 +58,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
 class ValidationsTest {
@@ -312,7 +313,7 @@ class ValidationsTest {
 
 		@ParameterizedTest
 		@DisplayName("invalid string throws FailedValidationException")
-		@ValueSource(strings = {"ABCD", "abcdef", "ABçDE", "123e4567-e89b-12d3-a456-426614174000", "123E4567E89B12D3A4564266141740=="})
+		@ValueSource(strings = { "ABCD", "abcdef", "ABçDE", "123e4567-e89b-12d3-a456-426614174000", "123E4567E89B12D3A4564266141740==" })
 		void invalidParamsThrows(final String invalidString) {
 			assertThrows(FailedValidationException.class, () -> validatePartialUUID(invalidString, 5));
 		}
@@ -329,7 +330,7 @@ class ValidationsTest {
 	@DisplayName("Calling validateDateFromDateTo with")
 	class validateDateFromDateToTest {
 
-		private final LocalDateTime from = LocalDateTime.now();
+		private final LocalDateTime from = LocalDateTimeUtils.now();
 		private final LocalDateTime to = from.plusDays(1);
 
 		@Test

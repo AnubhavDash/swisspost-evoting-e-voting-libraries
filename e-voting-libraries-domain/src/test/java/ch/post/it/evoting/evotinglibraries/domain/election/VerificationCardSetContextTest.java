@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
@@ -70,7 +71,7 @@ class VerificationCardSetContextTest {
 		verificationCardSetAlias = random.genRandomString(ID_LENGTH, base16Alphabet);
 		verificationCardSetDescription = random.genRandomString(ID_LENGTH, base16Alphabet);
 		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotBoxStartTime = LocalDateTime.now();
+		ballotBoxStartTime = LocalDateTimeUtils.now();
 		ballotBoxFinishTime = ballotBoxStartTime.plusYears(5);
 		testBallotBox = Math.random() < 0.5;
 		numberOfEligibleVoters = 10;

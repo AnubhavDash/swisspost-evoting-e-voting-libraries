@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 package ch.post.it.evoting.evotinglibraries.domain.common;
-
-import java.time.format.DateTimeFormatter;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
@@ -45,7 +43,6 @@ public final class Constants {
 			BIRTH_YEAR, new ExtendedAuthenticationFactor(BIRTH_YEAR, BIRTH_YEAR_LENGTH, BIRTH_YEAR_REGEX),
 			BIRTH_DATE, new ExtendedAuthenticationFactor(BIRTH_DATE, BIRTH_DATE_LENGTH, BIRTH_DATE_REGEX)
 	);
-	public static final DateTimeFormatter ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss");
 
 	private Constants() {
 		// static usage only.

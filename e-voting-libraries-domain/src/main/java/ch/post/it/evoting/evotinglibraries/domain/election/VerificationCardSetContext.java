@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -37,6 +36,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
 @JsonDeserialize(builder = VerificationCardSetContext.Builder.class)
 public final class VerificationCardSetContext implements HashableList {
@@ -139,8 +139,8 @@ public final class VerificationCardSetContext implements HashableList {
 				HashableString.from(verificationCardSetAlias),
 				HashableString.from(verificationCardSetDescription),
 				HashableString.from(ballotBoxId),
-				HashableString.from(ballotBoxStartTime.format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
-				HashableString.from(ballotBoxFinishTime.format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
+				HashableString.from(LocalDateTimeUtils.format(ballotBoxStartTime)),
+				HashableString.from(LocalDateTimeUtils.format(ballotBoxFinishTime)),
 				HashableString.from(String.valueOf(testBallotBox)),
 				HashableBigInteger.from(BigInteger.valueOf(numberOfEligibleVoters)),
 				HashableBigInteger.from(BigInteger.valueOf(gracePeriod)),

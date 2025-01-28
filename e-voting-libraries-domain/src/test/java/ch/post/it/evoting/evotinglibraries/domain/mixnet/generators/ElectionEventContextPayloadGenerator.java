@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,6 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -141,7 +142,7 @@ public class ElectionEventContextPayloadGenerator {
 		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final String electionEventAlias = electionEventId + "_alias";
 		final String electionEventDescription = electionEventId + "_description";
-		final LocalDateTime startTime = LocalDateTime.now().minusDays(1);
+		final LocalDateTime startTime = LocalDateTimeUtils.now().minusDays(1);
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 		final int maximumNumberOfVotingOptions = verificationCardSetContexts.stream()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
@@ -172,7 +173,7 @@ public class ElectionEventContextPayloadGenerator {
 		final String verificationCardSetAlias = verificationCardSetId + "_alias";
 		final String verificationCardSetDescription = verificationCardSetId + "_description";
 		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		final LocalDateTime startTime = LocalDateTime.now();
+		final LocalDateTime startTime = LocalDateTimeUtils.now();
 		final LocalDateTime finishTime = startTime.plusDays(5);
 		final boolean testBallotBox = true;
 		final int gracePeriod = 900;
