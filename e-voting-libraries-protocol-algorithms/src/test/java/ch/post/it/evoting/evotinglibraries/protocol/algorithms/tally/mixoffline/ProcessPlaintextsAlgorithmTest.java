@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory.fromValue;
 import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -127,7 +128,7 @@ class ProcessPlaintextsAlgorithmTest {
 	@BeforeEach
 	void setup() {
 		numberOfAllowedWriteInsPlusOne = secureRandom.nextInt(5) + 1;
-		final int numberOfSelectableVotingOptions = secureRandom.nextInt(120) + 1;
+		final int numberOfSelectableVotingOptions = secureRandom.nextInt(MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
 		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(numberOfSelectableVotingOptions,
 				numberOfAllowedWriteInsPlusOne);
 		context = new ProcessPlaintextsContext(gqGroup, primesMappingTable);
