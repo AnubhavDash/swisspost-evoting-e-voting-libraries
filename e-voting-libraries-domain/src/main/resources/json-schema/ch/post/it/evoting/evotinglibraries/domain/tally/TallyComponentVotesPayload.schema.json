@@ -19,7 +19,7 @@
 			"pattern": "^[0-9A-F]{32}$",
 			"description": "A random 32 characters hexadecimal string identifying the ballot box. Corresponds to bb in the specification. An election event has 1 to N ballot boxes."
 		},
-		"votes": {
+		"decryptedVotes": {
 			"type": "array",
 			"items": {
 				"type": "array",
@@ -31,7 +31,7 @@
 			},
 			"description": "The list of all selected encoded voting options of a ballot box. Has length N_C, where N_C is the number of confirmed votes of a ballot box. Is an empty list if no votes were confirmed in this ballot box. Corresponds to L_votes in the specification."
 		},
-		"actualSelectedVotingOptions": {
+		"decodedVotes": {
 			"type": "array",
 			"items": {
 				"type": "array",
@@ -43,7 +43,7 @@
 			},
 			"description": "The list of all selected actual voting options of a ballot box. Has length N_C, where N_C is the number of confirmed votes of a ballot box. Is an empty list if no votes were confirmed in this ballot box. Corresponds to L_decodedVotes in the specification."
 		},
-		"decodedWriteInVotes": {
+		"decodedWriteIns": {
 			"type": "array",
 			"items": {
 				"type": "array",
@@ -63,9 +63,9 @@
 		"encryptionGroup",
 		"electionEventId",
 		"ballotBoxId",
-		"votes",
-		"actualSelectedVotingOption",
-		"decodedWriteInVotes",
+		"decryptedVotes",
+		"decodedVotes",
+		"decodedWriteIns",
 		"signature"
 	],
 	"additionalProperties": false

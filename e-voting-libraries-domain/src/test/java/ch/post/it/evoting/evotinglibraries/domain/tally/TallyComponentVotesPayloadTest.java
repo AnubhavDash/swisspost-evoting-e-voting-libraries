@@ -63,8 +63,8 @@ class TallyComponentVotesPayloadTest {
 	private static String electionEventId;
 	private static String ballotBoxId;
 	private static GqGroup gqGroup;
-	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-	private static ImmutableList<ImmutableList<String>> decodedWriteInVotes;
+	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
+	private static ImmutableList<ImmutableList<String>> decodedWriteIns;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -79,23 +79,23 @@ class TallyComponentVotesPayloadTest {
 		final int desiredNumberOfPrimes = 3;
 		final GroupVector<PrimeGqElement, GqGroup> primeGroupMembers =
 				PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
-		votes = GroupVector.of(GroupVector.from(primeGroupMembers),
+		decryptedVotes = GroupVector.of(GroupVector.from(primeGroupMembers),
 				GroupVector.from(primeGroupMembers));
 
-		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = votes.stream()
+		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = decryptedVotes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
 						.map(v -> "124124aa-154153|id-for-candidate")
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 
-		decodedWriteInVotes = votes.stream()
+		decodedWriteIns = decryptedVotes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
 						.map(v -> "James Bond")
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(gqGroup, electionEventId, ballotBoxId, votes,
-				actualSelectedVotingOptions, decodedWriteInVotes);
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(gqGroup, electionEventId, ballotBoxId, decryptedVotes,
+				actualSelectedVotingOptions, decodedWriteIns);
 		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
@@ -110,14 +110,14 @@ class TallyComponentVotesPayloadTest {
 		rootNode.put("electionEventId", electionEventId);
 		rootNode.put("ballotBoxId", ballotBoxId);
 
-		final JsonNode votesNode = SerializationUtils.createVotesNode(votes);
-		rootNode.set("votes", votesNode);
+		final JsonNode votesNode = SerializationUtils.createVotesNode(decryptedVotes);
+		rootNode.set("decryptedVotes", votesNode);
 
 		final JsonNode actualSelectedVotingOptionsNode = SerializationUtils.createActualSelectedVotingOptionsNode(actualSelectedVotingOptions);
-		rootNode.set("actualSelectedVotingOptions", actualSelectedVotingOptionsNode);
+		rootNode.set("decodedVotes", actualSelectedVotingOptionsNode);
 
-		final JsonNode decodedWriteInVotesNode = SerializationUtils.createDecodedWriteInVotesNode(decodedWriteInVotes);
-		rootNode.set("decodedWriteInVotes", decodedWriteInVotesNode);
+		final JsonNode decodedWriteInVotesNode = SerializationUtils.createDecodedWriteInVotesNode(decodedWriteIns);
+		rootNode.set("decodedWriteIns", decodedWriteInVotesNode);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);
@@ -154,7 +154,7 @@ class TallyComponentVotesPayloadTest {
 	@DisplayName("created with invalid actual voting options throws FailedValidationException.")
 	void invalidActualVotingOptionThrows(final ImmutableList<ImmutableList<String>> invalidVotingOptions) {
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> new TallyComponentVotesPayload(gqGroup, electionEventId, ballotBoxId, votes, invalidVotingOptions, decodedWriteInVotes));
+				() -> new TallyComponentVotesPayload(gqGroup, electionEventId, ballotBoxId, decryptedVotes, invalidVotingOptions, decodedWriteIns));
 
 		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
 	}
