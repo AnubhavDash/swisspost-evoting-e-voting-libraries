@@ -181,7 +181,7 @@ public class RawDataDeliveryMapper {
 								final RawDataType.CountingCircleRawData countingCircleRawData = new RawDataType.CountingCircleRawData()
 										.withCountingCircleId(ccId);
 
-								if (tallyComponentVotesPayload.getVotes().isEmpty()) {
+								if (tallyComponentVotesPayload.getDecryptedVotes().isEmpty()) {
 									return countingCircleRawData;
 								}
 
@@ -203,7 +203,7 @@ public class RawDataDeliveryMapper {
 				.map(voteType -> {
 					final List<VoteRawDataType.BallotRawData> ballotRawDataList = voteType.getBallot().stream()
 							.flatMap(ballotType ->
-									tallyComponentVotesPayload.getActualSelectedVotingOptions().stream()
+									tallyComponentVotesPayload.getDecodedVotes().stream()
 											.map(actualSelectedVotingOptions -> {
 												final VoteRawDataType.BallotRawData.BallotCasted ballotCasted = new VoteRawDataType.BallotRawData.BallotCasted()
 														.withQuestionRawData(createQuestionRawData(ballotType, actualSelectedVotingOptions));
@@ -356,9 +356,9 @@ public class RawDataDeliveryMapper {
 			final List<ElectionGroupBallotType> electionGroupBallotTypes, final TallyComponentVotesPayload tallyComponentVotesPayload) {
 		return electionGroupBallotTypes.stream()
 				.flatMap(electionGroupBallotType -> {
-					final int numberOfVotes = tallyComponentVotesPayload.getVotes().size();
-					final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = tallyComponentVotesPayload.getActualSelectedVotingOptions();
-					final ImmutableList<ImmutableList<String>> decodedWriteInVotes = tallyComponentVotesPayload.getDecodedWriteInVotes();
+					final int numberOfVotes = tallyComponentVotesPayload.getDecryptedVotes().size();
+					final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = tallyComponentVotesPayload.getDecodedVotes();
+					final ImmutableList<ImmutableList<String>> decodedWriteInVotes = tallyComponentVotesPayload.getDecodedWriteIns();
 
 					return IntStream.range(0, numberOfVotes)
 							.mapToObj(i -> {

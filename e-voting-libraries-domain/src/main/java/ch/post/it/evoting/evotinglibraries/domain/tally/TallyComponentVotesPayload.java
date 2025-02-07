@@ -38,7 +38,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 
-@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "ballotBoxId", "votes", "actualSelectedVotingOptions", "decodedWriteInVotes",
+@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "ballotBoxId", "decryptedVotes", "decodedVotes", "decodedWriteIns",
 		"signature" })
 @JsonDeserialize(using = TallyComponentVotesPayloadDeserializer.class)
 public class TallyComponentVotesPayload implements SignedPayload {
@@ -46,21 +46,21 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	private final GqGroup encryptionGroup;
 	private final String electionEventId;
 	private final String ballotBoxId;
-	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-	private final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions;
-	private final ImmutableList<ImmutableList<String>> decodedWriteInVotes;
+	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
+	private final ImmutableList<ImmutableList<String>> decodedVotes;
+	private final ImmutableList<ImmutableList<String>> decodedWriteIns;
 	private CryptoPrimitivesSignature signature;
 
 	public TallyComponentVotesPayload(
 			final GqGroup encryptionGroup,
 			final String electionEventId,
 			final String ballotBoxId,
-			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
-			final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions,
-			final ImmutableList<ImmutableList<String>> decodedWriteInVotes,
+			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes,
+			final ImmutableList<ImmutableList<String>> decodedVotes,
+			final ImmutableList<ImmutableList<String>> decodedWriteIns,
 			final CryptoPrimitivesSignature signature
 	) {
-		this(encryptionGroup, electionEventId, ballotBoxId, votes, actualSelectedVotingOptions, decodedWriteInVotes);
+		this(encryptionGroup, electionEventId, ballotBoxId, decryptedVotes, decodedVotes, decodedWriteIns);
 		this.signature = checkNotNull(signature);
 	}
 
@@ -68,31 +68,32 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			final GqGroup encryptionGroup,
 			final String electionEventId,
 			final String ballotBoxId,
-			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
-			final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions,
-			final ImmutableList<ImmutableList<String>> decodedWriteInVotes
+			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes,
+			final ImmutableList<ImmutableList<String>> decodedVotes,
+			final ImmutableList<ImmutableList<String>> decodedWriteIns
 	) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
-		this.votes = checkNotNull(votes);
-		this.actualSelectedVotingOptions = checkNotNull(actualSelectedVotingOptions);
+		this.decryptedVotes = checkNotNull(decryptedVotes);
+		this.decodedVotes = checkNotNull(decodedVotes);
 
-		checkArgument(votes.size() == this.actualSelectedVotingOptions.size(), "There must be as many actual selected voting options as votes.");
-		IntStream.range(0, votes.size()).forEach(i -> checkArgument(votes.getElementSize() == this.actualSelectedVotingOptions.get(i).size(),
+		checkArgument(decryptedVotes.size() == this.decodedVotes.size(), "There must be as many actual selected voting options as votes.");
+		IntStream.range(0, decryptedVotes.size()).forEach(i -> checkArgument(
+				decryptedVotes.getElementSize() == this.decodedVotes.get(i).size(),
 				"There must be as many actual selected voting options as votes."));
-		checkArgument(votes.isEmpty() || votes.getGroup().equals(encryptionGroup),
+		checkArgument(decryptedVotes.isEmpty() || decryptedVotes.getGroup().equals(encryptionGroup),
 				"The encryption group of the votes is different from the encryption group.");
 
-		this.actualSelectedVotingOptions.stream()
+		this.decodedVotes.stream()
 				.flatMap(ImmutableList::stream)
 				.forEach(ActualVotingOptionsValidation::validate);
 
-		this.decodedWriteInVotes = checkNotNull(decodedWriteInVotes);
+		this.decodedWriteIns = checkNotNull(decodedWriteIns);
 
-		checkArgument(votes.size() == this.decodedWriteInVotes.size(), "There must be as many write-in voting options as votes.");
+		checkArgument(decryptedVotes.size() == this.decodedWriteIns.size(), "There must be as many write-in voting options as votes.");
 
-		checkArgument(this.decodedWriteInVotes.stream()
+		checkArgument(this.decodedWriteIns.stream()
 						.allMatch(decodedWriteInVote -> decodedWriteInVote.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS),
 				"The number of write-in voting options must not exceed %s", MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS);
 	}
@@ -109,16 +110,16 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		return ballotBoxId;
 	}
 
-	public GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> getVotes() {
-		return votes;
+	public GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> getDecryptedVotes() {
+		return decryptedVotes;
 	}
 
-	public ImmutableList<ImmutableList<String>> getActualSelectedVotingOptions() {
-		return actualSelectedVotingOptions;
+	public ImmutableList<ImmutableList<String>> getDecodedVotes() {
+		return decodedVotes;
 	}
 
-	public ImmutableList<ImmutableList<String>> getDecodedWriteInVotes() {
-		return decodedWriteInVotes;
+	public ImmutableList<ImmutableList<String>> getDecodedWriteIns() {
+		return decodedWriteIns;
 	}
 
 	@Override
@@ -143,14 +144,14 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		return Objects.equals(encryptionGroup, that.encryptionGroup) &&
 				Objects.equals(electionEventId, that.electionEventId) &&
 				Objects.equals(ballotBoxId, that.ballotBoxId) &&
-				Objects.equals(votes, that.votes) && Objects.equals(actualSelectedVotingOptions, that.actualSelectedVotingOptions) &&
-				Objects.equals(decodedWriteInVotes, that.decodedWriteInVotes) &&
+				Objects.equals(decryptedVotes, that.decryptedVotes) && Objects.equals(decodedVotes, that.decodedVotes) &&
+				Objects.equals(decodedWriteIns, that.decodedWriteIns) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventId, ballotBoxId, votes, actualSelectedVotingOptions, decodedWriteInVotes, signature);
+		return Objects.hash(encryptionGroup, electionEventId, ballotBoxId, decryptedVotes, decodedVotes, decodedWriteIns, signature);
 	}
 
 	@Override
@@ -159,18 +160,18 @@ public class TallyComponentVotesPayload implements SignedPayload {
 				encryptionGroup,
 				HashableString.from(electionEventId),
 				HashableString.from(ballotBoxId),
-				votes.stream()
+				decryptedVotes.stream()
 						.map(vote -> vote.stream()
 								.map(PrimeGqElement::getValue)
 								.map(HashableBigInteger::from)
 								.collect(toHashableList()))
 						.collect(toHashableList()),
-				actualSelectedVotingOptions.stream()
+				decodedVotes.stream()
 						.map(votingOption -> votingOption.stream()
 								.map(HashableString::from)
 								.collect(toHashableList()))
 						.collect(toHashableList()),
-				decodedWriteInVotes.stream()
+				decodedWriteIns.stream()
 						.map(decodedWriteInVote -> decodedWriteInVote.stream()
 								.map(HashableString::from)
 								.collect(toHashableList()))

@@ -50,18 +50,18 @@ public class TallyComponentVotesPayloadDeserializer extends JsonDeserializer<Tal
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes = Arrays.stream(mapper.reader()
 						.withAttribute("group", encryptionGroup)
-						.readValue(node.get("votes"), PrimeGqElement[][].class))
+						.readValue(node.get("decryptedVotes"), PrimeGqElement[][].class))
 				.map(GroupVector::of)
 				.collect(toGroupVector());
 
 		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = Arrays.stream(mapper.reader()
-						.readValue(node.get("actualSelectedVotingOptions"), String[][].class))
+						.readValue(node.get("decodedVotes"), String[][].class))
 				.map(Arrays::stream)
 				.map(stream -> stream.collect(toImmutableList()))
 				.collect(toImmutableList());
 
 		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = Arrays.stream(mapper.reader()
-						.readValue(node.get("decodedWriteInVotes"), String[][].class))
+						.readValue(node.get("decodedWriteIns"), String[][].class))
 				.map(Arrays::stream)
 				.map(stream -> stream.collect(toImmutableList()))
 				.collect(toImmutableList());
