@@ -66,6 +66,7 @@ export interface Ballot {
 }
 
 export interface Question {
+	questionPosition: number;
 	questionNumber: string;
 	questionInfo: Description[];
 	answers: Answer[];

@@ -42,6 +42,8 @@ describe('SummaryQuestionComponent', () => {
 		component = fixture.componentInstance;
 
 		component.question = {
+			questionPosition: 1,
+			questionNumber: "1.a",
 			questionInfo: [],
 			answers: [],
 		} as Question;

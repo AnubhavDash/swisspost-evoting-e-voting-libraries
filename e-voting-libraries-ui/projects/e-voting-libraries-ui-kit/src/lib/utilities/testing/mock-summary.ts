@@ -117,7 +117,7 @@ export const mockSummary = {
 			ballots: [
 				{
 					questions: [
-						{questionNumber: '1', questionInfo: [
+						{questionPosition: 1, questionNumber: '1', questionInfo: [
 								{longDescription: 'Description 1'},
 								{longDescription: 'Description 2'},
 							], answers: [
