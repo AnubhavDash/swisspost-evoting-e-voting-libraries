@@ -15,7 +15,7 @@
       		"type": "array",
       		"items": {
         		"type": "string",
-        		"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+        		"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})*$"
       		},
       		"minItems": 1,
       		"description": "The elements of the CCRj's Choice Return Codes encryption public key, base64 encoded. Has length psi_max, where psi_max is the maximum number of selections in the election event. Corresponds to pk_CCRj in the specification."
@@ -32,7 +32,7 @@
       		"type": "array",
       		"items": {
         		"type": "string",
-        		"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+        		"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})*$"
 			},
       		"minItems": 1,
       		"description": "The elements of the CCMj election public key, base64 encoded. Has length delta_max, where delta_max is the maximum number of write-ins in the election event. Corresponds to EL_pk,j in the specification."

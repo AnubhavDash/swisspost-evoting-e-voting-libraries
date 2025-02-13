@@ -9,7 +9,7 @@
 			"type": "array",
 			"items": {
 				"type": "string",
-				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})*$"
 			},
 			"minItems": 2,
 			"description": "The c_b elements of the hadamard argument, base64 encoded"
