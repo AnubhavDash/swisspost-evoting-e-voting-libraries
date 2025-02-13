@@ -9,7 +9,7 @@
 			"type": "array",
 			"items": {
 				"type": "string",
-				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})*$"
 			},
 			"minItems": 1,
 			"description": "The c_A elements of the shuffle argument, base64 encoded"
@@ -18,7 +18,7 @@
 			"type": "array",
 			"items": {
 				"type": "string",
-				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$"
+				"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})*$"
 			},
 			"minItems": 1,
 			"description": "The c_B elements of the shuffle argument, base64 encoded"

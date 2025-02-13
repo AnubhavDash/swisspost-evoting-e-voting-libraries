@@ -7,12 +7,12 @@
 	"properties": {
 		"p": {
 			"type": "string",
-			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})*$",
 			"description": "The encryption group's modulus. A prime number p, where p = 2q + 1, base64 encoded"
 		},
 		"q": {
 			"type": "string",
-			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{4}|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})$",
+			"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{2}={2})*$",
 			"description": "The encryption group's order, a prime number q, base64 encoded"
 		},
 		"g": {
