@@ -264,11 +264,11 @@ public class PartialPrimesMappingTableEntryBuilder {
 		final String electionIdentifier = election.getElectionIdentification();
 
 		return electionInformation.getWriteInPosition().stream()
-				.map(writeInCandidate -> {
+				.map(writeInPosition -> {
 					final String actualVotingOption = getWriteInPositionActualVotingOption(electionIdentifier,
-							writeInCandidate.getWriteInPositionIdentification());
+							writeInPosition.getWriteInPositionIdentification());
 
-					final String semanticInformation = getWriteInPositionSemanticInformation(writeInCandidate.getPosition());
+					final String semanticInformation = getWriteInPositionSemanticInformation(writeInPosition.getPosition());
 
 					final String correctnessInformation = getWriteInPositionCorrectnessInformation(electionIdentifier);
 
