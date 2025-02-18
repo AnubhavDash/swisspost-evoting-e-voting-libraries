@@ -24,7 +24,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record TieBreakAnswer(String answerIdentification, int answerPosition, Boolean hiddenAnswer,
+public record TieBreakAnswer(String answerIdentification, int answerPosition, boolean hiddenAnswer,
 							 ImmutableMap<Language, String> answerInformation) {
 
 	public TieBreakAnswer {
