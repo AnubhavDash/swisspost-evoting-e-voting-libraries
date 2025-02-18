@@ -110,8 +110,8 @@ public interface HashableSetupComponentEvotingPrintFactory {
 		);
 	}
 
-	private static Hashable fromWriteInPositions(final List<WriteInPositionType> writeInPositions) {
-		return writeInPositions.stream().map(HashableSetupComponentEvotingPrintFactory::fromWriteInPosition)
+	private static Hashable fromWriteInPositions(final List<WriteInPositionType> writeInCandidates) {
+		return writeInCandidates.stream().map(HashableSetupComponentEvotingPrintFactory::fromWriteInPosition)
 				.collect(HashableList.toHashableList());
 	}
 

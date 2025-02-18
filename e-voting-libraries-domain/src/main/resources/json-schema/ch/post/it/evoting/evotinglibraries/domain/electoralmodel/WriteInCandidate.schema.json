@@ -1,17 +1,17 @@
 {
 	"$schema": "https://json-schema.org/draft/2020-12/schema",
 	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/Candidate.schema.json",
-	"title": "Write-In Position",
-	"description": "A write-in position in an election",
+	"title": "Write-In Candidate",
+	"description": "A write-in candidate in an election",
 	"type": "object",
 	"properties": {
-		"writeInPositionIdentification": {
+		"writeInCandidateIdentification": {
 			"type": "string",
-			"description": "An identifier of the write-in position"
+			"description": "An identifier of the write-in candidate"
 		},
 		"position": {
 			"type": "integer",
-			"description": "The position of the write-in position in the write-in position list"
+			"description": "The position of the write-in candidate in the write-in candidate list"
 		},
 		"returnCodeWriteInDescription": {
 			"type": "object",
@@ -19,7 +19,7 @@
 		}
 	},
 	"required": [
-		"writeInPositionIdentification",
+		"writeInCandidateIdentification",
 		"position",
 		"returnCodeWriteInDescription"
 	],

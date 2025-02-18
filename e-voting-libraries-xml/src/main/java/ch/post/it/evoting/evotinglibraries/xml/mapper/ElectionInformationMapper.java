@@ -26,7 +26,7 @@ import org.mapstruct.factory.Mappers;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Candidate;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionInformation;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInPosition;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInCandidate;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
@@ -39,7 +39,7 @@ public interface ElectionInformationMapper {
 
 	@Mapping(target = "candidates", source = "candidate")
 	@Mapping(target = "lists", source = "list")
-	@Mapping(target = "writeInPositions", source = "writeInPosition")
+	@Mapping(target = "writeInCandidates", source = "writeInPosition")
 	@Mapping(target = "implicitWriteInCandidates", source = "implicitWriteInCandidate")
 	ElectionInformation electionInformationTypeToElectionInformation(final ElectionInformationType electionInformationType);
 
@@ -55,9 +55,9 @@ public interface ElectionInformationMapper {
 				.collect(toImmutableList());
 	}
 
-	default ImmutableList<WriteInPosition> mapWriteInPositions(final List<WriteInPositionType> values) {
+	default ImmutableList<WriteInCandidate> mapWriteInPositions(final List<WriteInPositionType> values) {
 		return values.stream()
-				.map(WriteInPositionMapper.INSTANCE::map)
+				.map(WriteInPositionMapper.INSTANCE::mapWriteInPositionType)
 				.collect(toImmutableList());
 	}
 

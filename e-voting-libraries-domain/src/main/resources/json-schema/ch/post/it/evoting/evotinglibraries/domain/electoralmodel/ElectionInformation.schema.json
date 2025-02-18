@@ -27,12 +27,12 @@
 			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/EmptyList.schema.json",
 			"description": "The empty list representing blank selections. An election has exactly 1 empty list."
 		},
-		"writeInPositions": {
+		"writeInCandidates": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/WriteInPosition.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/WriteInCandidate.schema.json"
 			},
-			"description": "The positions of write-in positions of the election, if write-ins are allowed. An election has 0 to N writeInPositions."
+			"description": "The positions of write-in candidates of the election, if write-ins are allowed. An election has 0 to N writeInCandidates."
 		},
 		"implicitWriteInCandidates": {
 			"type": "array",

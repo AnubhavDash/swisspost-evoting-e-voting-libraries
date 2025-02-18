@@ -54,7 +54,7 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardAnswer;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardBallot;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInPosition;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInCandidate;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
@@ -239,11 +239,11 @@ public class ElectionEventContextPayloadGenerator {
 		final ImmutableMap<Language, String> writeInDescriptions = createLanguageMap("Write-in description", "Write-in description",
 				"Write-in description",
 				"Write-in description");
-		final WriteInPosition writeInPosition = new WriteInPosition("f71ffce9-78c9-3621-895b-aebcc0849ad1", 1, writeInDescriptions);
+		final WriteInCandidate writeInCandidate = new WriteInCandidate("f71ffce9-78c9-3621-895b-aebcc0849ad1", 1, writeInDescriptions);
 		final String implicitWriteInCandidate = "Abc .def";
 		final ElectionInformation electionInformation = new ElectionInformation(election, ImmutableList.of(candidate1, candidate2),
 				ImmutableList.emptyList(), emptyList,
-				ImmutableList.of(writeInPosition),
+				ImmutableList.of(writeInCandidate),
 				ImmutableList.of(implicitWriteInCandidate));
 
 		return new ElectionTexts("majorz_test", "doid-ct1-mu", 3, ImmutableList.of(electionInformation));

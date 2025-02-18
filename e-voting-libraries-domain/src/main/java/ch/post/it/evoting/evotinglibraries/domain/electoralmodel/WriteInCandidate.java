@@ -21,10 +21,10 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
-public record WriteInPosition(String writeInPositionIdentification, int position, ImmutableMap<Language, String> returnCodeWriteInDescription) {
+public record WriteInCandidate(String writeInCandidateIdentification, int position, ImmutableMap<Language, String> returnCodeWriteInDescription) {
 
-	public WriteInPosition {
-		validateXsToken(writeInPositionIdentification);
+	public WriteInCandidate {
+		validateXsToken(writeInCandidateIdentification);
 		checkArgument(position >= 0, "The position must be positive.");
 		validateLanguageMap(returnCodeWriteInDescription);
 	}
