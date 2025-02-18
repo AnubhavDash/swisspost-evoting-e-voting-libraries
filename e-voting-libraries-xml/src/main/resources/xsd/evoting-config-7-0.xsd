@@ -716,7 +716,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="ballotQuestion" type="config:ballotQuestionType"/>
-			<xs:element name="answer" type="config:standardAnswerType" maxOccurs="unbounded"/>
+			<xs:element name="answer" type="config:standardAnswerType" minOccurs="3" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="ballotQuestionType">
@@ -785,7 +785,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="ballotQuestion" type="config:ballotQuestionType"/>
-			<xs:element name="answer" type="config:standardAnswerType" maxOccurs="unbounded"/>
+			<xs:element name="answer" type="config:standardAnswerType" minOccurs="3" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="tieBreakQuestionType">
@@ -821,7 +821,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="ballotQuestion" type="config:ballotQuestionType"/>
-			<xs:element name="answer" type="config:tiebreakAnswerType" maxOccurs="unbounded"/>
+			<xs:element name="answer" type="config:tiebreakAnswerType" minOccurs="3" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="standardAnswerType">
@@ -844,7 +844,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="hiddenAnswer" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="hiddenAnswer" type="xs:boolean"/>
 			<xs:element name="answerInfo" type="config:answerInformationType" minOccurs="4" maxOccurs="4"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -867,7 +867,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="hiddenAnswer" type="xs:boolean" minOccurs="0"/>
+			<xs:element name="hiddenAnswer" type="xs:boolean"/>
 			<xs:element name="answerInfo" type="config:answerInformationType" minOccurs="4" maxOccurs="4"/>
 		</xs:sequence>
 	</xs:complexType>
