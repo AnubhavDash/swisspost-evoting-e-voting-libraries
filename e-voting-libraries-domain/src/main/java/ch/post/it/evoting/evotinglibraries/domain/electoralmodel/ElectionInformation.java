@@ -24,31 +24,33 @@ public record ElectionInformation(Election election,
 								  ImmutableList<Candidate> candidates,
 								  ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> lists,
 								  EmptyList emptyList,
-								  ImmutableList<WriteInCandidate> writeInCandidates,
+								  ImmutableList<WriteInPosition> writeInPositions,
 								  ImmutableList<String> implicitWriteInCandidates) {
 
 	public ElectionInformation(
 			final Election election,
 			final ImmutableList<Candidate> candidates,
 			final ImmutableList<List> lists, final EmptyList emptyList,
-			final ImmutableList<WriteInCandidate> writeInCandidates,
+			final ImmutableList<WriteInPosition> writeInPositions,
 			final ImmutableList<String> implicitWriteInCandidates) {
 		this.election = checkNotNull(election);
 		this.candidates = checkNotNull(candidates);
 		this.lists = lists != null ? lists : ImmutableList.emptyList();
 		this.emptyList = checkNotNull(emptyList);
-		this.writeInCandidates = writeInCandidates != null ? writeInCandidates : ImmutableList.emptyList();
+		this.writeInPositions = writeInPositions != null ? writeInPositions : ImmutableList.emptyList();
 		this.implicitWriteInCandidates = implicitWriteInCandidates != null ? implicitWriteInCandidates : ImmutableList.emptyList();
 
 		checkArgument(emptyList.emptyPositions().size() == election.numberOfMandates(),
 				"There must be as many empty positions as number of mandates.");
 
 		if (election().writeInsAllowed()) {
-			checkArgument(writeInCandidates != null && !writeInCandidates().isEmpty(), "The election must have writeInCandidates since it allows write-ins.");
-			checkArgument(writeInCandidates.size() == election.numberOfMandates(),
-					"The size of the write-in candidates list must be equal to the number of mandates.");
+			checkArgument(writeInPositions != null && !writeInPositions().isEmpty(),
+					"The election must have write-in positions since it allows write-ins.");
+			checkArgument(writeInPositions.size() == election.numberOfMandates(),
+					"The size of the write-in positions list must be equal to the number of mandates.");
 		} else {
-			checkArgument(writeInCandidates == null || writeInCandidates().isEmpty(), "The election cannot have write-in candidates when write-ins are not allowed.");
+			checkArgument(writeInPositions == null || writeInPositions().isEmpty(),
+					"The election cannot have write-in positions when write-ins are not allowed.");
 			checkArgument(implicitWriteInCandidates == null || implicitWriteInCandidates().isEmpty(), "The election cannot have implicit write-in candidates when write-ins are not allowed.");
 		}
 	}

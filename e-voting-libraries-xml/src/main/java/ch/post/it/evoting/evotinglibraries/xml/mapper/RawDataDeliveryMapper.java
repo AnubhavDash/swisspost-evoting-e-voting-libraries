@@ -438,7 +438,7 @@ public class RawDataDeliveryMapper {
 							.filter(writeInPositionType -> writeInPositionType.getWriteInPositionIdentification().equals(answerId))
 							.findFirst();
 
-					writeInPosition.ifPresent(writeInCandidateType -> {
+					writeInPosition.ifPresent(writeInPositionType -> {
 						final ElectionRawDataType.BallotRawData.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate()
 								.withWriteIn(decodedWriteInVotesPerVoter.get(writeInIndex.getAndIncrement()));
 
