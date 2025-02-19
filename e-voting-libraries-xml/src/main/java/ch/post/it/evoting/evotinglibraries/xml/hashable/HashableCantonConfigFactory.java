@@ -219,15 +219,15 @@ public interface HashableCantonConfigFactory {
 		);
 	}
 
-	private static Hashable fromWriteInPosition(final List<WriteInPositionType> writeInCandidate) {
-		return writeInCandidate.stream().map(HashableCantonConfigFactory::fromWriteInPosition).collect(HashableList.toHashableList());
+	private static Hashable fromWriteInPosition(final List<WriteInPositionType> writeInPositions) {
+		return writeInPositions.stream().map(HashableCantonConfigFactory::fromWriteInPosition).collect(HashableList.toHashableList());
 	}
 
-	private static Hashable fromWriteInPosition(final WriteInPositionType writeInCandidate) {
+	private static Hashable fromWriteInPosition(final WriteInPositionType writeInPosition) {
 		return HashableList.of(
-				HashableString.from(writeInCandidate.getWriteInPositionIdentification()),
-				HashableBigInteger.from(writeInCandidate.getPosition()),
-				fromPositionTextInfo(writeInCandidate.getReturnCodeWriteInDescriptionInfo())
+				HashableString.from(writeInPosition.getWriteInPositionIdentification()),
+				HashableBigInteger.from(writeInPosition.getPosition()),
+				fromPositionTextInfo(writeInPosition.getReturnCodeWriteInDescriptionInfo())
 		);
 	}
 

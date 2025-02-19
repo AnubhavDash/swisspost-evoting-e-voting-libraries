@@ -19,7 +19,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInCandidate;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInPosition;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType;
 
 @Mapper(uses = { PositionTextInfoMapper.class })
@@ -28,7 +28,6 @@ public interface WriteInPositionMapper {
 	WriteInPositionMapper INSTANCE = Mappers.getMapper(WriteInPositionMapper.class);
 
 	@Mapping(target = "returnCodeWriteInDescription", source = "returnCodeWriteInDescriptionInfo")
-	@Mapping(target = "writeInCandidateIdentification", source = "writeInPositionIdentification")
-	WriteInCandidate mapWriteInPositionType(final WriteInPositionType writeInPositionType);
+	WriteInPosition map(final WriteInPositionType writeInPositionType);
 
 }
