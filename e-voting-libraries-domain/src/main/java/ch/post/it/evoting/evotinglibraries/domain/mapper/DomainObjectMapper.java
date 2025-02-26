@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,8 +17,10 @@ package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
 import java.time.LocalDateTime;
 
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
@@ -123,6 +125,8 @@ public class DomainObjectMapper {
 				.addMixIn(ImmutableSet.class, ImmutableSetMixIn.class)
 				.disable(MapperFeature.USE_GETTERS_AS_SETTERS)
 				.addModule(newJavaTimeModule())
+				.disable(SerializationFeature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS)
+				.disable(DeserializationFeature.READ_DATE_TIMESTAMPS_AS_NANOSECONDS)
 				.addModule(newImmutableByteArray())
 				.build()
 				.registerModule(new Jdk8Module());
