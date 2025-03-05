@@ -282,11 +282,19 @@
 	<xs:complexType name="answerInformationType">
 		<xs:sequence>
 			<xs:element name="language" type="config:languageType"/>
+			<xs:element name="answerShort" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="10"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
 			<xs:element name="answer">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:minLength value="1"/>
-						<xs:maxLength value="100"/>
+						<xs:maxLength value="30"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -493,6 +501,7 @@
 			</xs:element>
 			<xs:element name="partyAffiliation" type="config:partyAffiliationformationType" minOccurs="0"/>
 			<xs:element name="eligibility" type="config:eligibilityType"/>
+			<xs:element name="candidateGroupIdentification" type="config:identifierType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="displayCandidateLine1" type="config:displayLineInformationType"/>
 			<xs:element name="displayCandidateLine2" type="config:displayLineInformationType"/>
 			<xs:element name="displayCandidateLine3" type="config:displayLineInformationType" minOccurs="0"/>
@@ -684,6 +693,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<xs:element name="ballotGroup" type="config:ballotDescriptionInformationType" minOccurs="0"/>
 			<xs:element name="ballotDescription" type="config:ballotDescriptionInformationType"/>
 			<xs:choice>
 				<xs:element name="standardBallot" type="config:standardBallotType"/>
