@@ -83,15 +83,15 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_pkCCR = input.getCcrSchnorrProofs();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk = input.getCcmElectionPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_ELpk = input.getCcmSchnorrProofs();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EB_pk = GroupVector.of(input.getElectoralBoardPublicKey());
-		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_EB = GroupVector.of(input.getElectoralBoardSchnorrProofs());
+		final ElGamalMultiRecipientPublicKey EB_pk = input.getElectoralBoardPublicKey();
+		final GroupVector<SchnorrProof, ZqGroup> pi_EB = input.getElectoralBoardSchnorrProofs();
 
 		// Cross-checks.
 		checkArgument(pk_CCR.getElementSize() == psi_max,
 				"The size of the CCR Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections.");
 		checkArgument(EL_pk.getElementSize() == delta_max,
 				"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-ins + 1.");
-		checkArgument(EB_pk.getElementSize() == delta_max,
+		checkArgument(EB_pk.size() == delta_max,
 				"The size of the electoral board public key and Schnorr proofs must be equal to the maximum number of write-ins + 1.");
 
 		// Operation.
@@ -118,7 +118,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		}
 
 		final VerifyCCSchnorrProofsContext verifyEBSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, 1, delta_max);
-		final VerifyCCSchnorrProofsInput verifyEBSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EB_pk, pi_EB,
+		final VerifyCCSchnorrProofsInput verifyEBSchnorrProofsInput = new VerifyCCSchnorrProofsInput(GroupVector.of(EB_pk), GroupVector.of(pi_EB),
 				AuxiliaryInformation.of(hContext, "SetupTallyEB"));
 		final boolean verifSchnorrEB = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyEBSchnorrProofsContext, verifyEBSchnorrProofsInput);
 		if (!verifSchnorrEB) {
