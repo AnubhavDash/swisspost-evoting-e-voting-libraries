@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -36,10 +35,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -47,60 +43,37 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.TallyComponentVotesPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class TallyComponentVotesPayloadTest {
 
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final Random random = RandomFactory.createRandom();
-	private static final Hash hash = HashFactory.createHash();
-	private static ObjectNode rootNode;
-	private static TallyComponentVotesPayload tallyComponentVotesPayload;
-	private static String electionEventId;
-	private static String ballotBoxId;
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final TallyComponentVotesPayloadGenerator tallyComponentVotesPayloadGenerator = new TallyComponentVotesPayloadGenerator();
+
 	private static GqGroup gqGroup;
-	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
+	private static String ballotBoxId;
+	private static ObjectNode rootNode;
+	private static String electionEventId;
 	private static ImmutableList<ImmutableList<String>> decodedWriteIns;
+	private static TallyComponentVotesPayload tallyComponentVotesPayload;
+	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
 
 	@BeforeAll
 	static void setUpAll() {
 		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-
-		// Create payload.
 		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		gqGroup = GroupTestData.getLargeGqGroup();
+		// Create payload.
+		tallyComponentVotesPayload = tallyComponentVotesPayloadGenerator.generate(electionEventId, ballotBoxId);
 
-		final int desiredNumberOfPrimes = 3;
-		final GroupVector<PrimeGqElement, GqGroup> primeGroupMembers =
-				PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
-		decryptedVotes = GroupVector.of(GroupVector.from(primeGroupMembers),
-				GroupVector.from(primeGroupMembers));
-
-		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = decryptedVotes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
-						.map(v -> "124124aa-154153|id-for-candidate")
-						.collect(toImmutableList()))
-				.collect(toImmutableList());
-
-		decodedWriteIns = decryptedVotes.stream()
-				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
-						.map(v -> "James Bond")
-						.collect(toImmutableList()))
-				.collect(toImmutableList());
-
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(gqGroup, electionEventId, ballotBoxId, decryptedVotes,
-				actualSelectedVotingOptions, decodedWriteIns);
-		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
-		payload.setSignature(signature);
-
-		tallyComponentVotesPayload = payload;
+		decryptedVotes = tallyComponentVotesPayload.getDecryptedVotes();
+		decodedWriteIns = tallyComponentVotesPayload.getDecodedWriteIns();
+		gqGroup = tallyComponentVotesPayload.getEncryptionGroup();
 
 		// Create expected Json.
 		rootNode = objectMapper.createObjectNode();
@@ -113,13 +86,14 @@ class TallyComponentVotesPayloadTest {
 		final JsonNode votesNode = SerializationUtils.createVotesNode(decryptedVotes);
 		rootNode.set("decryptedVotes", votesNode);
 
-		final JsonNode actualSelectedVotingOptionsNode = SerializationUtils.createActualSelectedVotingOptionsNode(actualSelectedVotingOptions);
+		final JsonNode actualSelectedVotingOptionsNode = SerializationUtils.createActualSelectedVotingOptionsNode(
+				tallyComponentVotesPayload.getDecodedVotes());
 		rootNode.set("decodedVotes", actualSelectedVotingOptionsNode);
 
 		final JsonNode decodedWriteInVotesNode = SerializationUtils.createDecodedWriteInVotesNode(decodedWriteIns);
 		rootNode.set("decodedWriteIns", decodedWriteInVotesNode);
 
-		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
+		final JsonNode signatureNode = SerializationUtils.createSignatureNode(tallyComponentVotesPayload.getSignature());
 		rootNode.set("signature", signatureNode);
 	}
 
