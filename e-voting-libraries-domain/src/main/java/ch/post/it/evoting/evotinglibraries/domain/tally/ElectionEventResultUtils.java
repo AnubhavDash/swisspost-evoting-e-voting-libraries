@@ -89,8 +89,9 @@ public class ElectionEventResultUtils {
 				verificationCardSetContext.getDomainsOfInfluence(), tallyComponentVotesPayload.getDecodedVotes(),
 				tallyComponentVotesPayload.getDecodedWriteIns());
 
-		return new BallotBoxResult(ballotBoxId, verificationCardSetContext.getVerificationCardSetDescription(), ImmutableMap.from(votesResults),
-				ImmutableMap.from(electionsResults), ImmutableMap.from(writeInsResults));
+		return new BallotBoxResult(ballotBoxId, verificationCardSetContext.getVerificationCardSetDescription(),
+				verificationCardSetContext.getNumberOfEligibleVoters(), tallyComponentVotesPayload.getDecodedVotes().size(),
+				ImmutableMap.from(votesResults), ImmutableMap.from(electionsResults), ImmutableMap.from(writeInsResults));
 	}
 
 	/**
