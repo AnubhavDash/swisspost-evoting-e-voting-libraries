@@ -69,21 +69,21 @@ class ProcessPlaintextsOutputTest {
 						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes),
 						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes)));
 		builder = new ProcessPlaintextsOutput.Builder()
-				.setSelectedEncodedVotingOptions(L_votes)
-				.setSelectedDecodedVotingOptions(L_decodedVotes)
-				.setSelectedDecodedWriteInVotes(L_writeIns);
+				.setListOfDecryptedVotes(L_votes)
+				.setListOfDecodedVotes(L_decodedVotes)
+				.setListOfDecodedWriteIns(L_writeIns);
 	}
 
 	@Test
 	@DisplayName("any null input throws a NullPointerException.")
 	void nullInputThrows() {
-		final ProcessPlaintextsOutput.Builder nullSelectedEncodedVotingOptions = builder.setSelectedEncodedVotingOptions(null);
+		final ProcessPlaintextsOutput.Builder nullSelectedEncodedVotingOptions = builder.setListOfDecryptedVotes(null);
 		assertThrows(NullPointerException.class, nullSelectedEncodedVotingOptions::build);
 
-		final ProcessPlaintextsOutput.Builder nullSelectedDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(null);
+		final ProcessPlaintextsOutput.Builder nullSelectedDecodedVotingOptions = builder.setListOfDecodedVotes(null);
 		assertThrows(NullPointerException.class, nullSelectedDecodedVotingOptions::build);
 
-		final ProcessPlaintextsOutput.Builder nullSelectedDecodedWriteInVotes = builder.setSelectedDecodedWriteInVotes(null);
+		final ProcessPlaintextsOutput.Builder nullSelectedDecodedWriteInVotes = builder.setListOfDecodedWriteIns(null);
 		assertThrows(NullPointerException.class, nullSelectedDecodedWriteInVotes::build);
 	}
 
@@ -91,22 +91,22 @@ class ProcessPlaintextsOutputTest {
 	@DisplayName("inputs of different sizes throws an IllegalArgumentException.")
 	void differentSizesInputThrows() {
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> smallerL_votes = GroupVector.of(L_votes.get(0));
-		final ProcessPlaintextsOutput.Builder smallerSelectedEncodedVotingOptions = builder.setSelectedEncodedVotingOptions(smallerL_votes);
+		final ProcessPlaintextsOutput.Builder smallerSelectedEncodedVotingOptions = builder.setListOfDecryptedVotes(smallerL_votes);
 		final IllegalArgumentException illegalArgumentException1 = assertThrows(IllegalArgumentException.class,
 				smallerSelectedEncodedVotingOptions::build);
 
 		assertEquals(String.format(
-				"The size of the list of all selected encoded voting options and the size of the list of all selected decoded voting options must be equal. [L_votes_size: %s, L_decodedVotes_size: %s]",
+				"The size of the list of decrypted votes and the size of the list of decoded votes must be equal. [L_votes_size: %s, L_decodedVotes_size: %s]",
 				smallerL_votes.size(), L_decodedVotes.size()), Throwables.getRootCause(illegalArgumentException1).getMessage());
 
 		final ImmutableList<ImmutableList<String>> smallerL_decodedVotes = ImmutableList.of(L_decodedVotes.get(0));
-		final ProcessPlaintextsOutput.Builder smallerSelectedDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(smallerL_decodedVotes)
-				.setSelectedEncodedVotingOptions(L_votes);
+		final ProcessPlaintextsOutput.Builder smallerSelectedDecodedVotingOptions = builder.setListOfDecodedVotes(smallerL_decodedVotes)
+				.setListOfDecryptedVotes(L_votes);
 		final IllegalArgumentException illegalArgumentException2 = assertThrows(IllegalArgumentException.class,
 				smallerSelectedDecodedVotingOptions::build);
 
 		assertEquals(String.format(
-				"The size of the list of all selected encoded voting options and the size of the list of all selected decoded voting options must be equal. [L_votes_size: %s, L_decodedVotes_size: %s]",
+				"The size of the list of decrypted votes and the size of the list of decoded votes must be equal. [L_votes_size: %s, L_decodedVotes_size: %s]",
 				L_votes.size(), smallerL_decodedVotes.size()), Throwables.getRootCause(illegalArgumentException2).getMessage());
 	}
 
@@ -116,12 +116,12 @@ class ProcessPlaintextsOutputTest {
 		final ImmutableList<ImmutableList<String>> differentElementSizesL_decodedVotes = ImmutableList.of(
 				L_decodedVotes.get(0),
 				L_decodedVotes.get(1).subList(0, 1));
-		final ProcessPlaintextsOutput.Builder differentElementSizesSelectedDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(
+		final ProcessPlaintextsOutput.Builder differentElementSizesSelectedDecodedVotingOptions = builder.setListOfDecodedVotes(
 				differentElementSizesL_decodedVotes);
 		final IllegalArgumentException illegalArgumentException2 = assertThrows(IllegalArgumentException.class,
 				differentElementSizesSelectedDecodedVotingOptions::build);
 
-		assertEquals("All selected decoded voting options must have the same size.", Throwables.getRootCause(illegalArgumentException2).getMessage());
+		assertEquals("All decoded votes must have the same size.", Throwables.getRootCause(illegalArgumentException2).getMessage());
 	}
 
 	@Test
@@ -130,7 +130,7 @@ class ProcessPlaintextsOutputTest {
 		final ImmutableList<ImmutableList<String>> differentElementSizesL_decodedVotes = ImmutableList.of(
 				L_decodedVotes.get(0).subList(0, 1),
 				L_decodedVotes.get(1).subList(0, 1));
-		final ProcessPlaintextsOutput.Builder differentElementSizesDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(
+		final ProcessPlaintextsOutput.Builder differentElementSizesDecodedVotingOptions = builder.setListOfDecodedVotes(
 				differentElementSizesL_decodedVotes);
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				differentElementSizesDecodedVotingOptions::build);
@@ -139,7 +139,7 @@ class ProcessPlaintextsOutputTest {
 		final int decodedVotesSize = differentElementSizesL_decodedVotes.get(0).size();
 
 		assertEquals(String.format(
-				"The size of the elements of the list of all selected encoded voting options must be equal to the size of the list of all selected decoded voting options. [encodedVotesSize: %s, decodedVotesSize: %s]",
+				"The size of the elements of the list of decrypted votes must be equal to the size of the list of decoded votes. [decryptedVotesSize: %s, decodedVotesSize: %s]",
 				encodedVotesSize, decodedVotesSize), Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
@@ -148,9 +148,9 @@ class ProcessPlaintextsOutputTest {
 	void happyPath() {
 		final ProcessPlaintextsOutput ProcessPlaintextsOutput = assertDoesNotThrow(builder::build);
 
-		assertEquals(L_votes, ProcessPlaintextsOutput.getSelectedEncodedVotingOptions());
-		assertEquals(L_decodedVotes, ProcessPlaintextsOutput.getSelectedDecodedVotingOptions());
-		assertEquals(L_writeIns, ProcessPlaintextsOutput.getSelectedDecodedWriteInVotes());
+		assertEquals(L_votes, ProcessPlaintextsOutput.getListOfDecryptedVotes());
+		assertEquals(L_decodedVotes, ProcessPlaintextsOutput.getListOfDecodedVotes());
+		assertEquals(L_writeIns, ProcessPlaintextsOutput.getListOfDecodedWriteIns());
 	}
 
 	@Test
@@ -165,7 +165,7 @@ class ProcessPlaintextsOutputTest {
 						"ch_test|8814c2b6-8c73-38e8-99e6-830bffdf32c6",
 						"majorz_test|b9c57a40-a555-35e1-972c-a1a6b7e03381|0",
 						"majorz_test|b9c57a40-a555-35e1-972c-a1a6b7e03381|1"));
-		final ProcessPlaintextsOutput.Builder invalidSelectedDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(
+		final ProcessPlaintextsOutput.Builder invalidSelectedDecodedVotingOptions = builder.setListOfDecodedVotes(
 				invalidDecodedVotingOptions);
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
 				invalidSelectedDecodedVotingOptions::build);
@@ -177,7 +177,7 @@ class ProcessPlaintextsOutputTest {
 	@ParameterizedTest(name = "inputs with {0} decoded voting options throws a IllegalArgumentException.")
 	@MethodSource("provideInvalidDecodedVotingOptions")
 	void invalidDecodedVotingOptionsSizesInputsThrows(final String usecase, final ImmutableList<ImmutableList<String>> invalidDecodedVotingOptions) {
-		final ProcessPlaintextsOutput.Builder invalidSelectedDecodedVotingOptions = builder.setSelectedDecodedVotingOptions(
+		final ProcessPlaintextsOutput.Builder invalidSelectedDecodedVotingOptions = builder.setListOfDecodedVotes(
 				invalidDecodedVotingOptions);
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				invalidSelectedDecodedVotingOptions::build);

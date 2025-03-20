@@ -62,8 +62,8 @@ public final class ProcessPlaintextsAlgorithm {
 	 *
 	 * @param context        the context as a {@link ProcessPlaintextsContext}. Must be non-null.
 	 * @param plaintextVotes m, the list of plaintext votes. Must be non-null.
-	 * @return &#40;L <sub>votes</sub>, L<sub>decodedVotes</sub>, L <sub>writeIns</sub>) - the list of all selected encoded voting options, the list
-	 * of all selected decoded voting options and the list of all decoded write-in votes as a {@link ProcessPlaintextsOutput}.
+	 * @return &#40;L<sub>votes</sub>, L<sub>decodedVotes</sub>, L<sub>writeIns</sub>) - the list of decrypted votes, the list of decoded votes and
+	 * the list of decoded write-ins as a {@link ProcessPlaintextsOutput}.
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalStateException    if a plaintext vote contains an invalid combination of voting options.
 	 * @throws IllegalArgumentException if
@@ -104,15 +104,16 @@ public final class ProcessPlaintextsAlgorithm {
 
 		// Operation.
 		// L_votes <- (), L_decodedVotes <- () and L_writeIns <- ()
-		record Selected(GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions, ImmutableList<String> decodedVotingOptions,
-						ImmutableList<String> decodedWriteInVotes) {
+		record VoterSelection(GroupVector<PrimeGqElement, GqGroup> listOfDecryptedVotes,
+							  ImmutableList<String> listOfDecodedVotes,
+							  ImmutableList<String> listOfDecodedWriteIns) {
 		}
 
 		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(p_q_g, delta);
 
 		final ImmutableList<String> tau_hat = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
 
-		final ImmutableList<Selected> selectedVotingOptionsList = m.stream().filter(m_i -> !m_i.equals(one_vector)).parallel().map(m_i -> {
+		final ImmutableList<VoterSelection> voterSelections = m.stream().filter(m_i -> !m_i.equals(one_vector)).parallel().map(m_i -> {
 			final GqElement phi_i_0 = m_i.get(0);
 			final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(new FactorizeContext(p_q_g, p_tilde, psi), phi_i_0);
 
@@ -128,19 +129,25 @@ public final class ProcessPlaintextsAlgorithm {
 			final ImmutableList<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsContext(p_w_tilde, psi, delta),
 					new DecodeWriteInsInput(p_k_hat, w_k));
 
-			return new Selected(p_k_hat, v_k_hat, s_k_hat);
+			return new VoterSelection(p_k_hat, v_k_hat, s_k_hat);
 		}).collect(toImmutableList());
 
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = selectedVotingOptionsList.stream()
-				.map(Selected::encodedVotingOptions).collect(GroupVector.toGroupVector());
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = voterSelections.stream()
+				.map(VoterSelection::listOfDecryptedVotes)
+				.collect(GroupVector.toGroupVector());
 
-		final ImmutableList<ImmutableList<String>> L_decodedVotes = selectedVotingOptionsList.stream().map(Selected::decodedVotingOptions)
+		final ImmutableList<ImmutableList<String>> L_decodedVotes = voterSelections.stream()
+				.map(VoterSelection::listOfDecodedVotes)
 				.collect(toImmutableList());
 
-		final ImmutableList<ImmutableList<String>> L_writeIns = selectedVotingOptionsList.stream().map(Selected::decodedWriteInVotes)
+		final ImmutableList<ImmutableList<String>> L_writeIns = voterSelections.stream()
+				.map(VoterSelection::listOfDecodedWriteIns)
 				.collect(toImmutableList());
 
-		return new ProcessPlaintextsOutput.Builder().setSelectedEncodedVotingOptions(L_votes).setSelectedDecodedVotingOptions(L_decodedVotes)
-				.setSelectedDecodedWriteInVotes(L_writeIns).build();
+		return new ProcessPlaintextsOutput.Builder()
+				.setListOfDecryptedVotes(L_votes)
+				.setListOfDecodedVotes(L_decodedVotes)
+				.setListOfDecodedWriteIns(L_writeIns)
+				.build();
 	}
 }
