@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.common;
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextData.NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -30,14 +29,13 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("ChannelSecurityContextData calling")
 class ChannelSecurityContextDataTest {
+
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	@Test
 	@DisplayName("cantonConfig returns expected value")
@@ -61,13 +59,11 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("electionEventContext")
 	class ElectionEventContext {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -104,20 +100,18 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("controlComponentPublicKeys")
 	class ControlComponentPublicKeys {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		private static final int nodeId = 1;
+		private static final int NODE_ID = 1;
 		private static String electionEventId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
 		@Test
 		void nullValues() {
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentPublicKeys(nodeId, null));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentPublicKeys(NODE_ID, null));
 		}
 
 		@DisplayName("with an invalid node id throws.")
@@ -138,7 +132,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentPublicKeys(nodeId, invalidElectionEventId));
+					() -> ChannelSecurityContextData.controlComponentPublicKeys(NODE_ID, invalidElectionEventId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -149,7 +143,7 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentPublicKeys(nodeId, electionEventId));
+					() -> ChannelSecurityContextData.controlComponentPublicKeys(NODE_ID, electionEventId));
 
 			assertNotNull(hashable);
 		}
@@ -160,15 +154,13 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("setupComponentVerificationData")
 	class SetupComponentVerificationData {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -219,24 +211,22 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("controlComponentCodeShares")
 	class ControlComponentCodeShares {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		private static final int nodeId = 1;
+		private static final int NODE_ID = 1;
 		private static String electionEventId;
 		private static String verificationCardSetId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
 		@Test
 		void nullValues() {
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentCodeShares(nodeId, null, verificationCardSetId));
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, null));
+					() -> ChannelSecurityContextData.controlComponentCodeShares(NODE_ID, null, verificationCardSetId));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentCodeShares(NODE_ID, electionEventId, null));
 		}
 
 		@DisplayName("with an invalid node id throws.")
@@ -257,7 +247,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentCodeShares(nodeId, invalidElectionEventId, verificationCardSetId));
+					() -> ChannelSecurityContextData.controlComponentCodeShares(NODE_ID, invalidElectionEventId, verificationCardSetId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -270,7 +260,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidVerificationCardSetId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, invalidVerificationCardSetId));
+					() -> ChannelSecurityContextData.controlComponentCodeShares(NODE_ID, electionEventId, invalidVerificationCardSetId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -281,7 +271,7 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId));
+					() -> ChannelSecurityContextData.controlComponentCodeShares(NODE_ID, electionEventId, verificationCardSetId));
 
 			assertNotNull(hashable);
 		}
@@ -292,15 +282,13 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("setupComponentLVCCAllowList")
 	class SetupComponentLVCCAllowList {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -351,15 +339,13 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("setupComponentCMTable")
 	class SetupComponentCMTable {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -410,15 +396,13 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("setupComponentVerificationCardKeystores")
 	class SetupComponentVerificationCardKeystores {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -470,15 +454,13 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("setupComponentVoterAuthenticationData")
 	class SetupComponentVoterAuthenticationData {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -530,13 +512,11 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("setupComponentPublicKeys")
 	class SetupComponentPublicKeys {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -573,15 +553,13 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("setupComponentTallyData")
 	class SetupComponentTallyData {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -632,13 +610,11 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("setupComponentElectoralBoardHashes")
 	class SetupComponentElectoralBoardHashes {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -675,17 +651,15 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("votingServerEncryptedVote")
 	class VotingServerEncryptedVote {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 		private static String verificationCardId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
+			verificationCardId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -753,8 +727,6 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("controlComponentPartialDecrypt")
 	class ControlComponentPartialDecrypt {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static int nodeId = 1;
 		private static String electionEventId;
 		private static String verificationCardSetId;
@@ -762,9 +734,9 @@ class ChannelSecurityContextDataTest {
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
+			verificationCardId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -848,8 +820,6 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("controlComponentLCCShare")
 	class ControlComponentLCCShare {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static int nodeId = 1;
 		private static String electionEventId;
 		private static String verificationCardSetId;
@@ -857,9 +827,9 @@ class ChannelSecurityContextDataTest {
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
+			verificationCardId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -942,17 +912,15 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("votingServerConfirm")
 	class VotingServerConfirm {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 		private static String verificationCardId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
+			verificationCardId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -1019,8 +987,6 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("controlComponenthlVCC")
 	class ControlComponenthlVCC {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static int nodeId = 1;
 		private static String electionEventId;
 		private static String verificationCardSetId;
@@ -1028,9 +994,9 @@ class ChannelSecurityContextDataTest {
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
+			verificationCardId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -1113,8 +1079,6 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("controlComponentlVCCShare")
 	class ControlComponentlVCCShare {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static int nodeId = 1;
 		private static String electionEventId;
 		private static String verificationCardSetId;
@@ -1122,9 +1086,9 @@ class ChannelSecurityContextDataTest {
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			verificationCardSetId = uuidGenerator.generate();
+			verificationCardId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -1207,23 +1171,21 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("controlComponentVoteHash")
 	class ControlComponentVoteHash {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		private static final int nodeId = 1;
+		private static final int NODE_ID = 1;
 		private static String electionEventId;
 		private static String ballotBoxId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			ballotBoxId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
 		@Test
 		void nullValues() {
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, null, ballotBoxId));
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, null));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVotesHash(NODE_ID, null, ballotBoxId));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVotesHash(NODE_ID, electionEventId, null));
 		}
 
 		@DisplayName("with an invalid node id throws.")
@@ -1244,7 +1206,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, invalidElectionEventId, ballotBoxId));
+					() -> ChannelSecurityContextData.controlComponentVotesHash(NODE_ID, invalidElectionEventId, ballotBoxId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -1257,7 +1219,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidBallotBoxId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, invalidBallotBoxId));
+					() -> ChannelSecurityContextData.controlComponentVotesHash(NODE_ID, electionEventId, invalidBallotBoxId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -1268,7 +1230,7 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentVotesHash(nodeId, electionEventId, ballotBoxId));
+					() -> ChannelSecurityContextData.controlComponentVotesHash(NODE_ID, electionEventId, ballotBoxId));
 
 			assertNotNull(hashable);
 		}
@@ -1279,23 +1241,21 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("controlComponentBallotBox")
 	class ControlComponentBallotBox {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		private static final int nodeId = 1;
+		private static final int NODE_ID = 1;
 		private static String electionEventId;
 		private static String ballotBoxId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			ballotBoxId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
 		@Test
 		void nullValues() {
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentBallotBox(nodeId, null, ballotBoxId));
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentBallotBox(nodeId, electionEventId, null));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentBallotBox(NODE_ID, null, ballotBoxId));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentBallotBox(NODE_ID, electionEventId, null));
 		}
 
 		@DisplayName("with an invalid node id throws.")
@@ -1316,7 +1276,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentBallotBox(nodeId, invalidElectionEventId, ballotBoxId));
+					() -> ChannelSecurityContextData.controlComponentBallotBox(NODE_ID, invalidElectionEventId, ballotBoxId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -1329,7 +1289,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidBallotBoxId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentBallotBox(nodeId, electionEventId, invalidBallotBoxId));
+					() -> ChannelSecurityContextData.controlComponentBallotBox(NODE_ID, electionEventId, invalidBallotBoxId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -1340,7 +1300,7 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentBallotBox(nodeId, electionEventId, ballotBoxId));
+					() -> ChannelSecurityContextData.controlComponentBallotBox(NODE_ID, electionEventId, ballotBoxId));
 
 			assertNotNull(hashable);
 		}
@@ -1351,23 +1311,21 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("controlComponentShuffle")
 	class ControlComponentShuffle {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		private static final int nodeId = 1;
+		private static final int NODE_ID = 1;
 		private static String electionEventId;
 		private static String ballotBoxId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			ballotBoxId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
 		@Test
 		void nullValues() {
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentShuffle(nodeId, null, ballotBoxId));
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, null));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentShuffle(NODE_ID, null, ballotBoxId));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentShuffle(NODE_ID, electionEventId, null));
 		}
 
 		@DisplayName("with an invalid node id throws.")
@@ -1388,7 +1346,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentShuffle(nodeId, invalidElectionEventId, ballotBoxId));
+					() -> ChannelSecurityContextData.controlComponentShuffle(NODE_ID, invalidElectionEventId, ballotBoxId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -1401,7 +1359,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidBallotBoxId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, invalidBallotBoxId));
+					() -> ChannelSecurityContextData.controlComponentShuffle(NODE_ID, electionEventId, invalidBallotBoxId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -1412,7 +1370,7 @@ class ChannelSecurityContextDataTest {
 		@Test
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, ballotBoxId));
+					() -> ChannelSecurityContextData.controlComponentShuffle(NODE_ID, electionEventId, ballotBoxId));
 
 			assertNotNull(hashable);
 		}
@@ -1423,15 +1381,13 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("tallyComponentShuffle")
 	class TallyComponentShuffle {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String ballotBoxId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			ballotBoxId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")
@@ -1482,15 +1438,13 @@ class ChannelSecurityContextDataTest {
 	@DisplayName("tallyComponentVotes")
 	class TallyComponentVotes {
 
-		private static final Random random = RandomFactory.createRandom();
-		private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		private static String electionEventId;
 		private static String ballotBoxId;
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-			ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+			electionEventId = uuidGenerator.generate();
+			ballotBoxId = uuidGenerator.generate();
 		}
 
 		@DisplayName("with null values throws.")

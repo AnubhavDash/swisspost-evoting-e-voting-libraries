@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,21 +35,17 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.TallyComponentVotesPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class TallyComponentVotesPayloadTest {
 
-	private static final Random random = RandomFactory.createRandom();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final TallyComponentVotesPayloadGenerator tallyComponentVotesPayloadGenerator = new TallyComponentVotesPayloadGenerator();
 
@@ -64,9 +59,9 @@ class TallyComponentVotesPayloadTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		ballotBoxId = uuidGenerator.generate();
 
 		// Create payload.
 		tallyComponentVotesPayload = tallyComponentVotesPayloadGenerator.generate(electionEventId, ballotBoxId);

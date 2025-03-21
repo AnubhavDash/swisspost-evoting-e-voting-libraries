@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -32,11 +31,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
@@ -44,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 
@@ -55,9 +51,8 @@ class VerifyVotingClientProofsInputTest {
 	private static final int DELTA = 1;
 	private static final int DELTA_MAX = 2;
 	private static final int N_C = 2;
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
-	private final Random rand = RandomFactory.createRandom();
 	private final GqGroup gqGroup = GroupTestData.getGqGroup();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
@@ -67,13 +62,13 @@ class VerifyVotingClientProofsInputTest {
 	private final PlaintextEqualityProof plaintextEqualityProof = new PlaintextEqualityProof(zqGroupGenerator.genRandomZqElementMember(),
 			zqGroupGenerator.genRandomZqElementVector(2));
 	private final ContextIds contextIds1 = new ContextIds(
-			rand.genRandomString(ID_LENGTH, base16Alphabet),
-			rand.genRandomString(ID_LENGTH, base16Alphabet),
-			rand.genRandomString(ID_LENGTH, base16Alphabet));
+			uuidGenerator.generate(),
+			uuidGenerator.generate(),
+			uuidGenerator.generate());
 	private final ContextIds contextIds2 = new ContextIds(
 			contextIds1.electionEventId(),
-			rand.genRandomString(ID_LENGTH, base16Alphabet),
-			rand.genRandomString(ID_LENGTH, base16Alphabet));
+			uuidGenerator.generate(),
+			uuidGenerator.generate());
 	private final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes = ImmutableList.of(
 			new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
 					elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),

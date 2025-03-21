@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -50,12 +49,9 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -66,6 +62,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -76,8 +73,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 @DisplayName("A GetMixnetInitialCiphertextsAlgorithm calling")
 class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
-	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 	private static ElGamal elGamal;
@@ -101,9 +97,9 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventId = uuidGenerator.generate();
 		numberOfWriteInsPlusOne = 2;
-		final String verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = uuidGenerator.generate();
 
 		// To be able to verify order.
 		final String verificationCardId1 = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
@@ -153,8 +149,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@DisplayName("size of ciphertexts different than number of write-ins + 1 throws IllegalArgumentException.")
 	void differentSizeOfCiphertextsThrows() {
 		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(listOfConfirmedVotes.size() + 1);
-		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = ImmutableMap.of(
-				RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet),
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = ImmutableMap.of(uuidGenerator.generate(),
 				differentSizeEncryptedVote);
 		final GetMixnetInitialCiphertextsInput differentSizeVotesInput = new GetMixnetInitialCiphertextsInput(differentSizeVotes);
 

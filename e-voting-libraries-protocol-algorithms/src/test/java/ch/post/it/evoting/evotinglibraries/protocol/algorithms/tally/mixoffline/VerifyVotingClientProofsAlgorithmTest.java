@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -33,11 +32,8 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
@@ -46,6 +42,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -58,42 +55,44 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vot
  */
 class VerifyVotingClientProofsAlgorithmTest {
 
-	private static final SecureRandom SRAND = new SecureRandom();
-	private static final int PSI_SUP = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-	private static final int PSI = SRAND.nextInt(2, PSI_SUP + 1);
-	private static final int DELTA = 1;
-	private static final int DELTA_MAX = 2;
-	private static final int N_C = 2;
-	private final Random random = RandomFactory.createRandom();
-	private final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
 	private final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 	private final ZeroKnowledgeProof mockZeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
+
 	private VerifyVotingClientProofsContext verifyVotingClientProofsContext;
 	private VerifyVotingClientProofsInput verifyVotingClientProofsInput;
 	private VerifyVotingClientProofsAlgorithm verifyVotingClientProofsAlgorithm;
 
 	@BeforeEach
 	void setup() {
-		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(PSI, DELTA);
+		final SecureRandom secureRandom = new SecureRandom();
+		final int psi_sup = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+		final int psi = secureRandom.nextInt(2, psi_sup + 1);
+		final int delta = 1;
+		final int delta_max = 2;
+		final int N_C = 2;
 
+		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(psi, delta);
+
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		final ContextIds contextIds1 = new ContextIds(
-				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet)
+				uuidGenerator.generate(),
+				uuidGenerator.generate(),
+				uuidGenerator.generate()
 		);
 		final ContextIds contextIds2 = new ContextIds(
 				contextIds1.electionEventId(),
-				random.genRandomString(ID_LENGTH, base16Alphabet),
-				random.genRandomString(ID_LENGTH, base16Alphabet)
+				uuidGenerator.generate(),
+				uuidGenerator.generate()
 		);
+
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
-				gqGroupGenerator.genRandomGqElementVector(DELTA_MAX));
+				gqGroupGenerator.genRandomGqElementVector(delta_max));
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(
-				gqGroupGenerator.genRandomGqElementVector(PSI_SUP));
+				gqGroupGenerator.genRandomGqElementVector(psi_sup));
 		verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
 				.setEncryptionGroup(gqGroup)
 				.setElectionEventId(contextIds1.electionEventId())
@@ -109,10 +108,10 @@ class VerifyVotingClientProofsAlgorithmTest {
 				zqGroupGenerator.genRandomZqElementVector(2));
 
 		final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes = ImmutableList.of(
-				new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
-						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof),
-				new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(DELTA), elGamalGenerator.genRandomCiphertext(1),
-						elGamalGenerator.genRandomCiphertext(PSI), exponentiationProof, plaintextEqualityProof));
+				new EncryptedVerifiableVote(contextIds1, elGamalGenerator.genRandomCiphertext(delta), elGamalGenerator.genRandomCiphertext(1),
+						elGamalGenerator.genRandomCiphertext(psi), exponentiationProof, plaintextEqualityProof),
+				new EncryptedVerifiableVote(contextIds2, elGamalGenerator.genRandomCiphertext(delta), elGamalGenerator.genRandomCiphertext(1),
+						elGamalGenerator.genRandomCiphertext(psi), exponentiationProof, plaintextEqualityProof));
 		final ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys = ImmutableMap.of(
 				contextIds1.verificationCardId(), new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C)),
 				contextIds2.verificationCardId(), new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(N_C))

@@ -59,11 +59,13 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
 class ValidationsTest {
 
 	private static final Random random = RandomFactory.createRandom();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	@Nested
 	@DisplayName("Calling hasNoDuplicates with")
@@ -115,7 +117,7 @@ class ValidationsTest {
 
 		private static Stream<String> invalidStrings() {
 			final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
-			return Stream.of(random.genRandomString(ID_LENGTH, base16Alphabet).toLowerCase(),
+			return Stream.of(uuidGenerator.generate().toLowerCase(),
 					random.genRandomString(ID_LENGTH - 1, base16Alphabet),
 					random.genRandomString(ID_LENGTH + 1, base16Alphabet),
 					UUID.randomUUID().toString(),
@@ -134,7 +136,7 @@ class ValidationsTest {
 		@Test
 		@DisplayName("a valid input string does not throw.")
 		void validStringDoesNotThrow() {
-			assertDoesNotThrow(() -> validateUUID(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())));
+			assertDoesNotThrow(() -> validateUUID(uuidGenerator.generate()));
 		}
 	}
 

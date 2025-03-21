@@ -15,8 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.MAXIMUM_GRACE_PERIOD;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.MINIMUM_GRACE_PERIOD;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -38,10 +36,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
@@ -49,8 +46,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidat
 @DisplayName("Constructing a VerificationCardSetContext with")
 class VerificationCardSetContextTest {
 
-	private static final Random random = createRandom();
-	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
 	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
 	private static final ImmutableList<String> domainsOfInfluence = ImmutableList.of("doid-ch1-mu", "doid-ct1-mu");
@@ -67,10 +62,11 @@ class VerificationCardSetContextTest {
 
 	@BeforeAll
 	static void setupAll() {
-		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetAlias = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetDescription = random.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		verificationCardSetId = uuidGenerator.generate();
+		verificationCardSetAlias = uuidGenerator.generate();
+		verificationCardSetDescription = uuidGenerator.generate();
+		ballotBoxId = uuidGenerator.generate();
 		ballotBoxStartTime = LocalDateTimeUtils.now();
 		ballotBoxFinishTime = ballotBoxStartTime.plusYears(5);
 		testBallotBox = Math.random() < 0.5;

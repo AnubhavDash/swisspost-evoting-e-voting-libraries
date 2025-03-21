@@ -15,8 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
-import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -31,19 +29,17 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("VerifyCCSchnorrProofsInput with")
 class VerifyCCSchnorrProofsInputTest extends TestGroupSetup {
 
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static int numberOfComponentsToVerify;
 	private static int numberOfElementsOfPublicKey;
 	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys;
@@ -63,7 +59,8 @@ class VerifyCCSchnorrProofsInputTest extends TestGroupSetup {
 						.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
 						.collect(GroupVector.toGroupVector()))
 				.collect(GroupVector.toGroupVector());
-		additionalInformation = AuxiliaryInformation.of(createRandom().genRandomString(ID_LENGTH, base16Alphabet), "GenKeysCCR");
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		additionalInformation = AuxiliaryInformation.of(uuidGenerator.generate(), "GenKeysCCR");
 	}
 
 	@Test

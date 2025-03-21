@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,15 +22,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.TallyComponentVotesPayloadGenerator;
 
 class ElectionEventResultUtilsTest {
 
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final TallyComponentVotesPayloadGenerator tallyComponentVotesPayloadGenerator = new TallyComponentVotesPayloadGenerator();
 	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
 
@@ -64,9 +62,7 @@ class ElectionEventResultUtilsTest {
 
 	@Test
 	void electionEventIdNotRelatedPayloadsThrow() {
-		final Random random = RandomFactory.createRandom();
-		final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
-		final String notRelatedElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String notRelatedElectionEventId = uuidGenerator.generate();
 		final String ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0).getBallotBoxId();
 
 		final TallyComponentVotesPayload notRelatedPayload = tallyComponentVotesPayloadGenerator.generate(notRelatedElectionEventId, ballotBoxId);
@@ -80,10 +76,8 @@ class ElectionEventResultUtilsTest {
 
 	@Test
 	void ballotBoxIdNotRelatedPayloadsThrow() {
-		final Random random = RandomFactory.createRandom();
-		final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		final String notRelatedBallotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String notRelatedBallotBoxId = uuidGenerator.generate();
 
 		final TallyComponentVotesPayload notRelatedPayload = tallyComponentVotesPayloadGenerator.generate(electionEventId, notRelatedBallotBoxId);
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
