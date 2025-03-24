@@ -19,7 +19,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -49,19 +48,17 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -71,9 +68,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("GetHashContextAlgorithm calling")
 class GetHashContextAlgorithmTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
 
 	private static GetHashContextAlgorithm getHashContextAlgorithm;
@@ -93,15 +87,18 @@ class GetHashContextAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
 
 		primesMappingTable = primesMappingTableGenerator.generate(1);
 		encryptionGroup = primesMappingTable.getEncryptionGroup();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
+		final SecureRandom secureRandom = new SecureRandom();
 		final int electionPublicKeyLength = secureRandom.nextInt(MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1) + 1;
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(electionPublicKeyLength);
+
 		final int choiceReturnCodesEncryptionPublicKeyLength =
 				secureRandom.nextInt(electionPublicKeyLength, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(choiceReturnCodesEncryptionPublicKeyLength);

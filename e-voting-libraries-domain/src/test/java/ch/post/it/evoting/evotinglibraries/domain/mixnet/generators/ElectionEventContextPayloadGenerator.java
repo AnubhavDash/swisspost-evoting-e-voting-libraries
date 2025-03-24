@@ -19,7 +19,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 
 import java.time.LocalDateTime;
 import java.util.stream.IntStream;
@@ -28,14 +27,12 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
@@ -61,8 +58,7 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 public class ElectionEventContextPayloadGenerator {
 
 	private static final Hash hash = createHash();
-	private static final Random random = RandomFactory.createRandom();
-	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private final GqGroup encryptionGroup;
 	private final PrimesMappingTableGenerator primesMappingTableGenerator;
@@ -139,7 +135,7 @@ public class ElectionEventContextPayloadGenerator {
 
 	private ElectionEventContext generateElectionEventContext(final ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
 			final int maximumNumberOfSelections, final int maximumNumberOfWriteInsPlusOne) {
-		final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventId = uuidGenerator.generate();
 		final String electionEventAlias = electionEventId + "_alias";
 		final String electionEventDescription = electionEventId + "_description";
 		final LocalDateTime startTime = LocalDateTimeUtils.now().minusDays(1);
@@ -169,10 +165,10 @@ public class ElectionEventContextPayloadGenerator {
 
 	private VerificationCardSetContext generateVerificationCardSetContext(final PrimesMappingTable primesMappingTable,
 			final int numberOfEligibleVoters) {
-		final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = uuidGenerator.generate();
 		final String verificationCardSetAlias = verificationCardSetId + "_alias";
 		final String verificationCardSetDescription = verificationCardSetId + "_description";
-		final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = uuidGenerator.generate();
 		final LocalDateTime startTime = LocalDateTimeUtils.now();
 		final LocalDateTime finishTime = startTime.plusDays(5);
 		final boolean testBallotBox = true;

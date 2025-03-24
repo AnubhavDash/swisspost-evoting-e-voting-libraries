@@ -18,7 +18,6 @@ package ch.post.it.evoting.evotinglibraries.domain.election;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -33,10 +32,8 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
@@ -44,9 +41,9 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEven
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class ElectionEventContextTest {
-	private static final Random random = RandomFactory.createRandom();
+
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final ElectionEventContextPayloadGenerator electionEventContextPayloadGenerator = new ElectionEventContextPayloadGenerator();
-	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 	private String electionEventId;
 	private String electionEventAlias;
@@ -63,7 +60,6 @@ class ElectionEventContextTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
 		final ElectionEventContext electionEventContext = electionEventContextPayloadGenerator.generate().getElectionEventContext();
 		electionEventId = electionEventContext.electionEventId();
 		electionEventAlias = electionEventContext.electionEventAlias();
@@ -79,10 +75,10 @@ class ElectionEventContextTest {
 
 		final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.get(0);
 		verificationCardSetContextBuilder = new VerificationCardSetContext.Builder()
-				.setVerificationCardSetId(random.genRandomString(ID_LENGTH, base16Alphabet))
-				.setVerificationCardSetAlias(random.genRandomString(ID_LENGTH, base16Alphabet) + "_alias")
-				.setVerificationCardSetDescription(random.genRandomString(ID_LENGTH, base16Alphabet) + "_description")
-				.setBallotBoxId(random.genRandomString(ID_LENGTH, base16Alphabet))
+				.setVerificationCardSetId(uuidGenerator.generate())
+				.setVerificationCardSetAlias(uuidGenerator.generate() + "_alias")
+				.setVerificationCardSetDescription(uuidGenerator.generate() + "_description")
+				.setBallotBoxId(uuidGenerator.generate())
 				.setBallotBoxStartTime(verificationCardSetContextOne.getBallotBoxStartTime())
 				.setBallotBoxFinishTime(verificationCardSetContextOne.getBallotBoxFinishTime())
 				.setTestBallotBox(verificationCardSetContextOne.isTestBallotBox())
@@ -406,9 +402,9 @@ class ElectionEventContextTest {
 			final GqGroup gqGroup2 = new GqGroup(BigInteger.valueOf(59), BigInteger.valueOf(29), BigInteger.valueOf(3));
 			final PrimesMappingTable primesMappingTable2 = new PrimesMappingTableGenerator(gqGroup2).generate(2);
 			final VerificationCardSetContext verificationCardSetContext2 = verificationCardSetContextBuilder
-					.setVerificationCardSetId(random.genRandomString(ID_LENGTH, base16Alphabet))
-					.setVerificationCardSetAlias(random.genRandomString(ID_LENGTH, base16Alphabet) + "_alias")
-					.setBallotBoxId(random.genRandomString(ID_LENGTH, base16Alphabet))
+					.setVerificationCardSetId(uuidGenerator.generate())
+					.setVerificationCardSetAlias(uuidGenerator.generate() + "_alias")
+					.setBallotBoxId(uuidGenerator.generate())
 					.setPrimesMappingTable(primesMappingTable2)
 					.build();
 

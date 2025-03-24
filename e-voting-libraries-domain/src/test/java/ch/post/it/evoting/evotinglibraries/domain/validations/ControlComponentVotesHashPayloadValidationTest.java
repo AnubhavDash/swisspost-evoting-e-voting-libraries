@@ -17,7 +17,6 @@ package ch.post.it.evoting.evotinglibraries.domain.validations;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.ControlComponentVotesHashPayloadValidation.validate;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -26,29 +25,37 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ControlComponentVotesHashPayload;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ControlComponentVotesHashPayloadGenerator;
 
 @DisplayName("A ControlComponentVotesHashPayloadValidation with")
 class ControlComponentVotesHashPayloadValidationTest {
-	private static final Random random = RandomFactory.createRandom();
-	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private static final ControlComponentVotesHashPayloadGenerator controlComponentVotesHashPayloadGenerator = new ControlComponentVotesHashPayloadGenerator();
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(
-			electionEventId, ballotBoxId);
+
+	private static String electionEventId;
+	private static String ballotBoxId;
+	private static ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloads;
+
+	@BeforeAll
+	static void setUpAll() {
+		electionEventId = uuidGenerator.generate();
+		ballotBoxId = uuidGenerator.generate();
+		controlComponentVotesHashPayloads = controlComponentVotesHashPayloadGenerator.generate(electionEventId, ballotBoxId);
+	}
 
 	@Test
 	@DisplayName("null parameters throws")
@@ -90,7 +97,7 @@ class ControlComponentVotesHashPayloadValidationTest {
 	@DisplayName("wrong election event id throws")
 	void wrongElectionEventIdThrows() {
 
-		final String anotherElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String anotherElectionEventId = uuidGenerator.generate();
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> validate(anotherElectionEventId, ballotBoxId, controlComponentVotesHashPayloads));
@@ -103,7 +110,7 @@ class ControlComponentVotesHashPayloadValidationTest {
 	@DisplayName("wrong ballot box id throws")
 	void wrongBallotBoxIdThrows() {
 
-		final String anotherBallotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String anotherBallotBoxId = uuidGenerator.generate();
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> validate(electionEventId, anotherBallotBoxId, controlComponentVotesHashPayloads));
@@ -115,7 +122,7 @@ class ControlComponentVotesHashPayloadValidationTest {
 	@Test
 	@DisplayName("non consistent election event id in Control Component Votes Hash Payloads throws")
 	void inconsistentElectionEventIdsThrows() {
-		final String anotherElectionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String anotherElectionEventId = uuidGenerator.generate();
 
 		final ImmutableList<ControlComponentVotesHashPayload> inconsistent = Stream.concat(
 				Stream.of(
@@ -136,7 +143,7 @@ class ControlComponentVotesHashPayloadValidationTest {
 	@DisplayName("non consistent ballot box id in Control Component Votes Hash Payloads throws")
 	void inconsistentBallotBoxIdsThrows() {
 
-		final String anotherBallotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final String anotherBallotBoxId = uuidGenerator.generate();
 
 		final ImmutableList<ControlComponentVotesHashPayload> inconsistent = Stream.concat(
 				Stream.of(
@@ -157,6 +164,7 @@ class ControlComponentVotesHashPayloadValidationTest {
 	@DisplayName("non consistent encrypted confirmed votes hash in Control Component Votes Hash Payloads throws")
 	void inconsistentEncryptedConfirmedVotesHashThrows() {
 
+		final Random random = RandomFactory.createRandom();
 		final String anotherEncryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
 
 		final ImmutableList<ControlComponentVotesHashPayload> inconsistent = Stream.concat(

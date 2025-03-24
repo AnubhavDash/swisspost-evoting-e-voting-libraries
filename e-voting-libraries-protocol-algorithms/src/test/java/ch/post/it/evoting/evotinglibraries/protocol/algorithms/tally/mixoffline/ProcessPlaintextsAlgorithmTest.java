@@ -166,9 +166,9 @@ class ProcessPlaintextsAlgorithmTest {
 				ImmutableList.of(actualVotingOptions.get(0), actualVotingOptions.get(1)),
 				ImmutableList.of(actualVotingOptions.get(0), actualVotingOptions.get(1)));
 
-		assertEquals(L_votes, processPlaintextsOutput.getSelectedEncodedVotingOptions());
-		assertEquals(L_decodedVotes, processPlaintextsOutput.getSelectedDecodedVotingOptions());
-		assertTrue(processPlaintextsOutput.getSelectedDecodedWriteInVotes().stream().allMatch(ImmutableList::isEmpty));
+		assertEquals(L_votes, processPlaintextsOutput.getListOfDecryptedVotes());
+		assertEquals(L_decodedVotes, processPlaintextsOutput.getListOfDecodedVotes());
+		assertTrue(processPlaintextsOutput.getListOfDecodedWriteIns().stream().allMatch(ImmutableList::isEmpty));
 	}
 
 	static Stream<String> writeInsProvider() {
@@ -223,7 +223,7 @@ class ProcessPlaintextsAlgorithmTest {
 				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
 
 		assertEquals(Strings.truncate(writeIn, MAXIMUM_WRITE_IN_OPTION_LENGTH),
-				output.getSelectedDecodedWriteInVotes().get(1).get(0));
+				output.getListOfDecodedWriteIns().get(1).get(0));
 	}
 
 	@Test
@@ -250,7 +250,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
 
-		assertEquals(ImmutableList.of(" ", " ", " "), output.getSelectedDecodedWriteInVotes().get(0));
+		assertEquals(ImmutableList.of(" ", " ", " "), output.getListOfDecodedWriteIns().get(0));
 	}
 
 	@Test
@@ -293,7 +293,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
 
-		assertEquals(maximumLengthWriteIn, output.getSelectedDecodedWriteInVotes().get(1).get(0));
+		assertEquals(maximumLengthWriteIn, output.getListOfDecodedWriteIns().get(1).get(0));
 	}
 
 	@RepeatedTest(100)
@@ -561,9 +561,9 @@ class ProcessPlaintextsAlgorithmTest {
 						}));
 
 				final ProcessPlaintextsOutput processPlaintextsOutput = new ProcessPlaintextsOutput.Builder()
-						.setSelectedEncodedVotingOptions(selectedEncodedVotingOptions)
-						.setSelectedDecodedVotingOptions(selectedDecodedVotingOptions)
-						.setSelectedDecodedWriteInVotes(selectedDecodedWriteInVotes)
+						.setListOfDecryptedVotes(selectedEncodedVotingOptions)
+						.setListOfDecodedVotes(selectedDecodedVotingOptions)
+						.setListOfDecodedWriteIns(selectedDecodedWriteInVotes)
 						.build();
 
 				return Arguments.of(processPlaintextsContext, plaintextVotes, processPlaintextsOutput, testParameters.getDescription());
