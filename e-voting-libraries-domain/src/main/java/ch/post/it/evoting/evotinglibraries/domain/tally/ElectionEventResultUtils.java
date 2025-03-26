@@ -18,8 +18,10 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardBallot;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VariantBallot;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
 
 public class ElectionEventResultUtils {
@@ -67,12 +69,16 @@ public class ElectionEventResultUtils {
 		final Map<String, Integer> votingOptionOccurrence = computeVotingOptionOccurrence(tallyComponentVotesPayload.getDecodedVotes());
 
 		// Vote results.
-		final Map<String, Integer> votesResults = computeVotesResults(electionEventContext, verificationCardSetContext.getDomainsOfInfluence(),
-				votingOptionOccurrence);
+		final ImmutableList<VoteTexts> relatedVoteTextsList = electionEventContext.votesTexts().stream()
+				.filter(voteTexts -> verificationCardSetContext.getDomainsOfInfluence().contains(voteTexts.domainOfInfluence()))
+				.collect(ImmutableList.toImmutableList());
+		final Map<String, Integer> votesResults = computeVotesResults(relatedVoteTextsList, votingOptionOccurrence);
 
 		// Election candidates results.
-		final Map<String, Integer> electionCandidatesResults = computeElectionCandidatesResults(electionEventContext,
-				verificationCardSetContext.getDomainsOfInfluence(), votingOptionOccurrence);
+		final ImmutableList<ElectionTexts> relatedElectionTextsList = electionEventContext.electionsTexts().stream()
+				.filter(electionTexts -> verificationCardSetContext.getDomainsOfInfluence().contains(electionTexts.domainOfInfluence()))
+				.collect(ImmutableList.toImmutableList());
+		final Map<String, Integer> electionCandidatesResults = computeElectionCandidatesResults(relatedElectionTextsList, votingOptionOccurrence);
 
 		// Election supplementary votes results.
 		final Map<String, Integer> electionSupplementaryVotesResults = computeElectionSupplementaryVotesResults(electionEventContext,
@@ -90,8 +96,8 @@ public class ElectionEventResultUtils {
 				tallyComponentVotesPayload.getDecodedWriteIns());
 
 		return new BallotBoxResult(ballotBoxId, verificationCardSetContext.getVerificationCardSetDescription(),
-				verificationCardSetContext.getNumberOfEligibleVoters(), tallyComponentVotesPayload.getDecodedVotes().size(),
-				ImmutableMap.from(votesResults), ImmutableMap.from(electionsResults), ImmutableMap.from(writeInsResults));
+				verificationCardSetContext.getNumberOfEligibleVoters(), tallyComponentVotesPayload.getDecodedVotes().size(), relatedVoteTextsList,
+				ImmutableMap.from(votesResults), relatedElectionTextsList, ImmutableMap.from(electionsResults), ImmutableMap.from(writeInsResults));
 	}
 
 	/**
@@ -118,11 +124,10 @@ public class ElectionEventResultUtils {
 	 * The result is a map with the vote identification as key and the number of occurrences of this vote as value. The key is built using the
 	 * question identification and the answer identification.
 	 */
-	private static Map<String, Integer> computeVotesResults(final ElectionEventContext electionEventContext,
-			final ImmutableList<String> domainsOfInfluence, final Map<String, Integer> votingOptionOccurrence) {
+	private static Map<String, Integer> computeVotesResults(final ImmutableList<VoteTexts> relatedVoteTextsList,
+			final Map<String, Integer> votingOptionOccurrence) {
 
-		return electionEventContext.votesTexts().stream()
-				.filter(voteTexts -> domainsOfInfluence.contains(voteTexts.domainOfInfluence()))
+		return relatedVoteTextsList.stream()
 				.flatMap(voteTexts -> voteTexts.ballots().stream()) // Ballots
 				.flatMap(ballot ->
 						switch (ballot) {
@@ -156,10 +161,9 @@ public class ElectionEventResultUtils {
 	 * The result is a map with the candidate identification as key and the number of occurrences of this candidate as value. The key is built using
 	 * the election identification and the candidate identification.
 	 */
-	private static Map<String, Integer> computeElectionCandidatesResults(final ElectionEventContext electionEventContext,
-			final ImmutableList<String> domainsOfInfluence, final Map<String, Integer> votingOptionOccurrence) {
-		return electionEventContext.electionsTexts().stream()
-				.filter(electionTexts -> domainsOfInfluence.contains(electionTexts.domainOfInfluence()))
+	private static Map<String, Integer> computeElectionCandidatesResults(final ImmutableList<ElectionTexts> relatedElectionTextsList,
+			final Map<String, Integer> votingOptionOccurrence) {
+		return relatedElectionTextsList.stream()
 				.flatMap(electionTexts -> electionTexts.electionsInformation().stream()) // Election information
 				.flatMap(electionInformation -> {
 					final String electionIdentification = electionInformation.election().electionIdentification();
