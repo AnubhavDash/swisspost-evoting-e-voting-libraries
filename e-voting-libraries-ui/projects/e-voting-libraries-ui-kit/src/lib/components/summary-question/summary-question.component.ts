@@ -15,9 +15,12 @@
  */
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {CommonModule} from "@angular/common";
-import {MarkdownPipe} from "ngx-markdown";
+
 import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
-import {Answer, Description, Question} from '../../types/summary';
+import {AnswerSummary, DescriptionSummary, QuestionSummary} from '../../types/summary';
+import {MarkdownPipe} from "ngx-markdown";
+
+
 
 @Component({
 	selector: 'ev-summary-question',
@@ -26,10 +29,10 @@ import {Answer, Description, Question} from '../../types/summary';
 	imports: [CommonModule, MarkdownPipe]
 })
 export class SummaryQuestionComponent implements OnChanges {
-	@Input({required: true}) question!: Question;
+	@Input({required: true}) question!: QuestionSummary;
 	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
-	questionInfoByLanguage = new Map<Description['language'], Description>;
-	answers: Answer[] = [];
+	questionInfoByLanguage = new Map<DescriptionSummary['language'], DescriptionSummary>;
+	answers: AnswerSummary[] = [];
 
 	ngOnChanges(changes: SimpleChanges) {
 		if ('question' in changes && this.question) {

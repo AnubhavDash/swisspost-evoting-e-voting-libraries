@@ -29,19 +29,19 @@ export interface Summary {
 	evotingToDate: number;
 	gracePeriod: number;
 	voterTotal: number;
-	extendedAuthenticationType: ExtendedAuthenticationFactor[];
-	electoralBoard: ElectoralBoard;
-	electionGroups: ElectionGroup[];
-	votes: Vote[];
-	authorizations: Authorization[];
+	extendedAuthenticationType: ExtendedAuthenticationFactorSummary[];
+	electoralBoard: ElectoralBoardSummary;
+	electionGroups: ElectionGroupSummary[];
+	votes: VoteSummary[];
+	authorizations: AuthorizationSummary[];
 }
 
-export enum ExtendedAuthenticationFactor {
+export enum ExtendedAuthenticationFactorSummary {
 	BirthDate = 'birthDate',
 	BirthYear = 'birthYear',
 }
 
-export interface ElectoralBoard {
+export interface ElectoralBoardSummary {
 	electoralBoardId: string;
 	electoralBoardName: string;
 	electoralBoardDescription: string;
@@ -52,28 +52,28 @@ export interface ElectoralBoard {
  * Vote Summary
  */
 
-export interface Vote {
+export interface VoteSummary {
 	votePosition: number;
 	voteDescription: MultiLanguage<string>;
 	voteId: string;
-	authorizations: Authorization[];
-	ballots: Ballot[];
+	authorizations: AuthorizationSummary[];
+	ballots: BallotSummary[];
 }
 
-export interface Ballot {
+export interface BallotSummary {
 	ballotPosition: number;
-	questions: Question[];
+	questions: QuestionSummary[];
 }
 
-export interface Question {
+export interface QuestionSummary {
 	questionPosition: number;
 	questionNumber: string;
-	questionInfo: Description[];
-	answers: Answer[];
+	questionInfo: DescriptionSummary[];
+	answers: AnswerSummary[];
 }
 
 
-export interface Answer {
+export interface AnswerSummary {
 	answerPosition: number;
 	answerInfo: MultiLanguage<string>;
 }
@@ -82,29 +82,29 @@ export interface Answer {
  * Election Group Summary
  */
 
-export interface ElectionGroup {
+export interface ElectionGroupSummary {
 	electionGroupPosition: number;
-	elections: Election[];
-	authorizations: Authorization[];
+	elections: ElectionSummary[];
+	authorizations: AuthorizationSummary[];
 }
 
-export interface Election {
+export interface ElectionSummary {
 	electionPosition: number;
 	electionId: string;
-	primarySecondaryType: PrimarySecondaryType;
-	electionType: ElectionType;
+	primarySecondaryType: PrimarySecondaryTypeSummary;
+	electionType: ElectionTypeSummary;
 	numberOfMandates: number;
 	candidateAccumulation: number;
 	writeInsAllowed: boolean;
-	electionDescription: Description[];
+	electionDescription: DescriptionSummary[];
 }
 
-export enum ElectionType {
+export enum ElectionTypeSummary {
 	Proportional = 1,
 	Majority = 2
 }
 
-export enum PrimarySecondaryType {
+export enum PrimarySecondaryTypeSummary {
 	None,
 	Primary,
 	Secondary
@@ -114,13 +114,13 @@ export enum PrimarySecondaryType {
  * Shared
  */
 
-export interface Description {
+export interface DescriptionSummary {
 	language: string;
 	shortDescription: string;
 	longDescription: string;
 }
 
-export interface Authorization {
+export interface AuthorizationSummary {
 	isTest: boolean;
 	authorizationName: string;
 	fromDate: number;

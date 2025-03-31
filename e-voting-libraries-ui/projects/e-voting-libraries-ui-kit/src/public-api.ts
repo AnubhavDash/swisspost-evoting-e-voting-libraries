@@ -18,6 +18,7 @@
  * Public API Surface of e-voting-libraries-ui-kit
  */
 
+export * from './lib/components/ballot-box-results/results/results.component';
 export * from './lib/components/external-header/external-header.component';
 export * from './lib/components/internal-header/internal-header.component';
 export * from './lib/components/language-selector/language-selector.component';
@@ -26,6 +27,13 @@ export * from './lib/components/progressbar/progressbar.component';
 export * from './lib/components/scrollbar/scrollbar.component';
 export * from './lib/components/summary/summary.component';
 
+export * from './lib/pipes/concat/concat.pipe';
+export * from './lib/pipes/markdown/markdown.pipe';
+export * from './lib/pipes/sort-by/sort-by.pipe';
+export * from './lib/pipes/translate-text/translate-text.pipe';
+
+export * from './lib/types/electoral-model';
+export * from './lib/types/ballot-box-results';
 export * from './lib/types/external-header-configuration';
 export * from './lib/types/skip-link';
 export * from './lib/types/status';

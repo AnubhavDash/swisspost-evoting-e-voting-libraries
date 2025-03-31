@@ -1,7 +1,6 @@
 import {Component, Input, SimpleChanges} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {NgbDropdownModule} from '@ng-bootstrap/ng-bootstrap';
-import {LabelPipe} from "../../utilities/labels/label.pipe";
 import {LabelService} from "../../utilities/labels/label.service";
 import {LabelledHostlessComponent} from "../../utilities/labels/labelled.directive";
 import {LanguageSelectorComponent} from '../language-selector/language-selector.component';
@@ -10,7 +9,7 @@ import {LanguageSelectorComponent} from '../language-selector/language-selector.
 	selector: 'ev-internal-header',
 	templateUrl: './internal-header.component.html',
 	standalone: true,
-	imports: [CommonModule, NgbDropdownModule, LanguageSelectorComponent, LabelPipe],
+	imports: [CommonModule, NgbDropdownModule, LanguageSelectorComponent],
 	providers: [LabelService]
 })
 export class InternalHeaderComponent extends LabelledHostlessComponent {

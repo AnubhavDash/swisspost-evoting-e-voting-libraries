@@ -22,7 +22,7 @@ import {SummaryAuthorizationsComponent} from '../summary-authorizations/summary-
 
 import {SummaryQuestionComponent} from './summary-question.component';
 import {MarkdownPipe} from "ngx-markdown";
-import {Question} from "../../types/summary";
+import {QuestionSummary} from "../../types/summary";
 
 describe('SummaryQuestionComponent', () => {
 	let component: SummaryQuestionComponent;
@@ -46,7 +46,7 @@ describe('SummaryQuestionComponent', () => {
 			questionNumber: "1.a",
 			questionInfo: [],
 			answers: [],
-		} as Question;
+		} as QuestionSummary;
 
 		fixture.detectChanges();
 	});

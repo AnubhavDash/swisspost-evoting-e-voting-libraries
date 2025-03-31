@@ -15,7 +15,7 @@
  */
 import {CommonModule} from '@angular/common';
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
-import {Description, Election, ElectionGroup, ElectionType, PrimarySecondaryType} from '../../types/summary';
+import {DescriptionSummary, ElectionSummary, ElectionGroupSummary, ElectionTypeSummary, PrimarySecondaryTypeSummary} from '../../types/summary';
 import {HeadingLevel} from '../../types/heading-level';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
@@ -31,13 +31,13 @@ import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
 	providers: [LabelService],
 })
 export class SummaryElectionComponent implements OnChanges {
-	@Input({required: true}) electionGroup!: ElectionGroup;
-	@Input({required: true}) election!: Election;
+	@Input({required: true}) electionGroup!: ElectionGroupSummary;
+	@Input({required: true}) election!: ElectionSummary;
 	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
 	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
-	readonly ElectionType = ElectionType;
-	readonly PrimarySecondaryType = PrimarySecondaryType;
-	descriptionByLanguage = new Map<Description['language'], Description>;
+	readonly ElectionType = ElectionTypeSummary;
+	readonly PrimarySecondaryType = PrimarySecondaryTypeSummary;
+	descriptionByLanguage = new Map<DescriptionSummary['language'], DescriptionSummary>;
 
 	constructor(
 		private readonly labelService: LabelService,
