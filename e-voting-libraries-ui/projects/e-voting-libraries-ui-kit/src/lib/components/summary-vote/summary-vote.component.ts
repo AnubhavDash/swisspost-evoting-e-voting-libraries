@@ -15,10 +15,9 @@
  */
 import {CommonModule} from '@angular/common';
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
-import {MarkdownPipe, provideMarkdown} from 'ngx-markdown';
 import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
 import {HeadingLevel} from '../../types/heading-level';
-import {Question, Vote} from '../../types/summary';
+import {QuestionSummary, VoteSummary} from '../../types/summary';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {LabelledComponent} from '../../utilities/labels/labelled.directive';
@@ -33,21 +32,19 @@ import labels from './summary-vote.labels.json';
 		CommonModule,
 		SummaryAuthorizationsLiteComponent,
 		LabelPipe,
-		MarkdownPipe,
 		SummaryQuestionComponent,
 	],
 	templateUrl: './summary-vote.component.html',
 	providers: [
-		LabelService,
-		provideMarkdown(),
+		LabelService
 	]
 })
 export class SummaryVoteComponent extends LabelledComponent implements OnChanges {
-	@Input({required: true}) vote!: Vote;
+	@Input({required: true}) vote!: VoteSummary;
 	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
 	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
 	override labels = labels;
-	questions: Question[] = [];
+	questions: QuestionSummary[] = [];
 
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes['vote']) {

@@ -19,7 +19,7 @@ import {Observable} from 'rxjs';
 import {HeadingLevel} from '../../types/heading-level';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
-import {ExtendedAuthenticationFactor, Summary} from '../../types/summary';
+import {ExtendedAuthenticationFactorSummary, Summary} from '../../types/summary';
 import {LabelledComponent} from '../../utilities/labels/labelled.directive';
 import labels from './summary-election-event.labels.json';
 
@@ -36,7 +36,7 @@ import labels from './summary-election-event.labels.json';
 export class SummaryElectionEventComponent extends LabelledComponent implements OnChanges {
 	@Input({required: true}) summary!: Summary;
 	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
-	readonly ExtendedAuthenticationFactor = ExtendedAuthenticationFactor;
+	readonly ExtendedAuthenticationFactor = ExtendedAuthenticationFactorSummary;
 	override labels = labels;
 	contestDescription$!: Observable<string>;
 

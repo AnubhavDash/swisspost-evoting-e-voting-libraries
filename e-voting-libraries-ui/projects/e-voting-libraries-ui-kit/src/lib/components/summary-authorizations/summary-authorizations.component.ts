@@ -15,7 +15,7 @@
  */
 import {CommonModule} from '@angular/common';
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
-import {Authorization} from '../../types/summary';
+import {AuthorizationSummary} from '../../types/summary';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {LabelledHostlessComponent} from '../../utilities/labels/labelled.directive';
@@ -33,11 +33,11 @@ import {HeadingLevel} from "../../types/heading-level";
 	providers: [LabelService]
 })
 export class SummaryAuthorizationsComponent extends LabelledHostlessComponent implements OnChanges {
-	@Input({required: true}) authorizations!: Authorization[];
+	@Input({required: true}) authorizations!: AuthorizationSummary[];
 	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
 	override labels = labels;
-	regularAuthorizations: Authorization[] = [];
-	testAuthorizations: Authorization[] = [];
+	regularAuthorizations: AuthorizationSummary[] = [];
+	testAuthorizations: AuthorizationSummary[] = [];
 
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes['authorizations']) {
@@ -45,7 +45,7 @@ export class SummaryAuthorizationsComponent extends LabelledHostlessComponent im
 		}
 	}
 
-	private sortByName(a: Authorization, b: Authorization): number {
+	private sortByName(a: AuthorizationSummary, b: AuthorizationSummary): number {
 		return a.authorizationName.localeCompare(b.authorizationName);
 	}
 

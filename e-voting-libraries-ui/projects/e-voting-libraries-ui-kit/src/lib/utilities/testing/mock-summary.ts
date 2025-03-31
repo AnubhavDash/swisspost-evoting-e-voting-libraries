@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ElectionType, PrimarySecondaryType } from '../../types/summary';
+import { ElectionTypeSummary, PrimarySecondaryTypeSummary } from '../../types/summary';
 
 export const mockSummary = {
 	contestId: '123',
@@ -59,8 +59,8 @@ export const mockSummary = {
 				{
 					electionPosition: 1,
 					electionId: 'def',
-					primarySecondaryType: PrimarySecondaryType.Primary,
-					electionType: ElectionType.Proportional,
+					primarySecondaryType: PrimarySecondaryTypeSummary.Primary,
+					electionType: ElectionTypeSummary.Proportional,
 					numberOfMandates: 6,
 					candidateAccumulation: 1,
 					writeInsAllowed: false,

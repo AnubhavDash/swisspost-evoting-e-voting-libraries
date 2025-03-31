@@ -1,0 +1,52 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~    http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<div class="p-3">
+	<table class="table w-50 m-0 table-striped">
+		<thead>
+		<tr>
+			<th>{{ 'results.candidateName' | translate }}</th>
+			<th>{{ 'results.candidateVotes' | translate }}</th>
+		</tr>
+		</thead>
+		<tbody>
+			@for (candidate of electionInformation.candidates | sortBy: 'position'; track candidate) {
+				<tr>
+					<td>{{ getCandidateName(electionInformation, candidate.candidateIdentification) | translateText }}</td>
+					<td>{{ getCandidateResult(electionInformation, candidate.candidateIdentification, electionsResults) }}</td>
+				</tr>
+			}
+			@for (writeInPosition of electionInformation.writeInPositions | sortBy: 'position'; track writeInPosition) {
+				<tr>
+					<td>{{ getWriteInText(electionInformation, writeInPosition.writeInPositionIdentification) | translateText }}</td>
+					<td>
+						{{ getWriteInPositionResult(electionInformation, writeInPosition.writeInPositionIdentification, writeInResults) }}
+						@if (getWriteInPositionResult(electionInformation, writeInPosition.writeInPositionIdentification, writeInResults) > 0) {
+							<a href="#" (click)="$event.preventDefault(); toggleWriteInsValues(writeInPosition.writeInPositionIdentification)">
+								[{{ (isSelectedWriteInValues(writeInPosition.writeInPositionIdentification) ? 'common.hide' : 'common.show') | translate }}]
+							</a>
+						}
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+
+	@if (isShownWriteInValues()) {
+		<ev-results-election-write-ins [electionInformation]="electionInformation"
+										[writeInPositionIdentification]="selectedWriteInPositionIdentification"
+										[writeInResults]="writeInResults"></ev-results-election-write-ins>
+	}
+</div>
