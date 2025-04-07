@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xs:schema xmlns:print="http://www.evoting.ch/xmlns/print/2" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.evoting.ch/xmlns/print/2" elementFormDefault="qualified" attributeFormDefault="qualified" version="2.0${xsd-postfix}">
+<xs:schema xmlns:print="http://www.evoting.ch/xmlns/print/2" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" targetNamespace="http://www.evoting.ch/xmlns/print/2" elementFormDefault="qualified" attributeFormDefault="qualified" version="2.0${xsd-postfix}">
+	<xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmldsig-core-schema.xsd"/>
 	<xs:simpleType name="identifierType">
 		<xs:restriction base="xs:token">
 			<xs:maxLength value="50"/>
@@ -11,7 +12,7 @@
 		<xs:complexType>
 			<xs:sequence>
 				<xs:element name="contest" type="print:contestType"/>
-				<xs:element name="signature" type="xs:base64Binary"/>
+				<xs:element ref="ds:Signature" minOccurs="0"/>
 			</xs:sequence>
 		</xs:complexType>
 	</xs:element>

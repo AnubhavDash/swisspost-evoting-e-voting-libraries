@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.xml;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -216,6 +217,35 @@ public class XmlFileRepository<T> {
 		}
 
 		return destinationFilePath;
+	}
+
+	/**
+	 * Writes the provided object to an {@link OutputStream} while validating it against the provided schema file.
+	 *
+	 * @param object              the object to be written.
+	 * @param schemaResourceName  the path to the schema file.
+	 * @throws NullPointerException     if any of the inputs is null.
+	 * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>the schema file has not the XSD extension or does not exist.</li>
+	 *                                      <li>the destination file has not the XML extension.</li>
+	 *                                  </ul>
+	 */
+	public void write(final OutputStream out, final T object, final String schemaResourceName) {
+		checkNotNull(object);
+		checkNotNull(schemaResourceName);
+
+		checkArgument(schemaResourceName.toLowerCase(Locale.ENGLISH).endsWith(XSD_EXTENSION), WRONG_SCHEMA_MESSAGE, schemaResourceName);
+
+		final JAXBContext jaxbContext = newJaxbContext(object.getClass());
+		final Schema schema = loadSchema(schemaResourceName);
+		final Marshaller jaxbMarshaller = createMarshaller(jaxbContext, schema);
+
+		try {
+			jaxbMarshaller.marshal(object, out);
+		} catch (final JAXBException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	private static Unmarshaller createUnmarshaller(final JAXBContext jaxbContext) {

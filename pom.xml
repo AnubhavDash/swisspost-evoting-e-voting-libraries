@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.5.0.0-b102</version>
+	<version>1.5.0.0-b103</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -43,7 +43,7 @@
 		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2025-03-31T13:05:17+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2025-04-07T10:55:21+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>12.1.0</dependency-check-maven.version>
@@ -55,7 +55,7 @@
 		<maven-jar-plugin.version>3.4.2</maven-jar-plugin.version>
 		<maven-javadoc-plugin.version>3.11.2</maven-javadoc-plugin.version>
 		<maven-source-plugin.version>3.3.1</maven-source-plugin.version>
-		<maven-surefire-plugin.version>3.5.2</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
 
 		<reproducible-build-maven-plugin.version>0.17.0</reproducible-build-maven-plugin.version>
 
@@ -64,19 +64,19 @@
 		<sonar.junit.reportPaths>${project.basedir}/target/surefire-reports/</sonar.junit.reportPaths>
 		<sonar.java.source>${maven.compiler.release}</sonar.java.source>
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
-		<sonar-maven-plugin.version>5.0.0.4389</sonar-maven-plugin.version>
+		<sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>
 
 		<archunit.version>1.4.0</archunit.version>
 		<crypto-primitives.version>1.5.0.0-RC7</crypto-primitives.version>
-		<guava.version>33.4.0-jre</guava.version>
+		<guava.version>33.4.6-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
-		<junit-jupiter.version>5.12.0</junit-jupiter.version>
-		<micrometer-tracing.version>1.4.3</micrometer-tracing.version>
-		<mockito.version>5.16.0</mockito.version>
-		<reactor.version>3.7.3</reactor.version>
+		<junit-jupiter.version>5.12.1</junit-jupiter.version>
+		<micrometer-tracing.version>1.4.4</micrometer-tracing.version>
+		<mockito.version>5.16.1</mockito.version>
+		<reactor.version>3.7.4</reactor.version>
 		<slf4j.version>2.0.17</slf4j.version>
-		<spring-jdbc.version>6.2.3</spring-jdbc.version>
-		<testdata.version>1.5.0.0-RC7</testdata.version>
+		<spring-jdbc.version>6.2.5</spring-jdbc.version>
+		<testdata.version>1.5.0.0-b25</testdata.version>
 
 	</properties>
 

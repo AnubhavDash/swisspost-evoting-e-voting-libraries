@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:config="http://www.evoting.ch/xmlns/config/7" targetNamespace="http://www.evoting.ch/xmlns/config/7" elementFormDefault="qualified" version="7.0${xsd-postfix}">
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:config="http://www.evoting.ch/xmlns/config/7" targetNamespace="http://www.evoting.ch/xmlns/config/7" elementFormDefault="qualified" version="7.0${xsd-postfix}">
+	<xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmldsig-core-schema.xsd"/>
 	<xs:simpleType name="languageType">
 		<xs:restriction base="xs:string">
 			<xs:length value="2"/>
@@ -1372,7 +1373,7 @@
 				<xs:element name="contest" type="config:contestType"/>
 				<xs:element name="authorizations" type="config:authorizationsType"/>
 				<xs:element name="register" type="config:registerType"/>
-				<xs:element name="signature" type="xs:base64Binary"/>
+				<xs:element ref="ds:Signature" minOccurs="0"/>
 			</xs:sequence>
 		</xs:complexType>
 		<!-- Prevent election identification duplicates -->

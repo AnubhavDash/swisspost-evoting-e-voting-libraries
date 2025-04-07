@@ -28,6 +28,9 @@ import ch.post.it.evoting.evotinglibraries.domain.common.ChannelSecurityContextD
 import ch.post.it.evoting.evotinglibraries.domain.signature.Alias;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
+
+import org.w3._2000._09.xmldsig_.SignatureType;
+import org.w3._2000._09.xmldsig_.SignatureValueType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
 
 import jakarta.xml.bind.Marshaller;
@@ -77,7 +80,11 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
 		try {
 			log.info("Signing the configuration file");
-			configuration.setSignature(signatureService.generateSignature(configurationHash, additionalContextData).elements());
+			final byte[] signatureValue = signatureService.generateSignature(configurationHash, additionalContextData).elements();
+			final SignatureType signature = new SignatureType()
+					.withSignatureValue(new SignatureValueType()
+							.withValue(signatureValue));
+			configuration.setSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException("Unable to generate the signature", e);
 		}
