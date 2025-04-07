@@ -81,4 +81,30 @@
 			<namespace:prefix name="eCH-0222"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
+	<jaxb:bindings schemaLocation="xmldsig-core-schema.xsd">
+		<jaxb:schemaBindings>
+			<jaxb:nameXmlTransform>
+				<jaxb:elementName prefix="ds"/>
+			</jaxb:nameXmlTransform>
+		</jaxb:schemaBindings>
+		<jaxb:bindings>
+			<namespace:prefix name="ds"/>
+		</jaxb:bindings>
+	</jaxb:bindings>
+	<jaxb:bindings schemaLocation="evoting-config-7-0.xsd">
+		<jaxb:schemaBindings>
+			<jaxb:package name="ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig"/>
+		</jaxb:schemaBindings>
+		<jaxb:bindings>
+			<namespace:prefix name="config"/>
+		</jaxb:bindings>
+	</jaxb:bindings>
+	<jaxb:bindings schemaLocation="evoting-print-2-0.xsd">
+		<jaxb:schemaBindings>
+			<jaxb:package name="ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint"/>
+		</jaxb:schemaBindings>
+		<jaxb:bindings>
+			<namespace:prefix name="print"/>
+		</jaxb:bindings>
+	</jaxb:bindings>
 </jaxb:bindings>

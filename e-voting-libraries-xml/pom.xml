@@ -151,39 +151,14 @@
 				<version>${jaxb-maven-plugin.version}</version>
 				<executions>
 					<execution>
-						<id>evoting-config</id>
+						<id>xsd files</id>
 						<goals>
 							<goal>generate</goal>
 						</goals>
 						<configuration>
 							<locale>en</locale>
 							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-config-7-0.xsd</schemaIncludes>
-							<generateDirectory>${jaxb-target-directory}/evotingconfig</generateDirectory>
-							<generatePackage>${jaxb-target-package}.evotingconfig</generatePackage>
-							<episode>false</episode>
-							<args>
-								<arg>-Xfluent-api</arg>
-								<arg>-Xsetters</arg>
-							</args>
-							<plugins>
-								<plugin>
-									<groupId>org.jvnet.jaxb</groupId>
-									<artifactId>jaxb-plugins</artifactId>
-									<version>${jaxb-maven-plugin.version}</version>
-								</plugin>
-							</plugins>
-						</configuration>
-					</execution>
-					<execution>
-						<id>eCH files</id>
-						<goals>
-							<goal>generate</goal>
-						</goals>
-						<configuration>
-							<locale>en</locale>
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>eCH-*.xsd</schemaIncludes>
+							<schemaIncludes>*.xsd</schemaIncludes>
 							<bindingDirectory>src/main/resources/xsd</bindingDirectory>
 							<bindingIncludes>
 								<include>bindings.xml</include>
@@ -194,31 +169,6 @@
 								<arg>-Xsetters</arg>
 								<arg>-extension</arg>
 								<arg>-Xnamespace-prefix</arg>
-							</args>
-							<plugins>
-								<plugin>
-									<groupId>org.jvnet.jaxb</groupId>
-									<artifactId>jaxb-plugins</artifactId>
-									<version>${jaxb-maven-plugin.version}</version>
-								</plugin>
-							</plugins>
-						</configuration>
-					</execution>
-					<execution>
-						<id>evoting-print</id>
-						<goals>
-							<goal>generate</goal>
-						</goals>
-						<configuration>
-							<locale>en</locale>
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>evoting-print-2-0.xsd</schemaIncludes>
-							<generateDirectory>${jaxb-target-directory}/evotingprint</generateDirectory>
-							<generatePackage>${jaxb-target-package}.evotingprint</generatePackage>
-							<episode>false</episode>
-							<args>
-								<arg>-Xfluent-api</arg>
-								<arg>-Xsetters</arg>
 							</args>
 							<plugins>
 								<plugin>
