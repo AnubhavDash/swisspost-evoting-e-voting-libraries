@@ -72,7 +72,7 @@ public class PartialPrimesMappingTableEntryBuilder {
 						configuration.getContest().getVoteInformation().stream()
 								.filter(voteInformation -> domainsOfInfluence.contains(voteInformation.getVote().getDomainOfInfluence()))
 								.map(voteInformation -> new VoteElectionGroup(voteInformation,
-										voteInformation.getVote().getVotePosition().intValueExact())),
+										voteInformation.getVote().getVotePosition())),
 						configuration.getContest().getElectionGroupBallot().stream()
 								.filter(electionGroupBallot -> domainsOfInfluence.contains(electionGroupBallot.getDomainOfInfluence()))
 								.map(electionGroupBallot -> new VoteElectionGroup(electionGroupBallot,

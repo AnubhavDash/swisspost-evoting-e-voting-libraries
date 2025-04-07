@@ -484,7 +484,7 @@
 				</xs:complexType>
 			</xs:element>
 			<xs:element name="occupationalTitle" type="config:occupationalTitleInformationType" minOccurs="0"/>
-			<xs:element name="position" minOccurs="0">
+			<xs:element name="position">
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
@@ -887,7 +887,14 @@
 			<xs:element name="voteIdentification" type="config:identifierType"/>
 			<xs:element name="domainOfInfluence" type="config:identifierType"/>
 			<xs:element name="voteDescription" type="config:voteDescriptionInformationType"/>
-			<xs:element name="votePosition" type="xs:nonNegativeInteger"/>
+			<xs:element name="votePosition">
+				<xs:simpleType>
+					<xs:restriction base="xs:integer">
+						<xs:minInclusive value="1"/>
+						<xs:maxInclusive value="500"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
 			<xs:element name="ballot" type="config:ballotType" maxOccurs="unbounded"/>
 			<xs:element name="abstentionAllowed" type="xs:boolean"/>
 		</xs:sequence>
