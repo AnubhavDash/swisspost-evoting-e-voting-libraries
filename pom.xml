@@ -67,7 +67,7 @@
 		<sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>
 
 		<archunit.version>1.4.0</archunit.version>
-		<crypto-primitives.version>1.5.0.0-RC7</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-b28</crypto-primitives.version>
 		<guava.version>33.4.6-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.12.1</junit-jupiter.version>
