@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -234,32 +235,50 @@ public class ElectionEventResultUtils {
 			final ImmutableList<String> domainsOfInfluence, final ImmutableList<ImmutableList<String>> decodedVotes,
 			final ImmutableList<ImmutableList<String>> decodedWriteIns) {
 
-		return electionEventContext.electionsTexts().stream()
+		final ImmutableList<String> writeInsIds = electionEventContext.electionsTexts().stream()
 				.filter(electionTexts -> domainsOfInfluence.contains(electionTexts.domainOfInfluence()))
 				.flatMap(electionTexts -> electionTexts.electionsInformation().stream()) // Election information
 				.filter(electionInformation -> electionInformation.election().writeInsAllowed())
 				.flatMap(electionInformation -> {
 					final String electionIdentification = electionInformation.election().electionIdentification();
 
-					// WriteIns votes
+					// WriteIns ids
 					return electionInformation.writeInPositions().stream()
-							.map(writeInCandidate -> {
-								final String writeInId = buildIdentification(electionIdentification,
-										writeInCandidate.writeInPositionIdentification());
-								return Map.entry(writeInId, extractWriteIns(writeInCandidate.position(), writeInId, decodedVotes, decodedWriteIns));
-							});
+							.map(writeInCandidate -> buildIdentification(electionIdentification, writeInCandidate.writeInPositionIdentification()));
 
 				})
-				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+				.collect(ImmutableList.toImmutableList());
+
+		return extractWriteIns(writeInsIds, decodedVotes, decodedWriteIns);
 	}
 
-	private static ImmutableList<String> extractWriteIns(final int position, final String writeInId,
+	/**
+	 * Collect in a map the write-ins values for each write-in id.
+	 */
+	private static Map<String, ImmutableList<String>> extractWriteIns(final ImmutableList<String> writeInsIds,
 			final ImmutableList<ImmutableList<String>> decodedVotes,
 			final ImmutableList<ImmutableList<String>> decodedWriteIns) {
+
 		return IntStream.range(0, decodedVotes.size())
-				.filter(i -> decodedVotes.get(i).contains(writeInId))
-				.mapToObj(i -> decodedWriteIns.get(i).get(position - 1))
-				.collect(ImmutableList.toImmutableList());
+				.mapToObj(voterIndex -> {
+					// Extract write-ins values for each voter.
+					final Map<String, String> writeInsValues = new HashMap<>();
+					writeInsIds.stream().forEach(writeInsId -> {
+						// As decodedWriteIns contains only the actual filled write-ins values by the voter, we use separate counter to retrieve these values.
+						final AtomicInteger writeInCounter = new AtomicInteger(0);
+						if (decodedVotes.get(voterIndex).contains(writeInsId)) {
+							writeInsValues.put(writeInsId, decodedWriteIns.get(voterIndex).get(writeInCounter.getAndIncrement()));
+						}
+					});
+					return writeInsValues;
+				})
+				.flatMap(map -> map.entrySet().stream())
+				// Collect in a map the write-ins values for each write-in id.
+				.collect(Collectors.groupingBy(
+						Map.Entry::getKey,
+						Collectors.mapping(Map.Entry::getValue, ImmutableList.toImmutableList())
+				));
+
 	}
 
 	private static String buildIdentification(final String first, final String second) {

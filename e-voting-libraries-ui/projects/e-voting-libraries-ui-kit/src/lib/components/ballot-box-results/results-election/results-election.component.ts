@@ -15,11 +15,15 @@
  */
 import {Component, Input} from '@angular/core';
 import {ElectionInformation} from "../../../types/electoral-model";
-import {getCandidateResult, getCandidateText, getWriteInPositionResult, getWriteInPositionText} from "../results-helpers";
+import {getCandidateResult, getCandidateText} from "../results-helpers";
 import {SortByPipe} from "../../../pipes/sort-by/sort-by.pipe";
 import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
-import {TranslateModule} from "@ngx-translate/core";
 import {ResultsElectionWriteInsComponent} from "../results-election-write-ins/results-election-write-ins.component";
+import {LabelPipe} from "../../../utilities/labels/label.pipe";
+import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
+import {LabelService} from "../../../utilities/labels/label.service";
+
+import labels from './results-election.labels.json';
 
 @Component({
 	selector: 'ev-results-election',
@@ -27,36 +31,36 @@ import {ResultsElectionWriteInsComponent} from "../results-election-write-ins/re
 	imports: [
 		SortByPipe,
 		TranslateTextPipe,
-		TranslateModule,
+		LabelPipe,
 		ResultsElectionWriteInsComponent
 	],
-	standalone: true
+	standalone: true,
+	providers: [LabelService]
 })
-export class ResultsElectionComponent {
+export class ResultsElectionComponent extends LabelledComponent {
 	@Input({required: true}) electionInformation!: ElectionInformation;
 	@Input({required: true}) electionsResults!: Record<string, number>;
 	@Input({required: false}) writeInResults: Record<string, string[]> | undefined;
-
+	override labels = labels;
 	protected readonly getCandidateName = getCandidateText;
 	protected readonly getCandidateResult = getCandidateResult;
-	protected readonly getWriteInText = getWriteInPositionText;
-	protected readonly getWriteInPositionResult = getWriteInPositionResult;
 
-	selectedWriteInPositionIdentification: string = '';
+	isShownWriteInPositionValues: boolean = false;
 
-	toggleWriteInsValues(writeInPositionIdentification: string) {
-		if (this.selectedWriteInPositionIdentification === writeInPositionIdentification) {
-			this.selectedWriteInPositionIdentification = '';
-			return;
-		}
-		this.selectedWriteInPositionIdentification = writeInPositionIdentification;
+	get aggregatedWriteInResults() {
+		let writeInResult = 0;
+		const writeInValues: string[] = [];
+		this.electionInformation.writeInPositions.forEach(writeInPosition => {
+			const writeInIdentification = this.electionInformation.election.electionIdentification + '|' + writeInPosition.writeInPositionIdentification;
+			if (this.writeInResults && this.writeInResults[writeInIdentification]) {
+				writeInResult += this.writeInResults[writeInIdentification].length;
+				writeInValues.push(...this.writeInResults[writeInIdentification]);
+			}
+		})
+		return {result: writeInResult, values: writeInValues};
 	}
 
-	isSelectedWriteInValues(writeInPositionIdentification: string) {
-		return this.selectedWriteInPositionIdentification === writeInPositionIdentification;
-	}
-
-	isShownWriteInValues() {
-		return this.selectedWriteInPositionIdentification.length > 0;
+	toggleWriteInsValues() {
+		this.isShownWriteInPositionValues = !this.isShownWriteInPositionValues;
 	}
 }

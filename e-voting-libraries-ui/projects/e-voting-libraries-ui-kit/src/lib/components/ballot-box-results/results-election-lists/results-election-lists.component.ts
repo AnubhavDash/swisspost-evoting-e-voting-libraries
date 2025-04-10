@@ -18,16 +18,20 @@ import {ElectionInformation} from "../../../types/electoral-model";
 import {
 	getCandidateResult,
 	getCandidateText,
-	getListCandidateVotesResult,
 	getListAdditionalVotesResult,
+	getListCandidateVotesResult,
 	getListPartyVotesResult
 } from "../results-helpers";
 import {ResultsNumberComponent} from "../results-number/results-number.component";
 import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
-import {TranslateModule} from "@ngx-translate/core";
 import {SortByPipe} from "../../../pipes/sort-by/sort-by.pipe";
 import {CommonModule} from "@angular/common";
 import {NgbCollapseModule} from "@ng-bootstrap/ng-bootstrap";
+import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
+import {LabelService} from "../../../utilities/labels/label.service";
+import {LabelPipe} from "../../../utilities/labels/label.pipe";
+
+import labels from './results-election-lists.labels.json';
 
 @Component({
 	selector: 'ev-results-election-list',
@@ -35,17 +39,18 @@ import {NgbCollapseModule} from "@ng-bootstrap/ng-bootstrap";
 	imports: [
 		CommonModule,
 		NgbCollapseModule,
-		TranslateModule,
 		ResultsNumberComponent,
 		TranslateTextPipe,
 		SortByPipe,
+		LabelPipe,
 	],
-	standalone: true
+	standalone: true,
+	providers: [LabelService]
 })
-export class ResultsElectionListsComponent {
+export class ResultsElectionListsComponent extends LabelledComponent {
 	@Input({required: true}) electionInformation!: ElectionInformation;
 	@Input({required: true}) electionsResults!: Record<string, number>;
-
+	override labels = labels;
 	collapsedStates: boolean[] = [];
 
 	protected readonly getCandidateName = getCandidateText;

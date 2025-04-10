@@ -14,23 +14,22 @@
  * limitations under the License.
  */
 import {Component, Input} from '@angular/core';
-import {ElectionInformation} from "../../../types/electoral-model";
-import {getWriteInPositionText, getWriteInPositionValues} from "../results-helpers";
-import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
+import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
+import {LabelPipe} from "../../../utilities/labels/label.pipe";
+import {LabelService} from "../../../utilities/labels/label.service";
+
+import labels from './results-election-write-ins.labels.json';
 
 @Component({
 	selector: 'ev-results-election-write-ins',
 	templateUrl: './results-election-write-ins.component.html',
 	imports: [
-		TranslateTextPipe
+		LabelPipe
 	],
-	standalone: true
+	standalone: true,
+	providers: [LabelService]
 })
-export class ResultsElectionWriteInsComponent {
-	@Input({required: true}) electionInformation!: ElectionInformation;
-	@Input({required: true}) writeInPositionIdentification!: string;
-	@Input({required: false}) writeInResults: Record<string, string[]> | undefined;
-
-	protected readonly getWriteInText = getWriteInPositionText;
-	protected readonly getWriteInPositionValues = getWriteInPositionValues;
+export class ResultsElectionWriteInsComponent extends LabelledComponent {
+	@Input({required: false}) writeInPositionValues: string[] | undefined;
+	override labels = labels;
 }

@@ -15,7 +15,7 @@
   -->
 <div class="d-inline border border-1 rounded py-0 px-2 bg-light float-end">
 	<div class="text-center">{{ ballotBoxResults.numberOfVotes }} / {{ ballotBoxResults.numberOfEligibleVoters }}</div>
-	{{ 'results.confirmedVotes' | translate }} / {{ 'results.eligibleVoters' | translate }}
+	{{ 'results.confirmedVotes' | label }} / {{ 'results.eligibleVoters' | label }}
 </div>
 <div class="clearfix"></div>
 
@@ -27,12 +27,12 @@
 
 		@if (isVoteTexts(texts) && texts; as voteTexts) {
 			<div ngbAccordionItem [collapsed]="true">
-				<h2 ngbAccordionHeader id="{{ voteTexts.voteIdentification }}-header">
+				<h2 ngbAccordionHeader>
 					<button ngbAccordionButton class="ps-3">
 						{{ voteTexts.voteDescription | translateText }}
 					</button>
 				</h2>
-				<div ngbAccordionCollapse id="{{ voteTexts.voteIdentification }}-content">
+				<div ngbAccordionCollapse>
 					<div ngbAccordionBody class="p-3">
 						<ng-template>
 							<ev-results-vote [voteTexts]="voteTexts" [votesResults]="ballotBoxResults.votesResults"/>
@@ -47,13 +47,12 @@
 				| sortBy: 'election.electionPosition';
 				track electionInformation) {
 				<div ngbAccordionItem [collapsed]="true">
-					<h2 ngbAccordionHeader id="{{ electionInformation.election.electionIdentification }}-header">
+					<h2 ngbAccordionHeader>
 						<button ngbAccordionButton class="ps-3">
 							{{ electionInformation.election.electionDescription | translateText }}
 						</button>
 					</h2>
-					<div ngbAccordionCollapse id="{{ electionInformation.election.electionIdentification }}-content">
-
+					<div ngbAccordionCollapse>
 						<div ngbAccordionBody class="p-0">
 							<ng-template>
 								@if (electionInformation.lists.length > 0) {
@@ -66,7 +65,6 @@
 								}
 							</ng-template>
 						</div>
-
 					</div>
 				</div>
 			}

@@ -13,18 +13,20 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<table class="table w-50 mt-2 table-striped">
+<table class="table table-striped">
 	<thead>
 	<tr>
-		<th>{{ getWriteInText(electionInformation, writeInPositionIdentification) | translateText }}</th>
+		<th>#</th>
+		<th>{{ 'results.writeInPositions' | label }}</th>
 	</tr>
 	</thead>
 	<tbody>
-		@for (writeInValue of getWriteInPositionValues(electionInformation, writeInPositionIdentification, writeInResults); track $index) {
-			<tr>
-				<td>{{ writeInValue }}</td>
-			</tr>
-		}
+	@for (writeInPositionValue of writeInPositionValues; track $index) {
+		<tr>
+			<td>{{ $index + 1 }}</td>
+			<td>{{ writeInPositionValue }}</td>
+		</tr>
+	}
 	</tbody>
 </table>
 

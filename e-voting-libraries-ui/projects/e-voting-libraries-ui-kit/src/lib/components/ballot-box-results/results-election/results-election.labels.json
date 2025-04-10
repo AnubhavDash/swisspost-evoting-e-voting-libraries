@@ -1,0 +1,37 @@
+{
+	"de": {
+		"results.candidateVotes": "Kandidatenstimmen",
+		"results.candidateName": "Gesamtname",
+		"results.writeInPositions": "Nicht genannte Personen",
+		"results.writeInPositions.hide": "Ausblenden",
+		"results.writeInPositions.show": "Anzeigen"
+	},
+	"fr": {
+		"results.candidateVotes": "Suffrages nominatifs",
+		"results.candidateName": "Nom",
+		"results.writeInPositions": "Votes manuscrits",
+		"results.writeInPositions.hide": "Masquer",
+		"results.writeInPositions.show": "Afficher"
+	},
+	"it": {
+		"results.candidateVotes": "Suffragi personali",
+		"results.candidateName": "Nome",
+		"results.writeInPositions": "Candidati write-in",
+		"results.writeInPositions.hide": "Nascondere",
+		"results.writeInPositions.show": "Mostrare"
+	},
+	"rm": {
+		"results.candidateVotes": "Vots dal candidat",
+		"results.candidateName": "Num dal candidat",
+		"results.writeInPositions": "Vots scrits a maun",
+		"results.writeInPositions.hide": "Zuppentar",
+		"results.writeInPositions.show": "Mussar"
+	},
+	"en": {
+		"results.candidateVotes": "Candidate votes",
+		"results.candidateName": "Name",
+		"results.writeInPositions": "Write-in candidates",
+		"results.writeInPositions.hide": "Hide",
+		"results.writeInPositions.show": "Show"
+	}
+}

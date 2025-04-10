@@ -16,7 +16,6 @@
 import {Component, Input} from '@angular/core';
 import {BallotBoxResults} from '../../../types/ballot-box-results';
 import {CommonModule} from "@angular/common";
-import {TranslateModule} from "@ngx-translate/core";
 import {ConcatPipe} from "../../../pipes/concat/concat.pipe";
 import {SortByPipe} from "../../../pipes/sort-by/sort-by.pipe";
 import {isElectionTexts, isVoteTexts} from "../../../types/electoral-model";
@@ -25,6 +24,11 @@ import {NgbAccordionModule} from "@ng-bootstrap/ng-bootstrap";
 import {ResultsVoteComponent} from "../results-vote/results-vote.component";
 import {ResultsElectionListsComponent} from "../results-election-lists/results-election-lists.component";
 import {ResultsElectionComponent} from "../results-election/results-election.component";
+import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
+import {LabelService} from "../../../utilities/labels/label.service";
+import {LabelPipe} from "../../../utilities/labels/label.pipe";
+
+import labels from './results.labels.json';
 
 @Component({
 	selector: 'ev-results',
@@ -32,18 +36,20 @@ import {ResultsElectionComponent} from "../results-election/results-election.com
 	standalone: true,
 	imports: [
 		CommonModule,
-		TranslateModule,
 		ConcatPipe,
 		SortByPipe,
 		TranslateTextPipe,
+		LabelPipe,
 		NgbAccordionModule,
 		ResultsVoteComponent,
 		ResultsElectionListsComponent,
 		ResultsElectionComponent
 	],
+	providers: [LabelService]
 })
-export class ResultsComponent {
+export class ResultsComponent  extends LabelledComponent {
 	@Input({required: true}) ballotBoxResults!: BallotBoxResults;
+	override labels = labels;
 	protected readonly isVoteTexts = isVoteTexts;
 	protected readonly isElectionTexts = isElectionTexts;
 }

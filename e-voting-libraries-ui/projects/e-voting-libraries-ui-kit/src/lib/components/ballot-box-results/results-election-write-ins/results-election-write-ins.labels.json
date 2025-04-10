@@ -1,0 +1,17 @@
+{
+	"de": {
+		"results.writeInPositions": "Nicht genannte Personen"
+	},
+	"fr": {
+		"results.writeInPositions": "Votes manuscrits"
+	},
+	"it": {
+		"results.writeInPositions": "Candidati write-in"
+	},
+	"rm": {
+		"results.writeInPositions": "Vots scrits a maun"
+	},
+	"en": {
+		"results.writeInPositions": "Write-in candidates"
+	}
+}
