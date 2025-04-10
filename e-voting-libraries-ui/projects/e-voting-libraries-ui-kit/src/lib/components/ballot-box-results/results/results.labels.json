@@ -1,0 +1,22 @@
+{
+	"de": {
+		"results.confirmedVotes": "Bestätigte Stimmen",
+		"results.eligibleVoters": "Stimmberechtigte"
+	},
+	"fr": {
+		"results.confirmedVotes": "Votes confirmés",
+		"results.eligibleVoters": "Électeurs éligibles"
+	},
+	"it": {
+		"results.confirmedVotes": "Voti confermati",
+		"results.eligibleVoters": "Elettori aventi diritto"
+	},
+	"rm": {
+		"results.confirmedVotes": "Vots confirmads",
+		"results.eligibleVoters": "Votants cun dretg da votar"
+	},
+	"en": {
+		"results.confirmedVotes": "Confirmed votes",
+		"results.eligibleVoters": "Eligible voters"
+	}
+}

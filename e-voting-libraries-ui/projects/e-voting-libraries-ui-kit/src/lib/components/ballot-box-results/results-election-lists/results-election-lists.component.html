@@ -23,19 +23,19 @@
 		</button>
 		<div [ngbCollapse]="!collapsedStates[index]" class="list-group-item p-3" [class.rounded-bottom]="last">
 			<ev-results-number [resultNumber]="getListPartyVotesResult(electionInformation, list.listIdentification, electionsResults)"
-								[resultInformation]="'results.partyVotes' | translate"/>
+								[resultInformation]="'results.partyVotes' | label"/>
 
 			<ev-results-number [resultNumber]="getListCandidatesResult(electionInformation, list.listIdentification, electionsResults)"
-								[resultInformation]="'results.candidateVotes' | translate"/>
+								[resultInformation]="'results.candidateVotes' | label"/>
 
 			<ev-results-number [resultNumber]="getListAdditionalVotesResult(electionInformation, list.listIdentification, electionsResults)"
-								[resultInformation]="'results.additionalVotes' | translate"/>
+								[resultInformation]="'results.additionalVotes' | label"/>
 
 			<table class="table w-50 mt-3 mb-0 table-striped">
 				<thead>
 				<tr>
-					<th>{{ 'results.candidateName' | translate }}</th>
-					<th>{{ 'results.candidateVotes' | translate }}</th>
+					<th>{{ 'results.candidateName' | label }}</th>
+					<th>{{ 'results.candidateVotes' | label }}</th>
 				</tr>
 				</thead>
 				<tbody>
