@@ -29,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -56,7 +57,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("electionEventContext")
+	@DisplayName("electionEventContext with")
 	class ElectionEventContext {
 
 		private static String electionEventId;
@@ -66,14 +67,14 @@ class ChannelSecurityContextDataTest {
 			electionEventId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.electionEventContext(null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -85,8 +86,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.electionEventContext(electionEventId));
@@ -97,10 +98,10 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponentPublicKeys")
+	@DisplayName("controlComponentPublicKeys with")
 	class ControlComponentPublicKeys {
 
-		private static final int NODE_ID = 1;
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
 
 		@BeforeEach
@@ -108,14 +109,14 @@ class ChannelSecurityContextDataTest {
 			electionEventId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentPublicKeys(NODE_ID, null));
 		}
 
-		@DisplayName("with an invalid node id throws.")
 		@Test
+		@DisplayName("an invalid node id throws.")
 		void invalidNodeId() {
 			final int invalidNodeId = -1;
 
@@ -126,8 +127,8 @@ class ChannelSecurityContextDataTest {
 					Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -139,8 +140,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.controlComponentPublicKeys(NODE_ID, electionEventId));
@@ -151,7 +152,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("setupComponentVerificationData")
+	@DisplayName("setupComponentVerificationData with")
 	class SetupComponentVerificationData {
 
 		private static String electionEventId;
@@ -163,15 +164,15 @@ class ChannelSecurityContextDataTest {
 			verificationCardSetId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentVerificationData(null, verificationCardSetId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentVerificationData(electionEventId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -183,8 +184,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
@@ -196,8 +197,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId));
@@ -208,10 +209,10 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponentCodeShares")
+	@DisplayName("controlComponentCodeShares with")
 	class ControlComponentCodeShares {
 
-		private static final int NODE_ID = 1;
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 
@@ -221,16 +222,16 @@ class ChannelSecurityContextDataTest {
 			verificationCardSetId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
 					() -> ChannelSecurityContextData.controlComponentCodeShares(NODE_ID, null, verificationCardSetId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentCodeShares(NODE_ID, electionEventId, null));
 		}
 
-		@DisplayName("with an invalid node id throws.")
 		@Test
+		@DisplayName("an invalid node id throws.")
 		void invalidNodeId() {
 			final int invalidNodeId = -1;
 
@@ -241,8 +242,8 @@ class ChannelSecurityContextDataTest {
 					Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -254,8 +255,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid ballot box id throws.")
 		@Test
+		@DisplayName("an invalid ballot box id throws.")
 		void invalidBallotBoxId() {
 			final String invalidVerificationCardSetId = "invalid";
 
@@ -267,8 +268,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.controlComponentCodeShares(NODE_ID, electionEventId, verificationCardSetId));
@@ -279,7 +280,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("setupComponentLVCCAllowList")
+	@DisplayName("setupComponentLVCCAllowList with")
 	class SetupComponentLVCCAllowList {
 
 		private static String electionEventId;
@@ -291,15 +292,15 @@ class ChannelSecurityContextDataTest {
 			verificationCardSetId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentLVCCAllowList(null, verificationCardSetId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -311,8 +312,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
@@ -324,8 +325,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, verificationCardSetId));
@@ -336,7 +337,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("setupComponentCMTable")
+	@DisplayName("setupComponentCMTable with")
 	class SetupComponentCMTable {
 
 		private static String electionEventId;
@@ -348,15 +349,15 @@ class ChannelSecurityContextDataTest {
 			verificationCardSetId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentCMTable(null, verificationCardSetId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentCMTable(electionEventId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -368,8 +369,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
@@ -381,8 +382,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId));
@@ -393,7 +394,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("setupComponentVerificationCardKeystores")
+	@DisplayName("setupComponentVerificationCardKeystores with")
 	class SetupComponentVerificationCardKeystores {
 
 		private static String electionEventId;
@@ -405,16 +406,16 @@ class ChannelSecurityContextDataTest {
 			verificationCardSetId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
 					() -> ChannelSecurityContextData.setupComponentVerificationCardKeystores(null, verificationCardSetId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentVerificationCardKeystores(electionEventId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -426,8 +427,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
@@ -439,8 +440,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.setupComponentVerificationCardKeystores(electionEventId, verificationCardSetId));
@@ -451,7 +452,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("setupComponentVoterAuthenticationData")
+	@DisplayName("setupComponentVoterAuthenticationData with")
 	class SetupComponentVoterAuthenticationData {
 
 		private static String electionEventId;
@@ -463,16 +464,16 @@ class ChannelSecurityContextDataTest {
 			verificationCardSetId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
 					() -> ChannelSecurityContextData.setupComponentVoterAuthenticationData(null, verificationCardSetId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentVoterAuthenticationData(electionEventId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -484,8 +485,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
@@ -497,8 +498,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.setupComponentVoterAuthenticationData(electionEventId, verificationCardSetId));
@@ -509,7 +510,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("setupComponentPublicKeys")
+	@DisplayName("setupComponentPublicKeys with")
 	class SetupComponentPublicKeys {
 
 		private static String electionEventId;
@@ -519,14 +520,14 @@ class ChannelSecurityContextDataTest {
 			electionEventId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentPublicKeys(null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -538,8 +539,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.setupComponentPublicKeys(electionEventId));
@@ -550,7 +551,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("setupComponentTallyData")
+	@DisplayName("setupComponentTallyData with")
 	class SetupComponentTallyData {
 
 		private static String electionEventId;
@@ -562,15 +563,15 @@ class ChannelSecurityContextDataTest {
 			verificationCardSetId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentTallyData(null, verificationCardSetId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentTallyData(electionEventId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -582,8 +583,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
@@ -595,8 +596,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId));
@@ -607,7 +608,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("setupComponentElectoralBoardHashes")
+	@DisplayName("setupComponentElectoralBoardHashes with")
 	class SetupComponentElectoralBoardHashes {
 
 		private static String electionEventId;
@@ -617,14 +618,14 @@ class ChannelSecurityContextDataTest {
 			electionEventId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.setupComponentElectoralBoardHashes(null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -636,8 +637,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.setupComponentElectoralBoardHashes(electionEventId));
@@ -648,7 +649,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("votingServerEncryptedVote")
+	@DisplayName("votingServerEncryptedVote with")
 	class VotingServerEncryptedVote {
 
 		private static String electionEventId;
@@ -662,8 +663,8 @@ class ChannelSecurityContextDataTest {
 			verificationCardId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
 					() -> ChannelSecurityContextData.votingServerEncryptedVote(null, verificationCardSetId, verificationCardId));
@@ -673,8 +674,8 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, verificationCardSetId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -686,8 +687,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
@@ -699,8 +700,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card id throws.")
 		@Test
+		@DisplayName("an invalid verification card id throws.")
 		void invalidVerificationCardId() {
 			final String invalidVerificationCardId = "invalid";
 
@@ -712,8 +713,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, verificationCardSetId, verificationCardId));
@@ -724,10 +725,10 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponentPartialDecrypt")
+	@DisplayName("controlComponentPartialDecrypt with")
 	class ControlComponentPartialDecrypt {
 
-		private static int nodeId = 1;
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 		private static String verificationCardId;
@@ -739,19 +740,19 @@ class ChannelSecurityContextDataTest {
 			verificationCardId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, null, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(NODE_ID, null, verificationCardSetId, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId, null, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(NODE_ID, electionEventId, null, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId, verificationCardSetId, null));
+					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(NODE_ID, electionEventId, verificationCardSetId, null));
 		}
 
-		@DisplayName("with an invalid node id throws.")
 		@Test
+		@DisplayName("an invalid node id throws.")
 		void invalidNodeId() {
 			final int invalidNodeId = -1;
 
@@ -762,13 +763,13 @@ class ChannelSecurityContextDataTest {
 					Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, invalidElectionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(NODE_ID, invalidElectionEventId, verificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -776,13 +777,13 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId, invalidVerificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(NODE_ID, electionEventId, invalidVerificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -790,13 +791,13 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card id throws.")
 		@Test
+		@DisplayName("an invalid verification card id throws.")
 		void invalidVerificationCardId() {
 			final String invalidVerificationCardId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(NODE_ID, electionEventId, verificationCardSetId,
 							invalidVerificationCardId));
 
 			assertEquals(
@@ -804,11 +805,11 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentPartialDecrypt(NODE_ID, electionEventId, verificationCardSetId,
 							verificationCardId));
 
 			assertNotNull(hashable);
@@ -817,10 +818,10 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponentLCCShare")
+	@DisplayName("controlComponentLCCShare with")
 	class ControlComponentLCCShare {
 
-		private static int nodeId = 1;
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 		private static String verificationCardId;
@@ -832,19 +833,19 @@ class ChannelSecurityContextDataTest {
 			verificationCardId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, null, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlCCShare(NODE_ID, null, verificationCardSetId, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, null, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlCCShare(NODE_ID, electionEventId, null, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, verificationCardSetId, null));
+					() -> ChannelSecurityContextData.controlComponentlCCShare(NODE_ID, electionEventId, verificationCardSetId, null));
 		}
 
-		@DisplayName("with an invalid node id throws.")
 		@Test
+		@DisplayName("an invalid node id throws.")
 		void invalidNodeId() {
 			final int invalidNodeId = -1;
 
@@ -855,13 +856,13 @@ class ChannelSecurityContextDataTest {
 					Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, invalidElectionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentlCCShare(NODE_ID, invalidElectionEventId, verificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -869,13 +870,13 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, invalidVerificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentlCCShare(NODE_ID, electionEventId, invalidVerificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -883,13 +884,13 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card id throws.")
 		@Test
+		@DisplayName("an invalid verification card id throws.")
 		void invalidVerificationCardId() {
 			final String invalidVerificationCardId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentlCCShare(NODE_ID, electionEventId, verificationCardSetId,
 							invalidVerificationCardId));
 
 			assertEquals(
@@ -897,11 +898,11 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentlCCShare(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlCCShare(NODE_ID, electionEventId, verificationCardSetId, verificationCardId));
 
 			assertNotNull(hashable);
 		}
@@ -909,7 +910,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("votingServerConfirm")
+	@DisplayName("votingServerConfirm with")
 	class VotingServerConfirm {
 
 		private static String electionEventId;
@@ -923,8 +924,8 @@ class ChannelSecurityContextDataTest {
 			verificationCardId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
 					() -> ChannelSecurityContextData.votingServerConfirm(null, verificationCardSetId, verificationCardId));
@@ -933,8 +934,8 @@ class ChannelSecurityContextDataTest {
 					() -> ChannelSecurityContextData.votingServerConfirm(electionEventId, verificationCardSetId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -946,8 +947,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
@@ -959,8 +960,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card id throws.")
 		@Test
+		@DisplayName("an invalid verification card id throws.")
 		void invalidVerificationCardId() {
 			final String invalidVerificationCardId = "invalid";
 
@@ -972,8 +973,8 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.votingServerConfirm(electionEventId, verificationCardSetId, verificationCardId));
@@ -984,10 +985,10 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponenthlVCC")
+	@DisplayName("controlComponenthlVCC with")
 	class ControlComponenthlVCC {
 
-		private static int nodeId = 1;
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 		private static String verificationCardId;
@@ -999,19 +1000,19 @@ class ChannelSecurityContextDataTest {
 			verificationCardId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, null, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(NODE_ID, null, verificationCardSetId, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, null, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(NODE_ID, electionEventId, null, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, verificationCardSetId, null));
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(NODE_ID, electionEventId, verificationCardSetId, null));
 		}
 
-		@DisplayName("with an invalid node id throws.")
 		@Test
+		@DisplayName("an invalid node id throws.")
 		void invalidNodeId() {
 			final int invalidNodeId = -1;
 
@@ -1022,13 +1023,13 @@ class ChannelSecurityContextDataTest {
 					Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, invalidElectionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(NODE_ID, invalidElectionEventId, verificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -1036,13 +1037,13 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, invalidVerificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(NODE_ID, electionEventId, invalidVerificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -1050,13 +1051,13 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card id throws.")
 		@Test
+		@DisplayName("an invalid verification card id throws.")
 		void invalidVerificationCardId() {
 			final String invalidVerificationCardId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(NODE_ID, electionEventId, verificationCardSetId,
 							invalidVerificationCardId));
 
 			assertEquals(
@@ -1064,11 +1065,11 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponenthlVCCShare(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponenthlVCCShare(NODE_ID, electionEventId, verificationCardSetId, verificationCardId));
 
 			assertNotNull(hashable);
 		}
@@ -1076,10 +1077,10 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponentlVCCShare")
+	@DisplayName("controlComponentlVCCShare with")
 	class ControlComponentlVCCShare {
 
-		private static int nodeId = 1;
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
 		private static String verificationCardSetId;
 		private static String verificationCardId;
@@ -1091,19 +1092,19 @@ class ChannelSecurityContextDataTest {
 			verificationCardId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentlVCCShare(nodeId, null, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlVCCShare(NODE_ID, null, verificationCardSetId, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, null, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlVCCShare(NODE_ID, electionEventId, null, verificationCardId));
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, verificationCardSetId, null));
+					() -> ChannelSecurityContextData.controlComponentlVCCShare(NODE_ID, electionEventId, verificationCardSetId, null));
 		}
 
-		@DisplayName("with an invalid node id throws.")
 		@Test
+		@DisplayName("an invalid node id throws.")
 		void invalidNodeId() {
 			final int invalidNodeId = -1;
 
@@ -1114,13 +1115,13 @@ class ChannelSecurityContextDataTest {
 					Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentlVCCShare(nodeId, invalidElectionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentlVCCShare(NODE_ID, invalidElectionEventId, verificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -1128,13 +1129,13 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card set id throws.")
 		@Test
+		@DisplayName("an invalid verification card set id throws.")
 		void invalidVerificationCardSetId() {
 			final String invalidVerificationCardSetId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, invalidVerificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentlVCCShare(NODE_ID, electionEventId, invalidVerificationCardSetId,
 							verificationCardId));
 
 			assertEquals(
@@ -1142,13 +1143,13 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardSetId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid verification card id throws.")
 		@Test
+		@DisplayName("an invalid verification card id throws.")
 		void invalidVerificationCardId() {
 			final String invalidVerificationCardId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, verificationCardSetId,
+					() -> ChannelSecurityContextData.controlComponentlVCCShare(NODE_ID, electionEventId, verificationCardSetId,
 							invalidVerificationCardId));
 
 			assertEquals(
@@ -1156,11 +1157,11 @@ class ChannelSecurityContextDataTest {
 							invalidVerificationCardId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentlVCCShare(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+					() -> ChannelSecurityContextData.controlComponentlVCCShare(NODE_ID, electionEventId, verificationCardSetId, verificationCardId));
 
 			assertNotNull(hashable);
 		}
@@ -1168,10 +1169,10 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponentVoteHash")
+	@DisplayName("controlComponentVoteHash with")
 	class ControlComponentVoteHash {
 
-		private static final int NODE_ID = 1;
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
 		private static String ballotBoxId;
 
@@ -1181,15 +1182,15 @@ class ChannelSecurityContextDataTest {
 			ballotBoxId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVotesHash(NODE_ID, null, ballotBoxId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentVotesHash(NODE_ID, electionEventId, null));
 		}
 
-		@DisplayName("with an invalid node id throws.")
 		@Test
+		@DisplayName("an invalid node id throws.")
 		void invalidNodeId() {
 			final int invalidNodeId = -1;
 
@@ -1200,8 +1201,8 @@ class ChannelSecurityContextDataTest {
 					Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -1213,8 +1214,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid ballot box id throws.")
 		@Test
+		@DisplayName("an invalid ballot box id throws.")
 		void invalidBallotBoxId() {
 			final String invalidBallotBoxId = "invalid";
 
@@ -1226,8 +1227,8 @@ class ChannelSecurityContextDataTest {
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.controlComponentVotesHash(NODE_ID, electionEventId, ballotBoxId));
@@ -1238,10 +1239,10 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponentBallotBox")
+	@DisplayName("controlComponentBallotBox with")
 	class ControlComponentBallotBox {
 
-		private static final int NODE_ID = 1;
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
 		private static String ballotBoxId;
 
@@ -1251,15 +1252,15 @@ class ChannelSecurityContextDataTest {
 			ballotBoxId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentBallotBox(NODE_ID, null, ballotBoxId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentBallotBox(NODE_ID, electionEventId, null));
 		}
 
-		@DisplayName("with an invalid node id throws.")
 		@Test
+		@DisplayName("an invalid node id throws.")
 		void invalidNodeId() {
 			final int invalidNodeId = -1;
 
@@ -1270,8 +1271,8 @@ class ChannelSecurityContextDataTest {
 					Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -1283,8 +1284,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid ballot box id throws.")
 		@Test
+		@DisplayName("an invalid ballot box id throws.")
 		void invalidBallotBoxId() {
 			final String invalidBallotBoxId = "invalid";
 
@@ -1296,8 +1297,8 @@ class ChannelSecurityContextDataTest {
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.controlComponentBallotBox(NODE_ID, electionEventId, ballotBoxId));
@@ -1308,10 +1309,10 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponentShuffle")
+	@DisplayName("controlComponentShuffle with")
 	class ControlComponentShuffle {
 
-		private static final int NODE_ID = 1;
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
 		private static String ballotBoxId;
 
@@ -1321,15 +1322,15 @@ class ChannelSecurityContextDataTest {
 			ballotBoxId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentShuffle(NODE_ID, null, ballotBoxId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentShuffle(NODE_ID, electionEventId, null));
 		}
 
-		@DisplayName("with an invalid node id throws.")
 		@Test
+		@DisplayName("an invalid node id throws.")
 		void invalidNodeId() {
 			final int invalidNodeId = -1;
 
@@ -1340,8 +1341,8 @@ class ChannelSecurityContextDataTest {
 					Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -1353,8 +1354,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid ballot box id throws.")
 		@Test
+		@DisplayName("an invalid ballot box id throws.")
 		void invalidBallotBoxId() {
 			final String invalidBallotBoxId = "invalid";
 
@@ -1366,8 +1367,8 @@ class ChannelSecurityContextDataTest {
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.controlComponentShuffle(NODE_ID, electionEventId, ballotBoxId));
@@ -1378,7 +1379,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("tallyComponentShuffle")
+	@DisplayName("tallyComponentShuffle with")
 	class TallyComponentShuffle {
 
 		private static String electionEventId;
@@ -1390,15 +1391,15 @@ class ChannelSecurityContextDataTest {
 			ballotBoxId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.tallyComponentShuffle(null, ballotBoxId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.tallyComponentShuffle(electionEventId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -1410,8 +1411,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid ballot box id throws.")
 		@Test
+		@DisplayName("an invalid ballot box id throws.")
 		void invalidBallotBoxId() {
 			final String invalidBallotBoxId = "invalid";
 
@@ -1423,8 +1424,8 @@ class ChannelSecurityContextDataTest {
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.tallyComponentShuffle(electionEventId, ballotBoxId));
@@ -1435,7 +1436,7 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("tallyComponentVotes")
+	@DisplayName("tallyComponentVotes with")
 	class TallyComponentVotes {
 
 		private static String electionEventId;
@@ -1447,15 +1448,15 @@ class ChannelSecurityContextDataTest {
 			ballotBoxId = uuidGenerator.generate();
 		}
 
-		@DisplayName("with null values throws.")
 		@Test
+		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.tallyComponentVotes(null, ballotBoxId));
 			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.tallyComponentVotes(electionEventId, null));
 		}
 
-		@DisplayName("with an invalid election event id throws.")
 		@Test
+		@DisplayName("an invalid election event id throws.")
 		void invalidElectionEventId() {
 			final String invalidElectionEventId = "invalid";
 
@@ -1467,8 +1468,8 @@ class ChannelSecurityContextDataTest {
 							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with an invalid ballot box id throws.")
 		@Test
+		@DisplayName("an invalid ballot box id throws.")
 		void invalidBallotBoxId() {
 			final String invalidBallotBoxId = "invalid";
 
@@ -1480,11 +1481,161 @@ class ChannelSecurityContextDataTest {
 							invalidBallotBoxId), Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
-		@DisplayName("with valid inputs does not throw.")
 		@Test
+		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
 					() -> ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId));
+
+			assertNotNull(hashable);
+		}
+
+	}
+
+	@Nested
+	@DisplayName("controlComponentExtractedElectionEvent with")
+	class controlComponentExtractedElectionEvent {
+
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
+		private static String electionEventId;
+
+		@BeforeEach
+		void setUp() {
+			electionEventId = uuidGenerator.generate();
+		}
+
+		@Test
+		@DisplayName("null values throws.")
+		void nullValues() {
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.controlComponentExtractedElectionEvent(NODE_ID, null));
+		}
+
+		@Test
+		@DisplayName("an invalid node id throws.")
+		void invalidNodeId() {
+			final int invalidNodeId = -1;
+
+			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
+					() -> ChannelSecurityContextData.controlComponentExtractedElectionEvent(-1, electionEventId));
+
+			assertEquals(String.format(NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, invalidNodeId),
+					Throwables.getRootCause(illegalArgumentException).getMessage());
+		}
+
+		@Test
+		@DisplayName("an invalid election event id throws.")
+		void invalidElectionEventId() {
+			final String invalidElectionEventId = "invalid";
+
+			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
+					() -> ChannelSecurityContextData.controlComponentExtractedElectionEvent(NODE_ID, invalidElectionEventId));
+
+			assertEquals(
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
+							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
+		}
+
+		@Test
+		@DisplayName("valid inputs does not throw.")
+		void happyPath() {
+			final Hashable hashable = assertDoesNotThrow(
+					() -> ChannelSecurityContextData.controlComponentExtractedElectionEvent(NODE_ID, electionEventId));
+
+			assertNotNull(hashable);
+		}
+
+	}
+
+	@Nested
+	@DisplayName("controlComponentExtractedConfirmedVerificationCards with")
+	class controlComponentExtractedConfirmedVerificationCards {
+
+		private static final int NODE_ID = ControlComponentNode.ONE.id();
+		private static String electionEventId;
+
+		@BeforeEach
+		void setUp() {
+			electionEventId = uuidGenerator.generate();
+		}
+
+		@Test
+		@DisplayName("null values throws.")
+		void nullValues() {
+			assertThrows(NullPointerException.class,
+					() -> ChannelSecurityContextData.controlComponentExtractedConfirmedVerificationCards(NODE_ID, null));
+		}
+
+		@Test
+		@DisplayName("an invalid node id throws.")
+		void invalidNodeId() {
+			final int invalidNodeId = -1;
+
+			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
+					() -> ChannelSecurityContextData.controlComponentExtractedConfirmedVerificationCards(-1, electionEventId));
+
+			assertEquals(String.format(NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, invalidNodeId),
+					Throwables.getRootCause(illegalArgumentException).getMessage());
+		}
+
+		@Test
+		@DisplayName("an invalid election event id throws.")
+		void invalidElectionEventId() {
+			final String invalidElectionEventId = "invalid";
+
+			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
+					() -> ChannelSecurityContextData.controlComponentExtractedConfirmedVerificationCards(NODE_ID, invalidElectionEventId));
+
+			assertEquals(
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
+							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
+		}
+
+		@Test
+		@DisplayName("valid inputs does not throw.")
+		void happyPath() {
+			final Hashable hashable = assertDoesNotThrow(
+					() -> ChannelSecurityContextData.controlComponentExtractedConfirmedVerificationCards(NODE_ID, electionEventId));
+
+			assertNotNull(hashable);
+		}
+
+	}
+
+	@Nested
+	@DisplayName("disputeResolverConfirmedVotes with")
+	class disputeResolverConfirmedVotes {
+
+		private static String electionEventId;
+
+		@BeforeEach
+		void setUp() {
+			electionEventId = uuidGenerator.generate();
+		}
+
+		@Test
+		@DisplayName("null values throws.")
+		void nullValues() {
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.disputeResolverConfirmedVotes(null));
+		}
+
+		@Test
+		@DisplayName("an invalid election event id throws.")
+		void invalidElectionEventId() {
+			final String invalidElectionEventId = "invalid";
+
+			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
+					() -> ChannelSecurityContextData.disputeResolverConfirmedVotes(invalidElectionEventId));
+
+			assertEquals(
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
+							invalidElectionEventId), Throwables.getRootCause(failedValidationException).getMessage());
+		}
+
+		@Test
+		@DisplayName("valid inputs does not throw.")
+		void happyPath() {
+			final Hashable hashable = assertDoesNotThrow(
+					() -> ChannelSecurityContextData.disputeResolverConfirmedVotes(electionEventId));
 
 			assertNotNull(hashable);
 		}
