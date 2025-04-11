@@ -39,18 +39,6 @@ class ChannelSecurityContextDataTest {
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	@Test
-	@DisplayName("cantonConfig returns expected value")
-	void cantonConfig() {
-		assertEquals("configuration", ChannelSecurityContextData.cantonConfig().toHashableForm());
-	}
-
-	@Test
-	@DisplayName("setupComponentEvotingPrint returns expected value")
-	void setupComponentEvotingPrint() {
-		assertEquals("evoting print", ChannelSecurityContextData.setupComponentEvotingPrint().toHashableForm());
-	}
-
-	@Test
 	@DisplayName("tallyComponentEch0222 returns expected value")
 	void tallyComponentEch0222() {
 		assertEquals("eCH 0222", ChannelSecurityContextData.tallyComponentEch0222().toHashableForm());
