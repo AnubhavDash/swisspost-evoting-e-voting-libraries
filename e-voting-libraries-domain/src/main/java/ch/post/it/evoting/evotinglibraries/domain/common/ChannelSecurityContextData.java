@@ -54,13 +54,6 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @return The additional context data for the message configuration XML.
-	 */
-	public static Hashable cantonConfig() {
-		return HashableString.from("configuration");
-	}
-
-	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message ( pk<sub>CCRj</sub>, EL<sub>pk,j</sub>, π<sub>ELpk,j</sub>, π<sub>ELpkCCR,j</sub>).
@@ -133,13 +126,6 @@ public final class ChannelSecurityContextData {
 				HashableString.from("lvcc allow list"),
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId));
-	}
-
-	/**
-	 * @return The additional context data for the message evoting print XML.
-	 */
-	public static Hashable setupComponentEvotingPrint() {
-		return HashableString.from("evoting print");
 	}
 
 	/**

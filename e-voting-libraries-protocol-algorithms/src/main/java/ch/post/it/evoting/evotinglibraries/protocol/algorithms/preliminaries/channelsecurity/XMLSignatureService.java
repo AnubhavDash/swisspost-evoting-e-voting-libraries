@@ -49,6 +49,8 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
@@ -67,11 +69,14 @@ public class XMLSignatureService {
 	 *     <li>Digest method algorithm: <a href="http://www.w3.org/2001/04/xmlenc#sha256">sha256</a></li>
 	 * </ul>
 	 *
-	 * @param xmlDocumentStream the stream containing the xml document to be signed. Must be non-null.
-	 * @param signingKey        the keypair to be used for signing the xml document. Must be non-null.
+	 * @param xmlDocumentStream           the stream containing the xml document to be signed. Must be non-null.
+	 * @param signedXmlDocumentStream     the stream in which to write the signed xml document. Must be non-null.
+	 * @param signingKey                  the keypair to be used for signing the xml document. Must be non-null.
+	 * @param signatureParentElementNames the parent element of the signature. If null, the signature will be added to the end of the xml document.
 	 */
 	@SuppressWarnings("java:S117")
-	public void genXMLSignature(final InputStream xmlDocumentStream, final OutputStream signedXmlDocumentStream, final PrivateKey signingKey) {
+	public void genXMLSignature(final InputStream xmlDocumentStream, final OutputStream signedXmlDocumentStream, final PrivateKey signingKey,
+			final String... signatureParentElementNames) {
 		checkNotNull(xmlDocumentStream);
 		final OutputStream D_signed = checkNotNull(signedXmlDocumentStream);
 		final PrivateKey sk = checkNotNull(signingKey);
@@ -88,8 +93,12 @@ public class XMLSignatureService {
 
 		// Create a DOMSignContext and specify the RSA PrivateKey and
 		// location of the resulting XMLSignature's parent element
-		final DOMSignContext domSignContext = new DOMSignContext(sk, D.getDocumentElement());
+		final Element documentElement = D.getDocumentElement();
+		final DOMSignContext domSignContext = new DOMSignContext(sk, documentElement);
 		domSignContext.setDefaultNamespacePrefix(DEFAULT_NAMESPACE_PREFIX);
+
+		final Node parentNode = getParentNode(signatureParentElementNames, documentElement, D);
+		domSignContext.setParent(parentNode);
 
 		// Create a DOM XMLSignatureFactory that will be used to generate the enveloped signature
 		final XMLSignatureFactory xmlSignatureFactory = XMLSignatureFactory.getInstance("DOM");
@@ -139,6 +148,30 @@ public class XMLSignatureService {
 			throw new IllegalStateException("Could not transform xml document", e);
 		}
 
+	}
+
+	private static Node getParentNode(final String[] signatureParentElementNames, final Element documentElement, final Document D) {
+		Node parentNode = documentElement;
+		if (signatureParentElementNames != null) {
+			for (final String childNodeName : signatureParentElementNames) {
+				final NodeList childNodes = parentNode.getChildNodes();
+				boolean found = false;
+				for (int j = 0; j < childNodes.getLength(); j++) {
+					final Node childNode = childNodes.item(j);
+					if (childNode.getNodeType() == Node.ELEMENT_NODE && childNode.getNodeName().equals(childNodeName)) {
+						parentNode = childNode;
+						found = true;
+						break;
+					}
+				}
+				if (!found) {
+					final Element childElement = D.createElement(childNodeName);
+					parentNode.appendChild(childElement);
+					parentNode = childElement;
+				}
+			}
+		}
+		return parentNode;
 	}
 
 	/**

@@ -35,6 +35,13 @@ class XMLSignatureServiceTest {
 			<test>
 			  <field1>value</field1>
 			  <field2>10000</field2>
+			  <field3>
+			  	<item1>name</item1>
+			  	<item2>
+			  	  <subitem1>value</subitem1>
+			  	</item2>
+			  </field3>
+			  <extra/>
 			</test>
 			""";
 
@@ -71,6 +78,30 @@ class XMLSignatureServiceTest {
 		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(xmlDocumentString.getBytes(StandardCharsets.UTF_8));
 				final ByteArrayOutputStream signedDocumentOutput = new ByteArrayOutputStream()) {
 			xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, signedDocumentOutput, keyPair.getPrivate());
+			try (final ByteArrayInputStream signedDocumentInput = new ByteArrayInputStream(signedDocumentOutput.toByteArray())) {
+				final Boolean result = assertDoesNotThrow(() -> xmlSignatureService.verifyXMLSignature(signedDocumentInput, keyPair.getPublic()));
+				assertTrue(result);
+			}
+		}
+	}
+
+	@Test
+	void signThenVerifyXMLSignatureInParentNodeWithValidInputDoesNotThrow() throws IOException {
+		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(xmlDocumentString.getBytes(StandardCharsets.UTF_8));
+				final ByteArrayOutputStream signedDocumentOutput = new ByteArrayOutputStream()) {
+			xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, signedDocumentOutput, keyPair.getPrivate(), "extra");
+			try (final ByteArrayInputStream signedDocumentInput = new ByteArrayInputStream(signedDocumentOutput.toByteArray())) {
+				final Boolean result = assertDoesNotThrow(() -> xmlSignatureService.verifyXMLSignature(signedDocumentInput, keyPair.getPublic()));
+				assertTrue(result);
+			}
+		}
+	}
+
+	@Test
+	void signThenVerifyXMLSignatureInParentNodeToBeCreatedWithValidInputDoesNotThrow() throws IOException {
+		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(xmlDocumentString.getBytes(StandardCharsets.UTF_8));
+				final ByteArrayOutputStream signedDocumentOutput = new ByteArrayOutputStream()) {
+			xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, signedDocumentOutput, keyPair.getPrivate(), "field3", "item2", "extra");
 			try (final ByteArrayInputStream signedDocumentInput = new ByteArrayInputStream(signedDocumentOutput.toByteArray())) {
 				final Boolean result = assertDoesNotThrow(() -> xmlSignatureService.verifyXMLSignature(signedDocumentInput, keyPair.getPublic()));
 				assertTrue(result);
