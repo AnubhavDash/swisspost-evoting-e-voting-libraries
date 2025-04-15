@@ -17,8 +17,10 @@ package ch.post.it.evoting.evotinglibraries.domain;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
@@ -33,6 +35,7 @@ public class LocalDateTimeUtils {
 	public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN);
 
 	private static final DatatypeFactory FACTORY;
+	private static final String EVOTING_TIMEZONE = "Europe/Zurich";
 
 	static {
 		try {
@@ -51,7 +54,7 @@ public class LocalDateTimeUtils {
 	 * @return the current {@link LocalDateTime} at timezone Europe/Zurich with format {@value  DATE_TIME_PATTERN}.
 	 */
 	public static LocalDateTime now() {
-		return LocalDateTime.now(ZoneId.of("Europe/Zurich")).truncatedTo(ChronoUnit.SECONDS);
+		return LocalDateTime.now(ZoneId.of(EVOTING_TIMEZONE)).truncatedTo(ChronoUnit.SECONDS);
 	}
 
 	public static LocalDateTime parse(final String text) {
@@ -60,6 +63,14 @@ public class LocalDateTimeUtils {
 
 	public static String format(final LocalDateTime localDateTime) {
 		return localDateTime.format(DATE_TIME_FORMATTER);
+	}
+
+	public static String format(final Instant instant) {
+		return format(fromInstant(instant));
+	}
+
+	public static LocalDateTime fromInstant(final Instant instant) {
+		return instant.atZone(ZoneId.of(EVOTING_TIMEZONE)).toLocalDateTime().truncatedTo(ChronoUnit.SECONDS);
 	}
 
 	public static XMLGregorianCalendar currentXMLGregorianCalendar() {
