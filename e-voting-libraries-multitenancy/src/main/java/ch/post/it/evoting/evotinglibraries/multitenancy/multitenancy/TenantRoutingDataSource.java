@@ -21,6 +21,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.jdbc.datasource.lookup.AbstractRoutingDataSource;
 
+import ch.post.it.evoting.evotinglibraries.domain.common.ContextHolder;
+
 public class TenantRoutingDataSource extends AbstractRoutingDataSource {
 
 	private final ContextHolder contextHolder;
