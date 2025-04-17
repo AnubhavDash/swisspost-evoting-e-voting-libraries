@@ -723,6 +723,7 @@
 						<xs:enumeration value="5"/>
 						<xs:enumeration value="6"/>
 						<xs:enumeration value="7"/>
+						<xs:enumeration value="8"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -792,6 +793,7 @@
 						<xs:enumeration value="5"/>
 						<xs:enumeration value="6"/>
 						<xs:enumeration value="7"/>
+						<xs:enumeration value="8"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -828,6 +830,7 @@
 						<xs:enumeration value="5"/>
 						<xs:enumeration value="6"/>
 						<xs:enumeration value="7"/>
+						<xs:enumeration value="8"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -842,7 +845,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="3"/>
+						<xs:maxInclusive value="5000"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -852,6 +855,7 @@
 						<xs:enumeration value="YES"/>
 						<xs:enumeration value="NO"/>
 						<xs:enumeration value="EMPTY"/>
+						<xs:enumeration value="UNDEFINED"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -866,7 +870,7 @@
 				<xs:simpleType>
 					<xs:restriction base="xs:integer">
 						<xs:minInclusive value="1"/>
-						<xs:maxInclusive value="3"/>
+						<xs:maxInclusive value="5000"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
