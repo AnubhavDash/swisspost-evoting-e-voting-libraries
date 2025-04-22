@@ -40,6 +40,7 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
+@DisplayName("Constructing an ElectionEventContext with")
 class ElectionEventContextTest {
 
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();

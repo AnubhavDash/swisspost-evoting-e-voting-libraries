@@ -1,0 +1,44 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/extractedelectionevent/ExtractedVerificationCardSet.schema.json",
+	"title": "Extracted Verification Card Set",
+	"description": "An extracted verification card set.",
+	"type": "object",
+	"properties": {
+		"hashContext": {
+			"type": "string",
+			"description": "The hash context. Corresponds to h in the specification."
+		},
+		"verificationCardSetId": {
+			"type": "string",
+			"pattern": "^[0-9A-F]{32}$",
+			"description": "A random 32 characters hexadecimal string identifying the verification card set. An election event has 1 to N verification card sets. Corresponds to vcs in the specification."
+		},
+		"numberOfSelections": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The number of selections. Corresponds to psi in the specification."
+		},
+		"numberOfWriteInsPlusOne": {
+			"type": "integer",
+			"minimum": 1,
+			"description": "The number of write-ins plus one. Corresponds to delta in the specification."
+		},
+		"longVoteCastReturnCodesAllowList": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"minItems": 1,
+			"description": "The list containing the hash values of the allowed long Vote Cast Return Codes. Corresponds to L_lVCC in the specification."
+		}
+	},
+	"required": [
+		"hashContext",
+		"verificationCardSetId",
+		"numberOfSelections",
+		"numberOfWriteInsPlusOne",
+		"longVoteCastReturnCodesAllowList"
+	],
+	"additionalProperties": false
+}
