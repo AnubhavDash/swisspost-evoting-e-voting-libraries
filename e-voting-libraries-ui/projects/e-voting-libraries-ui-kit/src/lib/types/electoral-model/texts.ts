@@ -174,5 +174,6 @@ export const enum Eligibility {
 export const enum AnswerType {
 	YES = 'YES',
 	NO = 'NO',
-	EMPTY = 'EMPTY'
+	EMPTY = 'EMPTY',
+	UNDEFINED = 'UNDEFINED'
 }
