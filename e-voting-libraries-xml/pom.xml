@@ -38,7 +38,7 @@
 		<slf4j-api.version>2.0.17</slf4j-api.version>
 		<jaxb-target-package>${project.groupId}.xml.xmlns</jaxb-target-package>
 		<jaxb-target-directory>${basedir}/target/generated-sources/java</jaxb-target-directory>
-		<xsd-postfix>-SNAPSHOT</xsd-postfix>
+		<xsd-postfix/>
 	</properties>
 
 	<dependencyManagement>
