@@ -36,7 +36,7 @@
 							<td>{{ 'results.writeInPositions' | label }}</td>
 							<td>
 								{{ aggregatedWriteInResults.result }}
-								@if (aggregatedWriteInResults.result > 0) {
+								@if (aggregatedWriteInResults.result > 0 && !forceExpanded) {
 									<a href="#" (click)="$event.preventDefault(); toggleWriteInsValues()">
 										[{{ (isShownWriteInPositionValues ? 'results.writeInPositions.hide' : 'results.writeInPositions.show') | label }}]
 									</a>
@@ -48,7 +48,7 @@
 				</table>
 			</div>
 			<div class="col">
-				@if (isShownWriteInPositionValues) {
+				@if (aggregatedWriteInResults.result > 0 && (isShownWriteInPositionValues || forceExpanded)) {
 					<ev-results-election-write-ins [writeInPositionValues]="aggregatedWriteInResults.values"></ev-results-election-write-ins>
 				}
 			</div>

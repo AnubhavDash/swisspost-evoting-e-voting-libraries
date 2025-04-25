@@ -18,5 +18,6 @@ package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 public enum AnswerType {
 	YES,
 	NO,
-	EMPTY
+	EMPTY,
+	UNDEFINED
 }

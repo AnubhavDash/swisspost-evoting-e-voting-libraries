@@ -226,6 +226,25 @@
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
+	<xs:complexType name="roleInformationType">
+		<xs:sequence>
+			<xs:element name="roleInfo" minOccurs="4" maxOccurs="4">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="language" type="config:languageType"/>
+						<xs:element name="role">
+							<xs:simpleType>
+								<xs:restriction base="xs:token">
+									<xs:minLength value="1"/>
+									<xs:maxLength value="100"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
 	<xs:complexType name="partyAffiliationformationType">
 		<xs:sequence>
 			<xs:element name="partyAffiliationInfo" minOccurs="4" maxOccurs="4">
@@ -500,6 +519,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<xs:element name="role" type="config:roleInformationType" minOccurs="0"/>
 			<xs:element name="partyAffiliation" type="config:partyAffiliationformationType" minOccurs="0"/>
 			<xs:element name="eligibility" type="config:eligibilityType"/>
 			<xs:element name="candidateGroupIdentification" type="config:identifierType" minOccurs="0" maxOccurs="unbounded"/>
