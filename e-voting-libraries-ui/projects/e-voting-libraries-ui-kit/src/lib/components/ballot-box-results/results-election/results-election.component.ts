@@ -41,6 +41,7 @@ export class ResultsElectionComponent extends LabelledComponent {
 	@Input({required: true}) electionInformation!: ElectionInformation;
 	@Input({required: true}) electionsResults!: Record<string, number>;
 	@Input({required: false}) writeInResults: Record<string, string[]> | undefined;
+	@Input({required: false}) forceExpanded = false;
 	override labels = labels;
 	protected readonly getCandidateName = getCandidateText;
 	protected readonly getCandidateResult = getCandidateResult;

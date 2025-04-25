@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input} from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 import {ElectionInformation} from "../../../types/electoral-model";
 import {
 	getCandidateResult,
@@ -47,9 +47,10 @@ import labels from './results-election-lists.labels.json';
 	standalone: true,
 	providers: [LabelService]
 })
-export class ResultsElectionListsComponent extends LabelledComponent {
+export class ResultsElectionListsComponent extends LabelledComponent implements OnInit {
 	@Input({required: true}) electionInformation!: ElectionInformation;
 	@Input({required: true}) electionsResults!: Record<string, number>;
+	@Input({required: false}) forceExpanded = false;
 	override labels = labels;
 	collapsedStates: boolean[] = [];
 
@@ -58,6 +59,12 @@ export class ResultsElectionListsComponent extends LabelledComponent {
 	protected readonly getListPartyVotesResult = getListPartyVotesResult;
 	protected readonly getListCandidatesResult = getListCandidateVotesResult;
 	protected readonly getListAdditionalVotesResult = getListAdditionalVotesResult;
+
+	override ngOnInit() {
+		if (this.forceExpanded) {
+			this.collapsedStates = this.electionInformation.lists.map(() => true);
+		}
+	}
 
 	toggleCollapse(index: number) {
 		this.collapsedStates[index] = !this.collapsedStates[index];

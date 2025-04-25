@@ -26,7 +26,7 @@
 		track $index) {
 
 		@if (isVoteTexts(texts) && texts; as voteTexts) {
-			<div ngbAccordionItem [collapsed]="true">
+			<div ngbAccordionItem [collapsed]="!forceExpanded">
 				<h2 ngbAccordionHeader>
 					<button ngbAccordionButton class="ps-3">
 						{{ voteTexts.voteDescription | translateText }}
@@ -46,7 +46,7 @@
 			@for (electionInformation of electionTexts.electionsInformation
 				| sortBy: 'election.electionPosition';
 				track electionInformation) {
-				<div ngbAccordionItem [collapsed]="true">
+				<div ngbAccordionItem [collapsed]="!forceExpanded">
 					<h2 ngbAccordionHeader>
 						<button ngbAccordionButton class="ps-3">
 							{{ electionInformation.election.electionDescription | translateText }}
@@ -57,11 +57,13 @@
 							<ng-template>
 								@if (electionInformation.lists.length > 0) {
 									<ev-results-election-list [electionInformation]="electionInformation"
-															   [electionsResults]="ballotBoxResults.electionsResults"/>
+															  [electionsResults]="ballotBoxResults.electionsResults"
+															  [forceExpanded]="forceExpanded"/>
 								} @else {
 									<ev-results-election [electionInformation]="electionInformation"
-														  [electionsResults]="ballotBoxResults.electionsResults"
-														  [writeInResults]="ballotBoxResults.writeInsResults"/>
+														 [electionsResults]="ballotBoxResults.electionsResults"
+														 [writeInResults]="ballotBoxResults.writeInsResults"
+														 [forceExpanded]="forceExpanded"/>
 								}
 							</ng-template>
 						</div>

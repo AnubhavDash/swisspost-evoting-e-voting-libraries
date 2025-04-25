@@ -49,6 +49,7 @@ import labels from './results.labels.json';
 })
 export class ResultsComponent  extends LabelledComponent {
 	@Input({required: true}) ballotBoxResults!: BallotBoxResults;
+	@Input({required: false}) forceExpanded = false;
 	override labels = labels;
 	protected readonly isVoteTexts = isVoteTexts;
 	protected readonly isElectionTexts = isElectionTexts;
