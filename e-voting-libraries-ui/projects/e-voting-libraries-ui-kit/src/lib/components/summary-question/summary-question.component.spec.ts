@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,11 +14,8 @@
  * limitations under the License.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
-import {LabelPipe} from '../../utilities/labels/label.pipe';
+import {MockPipe, MockProvider} from 'ng-mocks';
 import {LabelService} from '../../utilities/labels/label.service';
-import {mockSummary} from '../../utilities/testing/mock-summary';
-import {SummaryAuthorizationsComponent} from '../summary-authorizations/summary-authorizations.component';
 
 import {SummaryQuestionComponent} from './summary-question.component';
 import {MarkdownPipe} from "ngx-markdown";

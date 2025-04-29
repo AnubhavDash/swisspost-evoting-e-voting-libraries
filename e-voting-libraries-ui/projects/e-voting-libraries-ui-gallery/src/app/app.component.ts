@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,7 +16,8 @@
 import {CommonModule} from '@angular/common';
 import {Component, OnInit} from '@angular/core';
 import {
-	ExternalHeaderComponent, ExternalHeaderConfiguration,
+	ExternalHeaderComponent,
+	ExternalHeaderConfiguration,
 	InternalHeaderComponent,
 	LanguageSelectorComponent,
 	PageActionsComponent,

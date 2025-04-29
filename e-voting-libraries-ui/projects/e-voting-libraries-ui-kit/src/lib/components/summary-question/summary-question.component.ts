@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,6 @@ import {CommonModule} from "@angular/common";
 import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
 import {AnswerSummary, DescriptionSummary, QuestionSummary} from '../../types/summary';
 import {MarkdownPipe} from "ngx-markdown";
-
 
 
 @Component({
