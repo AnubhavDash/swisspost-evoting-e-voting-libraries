@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { OFFICIAL_LANGUAGES } from '../constants/official-languages';
+import {OFFICIAL_LANGUAGES} from '../constants/official-languages';
 
 export type MultiLanguage<T> = {
 	[lang in typeof OFFICIAL_LANGUAGES[number] as string]: T;

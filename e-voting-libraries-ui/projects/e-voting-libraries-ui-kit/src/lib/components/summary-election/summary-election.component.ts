@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
  */
 import {CommonModule} from '@angular/common';
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
-import {DescriptionSummary, ElectionSummary, ElectionGroupSummary, ElectionTypeSummary, PrimarySecondaryTypeSummary} from '../../types/summary';
+import {DescriptionSummary, ElectionGroupSummary, ElectionSummary, ElectionTypeSummary, PrimarySecondaryTypeSummary} from '../../types/summary';
 import {HeadingLevel} from '../../types/heading-level';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';

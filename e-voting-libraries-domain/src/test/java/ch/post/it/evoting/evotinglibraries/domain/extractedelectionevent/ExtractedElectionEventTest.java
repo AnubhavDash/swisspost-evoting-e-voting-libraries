@@ -18,8 +18,12 @@ package ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.Collections;
+import java.util.Comparator;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -64,7 +68,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with null arguments throws a NullPointerException")
+	@DisplayName("null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
 				() -> new ExtractedElectionEvent(null, encryptionGroup, electionEventId, ccrChoiceReturnCodesEncryptionPublicKeys,
@@ -83,7 +87,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with invalid length of hash election event context throws an IllegalArgumentException")
+	@DisplayName("invalid length of hash election event context throws an IllegalArgumentException")
 	void constructWithInvalidLengthHashElectionEventContextThrows() {
 		final String invalidLengthHashElectionEventContext = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet);
 
@@ -98,7 +102,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with invalid base64 encoded hash election event context throws a FailedValidationException")
+	@DisplayName("invalid base64 encoded hash election event context throws a FailedValidationException")
 	void constructWithInvalidBase64EncodedHashElectionEventContextThrows() {
 		final String invalidBase64EncodedHashElectionEventContext =
 				"!" + random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet);
@@ -113,7 +117,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with invalid election event id throws a FailedValidationException")
+	@DisplayName("invalid election event id throws a FailedValidationException")
 	void constructWithInvalidElectionEventIdThrows() {
 		final String nonUuid = "non UUID!";
 		assertThrows(FailedValidationException.class,
@@ -122,7 +126,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with invalid number of Choice Return Codes encryption public keys throws an IllegalArgumentException")
+	@DisplayName("invalid number of Choice Return Codes encryption public keys throws an IllegalArgumentException")
 	void constructWithInvalidNumberOfChoiceReturnCodesEncryptionPublicKeysThrows() {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> invalidNumberOfPublicKeys = ccrChoiceReturnCodesEncryptionPublicKeys.subVector(0,
 				ControlComponentNode.ids().size() - 1);
@@ -137,7 +141,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with invalid Choice Return Codes encryption public keys size throws an IllegalArgumentException")
+	@DisplayName("invalid Choice Return Codes encryption public keys size throws an IllegalArgumentException")
 	void constructWithInvalidChoiceReturnCodesEncryptionPublicKeysSizeThrows() {
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> invalidPublicKeysSize = ControlComponentNode.ids().stream()
@@ -155,7 +159,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with different encryption group throws an IllegalArgumentException")
+	@DisplayName("different encryption group throws an IllegalArgumentException")
 	void constructWithDifferentEncryptionGroupThrows() {
 		final GqGroup otherEncryptionGroup = GroupTestData.getGroupP59();
 
@@ -168,7 +172,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with empty extracted verification card sets throws an IllegalArgumentException")
+	@DisplayName("empty extracted verification card sets throws an IllegalArgumentException")
 	void constructWithEmptyExtractedVerificationCardSetsThrows() {
 		final ImmutableList<ExtractedVerificationCardSet> emptyExtractedVerificationCardSets = ImmutableList.emptyList();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -179,7 +183,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with duplicated verification card set id throws a IllegalArgumentException")
+	@DisplayName("duplicated verification card set id throws a IllegalArgumentException")
 	void constructWithDuplicatedVerificationCardSetIdThrows() {
 		final ImmutableList<ExtractedVerificationCardSet> duplicatedVerificationCardSetId = extractedVerificationCardSets.append(
 				extractedVerificationCardSets.getFirst());
@@ -193,7 +197,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("with wrong maximum number of selections throws an IllegalArgumentException")
+	@DisplayName("wrong maximum number of selections throws an IllegalArgumentException")
 	void constructWithWrongMaximumNumberOfSelectionsThrows() {
 		final int maximumNumberOfSelections = ccrChoiceReturnCodesEncryptionPublicKeys.getElementSize();
 		final ImmutableList<ExtractedVerificationCardSet> wrongMaximumNumberOfSelections = extractedVerificationCardSets.stream()
@@ -208,5 +212,22 @@ class ExtractedElectionEventTest {
 
 		final String expected = "The maximum number of selections must be equal to the element size of the CCR's Choice Return Codes encryption public keys.";
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("valid arguments sorts extracted verification card sets")
+	void constructSortsExtractedVerificationCardSets() {
+		final ImmutableList<ExtractedVerificationCardSet> reverseOrderExtractedVerificationCardSets = extractedVerificationCardSets.stream()
+				.sorted(Collections.reverseOrder(Comparator.comparing(ExtractedVerificationCardSet::verificationCardSetId)))
+				.collect(toImmutableList());
+
+		final ExtractedElectionEvent extractedElectionEvent = assertDoesNotThrow(
+				() -> new ExtractedElectionEvent(hashElectionEventContext, encryptionGroup, electionEventId, ccrChoiceReturnCodesEncryptionPublicKeys,
+						reverseOrderExtractedVerificationCardSets));
+
+		final ImmutableList<ExtractedVerificationCardSet> expected = reverseOrderExtractedVerificationCardSets.stream()
+				.sorted(Comparator.comparing(ExtractedVerificationCardSet::verificationCardSetId))
+				.collect(toImmutableList());
+		assertEquals(expected, extractedElectionEvent.extractedVerificationCardSets());
 	}
 }
