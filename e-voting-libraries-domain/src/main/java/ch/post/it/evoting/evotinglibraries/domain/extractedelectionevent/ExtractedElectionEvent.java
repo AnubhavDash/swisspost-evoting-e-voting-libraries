@@ -24,6 +24,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Comparator;
+
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -52,12 +54,16 @@ public record ExtractedElectionEvent(String hashElectionEventContext,
 									 GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys,
 									 ImmutableList<ExtractedVerificationCardSet> extractedVerificationCardSets) implements HashableList {
 
-	public ExtractedElectionEvent {
-		checkNotNull(hashElectionEventContext);
-		checkNotNull(encryptionGroup);
-		validateUUID(electionEventId);
-		checkNotNull(ccrChoiceReturnCodesEncryptionPublicKeys);
-		checkNotNull(extractedVerificationCardSets);
+	public ExtractedElectionEvent(final String hashElectionEventContext, final GqGroup encryptionGroup, final String electionEventId,
+			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys,
+			final ImmutableList<ExtractedVerificationCardSet> extractedVerificationCardSets) {
+		this.hashElectionEventContext = checkNotNull(hashElectionEventContext);
+		this.encryptionGroup = checkNotNull(encryptionGroup);
+		this.electionEventId = validateUUID(electionEventId);
+		this.ccrChoiceReturnCodesEncryptionPublicKeys = checkNotNull(ccrChoiceReturnCodesEncryptionPublicKeys);
+		this.extractedVerificationCardSets = checkNotNull(extractedVerificationCardSets).stream()
+				.sorted(Comparator.comparing(ExtractedVerificationCardSet::verificationCardSetId))
+				.collect(toImmutableList());
 
 		checkArgument(hashElectionEventContext.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,
 				"The hash of the election event context must be of size l_HB64. [size: %s, l_HB64: %s]", hashElectionEventContext.length(),

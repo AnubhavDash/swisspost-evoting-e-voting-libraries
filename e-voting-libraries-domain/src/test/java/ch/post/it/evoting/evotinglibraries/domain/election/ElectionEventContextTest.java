@@ -15,14 +15,18 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.Comparator;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -90,7 +94,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with null arguments throws a NullPointerException")
+	@DisplayName("null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
 				() -> new ElectionEventContext(null, electionEventAlias, electionEventDescription, verificationCardSetContexts, startTime,
@@ -121,7 +125,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with invalid election event id throws a FailedValidationException")
+	@DisplayName("invalid election event id throws a FailedValidationException")
 	void constructWithInvalidElectionEventIdThrows() {
 		final String nonUuid = "non UUID!";
 		assertThrows(FailedValidationException.class,
@@ -131,7 +135,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with blank election event alias throws a FailedValidationException")
+	@DisplayName("blank election event alias throws a FailedValidationException")
 	void constructWithBlankAliasThrows() {
 		final String blank = " \t";
 		assertThrows(FailedValidationException.class,
@@ -141,7 +145,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with blank election event description throws an IllegalArgumentException")
+	@DisplayName("blank election event description throws an IllegalArgumentException")
 	void constructWithBlankDescriptionThrows() {
 		final String blank = " \t";
 		assertThrows(IllegalArgumentException.class,
@@ -151,7 +155,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with non UTF-8 election event alias or description throws a FailedValidationException")
+	@DisplayName("non UTF-8 election event alias or description throws a FailedValidationException")
 	void constructWithNonUtf8AliasOrDescriptionThrows() {
 		final String nonUtf8 = "UTF-8 until here: \uDFFF";
 		assertThrows(FailedValidationException.class,
@@ -165,7 +169,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with negative maximum number of voting options throws an IllegalArgumentException")
+	@DisplayName("negative maximum number of voting options throws an IllegalArgumentException")
 	void constructWithNegativeMaximumNumberOfVotingOptionsThrows() {
 		final int negativeMaximumNumberOfVotingOptions = -2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -180,7 +184,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with too big maximum number of voting options throws an IllegalArgumentException")
+	@DisplayName("too big maximum number of voting options throws an IllegalArgumentException")
 	void constructWithTooBigMaximumNumberOfVotingOptionsThrows() {
 		final int tooBigMaximumNumberOfVotingOptions = MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -195,7 +199,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with negative maximum number of selections throws an IllegalArgumentException")
+	@DisplayName("negative maximum number of selections throws an IllegalArgumentException")
 	void constructWithNegativeMaximumNumberOfSelectionsThrows() {
 		final int negativeMaximumNumberOfSelections = -2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -210,7 +214,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with too big maximum number of selections throws an IllegalArgumentException")
+	@DisplayName("too big maximum number of selections throws an IllegalArgumentException")
 	void constructWithTooBigMaximumNumberOfSelectionsThrows() {
 		final int tooBigMaximumNumberOfSelections = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -225,7 +229,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with negative maximum number of write-ins + 1 throws an IllegalArgumentException")
+	@DisplayName("negative maximum number of write-ins + 1 throws an IllegalArgumentException")
 	void constructWithNegativeMaximumNumberOfWriteInsPlusOneThrows() {
 		final int negativeMaximumNumberOfWriteInsPlusOne = -2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -240,7 +244,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with null maximum number of write-ins + 1 throws an IllegalArgumentException")
+	@DisplayName("null maximum number of write-ins + 1 throws an IllegalArgumentException")
 	void constructWithNullMaximumNumberOfWriteInsPlusOneThrows() {
 		final int nullMaximumNumberOfWriteInsPlusOne = 0;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -255,7 +259,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with too big maximum number of write-ins + 1 throws an IllegalArgumentException")
+	@DisplayName("too big maximum number of write-ins + 1 throws an IllegalArgumentException")
 	void constructWithTooBigMaximumNumberOfWriteInsPlusOneThrows() {
 		final int tooBigMaximumNumberOfWriteInsPlusOne = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -270,7 +274,7 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("with empty texts throws an IllegalArgumentException")
+	@DisplayName("empty texts throws an IllegalArgumentException")
 	void constructWithEmptyVotesTextsThrows() {
 		final ImmutableList<VoteTexts> emptyVotesTexts = ImmutableList.emptyList();
 		final ImmutableList<ElectionTexts> emptyElectionsTexts = ImmutableList.emptyList();
@@ -282,7 +286,7 @@ class ElectionEventContextTest {
 	}
 
 	@Nested
-	@DisplayName("with verification card set contexts")
+	@DisplayName("verification card set contexts")
 	class VerificationCardSetContextsValidationTest {
 		@Test
 		@DisplayName("being empty throws an IllegalArgumentException")
@@ -293,6 +297,24 @@ class ElectionEventContextTest {
 							finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, votesTexts,
 							electionsTexts));
 			assertEquals("VerificationCardSetContexts cannot be empty.", emptyIllegalArgumentException.getMessage());
+		}
+
+		@Test
+		@DisplayName("in reverse order sorts")
+		void constructSortsVerificationCardSetContexts() {
+			final ImmutableList<VerificationCardSetContext> reverseOrderVerificationCardSetContexts = verificationCardSetContexts.stream()
+					.sorted(Collections.reverseOrder(Comparator.comparing(VerificationCardSetContext::getVerificationCardSetId)))
+					.collect(toImmutableList());
+
+			final ElectionEventContext extractedElectionEvent = assertDoesNotThrow(
+					() -> new ElectionEventContext(electionEventId, electionEventAlias, electionEventDescription,
+							reverseOrderVerificationCardSetContexts, startTime, finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections,
+							maximumNumberOfWriteInsPlusOne, votesTexts, electionsTexts));
+
+			final ImmutableList<VerificationCardSetContext> expected = reverseOrderVerificationCardSetContexts.stream()
+					.sorted(Comparator.comparing(VerificationCardSetContext::getVerificationCardSetId))
+					.collect(toImmutableList());
+			assertEquals(expected, extractedElectionEvent.verificationCardSetContexts());
 		}
 
 		@Test
