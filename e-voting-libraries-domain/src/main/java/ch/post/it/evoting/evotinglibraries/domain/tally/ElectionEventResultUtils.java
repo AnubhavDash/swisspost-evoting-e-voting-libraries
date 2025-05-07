@@ -275,9 +275,9 @@ public class ElectionEventResultUtils {
 				.mapToObj(voterIndex -> {
 					// Extract write-ins values for each voter.
 					final Map<String, String> writeInsValues = new HashMap<>();
+					// As decodedWriteIns contains only the actual filled write-ins values by the voter, we use separate counter to retrieve these values.
+					final AtomicInteger writeInCounter = new AtomicInteger(0);
 					writeInsIds.stream().forEach(writeInsId -> {
-						// As decodedWriteIns contains only the actual filled write-ins values by the voter, we use separate counter to retrieve these values.
-						final AtomicInteger writeInCounter = new AtomicInteger(0);
 						if (decodedVotes.get(voterIndex).contains(writeInsId)) {
 							writeInsValues.put(writeInsId, decodedWriteIns.get(voterIndex).get(writeInCounter.getAndIncrement()));
 						}

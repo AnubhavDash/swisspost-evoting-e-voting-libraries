@@ -58,7 +58,7 @@ export class ResultsElectionComponent extends LabelledComponent {
 				writeInValues.push(...this.writeInResults[writeInIdentification]);
 			}
 		})
-		return {result: writeInResult, values: writeInValues};
+		return {result: writeInResult, values: writeInValues.sort((a, b) => a.localeCompare(b))};
 	}
 
 	toggleWriteInsValues() {
