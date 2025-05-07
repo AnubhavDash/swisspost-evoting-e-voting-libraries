@@ -28,7 +28,7 @@
 					@for (candidate of electionInformation.candidates | sortBy: 'position'; track candidate) {
 						<tr>
 							<td>{{ getCandidateName(electionInformation, candidate.candidateIdentification) | translateText }}</td>
-							<td>{{ getCandidateResult(electionInformation, candidate.candidateIdentification, electionsResults) }}</td>
+							<td>{{ getCandidateResult(electionInformation.election.electionIdentification, candidate.candidateIdentification, electionsResults) }}</td>
 						</tr>
 					}
 					@if (electionInformation.writeInPositions.length > 0) {
