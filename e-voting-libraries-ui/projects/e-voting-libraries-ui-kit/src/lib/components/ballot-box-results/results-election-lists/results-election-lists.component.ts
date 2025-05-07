@@ -20,11 +20,11 @@ import {
 	getCandidateText,
 	getListAdditionalVotesResult,
 	getListCandidateVotesResult,
-	getListPartyVotesResult
+	getListPartyVotesResult,
+	getUniqueCandidateIdentifications
 } from "../results-helpers";
 import {ResultsNumberComponent} from "../results-number/results-number.component";
 import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
-import {SortByPipe} from "../../../pipes/sort-by/sort-by.pipe";
 import {CommonModule} from "@angular/common";
 import {NgbCollapseModule} from "@ng-bootstrap/ng-bootstrap";
 import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
@@ -41,7 +41,6 @@ import labels from './results-election-lists.labels.json';
 		NgbCollapseModule,
 		ResultsNumberComponent,
 		TranslateTextPipe,
-		SortByPipe,
 		LabelPipe,
 	],
 	standalone: true,
@@ -57,10 +56,12 @@ export class ResultsElectionListsComponent extends LabelledComponent implements 
 	protected readonly getCandidateName = getCandidateText;
 	protected readonly getCandidateResult = getCandidateResult;
 	protected readonly getListPartyVotesResult = getListPartyVotesResult;
-	protected readonly getListCandidatesResult = getListCandidateVotesResult;
+	protected readonly getListCandidateVotesResult = getListCandidateVotesResult;
 	protected readonly getListAdditionalVotesResult = getListAdditionalVotesResult;
+	protected readonly getUniqueCandidateIdentifications = getUniqueCandidateIdentifications;
 
 	override ngOnInit() {
+		super.ngOnInit();
 		if (this.forceExpanded) {
 			this.collapsedStates = this.electionInformation.lists.map(() => true);
 		}

@@ -22,13 +22,13 @@
 			{{ list.listDescription | translateText }}
 		</button>
 		<div [ngbCollapse]="!collapsedStates[index]" class="list-group-item p-3" [class.rounded-bottom]="last">
-			<ev-results-number [resultNumber]="getListPartyVotesResult(electionInformation, list.listIdentification, electionsResults)"
+			<ev-results-number [resultNumber]="getListPartyVotesResult(electionInformation.election.electionIdentification, list, electionsResults)"
 								[resultInformation]="'results.partyVotes' | label"/>
 
-			<ev-results-number [resultNumber]="getListCandidatesResult(electionInformation, list.listIdentification, electionsResults)"
+			<ev-results-number [resultNumber]="getListCandidateVotesResult(electionInformation.election.electionIdentification, list, electionsResults)"
 								[resultInformation]="'results.candidateVotes' | label"/>
 
-			<ev-results-number [resultNumber]="getListAdditionalVotesResult(electionInformation, list.listIdentification, electionsResults)"
+			<ev-results-number [resultNumber]="getListAdditionalVotesResult(electionInformation.election.electionIdentification, list.listIdentification, electionsResults)"
 								[resultInformation]="'results.additionalVotes' | label"/>
 
 			<table class="table w-50 mt-3 mb-0 table-striped">
@@ -39,12 +39,10 @@
 				</tr>
 				</thead>
 				<tbody>
-					@for (candidatePosition of list.candidatePositions
-						| sortBy: 'positionOnList';
-						track $index) {
+					@for (candidateIdentification of getUniqueCandidateIdentifications(list); track $index) {
 						<tr>
-							<td>{{ getCandidateName(electionInformation, candidatePosition.candidateIdentification) | translateText }}</td>
-							<td>{{ getCandidateResult(electionInformation, candidatePosition.candidateIdentification, electionsResults) }}</td>
+							<td>{{ getCandidateName(electionInformation, candidateIdentification) | translateText }}</td>
+							<td>{{ getCandidateResult(electionInformation.election.electionIdentification, candidateIdentification, electionsResults) }}</td>
 						</tr>
 					}
 				</tbody>
