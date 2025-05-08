@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,11 +18,12 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.vo
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
@@ -34,7 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 @DisplayName("A GetSemanticInformationAlgorithm calling getSemanticInformation")
 class GetSemanticInformationAlgorithmTest {
 
-	private static final ImmutableList<String> semanticInformation = ImmutableList.of(
+	private static final List<String> semanticInformation = List.of(
 			"NON_BLANK|First|John|John|1975-02-02",
 			"BLANK|99|99|99|99",
 			"BLANK|EMPTY_CANDIDATE_POSITION-1");
@@ -60,7 +61,7 @@ class GetSemanticInformationAlgorithmTest {
 	@DisplayName("with valid inputs behaves as expected.")
 	@Test
 	void happyPath() {
-		final ImmutableList<String> getSemanticInformation =
+		final List<String> getSemanticInformation =
 				getSemanticInformationAlgorithm.getSemanticInformation(primesMappingTable);
 
 		assertEquals(semanticInformation, getSemanticInformation);

@@ -1,0 +1,127 @@
+{
+	"id": "EF015A6276AC7B44A83CEBB9DDD59F4F",
+	"defaultTitle": "ballot_CH_Testurne3",
+	"defaultDescription": "ballot_7228df42-9812-3434-a123-7af149a88672",
+	"alias": "ballot_3",
+	"status": "UPDATED",
+	"electionEvent": {
+		"id": "2763D2D7E46F17DD00F27E331031F106"
+	},
+	"contests": [
+		{
+			"id": "DB09901E9069AC2EA9D209083107B014",
+			"defaultTitle": "Beispielwahl mit Write-Ins",
+			"defaultDescription": "Beispielwahl mit Write-Ins",
+			"alias": "majorz_test",
+			"template": "template",
+			"fullBlank": "true",
+			"options": [
+				{
+					"id": "C8983AA35013B135B7C636053F7828D3",
+					"attribute": "FA489E602B74D5151D2DDBD624098E69",
+					"semantics": "BLANK|EMPTY_CANDIDATE_POSITION-1",
+					"representation": "677"
+				},
+				{
+					"id": "7A9D65398DDD9FC9B6CD23025B63ED52",
+					"attribute": "ACC062155F1E4B5BA25DAA637ACEBAB8",
+					"semantics": "WRITE_IN|WRITE_IN_POSITION-1",
+					"representation": "683"
+				},
+				{
+					"id": "F10CB7DDBC7BF37DC3311165D816A1A5",
+					"attribute": "430E79C97F3AD9E26DE9AFD0FA0B18A1",
+					"semantics": "NON_BLANK|Rot|Doris|Doris|1961-11-29",
+					"representation": "691"
+				},
+				{
+					"id": "621653D58F7CDE2180BAC0368007B3DF",
+					"attribute": "251C9E12BD7BE5F342ADB6CB06F5E532",
+					"semantics": "NON_BLANK|Gelb|Henry|Henry|1954-11-29",
+					"representation": "709"
+				}
+			],
+			"attributes": [
+				{
+					"id": "61A1A02280E6353CC1DB08A0F984130B",
+					"alias": "candidates",
+					"related": [],
+					"correctness": "true"
+				},
+				{
+					"id": "430E79C97F3AD9E26DE9AFD0FA0B18A1",
+					"alias": "majorz_test|9bfe1f69-6d35-4966-b281-a5dc39655e3a|0",
+					"related": [
+						"61A1A02280E6353CC1DB08A0F984130B",
+						"6A2B6B50EEB2F7A73F3D803F1898F94D"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "251C9E12BD7BE5F342ADB6CB06F5E532",
+					"alias": "majorz_test|b5c605ec-9398-41d9-b934-006c548381c3|0",
+					"related": [
+						"61A1A02280E6353CC1DB08A0F984130B",
+						"2EEF3F22B1A11AF977F5AFE7C0B4B867"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "FA489E602B74D5151D2DDBD624098E69",
+					"alias": "1cde3adc-d3b8-3077-95b4-21ac2958a8fe",
+					"related": [
+						"61A1A02280E6353CC1DB08A0F984130B"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "ACC062155F1E4B5BA25DAA637ACEBAB8",
+					"alias": "majorz_test|f71ffce9-78c9-3621-895b-aebcc0849ad1",
+					"related": [
+						"61A1A02280E6353CC1DB08A0F984130B"
+					],
+					"correctness": "false"
+				},
+				{
+					"id": "6A2B6B50EEB2F7A73F3D803F1898F94D",
+					"alias": "list_for_9bfe1f69-6d35-4966-b281-a5dc39655e3a",
+					"related": [],
+					"correctness": "false"
+				},
+				{
+					"id": "2EEF3F22B1A11AF977F5AFE7C0B4B867",
+					"alias": "list_for_b5c605ec-9398-41d9-b934-006c548381c3",
+					"related": [],
+					"correctness": "false"
+				}
+			],
+			"questions": [
+				{
+					"id": "C3006A59145BDA66DF8C39ED1464E114",
+					"max": "1",
+					"min": "1",
+					"accumulation": "1",
+					"writeIn": true,
+					"blankAttributes": [
+						"FA489E602B74D5151D2DDBD624098E69"
+					],
+					"writeInAttributes": [
+						"ACC062155F1E4B5BA25DAA637ACEBAB8"
+					],
+					"attribute": "61A1A02280E6353CC1DB08A0F984130B",
+					"fusions": [],
+					"questionNumber": "-",
+					"variantBallot": false,
+					"ballotIdentification": "-",
+					"electionGroupIdentification": "",
+					"primarySecondaryType": "STANDARD",
+					"implicitlyEligibleCandidateIdentifications": [],
+					"implicitlyDiscreetCandidateIdentifications": []
+				}
+			]
+		}
+	],
+	"details": "Pending to synchronize",
+	"synchronized": "false",
+	"ballotBoxes": "7228df42-9812-3434-a123-7af149a88672"
+}

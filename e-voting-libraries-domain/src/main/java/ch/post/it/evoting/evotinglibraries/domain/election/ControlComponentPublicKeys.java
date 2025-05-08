@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,14 +15,15 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -30,7 +31,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SchnorrProofDeserializer;
 
 public record ControlComponentPublicKeys(int nodeId,
@@ -42,8 +42,7 @@ public record ControlComponentPublicKeys(int nodeId,
 										 GroupVector<SchnorrProof, ZqGroup> ccmjSchnorrProofs) implements HashableList {
 
 	public ControlComponentPublicKeys {
-		checkArgument(ControlComponentNode.ids().contains(nodeId),
-				String.format("The node id must be part of the known node ids. [nodeId :%s]", nodeId));
+		checkArgument(NODE_IDS.contains(nodeId), String.format("The node id must be part of the known node ids. [nodeId :%s]", nodeId));
 		checkNotNull(ccrjChoiceReturnCodesEncryptionPublicKey);
 		checkNotNull(ccrjSchnorrProofs);
 		checkNotNull(ccmjElectionPublicKey);
@@ -63,8 +62,8 @@ public record ControlComponentPublicKeys(int nodeId,
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<Hashable> toHashableForm() {
+		return List.of(
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				ccrjChoiceReturnCodesEncryptionPublicKey,
 				ccrjSchnorrProofs,

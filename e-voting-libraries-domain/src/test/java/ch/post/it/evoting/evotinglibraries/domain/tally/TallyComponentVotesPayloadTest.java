@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -34,61 +36,86 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.TallyComponentVotesPayloadGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class TallyComponentVotesPayloadTest {
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-	private static final TallyComponentVotesPayloadGenerator tallyComponentVotesPayloadGenerator = new TallyComponentVotesPayloadGenerator();
-
-	private static GqGroup gqGroup;
-	private static String ballotBoxId;
+	private static final Random random = RandomFactory.createRandom();
+	private static final Hash hash = HashFactory.createHash();
 	private static ObjectNode rootNode;
-	private static String electionEventId;
-	private static ImmutableList<ImmutableList<String>> decodedWriteIns;
 	private static TallyComponentVotesPayload tallyComponentVotesPayload;
-	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
+	private static String electionEventId;
+	private static String ballotId;
+	private static String ballotBoxId;
+	private static GqGroup gqGroup;
+	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
+	private static List<List<String>> decodedWriteInVotes;
 
 	@BeforeAll
 	static void setUpAll() {
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		electionEventId = uuidGenerator.generate();
-		ballotBoxId = uuidGenerator.generate();
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
 		// Create payload.
-		tallyComponentVotesPayload = tallyComponentVotesPayloadGenerator.generate(electionEventId, ballotBoxId);
+		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
 
-		decryptedVotes = tallyComponentVotesPayload.getDecryptedVotes();
-		decodedWriteIns = tallyComponentVotesPayload.getDecodedWriteIns();
-		gqGroup = tallyComponentVotesPayload.getEncryptionGroup();
+		gqGroup = GroupTestData.getLargeGqGroup();
+
+		final int desiredNumberOfPrimes = 3;
+		final GroupVector<PrimeGqElement, GqGroup> primeGroupMembers =
+				PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
+		votes = GroupVector.of(GroupVector.from(primeGroupMembers),
+				GroupVector.from(primeGroupMembers));
+
+		final List<List<String>> actualSelectedVotingOptions = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
+
+		decodedWriteInVotes = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
+
+		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, gqGroup, votes,
+				actualSelectedVotingOptions, decodedWriteInVotes);
+		final byte[] payloadHash = hash.recursiveHash(payload);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
+		payload.setSignature(signature);
+
+		tallyComponentVotesPayload = payload;
 
 		// Create expected Json.
 		rootNode = objectMapper.createObjectNode();
 
 		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(gqGroup);
-		rootNode.set("encryptionGroup", encryptionGroupNode);
 		rootNode.put("electionEventId", electionEventId);
+		rootNode.put("ballotId", ballotId);
 		rootNode.put("ballotBoxId", ballotBoxId);
+		rootNode.set("encryptionGroup", encryptionGroupNode);
+		rootNode.set("encryptionGroup", encryptionGroupNode);
 
-		final JsonNode votesNode = SerializationUtils.createVotesNode(decryptedVotes);
-		rootNode.set("decryptedVotes", votesNode);
+		final JsonNode votesNode = SerializationUtils.createVotesNode(votes);
+		rootNode.set("votes", votesNode);
 
-		final JsonNode actualSelectedVotingOptionsNode = SerializationUtils.createActualSelectedVotingOptionsNode(
-				tallyComponentVotesPayload.getDecodedVotes());
-		rootNode.set("decodedVotes", actualSelectedVotingOptionsNode);
+		final JsonNode actualSelectedVotingOptionsNode = SerializationUtils.createActualSelectedVotingOptionsNode(actualSelectedVotingOptions);
+		rootNode.set("actualSelectedVotingOptions", actualSelectedVotingOptionsNode);
 
-		final JsonNode decodedWriteInVotesNode = SerializationUtils.createDecodedWriteInVotesNode(decodedWriteIns);
-		rootNode.set("decodedWriteIns", decodedWriteInVotesNode);
+		final JsonNode decodedWriteInVotesNode = SerializationUtils.createDecodedWriteInVotesNode(decodedWriteInVotes);
+		rootNode.set("decodedWriteInVotes", decodedWriteInVotesNode);
 
-		final JsonNode signatureNode = SerializationUtils.createSignatureNode(tallyComponentVotesPayload.getSignature());
+		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);
 	}
 
@@ -121,23 +148,20 @@ class TallyComponentVotesPayloadTest {
 	@ParameterizedTest
 	@MethodSource("invalidActualVotingOptions")
 	@DisplayName("created with invalid actual voting options throws FailedValidationException.")
-	void invalidActualVotingOptionThrows(final ImmutableList<ImmutableList<String>> invalidVotingOptions) {
+	void invalidActualVotingOptionThrows(final List<List<String>> invalidVotingOptions) {
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> new TallyComponentVotesPayload(gqGroup, electionEventId, ballotBoxId, decryptedVotes, invalidVotingOptions, decodedWriteIns));
+				() -> new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, gqGroup, votes, invalidVotingOptions,
+						decodedWriteInVotes));
 
 		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
 	}
 
 	private static Stream<Arguments> invalidActualVotingOptions() {
-		final ImmutableList<ImmutableList<String>> greaterThanMax = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("123456789101112131415161718192021222324252627282930|0", "valid|4", "valid|3"));
-		final ImmutableList<ImmutableList<String>> blank = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("   |  ", "valid|4", "valid|3"));
-		final ImmutableList<ImmutableList<String>> invalidXml = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("invalid| ", "valid|4", "valid|3"));
+		final List<List<String>> greaterThanMax = List.of(List.of("valid0", "valid1", "valid2"),
+				List.of("123456789101112131415161718192021222324252627282930", "valid4", "valid3"));
+		final List<List<String>> blank = List.of(List.of("valid0", "valid1", "valid2"), List.of("     ", "valid4", "valid3"));
+		final List<List<String>> invalidXml = List.of(List.of("valid0", "valid1", "valid2"),
+				List.of("invalid ", "valid4", "valid3"));
 
 		return Stream.of(
 				Arguments.of(greaterThanMax),

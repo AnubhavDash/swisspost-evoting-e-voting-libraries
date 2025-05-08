@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,10 +16,10 @@
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
@@ -28,8 +28,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -43,9 +43,10 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
  * This payload represents the ElectionEventContextPayload message
  */
 @JsonDeserialize(using = ElectionEventContextPayloadDeserializer.class)
-@JsonPropertyOrder({ "encryptionGroup", "seed", "smallPrimes", "electionEventContext", "tenantId", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "seed", "smallPrimes", "electionEventContext", "signature" })
 public class ElectionEventContextPayload implements SignedPayload {
 
+	// The encryptionGroup is included to simplify object deserialization, despite being redundant.
 	@JsonProperty
 	private final GqGroup encryptionGroup;
 
@@ -57,9 +58,6 @@ public class ElectionEventContextPayload implements SignedPayload {
 
 	@JsonProperty
 	private final ElectionEventContext electionEventContext;
-
-	@JsonProperty
-	private final String tenantId;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -78,24 +76,20 @@ public class ElectionEventContextPayload implements SignedPayload {
 			@JsonProperty("electionEventContext")
 			final ElectionEventContext electionEventContext,
 
-			@JsonProperty("tenantId")
-			final String tenantId,
-
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature
 	) {
 
-		this(encryptionGroup, seed, smallPrimes, electionEventContext, tenantId);
+		this(encryptionGroup, seed, smallPrimes, electionEventContext);
 		this.signature = checkNotNull(signature);
 	}
 
 	public ElectionEventContextPayload(final GqGroup encryptionGroup, final String seed, final GroupVector<PrimeGqElement, GqGroup> smallPrimes,
-			final ElectionEventContext electionEventContext, final String tenantId) {
+			final ElectionEventContext electionEventContext) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.seed = validateSeed(seed);
 		this.smallPrimes = checkNotNull(smallPrimes);
 		this.electionEventContext = checkNotNull(electionEventContext);
-		this.tenantId = validateTenantId(tenantId);
 
 		checkArgument(!smallPrimes.isEmpty(), "The smallPrimes must not be empty.");
 		checkArgument(VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS == smallPrimes.size(),
@@ -130,10 +124,6 @@ public class ElectionEventContextPayload implements SignedPayload {
 		return electionEventContext;
 	}
 
-	public String getTenantId() {
-		return tenantId;
-	}
-
 	public CryptoPrimitivesSignature getSignature() {
 		return signature;
 	}
@@ -143,12 +133,11 @@ public class ElectionEventContextPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(encryptionGroup,
+	public List<Hashable> toHashableForm() {
+		return List.of(encryptionGroup,
 				HashableString.from(seed),
-				smallPrimes,
-				electionEventContext,
-				HashableString.from(tenantId));
+				HashableList.from(smallPrimes),
+				electionEventContext);
 	}
 
 	@Override
@@ -163,13 +152,12 @@ public class ElectionEventContextPayload implements SignedPayload {
 		return encryptionGroup.equals(that.encryptionGroup) &&
 				seed.equals(that.seed) &&
 				smallPrimes.equals(that.smallPrimes) &&
-				electionEventContext.equals(that.electionEventContext) &&
-				tenantId.equals(that.tenantId) &&
-				Objects.equals(signature, that.signature);
+				electionEventContext.equals(that.electionEventContext)
+				&& Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, seed, smallPrimes, electionEventContext, tenantId, signature);
+		return Objects.hash(encryptionGroup, seed, smallPrimes, electionEventContext, signature);
 	}
 }

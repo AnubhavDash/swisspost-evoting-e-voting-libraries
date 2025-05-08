@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,19 +15,20 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electioneventcontext.GetHashElectionEventContextAlgorithm;
 
@@ -83,34 +84,31 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_pkCCR = input.getCcrSchnorrProofs();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk = input.getCcmElectionPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_ELpk = input.getCcmSchnorrProofs();
-		final ElGamalMultiRecipientPublicKey EB_pk = input.getElectoralBoardPublicKey();
-		final GroupVector<SchnorrProof, ZqGroup> pi_EB = input.getElectoralBoardSchnorrProofs();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EB_pk = GroupVector.of(input.getElectoralBoardPublicKey());
+		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_EB = GroupVector.of(input.getElectoralBoardSchnorrProofs());
 
 		// Cross-checks.
 		checkArgument(pk_CCR.getElementSize() == psi_max,
 				"The size of the CCR Choice Return Codes encryption keys and Schnorr proofs must be equal to the maximum number of selections.");
 		checkArgument(EL_pk.getElementSize() == delta_max,
 				"The size of the CCM election public keys and Schnorr proofs must be equal to the maximum number of write-ins + 1.");
-		checkArgument(EB_pk.size() == delta_max,
+		checkArgument(EB_pk.getElementSize() == delta_max,
 				"The size of the electoral board public key and Schnorr proofs must be equal to the maximum number of write-ins + 1.");
 
 		// Operation.
 		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
 
-		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
-				psi_max);
-		final VerifyCCSchnorrProofsInput verifyCcrSchnorrProofsInput = new VerifyCCSchnorrProofsInput(pk_CCR, pi_pkCCR,
-				AuxiliaryInformation.of(ee, "GenKeysCCR"));
+		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, NODE_IDS.size(), psi_max);
+		final VerifyCCSchnorrProofsInput verifyCcrSchnorrProofsInput = new VerifyCCSchnorrProofsInput(pk_CCR, pi_pkCCR, List.of(ee, "GenKeysCCR"));
 		final boolean verifSchnorrCCR = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCcrSchnorrProofsContext,
 				verifyCcrSchnorrProofsInput);
 		if (!verifSchnorrCCR) {
 			LOGGER.error("The CCR Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
 		}
 
-		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
-				delta_max);
+		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, NODE_IDS.size(), delta_max);
 		final VerifyCCSchnorrProofsInput verifyCcmSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk, pi_ELpk,
-				AuxiliaryInformation.of(hContext, "SetupTallyCCM"));
+				List.of(hContext, "SetupTallyCCM"));
 		final boolean verifSchnorrCCM = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyCcmSchnorrProofsContext,
 				verifyCcmSchnorrProofsInput);
 		if (!verifSchnorrCCM) {
@@ -118,8 +116,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		}
 
 		final VerifyCCSchnorrProofsContext verifyEBSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, 1, delta_max);
-		final VerifyCCSchnorrProofsInput verifyEBSchnorrProofsInput = new VerifyCCSchnorrProofsInput(GroupVector.of(EB_pk), GroupVector.of(pi_EB),
-				AuxiliaryInformation.of(hContext, "SetupTallyEB"));
+		final VerifyCCSchnorrProofsInput verifyEBSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EB_pk, pi_EB, List.of(hContext, "SetupTallyEB"));
 		final boolean verifSchnorrEB = verifyCCSchnorrProofsAlgorithm.verifyCCSchnorrProofs(verifyEBSchnorrProofsContext, verifyEBSchnorrProofsInput);
 		if (!verifSchnorrEB) {
 			LOGGER.error("The electoral board Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);

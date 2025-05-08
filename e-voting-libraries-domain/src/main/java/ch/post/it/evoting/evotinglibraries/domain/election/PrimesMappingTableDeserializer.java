@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import java.io.IOException;
+import java.util.List;
 
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
@@ -23,9 +24,9 @@ import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 
 public class PrimesMappingTableDeserializer extends JsonDeserializer<PrimesMappingTable> {
 
@@ -36,13 +37,14 @@ public class PrimesMappingTableDeserializer extends JsonDeserializer<PrimesMappi
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final JsonNode node = mapper.readTree(parser);
 
-		final GqGroup group = (GqGroup) context.getAttribute("group");
+		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
 		final JsonNode pTableNode = node.get("pTable");
 		final PrimesMappingTableEntry[] primesMappingTableEntries = mapper.reader()
-				.withAttribute("group", group)
+				.withAttribute("group", encryptionGroup)
 				.readValue(pTableNode, PrimesMappingTableEntry[].class);
 
-		return PrimesMappingTable.from(ImmutableList.of(primesMappingTableEntries));
+		return PrimesMappingTable.from(List.of(primesMappingTableEntries));
 	}
 }

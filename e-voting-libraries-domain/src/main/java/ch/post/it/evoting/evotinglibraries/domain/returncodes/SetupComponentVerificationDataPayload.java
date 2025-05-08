@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -24,6 +22,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -31,7 +30,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -44,13 +42,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
-@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "verificationCardSetId", "chunkId", "partialChoiceReturnCodesAllowList",
+@JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "partialChoiceReturnCodesAllowList", "chunkId", "encryptionGroup",
 		"setupComponentVerificationData", "signature" })
 @JsonDeserialize(using = SetupComponentVerificationDataPayloadDeserializer.class)
 public class SetupComponentVerificationDataPayload implements SignedPayload {
-
-	@JsonProperty
-	private final GqGroup encryptionGroup;
 
 	@JsonProperty
 	private final String electionEventId;
@@ -59,13 +54,16 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 	private final String verificationCardSetId;
 
 	@JsonProperty
+	private final List<String> partialChoiceReturnCodesAllowList;
+
+	@JsonProperty
 	private final int chunkId;
 
 	@JsonProperty
-	private final ImmutableList<String> partialChoiceReturnCodesAllowList;
+	private final GqGroup encryptionGroup;
 
 	@JsonProperty
-	private final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData;
+	private final List<SetupComponentVerificationData> setupComponentVerificationData;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -73,52 +71,56 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 	@JsonCreator
 	public SetupComponentVerificationDataPayload(
 
-			@JsonProperty("encryptionGroup")
-			final GqGroup encryptionGroup,
-
 			@JsonProperty("electionEventId")
 			final String electionEventId,
 
 			@JsonProperty("verificationCardSetId")
 			final String verificationCardSetId,
 
+			@JsonProperty("partialChoiceReturnCodesAllowList")
+			final List<String> partialChoiceReturnCodesAllowList,
+
 			@JsonProperty("chunkId")
 			final int chunkId,
 
-			@JsonProperty("partialChoiceReturnCodesAllowList")
-			final ImmutableList<String> partialChoiceReturnCodesAllowList,
+			@JsonProperty("encryptionGroup")
+			final GqGroup encryptionGroup,
 
 			@JsonProperty("setupComponentVerificationData")
-			final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData,
+			final List<SetupComponentVerificationData> setupComponentVerificationData,
 
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this(encryptionGroup, electionEventId, verificationCardSetId, chunkId, partialChoiceReturnCodesAllowList,
+		this(electionEventId, verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, encryptionGroup,
 				setupComponentVerificationData);
 		this.signature = checkNotNull(signature);
 	}
 
-	public SetupComponentVerificationDataPayload(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final int chunkId, final ImmutableList<String> partialChoiceReturnCodesAllowList,
-			final ImmutableList<SetupComponentVerificationData> setupComponentVerificationData) {
+	public SetupComponentVerificationDataPayload(final String electionEventId, final String verificationCardSetId,
+			final List<String> partialChoiceReturnCodesAllowList, final int chunkId, final GqGroup encryptionGroup,
+			final List<SetupComponentVerificationData> setupComponentVerificationData) {
 
-		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
+		this.partialChoiceReturnCodesAllowList = List.copyOf(checkNotNull(partialChoiceReturnCodesAllowList));
 		this.chunkId = chunkId;
-		this.partialChoiceReturnCodesAllowList = checkNotNull(partialChoiceReturnCodesAllowList);
+		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.setupComponentVerificationData = checkNotNull(setupComponentVerificationData);
 
 		checkNotNull(this.partialChoiceReturnCodesAllowList);
 
 		checkArgument(!this.partialChoiceReturnCodesAllowList.isEmpty(), "The partial Choice Return Codes Allow List must not be empty.");
+		checkArgument(this.partialChoiceReturnCodesAllowList.stream().allMatch(Objects::nonNull),
+				"The partial Choice Return Codes Allow List must not contain null elements.");
 		checkArgument(this.partialChoiceReturnCodesAllowList.stream().noneMatch(String::isBlank),
 				"The partial Choice Return Codes Allow List must not contain empty or whitespace strings.");
 		// The partial Choice Return Codes Allow List must only contain Base64 strings.
 		this.partialChoiceReturnCodesAllowList.forEach(BaseEncodingFactory.createBase64()::base64Decode);
 
 		checkArgument(!this.setupComponentVerificationData.isEmpty(), "The setup component verification data must not be empty.");
+		checkArgument(this.setupComponentVerificationData.stream().allMatch(Objects::nonNull),
+				"The setup component verification data list must not contain null elements.");
 
 		checkArgument(allEqual(this.setupComponentVerificationData.stream().map(SetupComponentVerificationData::verificationCardPublicKey),
 				ElGamalMultiRecipientPublicKey::getGroup), "All setup verification data must have the same group.");
@@ -132,11 +134,7 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 
 		checkArgument(hasNoDuplicates(this.setupComponentVerificationData.stream()
 				.map(SetupComponentVerificationData::verificationCardId)
-				.collect(toImmutableList())), "The verification card IDs must all be distinct.");
-	}
-
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
+				.toList()), "The verification card IDs must all be distinct.");
 	}
 
 	public String getElectionEventId() {
@@ -147,16 +145,20 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 		return verificationCardSetId;
 	}
 
+	public List<String> getPartialChoiceReturnCodesAllowList() {
+		return partialChoiceReturnCodesAllowList;
+	}
+
 	public int getChunkId() {
 		return chunkId;
 	}
 
-	public ImmutableList<String> getPartialChoiceReturnCodesAllowList() {
-		return partialChoiceReturnCodesAllowList;
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
 	}
 
-	public ImmutableList<SetupComponentVerificationData> getSetupComponentVerificationData() {
-		return setupComponentVerificationData;
+	public List<SetupComponentVerificationData> getSetupComponentVerificationData() {
+		return List.copyOf(setupComponentVerificationData);
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -177,32 +179,32 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 		}
 		final SetupComponentVerificationDataPayload that = (SetupComponentVerificationDataPayload) o;
 		return chunkId == that.chunkId &&
-				Objects.equals(encryptionGroup, that.encryptionGroup) &&
-				Objects.equals(electionEventId, that.electionEventId) &&
-				Objects.equals(verificationCardSetId, that.verificationCardSetId) &&
-				Objects.equals(partialChoiceReturnCodesAllowList, that.partialChoiceReturnCodesAllowList) &&
-				Objects.equals(setupComponentVerificationData, that.setupComponentVerificationData) &&
+				electionEventId.equals(that.electionEventId) &&
+				verificationCardSetId.equals(that.verificationCardSetId) &&
+				partialChoiceReturnCodesAllowList.equals(that.partialChoiceReturnCodesAllowList) &&
+				encryptionGroup.equals(that.encryptionGroup) &&
+				setupComponentVerificationData.equals(that.setupComponentVerificationData) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, chunkId, partialChoiceReturnCodesAllowList,
+		return Objects.hash(electionEventId, verificationCardSetId, partialChoiceReturnCodesAllowList, chunkId, encryptionGroup,
 				setupComponentVerificationData, signature);
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		final HashableList hashableAllowList = partialChoiceReturnCodesAllowList.stream()
+	public List<Hashable> toHashableForm() {
+		final List<HashableString> hashableAllowList = partialChoiceReturnCodesAllowList.stream()
 				.map(HashableString::from)
-				.collect(toHashableList());
+				.toList();
 
-		return ImmutableList.of(
-				encryptionGroup,
+		return List.of(
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
+				HashableList.from(hashableAllowList),
 				HashableBigInteger.from(BigInteger.valueOf(chunkId)),
-				hashableAllowList,
+				encryptionGroup,
 				HashableList.from(setupComponentVerificationData));
 	}
 }

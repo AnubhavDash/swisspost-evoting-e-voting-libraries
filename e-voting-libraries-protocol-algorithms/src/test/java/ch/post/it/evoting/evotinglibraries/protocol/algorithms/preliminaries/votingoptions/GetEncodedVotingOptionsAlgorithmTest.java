@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.stream.IntStream;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -27,44 +27,40 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A GetEncodedVotingOptionsAlgorithm calling getEncodedVotingOptions")
 class GetEncodedVotingOptionsAlgorithmTest {
 
-	private static int desiredNumberOfPrimes;
-	private static PrimesMappingTable primesMappingTable;
-	private static ImmutableList<String> actualVotingOptions;
-	private static ImmutableList<String> biggerActualVotingOptions;
-	private static GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
+	private static final List<String> actualVotingOptions = List.of(
+			"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
+			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
+			"1-3");
+	private static final List<String> biggerActualVotingOptions = List.of(
+			"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
+			"b9c57a40-a555-35e1-972c-a1a6b7e03381",
+			"1-3",
+			"1-4");
+
+	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
+	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
+	private static final int desiredNumberOfPrimes = 3;
 	private static GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
+	private static GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
+	private static PrimesMappingTable primesMappingTable;
 
 	@BeforeAll
 	static void setUp() {
-		final GqGroup gqGroup = GroupTestData.getGroupP59();
-		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
-		desiredNumberOfPrimes = 3;
-		primesMappingTable = primesMappingTableGenerator.generate(desiredNumberOfPrimes);
-		encodedVotingOptions = primesMappingTable.pTable().stream()
-				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.collect(GroupVector.toGroupVector());
-		actualVotingOptions = primesMappingTable.pTable().stream()
-				.map(PrimesMappingTableEntry::actualVotingOption)
-				.collect(ImmutableList.toImmutableList());
-		biggerActualVotingOptions = IntStream.range(0, actualVotingOptions.size() + 1)
-				.mapToObj(i -> i < actualVotingOptions.size() ? actualVotingOptions.get(i) : "other-id-of-election|other-id-of-candidate|0")
-				.collect(ImmutableList.toImmutableList());
-
 		getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
+		encodedVotingOptions = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
 
+		primesMappingTable = primesMappingTableGenerator.generate(actualVotingOptions, encodedVotingOptions);
 	}
 
 	@DisplayName("with any null input throws a NullPointerException.")
@@ -93,10 +89,10 @@ class GetEncodedVotingOptionsAlgorithmTest {
 	@DisplayName("with invalid xs:token actual voting options throws a FailedValidationException.")
 	@Test
 	void invalidXsTokenActualVotingOptionsThrows() {
-		final ImmutableList<String> actualVotingOptionsNotValid = ImmutableList.of(
+		final List<String> actualVotingOptionsNotValid = List.of(
 				"invalid|xstoken!",
 				"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
-				"0557a370-3a7e-1722-a8f9-7dd643d7f33|b9c57a40-a555-35e1-972c-a1a6b7e03381"
+				"b9c57a40-a555-35e1-972c-a1a6b7e03381"
 		);
 
 		assertThrows(FailedValidationException.class,
@@ -106,10 +102,10 @@ class GetEncodedVotingOptionsAlgorithmTest {
 	@DisplayName("with actual voting options not subset of pTable throws an IllegalArgumentException.")
 	@Test
 	void actualVotingOptionsNotSubsetOfPTableThrows() {
-		final ImmutableList<String> actualVotingOptionsNotSubset = ImmutableList.of(
+		final List<String> actualVotingOptionsNotSubset = List.of(
 				actualVotingOptions.get(0),
 				actualVotingOptions.get(1),
-				"other-actual-voting-option|not-in-pTable"
+				"not-in-pTable"
 		);
 
 		final IllegalArgumentException illegalArgumentException1 = assertThrows(IllegalArgumentException.class,
@@ -117,7 +113,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 
 		assertEquals("Each actual voting option must be part of the pTable.", Throwables.getRootCause(illegalArgumentException1).getMessage());
 
-		final ImmutableList<String> actualVotingOptionsNotSubset2 = ImmutableList.of(
+		final List<String> actualVotingOptionsNotSubset2 = List.of(
 				actualVotingOptions.get(0),
 				actualVotingOptions.get(1),
 				actualVotingOptions.get(1)
@@ -133,7 +129,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 	@Test
 	void emptyEncodedVotingOptions() {
 		final GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions =
-				getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, ImmutableList.emptyList());
+				getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, List.of());
 
 		assertEquals(encodedVotingOptions, getEncodedVotingOptions);
 	}

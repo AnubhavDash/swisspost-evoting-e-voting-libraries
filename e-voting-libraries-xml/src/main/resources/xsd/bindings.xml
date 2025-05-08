@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -17,8 +17,6 @@
 <jaxb:bindings xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb"
 							 xmlns:namespace="urn:jaxb.jvnet.org:plugin:namespace-prefix"
 							 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-							 xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc"
-							 xmlns:xs="http://www.w3.org/2001/XMLSchema"
 							 xsi:schemaLocation="https://jakarta.ee/xml/ns/jaxb https://jakarta.ee/xml/ns/jaxb/bindingschema_3_0.xsd"
 							 version="3.0">
 
@@ -47,64 +45,24 @@
 			<namespace:prefix name="eCH-0044"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0045-4-0.xsd">
-		<namespace:prefix name="eCH-0045"/>
-		<jaxb:bindings node="//xs:simpleType[@name='identifierType']">
-			<xjc:javaType name="java.lang.String" adapter="ch.post.it.evoting.evotinglibraries.xml.adapters.IdentifierAdapter"/>
-		</jaxb:bindings>
-	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0045-6-0.xsd">
-		<namespace:prefix name="eCH-0045"/>
-		<jaxb:bindings node="//xs:simpleType[@name='identifierType']">
-			<xjc:javaType name="java.lang.String" adapter="ch.post.it.evoting.evotinglibraries.xml.adapters.IdentifierAdapter"/>
-		</jaxb:bindings>
-	</jaxb:bindings>
 	<jaxb:bindings schemaLocation="eCH-0058-5-0.xsd">
 		<jaxb:bindings>
 			<namespace:prefix name="eCH-0058"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0155-4-0.xsd">
-		<namespace:prefix name="eCH-0155"/>
-		<jaxb:bindings node="//xs:simpleType[@name='identifierType']">
-			<xjc:javaType name="java.lang.String" adapter="ch.post.it.evoting.evotinglibraries.xml.adapters.IdentifierAdapter"/>
+	<jaxb:bindings schemaLocation="eCH-0110-4-0.xsd">
+		<jaxb:bindings>
+			<namespace:prefix name="eCH-0110"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0155-5-1.xsd">
-		<namespace:prefix name="eCH-0155"/>
-		<jaxb:bindings node="//xs:simpleType[@name='identifierType']">
-			<xjc:javaType name="java.lang.String" adapter="ch.post.it.evoting.evotinglibraries.xml.adapters.IdentifierAdapter"/>
+	<jaxb:bindings schemaLocation="eCH-0155-4-0.xsd">
+		<jaxb:bindings>
+			<namespace:prefix name="eCH-0155"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
 	<jaxb:bindings schemaLocation="eCH-0222-1-0.xsd">
 		<jaxb:bindings>
 			<namespace:prefix name="eCH-0222"/>
-		</jaxb:bindings>
-	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="xmldsig-core-schema.xsd">
-		<jaxb:schemaBindings>
-			<jaxb:nameXmlTransform>
-				<jaxb:elementName prefix="ds"/>
-			</jaxb:nameXmlTransform>
-		</jaxb:schemaBindings>
-		<jaxb:bindings>
-			<namespace:prefix name="ds"/>
-		</jaxb:bindings>
-	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="evoting-config-7-0.xsd">
-		<jaxb:schemaBindings>
-			<jaxb:package name="ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig"/>
-		</jaxb:schemaBindings>
-		<jaxb:bindings>
-			<namespace:prefix name="config"/>
-		</jaxb:bindings>
-	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="evoting-print-2-0.xsd">
-		<jaxb:schemaBindings>
-			<jaxb:package name="ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint"/>
-		</jaxb:schemaBindings>
-		<jaxb:bindings>
-			<namespace:prefix name="print"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
 </jaxb:bindings>
