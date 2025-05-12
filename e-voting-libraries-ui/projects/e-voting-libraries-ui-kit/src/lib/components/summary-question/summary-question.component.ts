@@ -18,7 +18,7 @@ import {CommonModule} from "@angular/common";
 
 import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
 import {AnswerSummary, DescriptionSummary, QuestionSummary} from '../../types/summary';
-import {MarkdownPipe} from "ngx-markdown";
+import {MarkdownPipe} from "../../pipes/markdown/markdown.pipe";
 
 
 @Component({
@@ -30,14 +30,14 @@ import {MarkdownPipe} from "ngx-markdown";
 export class SummaryQuestionComponent implements OnChanges {
 	@Input({required: true}) question!: QuestionSummary;
 	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
-	questionInfoByLanguage = new Map<DescriptionSummary['language'], DescriptionSummary>;
+	questionByLanguage = new Map<DescriptionSummary['language'], DescriptionSummary['longDescription']>;
 	answers: AnswerSummary[] = [];
 
 	ngOnChanges(changes: SimpleChanges) {
 		if ('question' in changes && this.question) {
-			this.questionInfoByLanguage.clear();
+			this.questionByLanguage.clear();
 			this.question.questionInfo.forEach(questionInfo => {
-				this.questionInfoByLanguage.set(questionInfo.language, questionInfo);
+				this.questionByLanguage.set(questionInfo.language, questionInfo.longDescription);
 			});
 
 			this.answers = this.question.answers.sort((answerA, answerB) => {
