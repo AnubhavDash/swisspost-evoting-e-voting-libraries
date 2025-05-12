@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,49 +15,57 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
+import java.io.IOException;
 import java.math.BigInteger;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.net.URL;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 /**
  * Tests of GetMixnetInitialCiphertextsAlgorithm.
@@ -65,13 +73,12 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 @DisplayName("A GetMixnetInitialCiphertextsAlgorithm calling")
 class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
-	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	private static GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 	private static ElGamal elGamal;
 
-	private final Map<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes = new LinkedHashMap<>();
+	private ImmutableMap<String, ElGamalMultiRecipientCiphertext> listOfConfirmedVotes;
 
 	private int numberOfWriteInsPlusOne;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
@@ -90,25 +97,27 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final String electionEventId = uuidGenerator.generate();
 		numberOfWriteInsPlusOne = 2;
-		final String verificationCardSetId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final String verificationCardSetId = uuidGenerator.generate();
 
 		// To be able to verify order.
-		final String verificationCardId1 = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+		final String verificationCardId1 = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
 		final ContextIds contextIds1 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId1);
-		final String verificationCardId2 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+		final String verificationCardId2 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
 		final ContextIds contextIds2 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId2);
-		final String verificationCardId3 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab";
+		final String verificationCardId3 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB";
 		final ContextIds contextIds3 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId3);
 
 		encryptedVerifiableVote1 = genEncryptedVerifiableVote(elGamalGenerator, contextIds1);
 		encryptedVerifiableVote2 = genEncryptedVerifiableVote(elGamalGenerator, contextIds2);
 		encryptedVerifiableVote3 = genEncryptedVerifiableVote(elGamalGenerator, contextIds3);
 
-		listOfConfirmedVotes.put(encryptedVerifiableVote1.contextIds().verificationCardId(), encryptedVerifiableVote1.encryptedVote());
-		listOfConfirmedVotes.put(encryptedVerifiableVote2.contextIds().verificationCardId(), encryptedVerifiableVote2.encryptedVote());
-		listOfConfirmedVotes.put(encryptedVerifiableVote3.contextIds().verificationCardId(), encryptedVerifiableVote3.encryptedVote());
+		listOfConfirmedVotes = ImmutableMap.of(
+				encryptedVerifiableVote1.contextIds().verificationCardId(), encryptedVerifiableVote1.encryptedVote(),
+				encryptedVerifiableVote2.contextIds().verificationCardId(), encryptedVerifiableVote2.encryptedVote(),
+				encryptedVerifiableVote3.contextIds().verificationCardId(), encryptedVerifiableVote3.encryptedVote()
+		);
 
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne);
 
@@ -140,8 +149,8 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@DisplayName("size of ciphertexts different than number of write-ins + 1 throws IllegalArgumentException.")
 	void differentSizeOfCiphertextsThrows() {
 		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(listOfConfirmedVotes.size() + 1);
-		final Map<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = new HashMap<>();
-		differentSizeVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentSizeEncryptedVote);
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = ImmutableMap.of(uuidGenerator.generate(),
+				differentSizeEncryptedVote);
 		final GetMixnetInitialCiphertextsInput differentSizeVotesInput = new GetMixnetInitialCiphertextsInput(differentSizeVotes);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -152,7 +161,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("getMixnetInitialCiphertexts with one vote adds trivial votes")
 	void oneVoteAddsTrivialVotes() {
-		final Map<String, ElGamalMultiRecipientCiphertext> oneVote = Collections.singletonMap(
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> oneVote = ImmutableMap.of(
 				encryptedVerifiableVote1.contextIds().verificationCardId(),
 				encryptedVerifiableVote1.encryptedVote());
 		final GetMixnetInitialCiphertextsInput oneVoteInput = new GetMixnetInitialCiphertextsInput(oneVote);
@@ -168,6 +177,24 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(oneMessage, oneExponent, electionPublicKey);
 		assertEquals(E_trivial, initialCiphertexts.get(1));
 		assertEquals(E_trivial, initialCiphertexts.get(2));
+	}
+
+	@Test
+	@DisplayName("getMixnetInitialCiphertexts with no vote adds trivial votes")
+	void noVoteAddsTrivialVotes() {
+		final GetMixnetInitialCiphertextsInput noVoteInput = new GetMixnetInitialCiphertextsInput(ImmutableMap.emptyMap());
+		final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = assertDoesNotThrow(
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(getMixnetInitialCiphertextsContext, noVoteInput));
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsOutput.mixnetInitialCiphertexts();
+
+		assertEquals(2, initialCiphertexts.size());
+
+		final GqGroup group = electionPublicKey.getGroup();
+		final ElGamalMultiRecipientMessage oneMessage = elGamal.ones(group, numberOfWriteInsPlusOne);
+		final ZqElement oneExponent = ZqElement.create(1, ZqGroup.sameOrderAs(group));
+		final ElGamalMultiRecipientCiphertext E_trivial = elGamal.getCiphertext(oneMessage, oneExponent, electionPublicKey);
+		assertEquals(E_trivial, initialCiphertexts.get(0));
+		assertEquals(E_trivial, initialCiphertexts.get(1));
 	}
 
 	@Test
@@ -189,19 +216,83 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("order correctly orders confirmed votes")
 	void correctlyOrdersVotes() {
-		final Map<String, ElGamalMultiRecipientCiphertext> votes = new LinkedHashMap<>();
-		votes.put("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
-		votes.put("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
-		votes.put("11111111111111111111111111111111", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
-		votes.put("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> votes = ImmutableMap.of(
+				"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
+				"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
+				"11111111111111111111111111111111", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne),
+				"CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne)
+		);
 
 		final Map<String, ElGamalMultiRecipientCiphertext> orderedVotes = getMixnetInitialCiphertextsAlgorithm.order(votes);
 
-		final List<String> verificationCardIds = List.copyOf(orderedVotes.keySet());
+		final ImmutableList<String> verificationCardIds = orderedVotes.keySet().stream().collect(toImmutableList());
 		assertEquals("11111111111111111111111111111111", verificationCardIds.get(0));
-		assertEquals("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", verificationCardIds.get(1));
-		assertEquals("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", verificationCardIds.get(2));
-		assertEquals("bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", verificationCardIds.get(3));
+		assertEquals("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA", verificationCardIds.get(1));
+		assertEquals("BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB", verificationCardIds.get(2));
+		assertEquals("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", verificationCardIds.get(3));
+	}
+
+	@ParameterizedTest(name = "{3}")
+	@DisplayName("getMixnetInitialCiphertexts with real values gives expected result")
+	@MethodSource("jsonFileArgumentProvider")
+	void realValuesDoesNotThrow(final GetMixnetInitialCiphertextsContext context, final GetMixnetInitialCiphertextsInput input,
+			final GetMixnetInitialCiphertextsOutput expected, final String description) {
+
+		final GetMixnetInitialCiphertextsOutput output = getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(context, input);
+		assertEquals(expected, output, String.format("assertion failed for: %s", description));
+	}
+
+	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+		final URL url = GetMixnetInitialCiphertextsAlgorithm.class.getResource(
+				"/getMixnetInitialCiphertexts/get-mixnet-initial-ciphertexts.json");
+
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
+				objectMapper.readValue(url, TestParameters[].class));
+
+		return parametersList.stream().parallel().map(testParameters -> {
+			try {
+				// Context.
+				final JsonData context = testParameters.getContext();
+				final GqGroup encryptionGroup = objectMapper.readValue(context.getJsonData("encryptionGroup").jsonNode().toString(), GqGroup.class);
+				final int numberOfEligibleVoters = context.get("numberOfEligibleVoters", Integer.class);
+				final int numberOfWriteInsPlusOne = context.get("numberOfWriteInsPlusOne", Integer.class);
+				final ElGamalMultiRecipientPublicKey electionPublicKey = objectMapper.reader()
+						.withAttribute("group", encryptionGroup)
+						.readValue(context.getJsonData("electionPublicKey").jsonNode().toString(), ElGamalMultiRecipientPublicKey.class);
+
+				final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
+						numberOfEligibleVoters, numberOfWriteInsPlusOne, electionPublicKey);
+
+				// Input.
+				final JsonData input = testParameters.getInput();
+
+				final ImmutableMap<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes = objectMapper.reader()
+						.withAttribute("group", encryptionGroup)
+						.readValue(input.getJsonData("encryptedConfirmedVotes").jsonNode().traverse(), new TypeReference<>() {
+						});
+
+				final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(
+						encryptedConfirmedVotes);
+
+				// Output.
+				final JsonData output = testParameters.getOutput();
+				final String encryptedConfirmedVotesHash = output.get("encryptedConfirmedVotesHash", String.class);
+				final List<ElGamalMultiRecipientCiphertext> elements = objectMapper.reader()
+						.withAttribute("group", encryptionGroup)
+						.readValue(output.getJsonData("mixnetInitialCiphertexts").jsonNode().traverse(), new TypeReference<>() {
+						});
+				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> mixnetInitialCiphertexts = GroupVector.from(elements);
+
+				final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = new GetMixnetInitialCiphertextsOutput(
+						encryptedConfirmedVotesHash, mixnetInitialCiphertexts);
+
+				return Arguments.of(getMixnetInitialCiphertextsContext, getMixnetInitialCiphertextsInput, getMixnetInitialCiphertextsOutput,
+						testParameters.getDescription());
+			} catch (final Exception e) {
+				throw new RuntimeException("Failed to read json test file.", e);
+			}
+		});
 	}
 
 	private EncryptedVerifiableVote genEncryptedVerifiableVote(final ElGamalGenerator elGamalGenerator, final ContextIds contextIds) {
@@ -220,4 +311,5 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		return new EncryptedVerifiableVote(contextIds, encryptedVote, encryptedPartialChoieReturnCodes, exponentiatedEncryptedVote,
 				exponentiationProof, plaintextEqualityProof);
 	}
+
 }

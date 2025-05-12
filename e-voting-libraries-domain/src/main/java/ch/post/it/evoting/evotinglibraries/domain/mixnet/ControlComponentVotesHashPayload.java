@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,17 +22,17 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
@@ -87,7 +87,7 @@ public class ControlComponentVotesHashPayload implements SignedPayload {
 				encryptedConfirmedVotesHash.length());
 		validateBase64Encoded(encryptedConfirmedVotesHash);
 
-		checkArgument(ControlComponentConstants.NODE_IDS.contains(this.nodeId),
+		checkArgument(ControlComponentNode.ids().contains(this.nodeId),
 				"The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 	}
 
@@ -118,8 +118,8 @@ public class ControlComponentVotesHashPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
 				HashableString.from(electionEventId),
 				HashableString.from(ballotBoxId),
 				HashableBigInteger.from(BigInteger.valueOf(nodeId)),

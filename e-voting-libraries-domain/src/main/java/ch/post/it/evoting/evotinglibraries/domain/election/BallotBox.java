@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,7 +40,6 @@ public record BallotBox(String id,
 						String status,
 						Integer gracePeriod,
 						Identifier electionEvent,
-						Identifier ballot,
 						Identifier electoralBoard) {
 
 	public BallotBox {
@@ -52,7 +51,6 @@ public record BallotBox(String id,
 		validateXsToken(status);
 		validate(gracePeriod);
 		checkNotNull(electionEvent);
-		checkNotNull(ballot);
 		checkNotNull(electoralBoard);
 	}
 
@@ -67,7 +65,6 @@ public record BallotBox(String id,
 		private String status;
 		private Integer gracePeriod;
 		private Identifier electionEvent;
-		private Identifier ballot;
 		private Identifier electoralBoard;
 
 		public BallotBoxBuilder setId(final String id) {
@@ -120,18 +117,13 @@ public record BallotBox(String id,
 			return this;
 		}
 
-		public BallotBoxBuilder setBallot(final Identifier ballot) {
-			this.ballot = ballot;
-			return this;
-		}
-
 		public BallotBoxBuilder setElectoralBoard(final Identifier electoralBoard) {
 			this.electoralBoard = electoralBoard;
 			return this;
 		}
 
 		public BallotBox build() {
-			return new BallotBox(id, defaultTitle, defaultDescription, alias, dateFrom, dateTo, test, status, gracePeriod, electionEvent, ballot,
+			return new BallotBox(id, defaultTitle, defaultDescription, alias, dateFrom, dateTo, test, status, gracePeriod, electionEvent,
 					electoralBoard);
 		}
 	}

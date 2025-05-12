@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,11 +21,11 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -101,11 +101,11 @@ public class GetHashContextAlgorithm {
 				Stream.of(from("ActualVotingOptions")),
 				primesMappingTableAlgorithms.getActualVotingOptions(pTable, GroupVector.of()).stream().map(HashableString::from),
 				Stream.of(from("EncodedVotingOptions")),
-				primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, List.of()).toHashableForm().stream(),
+				primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, ImmutableList.emptyList()).toHashableForm().stream(),
 				Stream.of(from("SemanticInformation")),
 				primesMappingTableAlgorithms.getSemanticInformation(pTable).stream().map(HashableString::from),
 				Stream.of(from("CorrectnessInformation")),
-				primesMappingTableAlgorithms.getCorrectnessInformation(pTable, List.of()).stream().map(HashableString::from),
+				primesMappingTableAlgorithms.getCorrectnessInformation(pTable, ImmutableList.emptyList()).stream().map(HashableString::from),
 				Stream.of(from("ELpk")), EL_pk.toHashableForm().stream(),
 				Stream.of(from("pkCCR")), pk_CCR.toHashableForm().stream()
 		).collect(HashableList.toHashableList());

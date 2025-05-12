@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,10 +27,9 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URL;
 import java.security.SecureRandom;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,26 +41,24 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -71,9 +68,6 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("GetHashContextAlgorithm calling")
 class GetHashContextAlgorithmTest {
 
-	private static final Random random = RandomFactory.createRandom();
-	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
 
 	private static GetHashContextAlgorithm getHashContextAlgorithm;
@@ -93,15 +87,18 @@ class GetHashContextAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
 
 		primesMappingTable = primesMappingTableGenerator.generate(1);
 		encryptionGroup = primesMappingTable.getEncryptionGroup();
 
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
+		final SecureRandom secureRandom = new SecureRandom();
 		final int electionPublicKeyLength = secureRandom.nextInt(MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1) + 1;
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(electionPublicKeyLength);
+
 		final int choiceReturnCodesEncryptionPublicKeyLength =
 				secureRandom.nextInt(electionPublicKeyLength, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(choiceReturnCodesEncryptionPublicKeyLength);
@@ -205,8 +202,10 @@ class GetHashContextAlgorithmTest {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = GetHashContextAlgorithmTest.class.getResource("/getHashContext/get-hash-context.json");
-		final List<TestParameters> parametersList = Arrays.asList(DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+		final URL url = GetHashContextAlgorithmTest.class.getResource(
+				"/getHashContext/get-hash-context.json");
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
+				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
@@ -227,15 +226,18 @@ class GetHashContextAlgorithmTest {
 					throw new IllegalStateException("pTable must be an array");
 				}
 				final ArrayNode nodes = (ArrayNode) pTableData.jsonNode();
-				final List<PrimesMappingTableEntry> primesMappingTableEntries = new ArrayList<>();
-				for (final JsonNode node : nodes) {
-					final JsonData nodeData = new JsonData(node);
-					final String v = nodeData.get("v", String.class);
-					final PrimeGqElement pTilde = PrimeGqElement.PrimeGqElementFactory.fromValue(nodeData.get("pTilde", Integer.class), gqGroup);
-					final String sigma = nodeData.get("sigma", String.class);
-					final String tau = nodeData.get("tau", String.class);
-					primesMappingTableEntries.add(new PrimesMappingTableEntry(v, pTilde, sigma, tau));
-				}
+				final ImmutableList<PrimesMappingTableEntry> primesMappingTableEntries = StreamSupport.stream(nodes.spliterator(), false)
+						.map(JsonData::new)
+						.map(nodeData -> {
+									final String v = nodeData.get("v", String.class);
+									final PrimeGqElement pTilde = PrimeGqElement.PrimeGqElementFactory.fromValue(nodeData.get("pTilde", Integer.class),
+											gqGroup);
+									final String sigma = nodeData.get("sigma", String.class);
+									final String tau = nodeData.get("tau", String.class);
+									return new PrimesMappingTableEntry(v, pTilde, sigma, tau);
+								}
+						).collect(toImmutableList());
+
 				final PrimesMappingTable pTable = PrimesMappingTable.from(primesMappingTableEntries);
 
 				final BigInteger[] electionPublicKeyElements = context.get("ELpk", BigInteger[].class);

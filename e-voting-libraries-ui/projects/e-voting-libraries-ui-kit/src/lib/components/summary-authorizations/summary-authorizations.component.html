@@ -1,0 +1,102 @@
+<!--
+  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~    http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+<div class="card">
+	<div class="card-header" role="heading" [attr.aria-level]="headingLevel">
+		{{ 'regular-ballot-boxes' | label }} ({{ regularAuthorizations.length }})
+	</div>
+	<ng-container *ngIf="regularAuthorizations.length > 0; else noRegularAuthorizations">
+		<div *ngFor="let authorization of regularAuthorizations; last as isLastAuthorization"
+			 [class.border-bottom]="!isLastAuthorization"
+			 class="card-body">
+			<dl class="row mb-0">
+				<dt  class="col-md-4" >
+					{{ 'name' | label }}
+				</dt>
+				<dd class="col-md-8">
+					{{ authorization.authorizationName }}
+				</dd>
+
+				<dt class="col-md-4">
+					{{ 'date' | label }}
+				</dt>
+				<dd class="col-md-8">
+					{{ 'from' | label }}
+					{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
+
+					{{ 'to' | label }}
+					{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
+				</dd>
+
+				<dt class="col-md-4">
+					{{ 'number-of-voters' | label }}
+				</dt>
+				<dd class="col-md-8">
+					{{ authorization.numberOfVoters }}
+				</dd>
+			</dl>
+		</div>
+	</ng-container>
+
+	<ng-template #noRegularAuthorizations>
+		<div class="card-body">
+			{{ 'no-regular-ballot-boxes' | label }}
+		</div>
+	</ng-template>
+</div>
+
+<div class="card mt-2">
+	<div class="card-header" role="heading" [attr.aria-level]="headingLevel">
+		{{ 'test-ballot-boxes' | label }} ({{ testAuthorizations.length }})
+	</div>
+	<ng-container *ngIf="testAuthorizations.length > 0; else noTestAuthorizations">
+		<div *ngFor="let authorization of testAuthorizations; last as isLastAuthorization"
+			 [class.border-bottom]="!isLastAuthorization"
+			 class="card-body">
+			<dl class="row mb-0">
+				<dt  class="col-md-4" >
+					{{ 'name' | label }}
+				</dt>
+				<dd class="col-md-8">
+					{{ authorization.authorizationName }}
+				</dd>
+
+				<dt class="col-md-4">
+					{{ 'date' | label }}
+				</dt>
+				<dd class="col-md-8">
+					{{ 'from' | label }}
+					{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
+
+					{{ 'to' | label }}
+					{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
+				</dd>
+
+				<dt class="col-md-4">
+					{{ 'number-of-voters' | label }}
+				</dt>
+				<dd class="col-md-8">
+					{{ authorization.numberOfVoters }}
+				</dd>
+			</dl>
+		</div>
+	</ng-container>
+
+	<ng-template #noTestAuthorizations>
+		<div class="card-body">
+			{{ 'no-regular-ballot-boxes' | label }}
+		</div>
+	</ng-template>
+</div>

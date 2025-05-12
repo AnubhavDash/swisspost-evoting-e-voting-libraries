@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,7 +43,7 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 @DisplayName("A SetupComponentVerificationData")
 class SetupComponentVerificationDataTest extends MapperSetUp {
 
-	private static final String VERIFICATION_CARD_ID = "4b7a8f063b564dbf8e24420d3f52f54f";
+	private static final String VERIFICATION_CARD_ID = "4B7A8F063B564DBF8E24420D3F52F54F";
 
 	private static SetupComponentVerificationData setupComponentVerificationData;
 	private static ObjectNode rootNode;

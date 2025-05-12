@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,15 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixonline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import java.util.HashMap;
-import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,35 +25,30 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A GetMixnetInitialCiphertextsInput built with")
 class GetMixnetInitialCiphertextsInputTest {
 
-	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 	private ElGamalGenerator elGamalGenerator;
-	private String verificationCardId;
-	private Map<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes;
+	private ImmutableMap<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes;
 	private ElGamalMultiRecipientCiphertext encryptedVote;
 
 	@BeforeEach
 	void setUp() {
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(encryptionGroup);
-		verificationCardId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
-		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 
-		encryptedConfirmedVotes = new HashMap<>();
-		encryptedConfirmedVotes.put(verificationCardId, encryptedVote);
+		final String verificationCardId = uuidGenerator.generate();
+		encryptedVote = elGamalGenerator.genRandomCiphertext(1);
+		encryptedConfirmedVotes = ImmutableMap.of(verificationCardId, encryptedVote);
 	}
 
 	@Test
@@ -69,24 +58,11 @@ class GetMixnetInitialCiphertextsInputTest {
 	}
 
 	@Test
-	@DisplayName("encrypted confirmed votes with null keys or values throws.")
-	void nullInEncryptedConfirmedVotesThrows() {
-		final Map<String, ElGamalMultiRecipientCiphertext> nullKey = new HashMap<>();
-		nullKey.put(null, encryptedVote);
-		assertThrows(NullPointerException.class,
-				() -> new GetMixnetInitialCiphertextsInput(nullKey));
-
-		final Map<String, ElGamalMultiRecipientCiphertext> nullValue = new HashMap<>();
-		nullValue.put(verificationCardId, null);
-		assertThrows(NullPointerException.class,
-				() -> new GetMixnetInitialCiphertextsInput(nullValue));
-	}
-
-	@Test
 	@DisplayName("invalid verification card id throws FailedValidationException.")
 	void invalidVerificationCardIdThrows() {
-		final Map<String, ElGamalMultiRecipientCiphertext> invalidUUIDVotes = new HashMap<>();
-		invalidUUIDVotes.put("invalid UUID", encryptedVote);
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> invalidUUIDVotes = ImmutableMap.of(
+				"invalid UUID", encryptedVote
+		);
 
 		assertThrows(FailedValidationException.class,
 				() -> new GetMixnetInitialCiphertextsInput(invalidUUIDVotes));
@@ -96,9 +72,10 @@ class GetMixnetInitialCiphertextsInputTest {
 	@DisplayName("different size votes throws IllegalArgumentException.")
 	void differentSizeVotesThrows() {
 		final ElGamalMultiRecipientCiphertext differentSizeEncryptedVote = elGamalGenerator.genRandomCiphertext(encryptedVote.size() + 1);
-		final Map<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = new HashMap<>();
-		differentSizeVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), encryptedVote);
-		differentSizeVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentSizeEncryptedVote);
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> differentSizeVotes = ImmutableMap.of(
+				uuidGenerator.generate(), encryptedVote,
+				uuidGenerator.generate(), differentSizeEncryptedVote
+		);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GetMixnetInitialCiphertextsInput(differentSizeVotes));
@@ -111,9 +88,10 @@ class GetMixnetInitialCiphertextsInputTest {
 		final GqGroup otherGqGroup = GroupTestData.getDifferentGqGroup(encryptedVote.getGroup());
 		final ElGamalGenerator differentGroupElGamalGenerator = new ElGamalGenerator(otherGqGroup);
 		final ElGamalMultiRecipientCiphertext differentGroupEncryptedVote = differentGroupElGamalGenerator.genRandomCiphertext(encryptedVote.size());
-		final Map<String, ElGamalMultiRecipientCiphertext> differentGroupVotes = new HashMap<>();
-		differentGroupVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), encryptedVote);
-		differentGroupVotes.put(RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet), differentGroupEncryptedVote);
+		final ImmutableMap<String, ElGamalMultiRecipientCiphertext> differentGroupVotes = ImmutableMap.of(
+				uuidGenerator.generate(), encryptedVote,
+				uuidGenerator.generate(), differentGroupEncryptedVote
+		);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new GetMixnetInitialCiphertextsInput(differentGroupVotes));
@@ -121,32 +99,12 @@ class GetMixnetInitialCiphertextsInputTest {
 	}
 
 	@Test
-	@DisplayName("valid parameters has immutable encrypted confirmed votes.")
-	void immutableEncryptedConfirmedVotes() {
-		final GetMixnetInitialCiphertextsInput input = new GetMixnetInitialCiphertextsInput(encryptedConfirmedVotes);
-		final Map<String, ElGamalMultiRecipientCiphertext> inputEncryptedConfirmedVotes = input.encryptedConfirmedVotes();
-		assertEquals(encryptedConfirmedVotes, inputEncryptedConfirmedVotes);
-
-		final String otherVerificationCardId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
-		encryptedConfirmedVotes.put(otherVerificationCardId, encryptedVote);
-		assertNotEquals(encryptedConfirmedVotes, inputEncryptedConfirmedVotes);
-		assertFalse(inputEncryptedConfirmedVotes.containsKey(otherVerificationCardId));
-
-		encryptedConfirmedVotes.remove(otherVerificationCardId);
-		encryptedConfirmedVotes.replace(verificationCardId, elGamalGenerator.genRandomCiphertext(encryptedVote.size() + 1));
-		assertNotEquals(encryptedConfirmedVotes, inputEncryptedConfirmedVotes);
-
-		assertThrows(UnsupportedOperationException.class,
-				() -> inputEncryptedConfirmedVotes.put(verificationCardId, encryptedVote));
-	}
-
-	@Test
 	@DisplayName("empty encrypted confirmed votes does not throw.")
 	void emptyEncryptedConfirmedVotesDoesNotThrow() {
 		final GetMixnetInitialCiphertextsInput result = assertDoesNotThrow(
-				() -> new GetMixnetInitialCiphertextsInput(Map.of()));
+				() -> new GetMixnetInitialCiphertextsInput(ImmutableMap.emptyMap()));
 
-		assertEquals(Map.of(), result.encryptedConfirmedVotes());
+		assertEquals(ImmutableMap.emptyMap(), result.encryptedConfirmedVotes());
 	}
 
 	@Test

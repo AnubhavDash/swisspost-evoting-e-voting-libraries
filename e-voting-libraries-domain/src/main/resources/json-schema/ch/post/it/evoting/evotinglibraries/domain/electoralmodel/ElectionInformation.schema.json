@@ -1,0 +1,52 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/ElectionInformation.schema.json",
+	"title": "Election Information",
+	"description": "The description of the election, lists, and candidates",
+	"type": "object",
+	"properties": {
+		"election": {
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/Election.schema.json",
+			"description": "The election object containing the election description and parameters"
+		},
+		"candidates": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/Candidate.schema.json"
+			},
+			"description": "The candidates of the election. An election has 0 to N candidates. An election can have 0 candidates if there are just write-in candidates."
+		},
+		"lists": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/List.schema.json"
+			},
+			"description": "List of candidates who are eligible for election, which is printed on the ballot paper. Also called electoral list. Electoral lists are numbered and given a title for easier identification. An election has 0 to N lists."
+		},
+		"emptyList": {
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/EmptyList.schema.json",
+			"description": "The empty list representing blank selections. An election has exactly 1 empty list."
+		},
+		"writeInPositions": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/WriteInPosition.schema.json"
+			},
+			"description": "The positions of write-in positions of the election, if write-ins are allowed. An election has 0 to N writeInPositions."
+		},
+		"implicitWriteInCandidates": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"pattern": "^[# '(),-\\./0-9A-Za-z¢ŠšŽžŒœŸÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ]{1,400}$"
+			},
+			"description": "The names of implicitly eligible candidates, e.g. candidates that were elected in the first round of a a primary election but that do not run for the secondary election in the second round."
+		}
+	},
+	"required": [
+		"election",
+		"candidates",
+		"emptyList"
+	],
+	"additionalProperties": false
+}

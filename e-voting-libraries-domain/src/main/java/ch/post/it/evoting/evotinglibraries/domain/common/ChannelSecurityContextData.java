@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.common;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
@@ -25,6 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -54,13 +54,6 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @return The additional context data for the message configuration XML.
-	 */
-	public static Hashable cantonConfig() {
-		return HashableString.from("configuration");
-	}
-
-	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message ( pk<sub>CCRj</sub>, EL<sub>pk,j</sub>, π<sub>ELpk,j</sub>, π<sub>ELpkCCR,j</sub>).
@@ -69,7 +62,7 @@ public final class ChannelSecurityContextData {
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentPublicKeys(final int nodeId, final String electionEventId) {
-		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 
 		return HashableList.of(
@@ -107,7 +100,7 @@ public final class ChannelSecurityContextData {
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentCodeShares(final int nodeId, final String electionEventId, final String verificationCardSetId) {
-		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
@@ -133,13 +126,6 @@ public final class ChannelSecurityContextData {
 				HashableString.from("lvcc allow list"),
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId));
-	}
-
-	/**
-	 * @return The additional context data for the message evoting print XML.
-	 */
-	public static Hashable setupComponentEvotingPrint() {
-		return HashableString.from("evoting print");
 	}
 
 	/**
@@ -275,7 +261,7 @@ public final class ChannelSecurityContextData {
 	public static Hashable controlComponentPartialDecrypt(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
-		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
@@ -298,10 +284,10 @@ public final class ChannelSecurityContextData {
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
-	public static Hashable controlComponentLCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
+	public static Hashable controlComponentlCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
-		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
@@ -340,15 +326,15 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message hlVCC<sub>id,j</sub>.
+	 * @return The additional context data for the message hlVCC<sub>j,id</sub>.
 	 * @throws NullPointerException      if any input id is null.
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
-	public static Hashable controlComponenthlVCC(final int nodeId, final String electionEventId, final String verificationCardSetId,
+	public static Hashable controlComponenthlVCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
-		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
@@ -366,7 +352,7 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message lVCC<sub>id,j</sub>.
+	 * @return The additional context data for the message lVCC<sub>j,id</sub>.
 	 * @throws NullPointerException      if any input id is null.
 	 * @throws FailedValidationException if any input id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
@@ -374,7 +360,7 @@ public final class ChannelSecurityContextData {
 	public static Hashable controlComponentlVCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
 
-		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
@@ -397,7 +383,7 @@ public final class ChannelSecurityContextData {
 	 */
 	public static Hashable controlComponentVotesHash(final int nodeId, final String electionEventId, final String ballotBoxId) {
 
-		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
@@ -420,7 +406,7 @@ public final class ChannelSecurityContextData {
 	 */
 	public static Hashable controlComponentBallotBox(final int nodeId, final String electionEventId, final String ballotBoxId) {
 
-		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
@@ -442,7 +428,7 @@ public final class ChannelSecurityContextData {
 	 */
 	public static Hashable controlComponentShuffle(final int nodeId, final String electionEventId, final String ballotBoxId) {
 
-		checkArgument(NODE_IDS.contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
@@ -491,13 +477,6 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @return The additional context data for the message evoting decrypt XML.
-	 */
-	public static Hashable tallyComponentDecrypt() {
-		return HashableString.from("evoting decrypt");
-	}
-
-	/**
 	 * @return The additional context data for the message eCH 0222 XML.
 	 */
 	public static Hashable tallyComponentEch0222() {
@@ -505,10 +484,52 @@ public final class ChannelSecurityContextData {
 	}
 
 	/**
-	 * @return The additional context data for the message eCH 0110 XML.
+	 * @param nodeId          j, the node id. Must be part of the known node ids.
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message eee<sub>j</sub>.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
-	public static Hashable tallyComponentEch0110() {
-		return HashableString.from("eCH 0110");
+	public static Hashable controlComponentExtractedElectionEvent(final int nodeId, final String electionEventId) {
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		validateUUID(electionEventId);
+
+		return HashableList.of(
+				HashableString.from("extracted election event"),
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
+				HashableString.from(electionEventId));
 	}
 
+	/**
+	 * @param nodeId          j, the node id. Must be part of the known node ids.
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message (ecvc<sub>0</sub>,...,ecvc<sub>N_bb-1</sub>)<sub>j</sub>.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
+	 */
+	public static Hashable controlComponentExtractedConfirmedVerificationCards(final int nodeId, final String electionEventId) {
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+		validateUUID(electionEventId);
+
+		return HashableList.of(
+				HashableString.from("extracted confirmed verification cards"),
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
+				HashableString.from(electionEventId));
+	}
+
+	/**
+	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
+	 * @return The additional context data for the message L<sub>resolvedConfirmedVotes</sub>.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 */
+	public static Hashable disputeResolverConfirmedVotes(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return HashableList.of(
+				HashableString.from("resolved confirmed votes"),
+				HashableString.from(electionEventId));
+	}
 }

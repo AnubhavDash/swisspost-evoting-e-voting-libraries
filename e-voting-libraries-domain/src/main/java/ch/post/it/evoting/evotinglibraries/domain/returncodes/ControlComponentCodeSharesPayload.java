@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,15 +15,14 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -31,6 +30,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -38,14 +38,17 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
-@JsonPropertyOrder({ "electionEventId", "verificationCardSetId", "chunkId", "encryptionGroup", "controlComponentCodeShares", "nodeId",
+@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "verificationCardSetId", "nodeId", "chunkId", "controlComponentCodeShares",
 		"signature" })
 @JsonDeserialize(using = ControlComponentCodeSharesPayloadDeserializer.class)
 public class ControlComponentCodeSharesPayload implements SignedPayload {
+
+	@JsonProperty
+	private final GqGroup encryptionGroup;
 
 	@JsonProperty
 	private final String electionEventId;
@@ -54,16 +57,13 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 	private final String verificationCardSetId;
 
 	@JsonProperty
+	private final int nodeId;
+
+	@JsonProperty
 	private final int chunkId;
 
 	@JsonProperty
-	private final GqGroup encryptionGroup;
-
-	@JsonProperty
-	private final List<ControlComponentCodeShare> controlComponentCodeShares;
-
-	@JsonProperty
-	private final int nodeId;
+	private final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares;
 
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
@@ -71,23 +71,23 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 	@JsonCreator
 	public ControlComponentCodeSharesPayload(
 
+			@JsonProperty("encryptionGroup")
+			final GqGroup encryptionGroup,
+
 			@JsonProperty("electionEventId")
 			final String electionEventId,
 
 			@JsonProperty("verificationCardSetId")
 			final String verificationCardSetId,
 
+			@JsonProperty("nodeId")
+			final int nodeId,
+
 			@JsonProperty("chunkId")
 			final int chunkId,
 
-			@JsonProperty("encryptionGroup")
-			final GqGroup encryptionGroup,
-
 			@JsonProperty("controlComponentCodeShares")
-			final List<ControlComponentCodeShare> controlComponentCodeShares,
-
-			@JsonProperty("nodeId")
-			final int nodeId,
+			final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares,
 
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
@@ -96,20 +96,20 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 		this.signature = checkNotNull(signature);
 	}
 
-	public ControlComponentCodeSharesPayload(final String electionEventId, final String verificationCardSetId,
-			final int chunkId, final GqGroup encryptionGroup, final List<ControlComponentCodeShare> controlComponentCodeShares, final int nodeId) {
+	public ControlComponentCodeSharesPayload(final String electionEventId, final String verificationCardSetId, final int chunkId,
+			final GqGroup encryptionGroup, final ImmutableList<ControlComponentCodeShare> controlComponentCodeShares, final int nodeId) {
 
+		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
+		this.nodeId = nodeId;
+		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.chunkId = chunkId;
 		checkArgument(chunkId >= 0, "The chunk id must be non-negative.");
-		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
-		this.nodeId = nodeId;
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.controlComponentCodeShares = List.copyOf(checkNotNull(controlComponentCodeShares));
+		this.controlComponentCodeShares = checkNotNull(controlComponentCodeShares);
 
 		checkArgument(!this.controlComponentCodeShares.isEmpty(), "The list of control component code shares must not be empty.");
-		checkArgument(ControlComponentConstants.NODE_IDS.contains(nodeId),
+		checkArgument(ControlComponentNode.ids().contains(nodeId),
 				"The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		checkArgument(allEqual(this.controlComponentCodeShares.stream()
@@ -125,7 +125,11 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 
 		checkArgument(hasNoDuplicates(this.controlComponentCodeShares.stream()
 				.map(ControlComponentCodeShare::verificationCardId)
-				.toList()), "The verification card IDs must all be distinct.");
+				.collect(toImmutableList())), "The verification card IDs must all be distinct.");
+	}
+
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
 	}
 
 	public String getElectionEventId() {
@@ -140,16 +144,12 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 		return chunkId;
 	}
 
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
-	}
-
-	public List<ControlComponentCodeShare> getControlComponentCodeShares() {
-		return controlComponentCodeShares;
-	}
-
 	public int getNodeId() {
 		return nodeId;
+	}
+
+	public ImmutableList<ControlComponentCodeShare> getControlComponentCodeShares() {
+		return controlComponentCodeShares;
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -169,28 +169,29 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 			return false;
 		}
 		final ControlComponentCodeSharesPayload that = (ControlComponentCodeSharesPayload) o;
-		return chunkId == that.chunkId &&
-				nodeId == that.nodeId &&
-				electionEventId.equals(that.electionEventId) &&
-				verificationCardSetId.equals(that.verificationCardSetId) &&
-				encryptionGroup.equals(that.encryptionGroup) &&
-				controlComponentCodeShares.equals(that.controlComponentCodeShares) &&
+		return nodeId == that.nodeId &&
+				chunkId == that.chunkId &&
+				Objects.equals(encryptionGroup, that.encryptionGroup) &&
+				Objects.equals(electionEventId, that.electionEventId) &&
+				Objects.equals(verificationCardSetId, that.verificationCardSetId) &&
+				Objects.equals(controlComponentCodeShares, that.controlComponentCodeShares) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, verificationCardSetId, chunkId, encryptionGroup, controlComponentCodeShares, nodeId,
-				signature);
+		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, nodeId, chunkId, controlComponentCodeShares, signature);
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		return List.of(HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId),
-				HashableBigInteger.from(BigInteger.valueOf(chunkId)),
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
 				encryptionGroup,
-				HashableList.from(controlComponentCodeShares),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)));
+				HashableString.from(electionEventId),
+				HashableString.from(verificationCardSetId),
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
+				HashableBigInteger.from(BigInteger.valueOf(chunkId)),
+				HashableList.from(controlComponentCodeShares)
+		);
 	}
 }

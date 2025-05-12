@@ -1,0 +1,32 @@
+{
+	"de": {
+		"vote": "Abstimmung",
+		"id": "Id",
+		"position": "Position",
+		"questions": "Abstimmungsfragen"
+	},
+	"fr": {
+		"vote": "Votation",
+		"id": "Identifiant",
+		"position": "Position",
+		"questions": "Questions"
+	},
+	"it": {
+		"vote": "Votazione",
+		"id": "Id",
+		"position": "Posizione",
+		"questions": "Domande di voto"
+	},
+	"rm": {
+		"vote": "Votaziun",
+		"id": "Id",
+		"position": "Posiziun",
+		"questions": "Dumondas da votaziun"
+	},
+	"en": {
+		"vote": "Vote",
+		"id": "Id",
+		"position": "Position",
+		"questions": "Questions"
+	}
+}

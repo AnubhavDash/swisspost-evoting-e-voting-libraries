@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@ package ch.post.it.evoting.evotinglibraries.domain.common;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -56,9 +55,9 @@ public record EncryptedVerifiableVote(ContextIds contextIds,
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
+	public ImmutableList<Hashable> toHashableForm() {
 
-		return List.of(contextIds,
+		return ImmutableList.of(contextIds,
 				encryptedVote,
 				exponentiatedEncryptedVote,
 				encryptedPartialChoiceReturnCodes,
