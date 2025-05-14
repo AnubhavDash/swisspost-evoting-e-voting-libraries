@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -27,6 +29,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -36,20 +39,21 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 
 @DisplayName("VerifyCCSchnorrProofsAlgorithm with")
 class VerifyCCSchnorrProofsAlgorithmTest extends TestGroupSetup {
 
 	private static final ZeroKnowledgeProof ZERO_KNOWLEDGE_PROOF = mock(ZeroKnowledgeProof.class);
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static VerifyCCSchnorrProofsAlgorithm verifyCCSchnorrProofsAlgorithm;
 	private static int numberOfComponentsToVerify;
 	private static int numberOfElementsOfPublicKey;
@@ -70,9 +74,7 @@ class VerifyCCSchnorrProofsAlgorithmTest extends TestGroupSetup {
 						.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
 						.collect(GroupVector.toGroupVector()))
 				.collect(GroupVector.toGroupVector());
-
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		final AuxiliaryInformation additionalInformation = AuxiliaryInformation.of(uuidGenerator.generate(), "GenKeysCCR");
+		final List<String> additionalInformation = List.of(createRandom().genRandomString(ID_LENGTH, base16Alphabet), "GenKeysCCR");
 		input = new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, additionalInformation);
 
 		verifyCCSchnorrProofsAlgorithm = new VerifyCCSchnorrProofsAlgorithm(ZERO_KNOWLEDGE_PROOF);

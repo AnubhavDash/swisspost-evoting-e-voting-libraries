@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.4.5
+
+Release 1.4.5 includes the following improvement:
+
+* Updated dependencies and third-party libraries including a small simplification to handle null values in the hashable factories.
+
 ## Release 1.4.4
 
 Release 1.4.4 includes the following improvement:

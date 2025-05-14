@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -29,7 +30,6 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 
@@ -38,7 +38,7 @@ class ElGamalMultiRecipientCiphertextTest extends MapperSetUp {
 
 	private static ArrayNode rootNode;
 
-	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts;
+	private static List<ElGamalMultiRecipientCiphertext> ciphertexts;
 	private static GqGroup gqGroup;
 
 	@BeforeAll
@@ -62,7 +62,7 @@ class ElGamalMultiRecipientCiphertextTest extends MapperSetUp {
 		final ElGamalMultiRecipientCiphertext[] deserializedCiphertexts = mapper.reader().withAttribute("group", gqGroup)
 				.readValue(rootNode.toString(), ElGamalMultiRecipientCiphertext[].class);
 
-		assertEquals(ciphertexts, GroupVector.from(Arrays.asList(deserializedCiphertexts)));
+		assertEquals(ciphertexts, Arrays.asList(deserializedCiphertexts));
 	}
 
 	@Test

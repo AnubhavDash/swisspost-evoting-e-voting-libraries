@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -56,7 +56,7 @@ public class GetHashElectionEventContextAlgorithm {
 	 *                                     <li>t<sub>s,bb</sub>, the ballot box start time.</li>
 	 *                                     <li>t<sub>f,bb</sub>, the ballot box finish time.</li>
 	 *                                     <li>testBallotBox, the test ballot box boolean.</li>
-	 *                                     <li>N<sub>E</sub>, the number of eligible voters for this verification card set.</li>
+	 *                                     <li>N<sub>E</sub>, the number of eligible voters for this verification card set. Equivalent to the number of voting cards for this verification card set.</li>
 	 *                                     <li>gracePeriod, the grace period.</li>
 	 *                                     <li>pTable, the {@link PrimesMappingTable}.</li>
 	 *                                  </ul></li>

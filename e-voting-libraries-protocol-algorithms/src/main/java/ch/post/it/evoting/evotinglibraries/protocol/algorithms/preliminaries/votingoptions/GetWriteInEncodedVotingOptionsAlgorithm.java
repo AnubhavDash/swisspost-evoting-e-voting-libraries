@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -40,7 +40,7 @@ final class GetWriteInEncodedVotingOptionsAlgorithm {
 		checkNotNull(primesMappingTable);
 
 		// Context.
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
 
 		// Operation.
 		return pTable.stream()

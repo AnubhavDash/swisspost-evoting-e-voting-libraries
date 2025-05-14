@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -22,6 +23,9 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
 import java.security.SecureRandom;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,13 +33,16 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
@@ -48,7 +55,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 
@@ -58,6 +64,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicK
 @DisplayName("VerifyMixDecOnline with")
 class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
+	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final int N = 2;
 
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
@@ -74,13 +82,11 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 		final ZeroKnowledgeProof zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 		verifyMixDecOfflineAlgorithm = new VerifyMixDecOfflineAlgorithm(elGamal, mixnet, zeroKnowledgeProof);
 
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		final String electionEventId = uuidGenerator.generate();
-		final String ballotBoxId = uuidGenerator.generate();
+		final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 
-		final SecureRandom secureRandom = new SecureRandom();
-		l = secureRandom.nextInt(5) + 1;
-
+		final String electionEventId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		final String ballotBoxId = RANDOM_SERVICE.genRandomString(ID_LENGTH, base16Alphabet);
+		l = RANDOM.nextInt(5) + 1;
 		final SetupComponentPublicKeys setupComponentPublicKeys = verifyMixDecOnlineHelper.createSetupComponentPublicKeys(l);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeys.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeys.combinedControlComponentPublicKeys()
@@ -97,9 +103,8 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
 				zqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
-		input = new VerifyMixDecInput(initialCiphertexts,
-				ImmutableList.of(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),
-				ImmutableList.of(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions)
+		input = new VerifyMixDecInput(initialCiphertexts, Arrays.asList(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),
+				Arrays.asList(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions)
 		);
 	}
 
@@ -144,8 +149,8 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementVector(l + 1));
 		final VerifiableDecryptions tooLongVerifiableDecryptions = new VerifiableDecryptions(ciphertexts,
 				GroupVector.of(tooLongDecryptionProof, tooLongDecryptionProof));
-		final ImmutableList<VerifiableShuffle> tooLongPrecedingVerifiableVotes = ImmutableList.of(tooLongVerifiableShuffle);
-		final ImmutableList<VerifiableDecryptions> tooLongDecryptedVotes = ImmutableList.of(tooLongVerifiableDecryptions);
+		final List<VerifiableShuffle> tooLongPrecedingVerifiableVotes = Collections.singletonList(tooLongVerifiableShuffle);
+		final List<VerifiableDecryptions> tooLongDecryptedVotes = Collections.singletonList(tooLongVerifiableDecryptions);
 		final VerifyMixDecInput inputTooLongCiphertext = new VerifyMixDecInput(tooLongInitialCiphertexts, tooLongPrecedingVerifiableVotes,
 				tooLongDecryptedVotes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -180,9 +185,8 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeys.electoralBoardPublicKey();
 		context = new VerifyMixDecOfflineContext(largeGqGroup, context.electionEventId(), context.ballotBoxId(),
 				context.numberOfWriteInsPlusOne(), electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
-		input = new VerifyMixDecInput(initialCiphertexts,
-				ImmutableList.of(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),
-				ImmutableList.of(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions)
+		input = new VerifyMixDecInput(initialCiphertexts, Arrays.asList(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),
+				Arrays.asList(verifiableDecryptions, verifiableDecryptions, verifiableDecryptions, verifiableDecryptions)
 		);
 
 		assertDoesNotThrow(() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, input));

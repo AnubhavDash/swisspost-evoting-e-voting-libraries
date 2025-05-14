@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2024 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.0.0-b116</version>
+		<version>1.4.5.0</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-xml</artifactId>
@@ -32,13 +32,12 @@
 	<properties>
 		<assertj.version>3.27.3</assertj.version>
 		<jakarta.xml.bind-api.version>4.0.2</jakarta.xml.bind-api.version>
-		<jaxb-maven-plugin.version>4.0.8</jaxb-maven-plugin.version>
+		<jaxb-maven-plugin.version>4.0.9</jaxb-maven-plugin.version>
 		<jaxb-runtime.version>4.0.5</jaxb-runtime.version>
 		<mapstruct.version>1.6.3</mapstruct.version>
 		<slf4j-api.version>2.0.17</slf4j-api.version>
 		<jaxb-target-package>${project.groupId}.xml.xmlns</jaxb-target-package>
 		<jaxb-target-directory>${basedir}/target/generated-sources/java</jaxb-target-directory>
-		<xsd-postfix/>
 	</properties>
 
 	<dependencyManagement>
@@ -118,7 +117,12 @@
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter</artifactId>
+			<artifactId>junit-jupiter-api</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter-params</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -129,21 +133,6 @@
 	</dependencies>
 
 	<build>
-		<!-- Adding filtering on internal XSD to handle postfix. -->
-		<resources>
-			<resource>
-				<directory>src/main/resources</directory>
-				<filtering>false</filtering>
-			</resource>
-			<resource>
-				<directory>src/main/resources/xsd</directory>
-				<filtering>true</filtering>
-				<includes>
-					<include>evoting*.xsd</include>
-				</includes>
-				<targetPath>xsd</targetPath>
-			</resource>
-		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.jvnet.jaxb</groupId>
@@ -151,14 +140,64 @@
 				<version>${jaxb-maven-plugin.version}</version>
 				<executions>
 					<execution>
-						<id>xsd files</id>
+						<id>evoting-decrypt</id>
 						<goals>
 							<goal>generate</goal>
 						</goals>
 						<configuration>
 							<locale>en</locale>
 							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>*.xsd</schemaIncludes>
+							<schemaIncludes>evoting-decrypt-1-3.xsd</schemaIncludes>
+							<generateDirectory>${jaxb-target-directory}/evotingdecrypt</generateDirectory>
+							<generatePackage>${jaxb-target-package}.evotingdecrypt</generatePackage>
+							<episode>false</episode>
+							<args>
+								<arg>-Xfluent-api</arg>
+								<arg>-Xsetters</arg>
+							</args>
+							<plugins>
+								<plugin>
+									<groupId>org.jvnet.jaxb</groupId>
+									<artifactId>jaxb-plugins</artifactId>
+									<version>${jaxb-maven-plugin.version}</version>
+								</plugin>
+							</plugins>
+						</configuration>
+					</execution>
+					<execution>
+						<id>evoting-config</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<locale>en</locale>
+							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
+							<schemaIncludes>evoting-config-6-0.xsd</schemaIncludes>
+							<generateDirectory>${jaxb-target-directory}/evotingconfig</generateDirectory>
+							<generatePackage>${jaxb-target-package}.evotingconfig</generatePackage>
+							<episode>false</episode>
+							<args>
+								<arg>-Xfluent-api</arg>
+								<arg>-Xsetters</arg>
+							</args>
+							<plugins>
+								<plugin>
+									<groupId>org.jvnet.jaxb</groupId>
+									<artifactId>jaxb-plugins</artifactId>
+									<version>${jaxb-maven-plugin.version}</version>
+								</plugin>
+							</plugins>
+						</configuration>
+					</execution>
+					<execution>
+						<id>eCH files</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<locale>en</locale>
+							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
+							<schemaIncludes>eCH-*.xsd</schemaIncludes>
 							<bindingDirectory>src/main/resources/xsd</bindingDirectory>
 							<bindingIncludes>
 								<include>bindings.xml</include>
@@ -169,6 +208,31 @@
 								<arg>-Xsetters</arg>
 								<arg>-extension</arg>
 								<arg>-Xnamespace-prefix</arg>
+							</args>
+							<plugins>
+								<plugin>
+									<groupId>org.jvnet.jaxb</groupId>
+									<artifactId>jaxb-plugins</artifactId>
+									<version>${jaxb-maven-plugin.version}</version>
+								</plugin>
+							</plugins>
+						</configuration>
+					</execution>
+					<execution>
+						<id>evoting-print</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<locale>en</locale>
+							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
+							<schemaIncludes>evoting-print-1-3.xsd</schemaIncludes>
+							<generateDirectory>${jaxb-target-directory}/evotingprint</generateDirectory>
+							<generatePackage>${jaxb-target-package}.evotingprint</generatePackage>
+							<episode>false</episode>
+							<args>
+								<arg>-Xfluent-api</arg>
+								<arg>-Xsetters</arg>
 							</args>
 							<plugins>
 								<plugin>

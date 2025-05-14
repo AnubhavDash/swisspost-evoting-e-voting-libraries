@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,14 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.proofofcorrectkeygeneration;
 
+import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,24 +31,25 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("VerifyCCSchnorrProofsInput with")
 class VerifyCCSchnorrProofsInputTest extends TestGroupSetup {
 
+	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static int numberOfComponentsToVerify;
 	private static int numberOfElementsOfPublicKey;
 	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys;
 	private static GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs;
-	private static AuxiliaryInformation additionalInformation;
+	private static List<String> additionalInformation;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -59,24 +64,28 @@ class VerifyCCSchnorrProofsInputTest extends TestGroupSetup {
 						.mapToObj(i -> new SchnorrProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
 						.collect(GroupVector.toGroupVector()))
 				.collect(GroupVector.toGroupVector());
-		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		additionalInformation = AuxiliaryInformation.of(uuidGenerator.generate(), "GenKeysCCR");
+		additionalInformation = List.of(createRandom().genRandomString(ID_LENGTH, base16Alphabet), "GenKeysCCR");
 	}
 
 	@Test
 	@DisplayName("null parameters throws NullPointerException.")
 	void nullParametersThrows() {
+		final List<String> additionalInformationWithNull = new ArrayList<>(additionalInformation);
+		additionalInformationWithNull.add(null);
+
 		assertAll(
 				() -> assertThrows(NullPointerException.class, () -> new VerifyCCSchnorrProofsInput(null, schnorrProofs, additionalInformation)),
 				() -> assertThrows(NullPointerException.class, () -> new VerifyCCSchnorrProofsInput(publicKeys, null, additionalInformation)),
-				() -> assertThrows(NullPointerException.class, () -> new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, null))
+				() -> assertThrows(NullPointerException.class, () -> new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, null)),
+				() -> assertThrows(NullPointerException.class,
+						() -> new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, additionalInformationWithNull))
 		);
 	}
 
 	@Test
 	@DisplayName("non-UTF8 additional information throws FailedValidationException.")
 	void invalidAdditionalInformationThrows() {
-		final AuxiliaryInformation nonUTF8 = AuxiliaryInformation.of("invalidAdditionalInformation\uDFFF");
+		final List<String> nonUTF8 = List.of("invalidAdditionalInformation\uDFFF");
 		assertThrows(FailedValidationException.class, () -> new VerifyCCSchnorrProofsInput(publicKeys, schnorrProofs, nonUTF8));
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -44,7 +44,7 @@ public class SignatureKeystoreFactory {
 					final VerificationResult result = KeystoreValidator.validateKeystore(keystore, signingAlias, password.clone());
 					if (!result.isVerified()) {
 						LOGGER.error("Keystore validation failed:");
-						result.getErrorMessages().stream().forEach(LOGGER::error);
+						result.getErrorMessages().descendingIterator().forEachRemaining(LOGGER::error);
 					}
 					return result.isVerified();
 				},

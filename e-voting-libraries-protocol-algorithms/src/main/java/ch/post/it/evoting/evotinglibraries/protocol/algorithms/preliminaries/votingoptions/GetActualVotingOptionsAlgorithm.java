@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,14 +15,13 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.stream.IntStream;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -51,7 +50,7 @@ final class GetActualVotingOptionsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	ImmutableList<String> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
+	List<String> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		checkNotNull(primesMappingTable);
 		checkNotNull(encodedVotingOptions);
@@ -61,7 +60,7 @@ final class GetActualVotingOptionsAlgorithm {
 				"The context and input must have the same encryption group.");
 
 		// Context.
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.getPTable();
 
 		// Input.
 		final GroupVector<PrimeGqElement, GqGroup> p_tilde_prime_vector = encodedVotingOptions;
@@ -88,13 +87,13 @@ final class GetActualVotingOptionsAlgorithm {
 			return pTable.stream()
 					.limit(m)
 					.map(PrimesMappingTableEntry::actualVotingOption)
-					.collect(toImmutableList());
+					.toList();
 		} else {
 			final int m = m_prime;
 
 			return IntStream.range(0, m)
 					.mapToObj(i -> primesMappingTable.getPrimesMappingTableEntry(p_tilde_prime_vector.get(i)).actualVotingOption())
-					.collect(toImmutableList());
+					.toList();
 		}
 	}
 
