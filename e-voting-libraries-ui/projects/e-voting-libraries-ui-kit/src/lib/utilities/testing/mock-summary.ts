@@ -65,8 +65,16 @@ export const mockSummary = {
 					candidateAccumulation: 1,
 					writeInsAllowed: false,
 					electionDescription: [
-						{longDescription: 'Description 1'},
-						{longDescription: 'Description 2'},
+						{
+							language: 'de',
+							shortDescription: 'Short Description DE',
+							longDescription: 'Description 1'
+						},
+						{
+							language: 'de',
+							shortDescription: 'Short Description DE',
+							longDescription: 'Description 2'
+						},
 					]
 				}
 			],
@@ -116,11 +124,24 @@ export const mockSummary = {
 			],
 			ballots: [
 				{
+					ballotPosition: 1,
 					questions: [
-						{questionPosition: 1, questionNumber: '1', questionInfo: [
-								{longDescription: 'Description 1'},
-								{longDescription: 'Description 2'},
-							], answers: [
+						{
+							questionPosition: 1,
+							questionNumber: '1',
+							questionInfo: [
+								{
+									language: 'de',
+									shortDescription: 'Short Description DE',
+									longDescription: 'Description 1'
+								},
+								{
+									language: 'de',
+									shortDescription: 'Short Description DE',
+									longDescription: 'Description 2'
+								},
+							],
+							answers: [
 								{
 									answerPosition: 1,
 									answerInfo: {
@@ -139,7 +160,8 @@ export const mockSummary = {
 										'rm': 'Answer RM 2',
 									}
 								},
-							]}
+							]
+						}
 					]
 				}
 			],

@@ -33,10 +33,14 @@
 
 		<!-- Test and analysis properties -->
 		<skipTests>true</skipTests>
-		<sonar.sources>src,libs</sonar.sources>
+		<sonar.scanner.skipNodeProvisioning>true</sonar.scanner.skipNodeProvisioning>
+		<sonar.sources>projects/e-voting-libraries-ui-kit/src</sonar.sources>
+		<sonar.tests>projects/e-voting-libraries-ui-kit/src</sonar.tests>
 		<sonar.exclusions>**/*.spec.ts,**/test-setup.ts,**/jest.config.js</sonar.exclusions>
-		<sonar.tests>src,libs</sonar.tests>
 		<sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
+		<sonar.coverage.exclusions>**/test/**/*,**/tests/**/*</sonar.coverage.exclusions>
+		<sonar.typescript.tsconfigPath>tsconfig.json</sonar.typescript.tsconfigPath>
+		<sonar.javascript.lcov.reportPaths>${project.basedir}/coverage/lcov.info</sonar.javascript.lcov.reportPaths>
 
 		<!-- PLUGIN properties -->
 		<maven-clean-plugin.version>3.4.1</maven-clean-plugin.version>
@@ -173,7 +177,7 @@
 							<executable>npm</executable>
 							<arguments>
 								<argument>run</argument>
-								<argument>test</argument>
+								<argument>test:coverage</argument>
 							</arguments>
 							<skip>${skipTests}</skip>
 						</configuration>
