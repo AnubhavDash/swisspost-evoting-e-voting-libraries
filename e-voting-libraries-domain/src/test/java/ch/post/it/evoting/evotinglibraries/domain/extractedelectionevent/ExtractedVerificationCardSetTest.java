@@ -15,9 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.util.Comparator;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -218,5 +221,39 @@ class ExtractedVerificationCardSetTest {
 				"The partial Choice Return Codes allow list size must be a multiple of the long Vote Cast Return Codes allow list size. [n*N_E: %s, N_E: %s]",
 				wrongPartialChoiceReturnCodesAllowListSize.size(), longVoteCastReturnCodesAllowList.size());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("sorts partialChoiceReturnCodesAllowList")
+	void constructWithPCCAllowListSorts() {
+		final ImmutableList<String> partialChoiceReturnCodesAllowListUnsorted = partialChoiceReturnCodesAllowList.stream()
+				.sorted(Comparator.reverseOrder())
+				.collect(toImmutableList());
+
+		final ExtractedVerificationCardSet extractedVerificationCardSet = new ExtractedVerificationCardSet(hashContext, verificationCardSetId,
+				partialChoiceReturnCodesAllowListUnsorted, longVoteCastReturnCodesAllowList);
+
+		final ImmutableList<String> expected = partialChoiceReturnCodesAllowListUnsorted.stream()
+				.sorted()
+				.collect(toImmutableList());
+
+		assertEquals(expected, extractedVerificationCardSet.partialChoiceReturnCodesAllowList());
+	}
+
+	@Test
+	@DisplayName("sorts longVoteCastReturnCodesAllowList")
+	void constructWithLLVCCAllowListSorts() {
+		final ImmutableList<String> longVoteCastReturnCodesAllowListUnsorted = longVoteCastReturnCodesAllowList.stream()
+				.sorted(Comparator.reverseOrder())
+				.collect(toImmutableList());
+
+		final ExtractedVerificationCardSet extractedVerificationCardSet = new ExtractedVerificationCardSet(hashContext, verificationCardSetId,
+				partialChoiceReturnCodesAllowList, longVoteCastReturnCodesAllowListUnsorted);
+
+		final ImmutableList<String> expected = longVoteCastReturnCodesAllowListUnsorted.stream()
+				.sorted()
+				.collect(toImmutableList());
+
+		assertEquals(expected, extractedVerificationCardSet.longVoteCastReturnCodesAllowList());
 	}
 }
