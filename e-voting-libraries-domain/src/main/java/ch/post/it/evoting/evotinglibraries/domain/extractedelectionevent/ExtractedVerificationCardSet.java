@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -70,6 +71,14 @@ public record ExtractedVerificationCardSet(String hashContext,
 		checkArgument(partialChoiceReturnCodesAllowList.size() % longVoteCastReturnCodesAllowList.size() == 0,
 				"The partial Choice Return Codes allow list size must be a multiple of the long Vote Cast Return Codes allow list size. [n*N_E: %s, N_E: %s]",
 				partialChoiceReturnCodesAllowList.size(), longVoteCastReturnCodesAllowList.size());
+
+		partialChoiceReturnCodesAllowList = partialChoiceReturnCodesAllowList.stream()
+				.sorted()
+				.collect(toImmutableList());
+
+		longVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList.stream()
+				.sorted()
+				.collect(toImmutableList());
 	}
 
 	@Override
