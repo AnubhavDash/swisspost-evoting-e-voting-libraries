@@ -30,7 +30,7 @@
 				"type": "string"
 			},
 			"minItems": 1,
-			"description": "The list containing the hash values of the allowed partial choice return codes. Corresponds to L_pCC in the specification."
+			"description": "The list containing the hash values of the allowed partial Choice Return Codes. Corresponds to L_pCC in the specification."
 		},
 		"setupComponentVerificationData": {
 			"type": "array",

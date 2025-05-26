@@ -14,15 +14,13 @@
 			"pattern": "^[0-9A-F]{32}$",
 			"description": "A random 32 characters hexadecimal string identifying the verification card set. An election event has 1 to N verification card sets. Corresponds to vcs in the specification."
 		},
-		"numberOfSelections": {
-			"type": "integer",
-			"minimum": 1,
-			"description": "The number of selections. Corresponds to psi in the specification."
-		},
-		"numberOfWriteInsPlusOne": {
-			"type": "integer",
-			"minimum": 1,
-			"description": "The number of write-ins plus one. Corresponds to delta in the specification."
+		"partialChoiceReturnCodesAllowList": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"minItems": 1,
+			"description": "The list containing the hash values of the allowed partial Choice Return Codes. Corresponds to L_pCC in the specification."
 		},
 		"longVoteCastReturnCodesAllowList": {
 			"type": "array",
@@ -36,8 +34,7 @@
 	"required": [
 		"hashContext",
 		"verificationCardSetId",
-		"numberOfSelections",
-		"numberOfWriteInsPlusOne",
+		"partialChoiceReturnCodesAllowList",
 		"longVoteCastReturnCodesAllowList"
 	],
 	"additionalProperties": false

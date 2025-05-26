@@ -138,7 +138,7 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 		}
 
 		@Test
-		@DisplayName("confirmation key having different group than partial choice return codes throws IllegalArgumentException")
+		@DisplayName("confirmation key having different group than partial Choice Return Codes throws IllegalArgumentException")
 		void constructWithConfirmationKeyPartialChoiceReturnCodesDifferentGroup() {
 			final ElGamalMultiRecipientCiphertext otherEncryptedHashedSquaredPartialChoiceReturnCodes = spy(
 					encryptedHashedSquaredPartialChoiceReturnCodes);
@@ -149,7 +149,7 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 							otherEncryptedHashedSquaredPartialChoiceReturnCodes, encryptedHashedSquaredConfirmationKey
 					));
 			assertEquals(
-					"The encrypted hashed squared confirmation key and the encrypted hashed squared Partial Choice Return Codes must have the same group.",
+					"The encrypted hashed squared confirmation key and the encrypted hashed squared partial Choice Return Codes must have the same group.",
 					Throwables.getRootCause(exception).getMessage());
 		}
 

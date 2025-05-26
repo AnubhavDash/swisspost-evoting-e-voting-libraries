@@ -22,7 +22,7 @@
 		},
 		"encryptedHashedSquaredPartialChoiceReturnCodes": {
 			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
-			"description": "The squared, hashed partial choice return codes encrypted with the setup public key. An ElGamal ciphertext of size n, where n is the number of voting options in this verification card set. Corresponds to c_pCC in the specification."
+			"description": "The squared, hashed partial Choice Return Codes encrypted with the setup public key. An ElGamal ciphertext of size n, where n is the number of voting options in this verification card set. Corresponds to c_pCC in the specification."
 		},
 		"encryptedHashedSquaredConfirmationKey": {
 			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",

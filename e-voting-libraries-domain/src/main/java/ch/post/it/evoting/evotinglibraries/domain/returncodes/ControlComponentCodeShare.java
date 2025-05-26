@@ -72,7 +72,7 @@ public record ControlComponentCodeShare(
 		checkArgument(Validations.allEqual(Stream.of(voterChoiceReturnCodeGenerationPublicKey.getGroup(),
 						voterVoteCastReturnCodeGenerationPublicKey.getGroup(), exponentiatedEncryptedPartialChoiceReturnCodes.getGroup(),
 						exponentiatedEncryptedConfirmationKey.getGroup()), Function.identity()),
-				"The keys and partial choice return codes must have the same group.");
+				"The keys and partial Choice Return Codes must have the same group.");
 		checkArgument(
 				encryptedPartialChoiceReturnCodeExponentiationProof.getGroup().hasSameOrderAs(exponentiatedEncryptedConfirmationKey.getGroup()),
 				"The Encrypted Partial Choice Return Code Exponentiation Proofs must have the same group order as the keys.");

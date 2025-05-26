@@ -128,7 +128,7 @@ public class SetupComponentVerificationDataPayload implements SignedPayload {
 		checkArgument(allEqual(this.setupComponentVerificationData.stream()
 						.map(SetupComponentVerificationData::encryptedHashedSquaredPartialChoiceReturnCodes)
 						.map(ElGamalMultiRecipientCiphertext::getPhis), GroupVector::size),
-				"All encrypted hashed squared Partial Choice Return Codes must have the same size.");
+				"All encrypted hashed squared partial Choice Return Codes must have the same size.");
 
 		checkArgument(hasNoDuplicates(this.setupComponentVerificationData.stream()
 				.map(SetupComponentVerificationData::verificationCardId)

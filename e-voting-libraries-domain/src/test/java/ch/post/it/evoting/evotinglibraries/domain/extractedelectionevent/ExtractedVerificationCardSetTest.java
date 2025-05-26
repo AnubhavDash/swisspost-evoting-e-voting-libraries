@@ -15,8 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent;
 
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -43,8 +41,7 @@ class ExtractedVerificationCardSetTest {
 
 	private String hashContext;
 	private String verificationCardSetId;
-	private int numberOfSelections;
-	private int numberOfWriteInsPlusOne;
+	private ImmutableList<String> partialChoiceReturnCodesAllowList;
 	private ImmutableList<String> longVoteCastReturnCodesAllowList;
 
 	@BeforeEach
@@ -54,8 +51,7 @@ class ExtractedVerificationCardSetTest {
 				.getFirst();
 		hashContext = extractedVerificationCardSet.hashContext();
 		verificationCardSetId = extractedVerificationCardSet.verificationCardSetId();
-		numberOfSelections = extractedVerificationCardSet.numberOfSelections();
-		numberOfWriteInsPlusOne = extractedVerificationCardSet.numberOfWriteInsPlusOne();
+		partialChoiceReturnCodesAllowList = extractedVerificationCardSet.partialChoiceReturnCodesAllowList();
 		longVoteCastReturnCodesAllowList = extractedVerificationCardSet.longVoteCastReturnCodesAllowList();
 	}
 
@@ -63,13 +59,14 @@ class ExtractedVerificationCardSetTest {
 	@DisplayName("with null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, null, numberOfSelections, numberOfWriteInsPlusOne,
+				() -> new ExtractedVerificationCardSet(null, verificationCardSetId, partialChoiceReturnCodesAllowList,
 						longVoteCastReturnCodesAllowList));
 		assertThrows(NullPointerException.class,
-				() -> new ExtractedVerificationCardSet(null, verificationCardSetId, numberOfSelections, numberOfWriteInsPlusOne,
-						longVoteCastReturnCodesAllowList));
+				() -> new ExtractedVerificationCardSet(hashContext, null, partialChoiceReturnCodesAllowList, longVoteCastReturnCodesAllowList));
 		assertThrows(NullPointerException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, numberOfSelections, numberOfWriteInsPlusOne, null));
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, partialChoiceReturnCodesAllowList, null));
+		assertThrows(NullPointerException.class,
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, null, longVoteCastReturnCodesAllowList));
 	}
 
 	@Test
@@ -78,7 +75,7 @@ class ExtractedVerificationCardSetTest {
 		final String invalidLengthHashContext = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractedVerificationCardSet(invalidLengthHashContext, verificationCardSetId, numberOfSelections, numberOfWriteInsPlusOne,
+				() -> new ExtractedVerificationCardSet(invalidLengthHashContext, verificationCardSetId, partialChoiceReturnCodesAllowList,
 						longVoteCastReturnCodesAllowList));
 
 		final String expected = String.format("The hash of the context must be of size l_HB64. [size: %s, l_HB64: %s]",
@@ -92,8 +89,8 @@ class ExtractedVerificationCardSetTest {
 		final String invalidBase64EncodedHashContext = "!" + random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet);
 
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> new ExtractedVerificationCardSet(invalidBase64EncodedHashContext, verificationCardSetId, numberOfSelections,
-						numberOfWriteInsPlusOne, longVoteCastReturnCodesAllowList));
+				() -> new ExtractedVerificationCardSet(invalidBase64EncodedHashContext, verificationCardSetId, partialChoiceReturnCodesAllowList,
+						longVoteCastReturnCodesAllowList));
 
 		final String expected = String.format("The given string is not a valid Base64 encoded string. [string: %s].",
 				invalidBase64EncodedHashContext);
@@ -105,88 +102,48 @@ class ExtractedVerificationCardSetTest {
 	void constructWithInvalidVerificationCardSetIdThrows() {
 		final String nonUuid = "non UUID!";
 		assertThrows(FailedValidationException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, nonUuid, numberOfSelections, numberOfWriteInsPlusOne,
-						longVoteCastReturnCodesAllowList));
+				() -> new ExtractedVerificationCardSet(hashContext, nonUuid, partialChoiceReturnCodesAllowList, longVoteCastReturnCodesAllowList));
 	}
 
 	@Test
-	@DisplayName("with negative number of selections throws an IllegalArgumentException")
-	void constructWithNegativeNumberOfSelectionsThrows() {
-		final int negativeNumberOfSelections = -2;
+	@DisplayName("with empty partialChoiceReturnCodesAllowList throws an IllegalArgumentException")
+	void constructWithEmptyPartialChoiceReturnCodesAllowListThrows() {
+		final ImmutableList<String> emptyPartialChoiceReturnCodesAllowList = ImmutableList.emptyList();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, negativeNumberOfSelections, numberOfWriteInsPlusOne,
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, emptyPartialChoiceReturnCodesAllowList,
 						longVoteCastReturnCodesAllowList));
 
-		final String expected = String.format("The number of selections must be strictly positive. [psi: %s]", negativeNumberOfSelections);
+		assertEquals("The partial Choice Return Codes allow list must not be empty.", Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("with invalid length of partialChoiceReturnCodes throws an IllegalArgumentException")
+	void constructWithInvalidLengthPartialChoiceReturnCodesThrows() {
+		final ImmutableList<String> invalidLengthPartialChoiceReturnCodes = ImmutableList.of(
+				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet));
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, invalidLengthPartialChoiceReturnCodes,
+						longVoteCastReturnCodesAllowList));
+
+		final String expected = String.format("The partial Choice Return Code must be of size l_HB64. [size: %s, l_HB64: %s]",
+				invalidLengthPartialChoiceReturnCodes.getFirst().length(), BASE64_ENCODED_HASH_OUTPUT_LENGTH);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
-	@DisplayName("with null number of selections throws an IllegalArgumentException")
-	void constructWithNullNumberOfSelectionsThrows() {
-		final int nullNumberOfSelections = 0;
+	@DisplayName("with invalid base64 encoded hash partialChoiceReturnCodes throws a FailedValidationException")
+	void constructWithInvalidBase64EncodedPartialChoiceReturnCodesThrows() {
+		final ImmutableList<String> invalidBase64EncodedPartialChoiceReturnCodes = ImmutableList.of(
+				"%" + random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet));
 
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, nullNumberOfSelections, numberOfWriteInsPlusOne,
+		final FailedValidationException exception = assertThrows(FailedValidationException.class,
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, invalidBase64EncodedPartialChoiceReturnCodes,
 						longVoteCastReturnCodesAllowList));
 
-		final String expected = String.format("The number of selections must be strictly positive. [psi: %s]", nullNumberOfSelections);
-		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("with too big number of selections throws an IllegalArgumentException")
-	void constructWithTooBigNumberOfSelectionsThrows() {
-		final int tooBigNumberOfSelections = MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS + 1;
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, tooBigNumberOfSelections, numberOfWriteInsPlusOne,
-						longVoteCastReturnCodesAllowList));
-
-		final String expected = String.format(
-				"The number of selections must be smaller or equal to the maximum supported number of selections. [psi: %s, psi_sup: %s]",
-				tooBigNumberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
-		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("with negative number of write-ins + 1 throws an IllegalArgumentException")
-	void constructWithNegativeNumberOfWriteInsPlusOneThrows() {
-		final int negativeNumberOfWriteInsPlusOne = -2;
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, numberOfSelections, negativeNumberOfWriteInsPlusOne,
-						longVoteCastReturnCodesAllowList));
-
-		final String expected = String.format("The number of write-ins + 1 must be strictly positive. [delta: %s]", negativeNumberOfWriteInsPlusOne);
-		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("with null number of write-ins + 1 throws an IllegalArgumentException")
-	void constructWithNullNumberOfWriteInsPlusOneThrows() {
-		final int nullNumberOfWriteInsPlusOne = 0;
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, numberOfSelections, nullNumberOfWriteInsPlusOne,
-						longVoteCastReturnCodesAllowList));
-
-		final String expected = String.format("The number of write-ins + 1 must be strictly positive. [delta: %s]", nullNumberOfWriteInsPlusOne);
-		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("with too big number of write-ins + 1 throws an IllegalArgumentException")
-	void constructWithTooBigNumberOfWriteInsPlusOneThrows() {
-		final int tooBigNumberOfWriteInsPlusOne = MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 2;
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, numberOfSelections, tooBigNumberOfWriteInsPlusOne,
-						longVoteCastReturnCodesAllowList));
-
-		final String expected = String.format(
-				"The number of write-ins + 1 must be smaller or equal to the maximum supported number of write-ins + 1. [delta: %s, delta_sup: %s]",
-				tooBigNumberOfWriteInsPlusOne, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
+		final String expected = String.format("The given string is not a valid Base64 encoded string. [string: %s].",
+				invalidBase64EncodedPartialChoiceReturnCodes.getFirst());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -196,7 +153,7 @@ class ExtractedVerificationCardSetTest {
 		final ImmutableList<String> emptyLongVoteCastReturnCodesAllowList = ImmutableList.emptyList();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, numberOfSelections, numberOfWriteInsPlusOne,
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, partialChoiceReturnCodesAllowList,
 						emptyLongVoteCastReturnCodesAllowList));
 
 		assertEquals("The long Vote Cast Return Codes allow list must not be empty.", Throwables.getRootCause(exception).getMessage());
@@ -209,7 +166,7 @@ class ExtractedVerificationCardSetTest {
 				random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, numberOfSelections, numberOfWriteInsPlusOne,
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, partialChoiceReturnCodesAllowList,
 						invalidLengthLongVoteCastReturnCodes));
 
 		final String expected = String.format("The long Vote Cast Return Code must be of size l_HB64. [size: %s, l_HB64: %s]",
@@ -218,17 +175,48 @@ class ExtractedVerificationCardSetTest {
 	}
 
 	@Test
-	@DisplayName("with invalid base64 encoded hash context throws a FailedValidationException")
+	@DisplayName("with invalid base64 encoded hash longVoteCastReturnCodes throws a FailedValidationException")
 	void constructWithInvalidBase64EncodedLongVoteCastReturnCodesThrows() {
 		final ImmutableList<String> invalidBase64EncodedLongVoteCastReturnCodes = ImmutableList.of(
 				"%" + random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet));
 
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, numberOfSelections, numberOfWriteInsPlusOne,
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, partialChoiceReturnCodesAllowList,
 						invalidBase64EncodedLongVoteCastReturnCodes));
 
 		final String expected = String.format("The given string is not a valid Base64 encoded string. [string: %s].",
 				invalidBase64EncodedLongVoteCastReturnCodes.getFirst());
+		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("with partialChoiceReturnCodesAllowList size smaller than longVoteCastReturnCodesAllowList size throws a IllegalArgumentException")
+	void constructWithPCCAllowListSizeSmallerThanLVCCAllowListSizeThrows() {
+		final ImmutableList<String> tooSmallPartialChoiceReturnCodesAllowList = partialChoiceReturnCodesAllowList.subList(0, 1);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, tooSmallPartialChoiceReturnCodesAllowList,
+						longVoteCastReturnCodesAllowList));
+
+		final String expected = String.format(
+				"The partial Choice Return Codes allow list size must be a multiple of the long Vote Cast Return Codes allow list size. [n*N_E: %s, N_E: %s]",
+				tooSmallPartialChoiceReturnCodesAllowList.size(), longVoteCastReturnCodesAllowList.size());
+		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("with partialChoiceReturnCodesAllowList size not multiple of longVoteCastReturnCodesAllowList size throws a IllegalArgumentException")
+	void constructWithPCCAllowListSizeNotMultipleOfLVCCAllowListSizeThrows() {
+		final ImmutableList<String> wrongPartialChoiceReturnCodesAllowListSize = partialChoiceReturnCodesAllowList.subList(0,
+				partialChoiceReturnCodesAllowList.size() - 1);
+
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> new ExtractedVerificationCardSet(hashContext, verificationCardSetId, wrongPartialChoiceReturnCodesAllowListSize,
+						longVoteCastReturnCodesAllowList));
+
+		final String expected = String.format(
+				"The partial Choice Return Codes allow list size must be a multiple of the long Vote Cast Return Codes allow list size. [n*N_E: %s, N_E: %s]",
+				wrongPartialChoiceReturnCodesAllowListSize.size(), longVoteCastReturnCodesAllowList.size());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 }

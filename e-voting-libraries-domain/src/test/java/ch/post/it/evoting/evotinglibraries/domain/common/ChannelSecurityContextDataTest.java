@@ -1535,8 +1535,8 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("controlComponentExtractedConfirmedVerificationCards with")
-	class controlComponentExtractedConfirmedVerificationCards {
+	@DisplayName("controlComponentExtractedVerificationCards with")
+	class controlComponentExtractedVerificationCards {
 
 		private static final int NODE_ID = ControlComponentNode.ONE.id();
 		private static String electionEventId;
@@ -1550,7 +1550,7 @@ class ChannelSecurityContextDataTest {
 		@DisplayName("null values throws.")
 		void nullValues() {
 			assertThrows(NullPointerException.class,
-					() -> ChannelSecurityContextData.controlComponentExtractedConfirmedVerificationCards(NODE_ID, null));
+					() -> ChannelSecurityContextData.controlComponentExtractedVerificationCards(NODE_ID, null));
 		}
 
 		@Test
@@ -1559,7 +1559,7 @@ class ChannelSecurityContextDataTest {
 			final int invalidNodeId = -1;
 
 			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-					() -> ChannelSecurityContextData.controlComponentExtractedConfirmedVerificationCards(-1, electionEventId));
+					() -> ChannelSecurityContextData.controlComponentExtractedVerificationCards(-1, electionEventId));
 
 			assertEquals(String.format(NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, invalidNodeId),
 					Throwables.getRootCause(illegalArgumentException).getMessage());
@@ -1571,7 +1571,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.controlComponentExtractedConfirmedVerificationCards(NODE_ID, invalidElectionEventId));
+					() -> ChannelSecurityContextData.controlComponentExtractedVerificationCards(NODE_ID, invalidElectionEventId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -1582,7 +1582,7 @@ class ChannelSecurityContextDataTest {
 		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.controlComponentExtractedConfirmedVerificationCards(NODE_ID, electionEventId));
+					() -> ChannelSecurityContextData.controlComponentExtractedVerificationCards(NODE_ID, electionEventId));
 
 			assertNotNull(hashable);
 		}
@@ -1590,8 +1590,8 @@ class ChannelSecurityContextDataTest {
 	}
 
 	@Nested
-	@DisplayName("disputeResolverConfirmedVotes with")
-	class disputeResolverConfirmedVotes {
+	@DisplayName("disputeResolverResolvedConfirmedVotes with")
+	class disputeResolverResolvedConfirmedVotes {
 
 		private static String electionEventId;
 
@@ -1603,7 +1603,7 @@ class ChannelSecurityContextDataTest {
 		@Test
 		@DisplayName("null values throws.")
 		void nullValues() {
-			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.disputeResolverConfirmedVotes(null));
+			assertThrows(NullPointerException.class, () -> ChannelSecurityContextData.disputeResolverResolvedConfirmedVotes(null));
 		}
 
 		@Test
@@ -1612,7 +1612,7 @@ class ChannelSecurityContextDataTest {
 			final String invalidElectionEventId = "invalid";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> ChannelSecurityContextData.disputeResolverConfirmedVotes(invalidElectionEventId));
+					() -> ChannelSecurityContextData.disputeResolverResolvedConfirmedVotes(invalidElectionEventId));
 
 			assertEquals(
 					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
@@ -1623,7 +1623,7 @@ class ChannelSecurityContextDataTest {
 		@DisplayName("valid inputs does not throw.")
 		void happyPath() {
 			final Hashable hashable = assertDoesNotThrow(
-					() -> ChannelSecurityContextData.disputeResolverConfirmedVotes(electionEventId));
+					() -> ChannelSecurityContextData.disputeResolverResolvedConfirmedVotes(electionEventId));
 
 			assertNotNull(hashable);
 		}

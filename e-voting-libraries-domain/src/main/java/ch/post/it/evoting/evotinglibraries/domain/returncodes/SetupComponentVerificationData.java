@@ -34,12 +34,12 @@ public record SetupComponentVerificationData(
 ) implements HashableList {
 
 	/**
-	 * Encapsulates the setup component's output when precomputing return codes (both choice return codes and vote cast return codes) in the setup 
-     * phase - namely in the algorithm GenVerDat.
+	 * Encapsulates the setup component's output when precomputing return codes (both choice return codes and vote cast return codes) in the setup
+	 * phase - namely in the algorithm GenVerDat.
 	 *
 	 * @param verificationCardId                             the verification card identifier.
 	 * @param verificationCardPublicKey                      the verification card public key.
-	 * @param encryptedHashedSquaredPartialChoiceReturnCodes the encrypted hashed squared partial choice return codes.
+	 * @param encryptedHashedSquaredPartialChoiceReturnCodes the encrypted hashed squared partial Choice Return Codes.
 	 * @param encryptedHashedSquaredConfirmationKey          the encrypted hashed squared confirmation key.
 	 */
 	public SetupComponentVerificationData {
@@ -50,7 +50,7 @@ public record SetupComponentVerificationData(
 		checkNotNull(verificationCardPublicKey);
 
 		checkArgument(encryptedHashedSquaredConfirmationKey.getGroup().equals(encryptedHashedSquaredPartialChoiceReturnCodes.getGroup()),
-				"The encrypted hashed squared confirmation key and the encrypted hashed squared Partial Choice Return Codes must have the same group.");
+				"The encrypted hashed squared confirmation key and the encrypted hashed squared partial Choice Return Codes must have the same group.");
 		checkArgument(encryptedHashedSquaredConfirmationKey.getGroup().equals(verificationCardPublicKey.getGroup()),
 				"The encrypted hashed squared confirmation key and the verification card public key must have the same group.");
 		checkArgument(encryptedHashedSquaredConfirmationKey.size() == 1, "The encrypted hashed squared confirmation key must be of size 1.");

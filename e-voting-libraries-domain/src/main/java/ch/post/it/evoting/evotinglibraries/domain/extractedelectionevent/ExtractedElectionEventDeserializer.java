@@ -25,9 +25,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 
 public class ExtractedElectionEventDeserializer extends JsonDeserializer<ExtractedElectionEvent> {
@@ -48,16 +46,11 @@ public class ExtractedElectionEventDeserializer extends JsonDeserializer<Extract
 
 		final String electionEventId = node.get("electionEventId").asText();
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> choiceReturnCodesEncryptionPublicKeys = GroupVector.of(mapper.reader()
-				.withAttribute(GROUP_ATTRIBUTE, encryptionGroup)
-				.readValue(node.get("ccrChoiceReturnCodesEncryptionPublicKeys").traverse(), ElGamalMultiRecipientPublicKey[].class));
-
 		final ImmutableList<ExtractedVerificationCardSet> extractedVerificationCardSets = mapper.reader()
 				.withAttribute(GROUP_ATTRIBUTE, encryptionGroup)
 				.readValue(node.get("extractedVerificationCardSets").traverse(), new TypeReference<>() {
 				});
 
-		return new ExtractedElectionEvent(hashElectionEventContext, encryptionGroup, electionEventId, choiceReturnCodesEncryptionPublicKeys,
-				extractedVerificationCardSets);
+		return new ExtractedElectionEvent(hashElectionEventContext, encryptionGroup, electionEventId, extractedVerificationCardSets);
 	}
 }

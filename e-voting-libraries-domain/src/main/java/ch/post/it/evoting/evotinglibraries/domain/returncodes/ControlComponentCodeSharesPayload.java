@@ -115,7 +115,7 @@ public class ControlComponentCodeSharesPayload implements SignedPayload {
 		checkArgument(allEqual(this.controlComponentCodeShares.stream()
 						.map(ControlComponentCodeShare::exponentiatedEncryptedPartialChoiceReturnCodes)
 						.map(ElGamalMultiRecipientCiphertext::getPhis), GroupVector::size),
-				"All exponentiated encrypted Partial Choice Return Codes must have the same size.");
+				"All exponentiated encrypted partial Choice Return Codes must have the same size.");
 
 		checkArgument(this.controlComponentCodeShares.stream()
 						.map(ControlComponentCodeShare::exponentiatedEncryptedConfirmationKey)

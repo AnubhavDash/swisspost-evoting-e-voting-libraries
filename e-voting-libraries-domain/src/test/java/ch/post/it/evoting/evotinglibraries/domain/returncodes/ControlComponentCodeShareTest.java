@@ -191,7 +191,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
 							otherExponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
-			assertEquals("The keys and partial choice return codes must have the same group.", Throwables.getRootCause(exception).getMessage());
+			assertEquals("The keys and partial Choice Return Codes must have the same group.", Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test

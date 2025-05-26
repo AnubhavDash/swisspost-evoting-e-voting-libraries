@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.generators;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 
@@ -24,14 +23,11 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedElectionEvent;
 import ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent.ExtractedVerificationCardSet;
@@ -62,43 +58,31 @@ public class ExtractedElectionEventGenerator {
 
 	public ExtractedElectionEvent generate(final String electionEventId) {
 
-		final int maximumNumberOfSelections = random.genRandomInteger(8) + 2;
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys = ControlComponentNode.ids().stream()
-				.map(i -> elGamalGenerator.genRandomPublicKey(maximumNumberOfSelections))
-				.collect(toGroupVector());
-
-		return generate(electionEventId, ccrChoiceReturnCodesEncryptionPublicKeys);
-	}
-
-	public ExtractedElectionEvent generate(final String electionEventId,
-			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys) {
-
 		final String hashElectionEventContext = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 
-		final int maximumNumberOfSelections = ccrChoiceReturnCodesEncryptionPublicKeys.getElementSize();
-		final ImmutableList<ExtractedVerificationCardSet> extractedVerificationCardSets = generateExtractedVerificationCardSets(
-				maximumNumberOfSelections);
+		final ImmutableList<ExtractedVerificationCardSet> extractedVerificationCardSets = generateExtractedVerificationCardSets();
 
-		return new ExtractedElectionEvent(hashElectionEventContext, encryptionGroup, electionEventId,
-				ccrChoiceReturnCodesEncryptionPublicKeys, extractedVerificationCardSets);
+		return new ExtractedElectionEvent(hashElectionEventContext, encryptionGroup, electionEventId, extractedVerificationCardSets);
 	}
 
-	private ImmutableList<ExtractedVerificationCardSet> generateExtractedVerificationCardSets(final int maximumNumberOfSelections) {
+	private ImmutableList<ExtractedVerificationCardSet> generateExtractedVerificationCardSets() {
 		final int numberOfVerificationCardSets = random.genRandomInteger(2) + 1;
 		return IntStream.range(0, numberOfVerificationCardSets)
 				.mapToObj(i -> {
 					final String hashContext = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet);
 					final String verificationCardSetId = uuidGenerator.generate();
-					// At least one number of selections must be equal to the maximum number of selections.
-					final int numberOfSelections = i == 0 ? maximumNumberOfSelections : random.genRandomInteger(maximumNumberOfSelections - 1) + 1;
-					final int numberOfWriteInsPlusOne = random.genRandomInteger(2) + 1;
-					final int numberOfEligibleVoters = 10;
+					final int numberOfVotingOptions = 3;
+					final int numberOfEligibleVoters = 5;
+					final ImmutableList<String> partialChoiceReturnCodesAllowList = Stream
+							.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
+							.limit(numberOfVotingOptions * numberOfEligibleVoters)
+							.collect(toImmutableList());
 					final ImmutableList<String> longVoteCastReturnCodesAllowList = Stream
 							.generate(() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
 							.limit(numberOfEligibleVoters)
 							.collect(toImmutableList());
 
-					return new ExtractedVerificationCardSet(hashContext, verificationCardSetId, numberOfSelections, numberOfWriteInsPlusOne,
+					return new ExtractedVerificationCardSet(hashContext, verificationCardSetId, partialChoiceReturnCodesAllowList,
 							longVoteCastReturnCodesAllowList);
 				}).collect(toImmutableList());
 	}

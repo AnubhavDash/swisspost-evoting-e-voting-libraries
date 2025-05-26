@@ -42,12 +42,12 @@ public record EncryptedVerifiableVote(ContextIds contextIds,
 
 		checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted vote size must be one.");
 		checkArgument(encryptedVote.size() <= encryptedPartialChoiceReturnCodes.size() + 1,
-				"The encrypted vote size must be smaller or equal to the encrypted partial choice return codes size + 1.");
+				"The encrypted vote size must be smaller or equal to the encrypted partial Choice Return Codes size + 1.");
 
 		checkArgument(encryptedVote.getGroup().equals(exponentiatedEncryptedVote.getGroup()),
 				"The groups of the encrypted vote and the exponentiated encrypted vote must be the same.");
 		checkArgument(encryptedVote.getGroup().equals(encryptedPartialChoiceReturnCodes.getGroup()),
-				"The groups of the encrypted vote and the encrypted partial choice return codes must be the same.");
+				"The groups of the encrypted vote and the encrypted partial Choice Return Codes must be the same.");
 		checkArgument(encryptedVote.getGroup().hasSameOrderAs(exponentiationProof.getGroup()),
 				"The groups of the encrypted vote and the exponentiation proof must be of same order.");
 		checkArgument(encryptedVote.getGroup().hasSameOrderAs(plaintextEqualityProof.getGroup()),
