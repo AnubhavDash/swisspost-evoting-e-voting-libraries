@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,7 +45,7 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 @DisplayName("A ControlComponentCodeShare")
 class ControlComponentCodeShareTest extends MapperSetUp {
 
-	private static final String VERIFICATION_CARD_ID = "cbf8ac1c1bcf444da0ccf5d7e956153b";
+	private static final String VERIFICATION_CARD_ID = "CBF8AC1C1BCF444DA0CCF5D7E956153B";
 
 	private static ControlComponentCodeShare controlComponentCodeShare;
 	private static ObjectNode rootNode;
@@ -191,7 +191,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
 							otherExponentiatedEncryptedConfirmationKey, encryptedPartialChoiceReturnCodeExponentiationProof,
 							encryptedConfirmationKeyExponentiationProof));
-			assertEquals("The keys and partial choice return codes must have the same group.", Throwables.getRootCause(exception).getMessage());
+			assertEquals("The keys and partial Choice Return Codes must have the same group.", Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test

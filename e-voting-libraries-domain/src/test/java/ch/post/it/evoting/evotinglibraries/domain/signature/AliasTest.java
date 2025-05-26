@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,7 +30,7 @@ class AliasTest {
 
 	@ParameterizedTest
 	@EnumSource(Alias.class)
-	void testAliasGetByName(Alias alias) {
+	void testAliasGetByName(final Alias alias) {
 		// given
 		final String aliasName = alias.get();
 
@@ -44,7 +44,7 @@ class AliasTest {
 	@ParameterizedTest
 	@ValueSource(strings = { "WRONG_NAME" })
 	@NullSource
-	void testAliasGetByNameWithInvalidName(String alias) {
+	void testAliasGetByNameWithInvalidName(final String alias) {
 		// given
 
 		// when / then
@@ -53,9 +53,9 @@ class AliasTest {
 
 	@ParameterizedTest
 	@ValueSource(ints = { 1, 2, 3, 4 })
-	void testAliasGetControlComponentByNodeIdWithValidValues(int nodeId) {
+	void testAliasGetControlComponentByNodeIdWithValidValues(final int nodeId) {
 		// given
-		Alias expectedAlias = Alias.getByComponentName("control_component_" + nodeId);
+		final Alias expectedAlias = Alias.getByComponentName("control_component_" + nodeId);
 
 		// when
 		final Alias alias = Alias.getControlComponentByNodeId(nodeId);
@@ -66,7 +66,7 @@ class AliasTest {
 
 	@ParameterizedTest
 	@ValueSource(ints = { 0, 5 })
-	void testAliasGetControlComponentByNodeIdWithInvalidValues(int nodeId) {
+	void testAliasGetControlComponentByNodeIdWithInvalidValues(final int nodeId) {
 		// given
 
 		// when / then
@@ -75,9 +75,9 @@ class AliasTest {
 
 	@ParameterizedTest
 	@EnumSource(Alias.class)
-	void validateAliasName(Alias alias) {
+	void validateAliasName(final Alias alias) {
 		// given
-		Pattern validName = Pattern.compile("^([a-z0-9]+_)*[a-z0-9]+$");
+		final Pattern validName = Pattern.compile("^([a-z0-9]+_)*[a-z0-9]+$");
 
 		// when
 		final String aliasName = alias.get();

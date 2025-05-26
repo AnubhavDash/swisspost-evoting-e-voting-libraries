@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2024 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -19,17 +19,20 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.4.5.0</version>
+	<version>1.5.0.0-b117</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
 	<description>Libraries used in the Swiss Post E-voting system</description>
 
 	<modules>
+		<module>e-voting-libraries-architecture</module>
 		<module>e-voting-libraries-domain</module>
 		<module>e-voting-libraries-protocol-algorithms</module>
 		<module>e-voting-libraries-xml</module>
 		<module>e-voting-libraries-direct-trust</module>
+		<module>e-voting-libraries-ui</module>
+		<module>e-voting-libraries-multitenancy</module>
 	</modules>
 
 	<properties>
@@ -40,10 +43,11 @@
 		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2025-05-14T10:28:35+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2025-05-26T09:46:09+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>12.1.0</dependency-check-maven.version>
+		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
 		<maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[21.0.7]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.9]</maven-enforcer-plugin.requiredMavenVersion>
@@ -56,17 +60,24 @@
 		<reproducible-build-maven-plugin.version>0.17.0</reproducible-build-maven-plugin.version>
 
 		<sonar.scm.disabled>true</sonar.scm.disabled>
+		<sonar.scanner.skipJreProvisioning>true</sonar.scanner.skipJreProvisioning>
 		<sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
 		<sonar.junit.reportPaths>${project.basedir}/target/surefire-reports/</sonar.junit.reportPaths>
 		<sonar.java.source>${maven.compiler.release}</sonar.java.source>
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
-		<sonar-maven-plugin.version>3.11.0.3922</sonar-maven-plugin.version>
+		<sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>
 
-		<crypto-primitives.version>1.4.5.0</crypto-primitives.version>
-		<guava.version>33.4.8-jre</guava.version>
-		<jacoco-maven-plugin.version>0.8.13</jacoco-maven-plugin.version>
-		<junit-jupiter.version>5.12.2</junit-jupiter.version>
-		<mockito.version>5.17.0</mockito.version>
+		<archunit.version>1.4.0</archunit.version>
+		<crypto-primitives.version>1.5.0.0-b29</crypto-primitives.version>
+		<guava.version>33.4.6-jre</guava.version>
+		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
+		<junit-jupiter.version>5.12.1</junit-jupiter.version>
+		<micrometer-tracing.version>1.4.4</micrometer-tracing.version>
+		<mockito.version>5.16.1</mockito.version>
+		<reactor.version>3.7.4</reactor.version>
+		<slf4j.version>2.0.17</slf4j.version>
+		<spring-jdbc.version>6.2.5</spring-jdbc.version>
+		<testdata.version>1.5.0.0-b30</testdata.version>
 
 	</properties>
 
@@ -114,12 +125,7 @@
 			</dependency>
 			<dependency>
 				<groupId>org.junit.jupiter</groupId>
-				<artifactId>junit-jupiter-api</artifactId>
-				<version>${junit-jupiter.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.junit.jupiter</groupId>
-				<artifactId>junit-jupiter-params</artifactId>
+				<artifactId>junit-jupiter</artifactId>
 				<version>${junit-jupiter.version}</version>
 			</dependency>
 			<dependency>
@@ -128,6 +134,31 @@
 				<version>${mockito.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>com.tngtech.archunit</groupId>
+				<artifactId>archunit-junit5</artifactId>
+				<version>${archunit.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.slf4j</groupId>
+				<artifactId>slf4j-api</artifactId>
+				<version>${slf4j.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.projectreactor</groupId>
+				<artifactId>reactor-core</artifactId>
+				<version>${reactor.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.micrometer</groupId>
+				<artifactId>micrometer-tracing-bridge-brave</artifactId>
+				<version>${micrometer-tracing.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework</groupId>
+				<artifactId>spring-jdbc</artifactId>
+				<version>${spring-jdbc.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
@@ -280,6 +311,38 @@
 			<plugin>
 				<groupId>ch.galinet</groupId>
 				<artifactId>reproducible-build-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<version>${maven-dependency-plugin.version}</version>
+				<executions>
+					<!-- Generate properties pointing to artifacts. Used for Mockito in javaagent for example. -->
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>unpack-testdata</id>
+						<phase>generate-test-resources</phase>
+						<goals>
+							<goal>unpack</goal>
+						</goals>
+						<configuration>
+							<artifactItems>
+								<artifactItem>
+									<groupId>ch.post.it.evoting</groupId>
+									<artifactId>testdata</artifactId>
+									<version>${testdata.version}</version>
+									<classifier>resources</classifier>
+									<type>zip</type>
+									<outputDirectory>${project.build.testOutputDirectory}</outputDirectory>
+								</artifactItem>
+							</artifactItems>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

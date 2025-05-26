@@ -1,0 +1,46 @@
+/*
+ * (c) Copyright 2025 Swiss Post Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.proofofcorrectkeygeneration;
+
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
+
+/**
+ * Regroups the context values needed by the VerifyCCSchnorrProofs algorithm.
+ *
+ * <ul>
+ *     <li>(p, q, g), the encryption group. Not null.</li>
+ *     <li>N<sub>V</sub>, the number of components to verify. Equal to 1 or the number of control components.</li>
+ *     <li>N<sub>pk</sub>, the number of elements of the public key. Strictly positive.</li>
+ * </ul>
+ */
+public record VerifyCCSchnorrProofsContext(GqGroup encryptionGroup,
+										   int numberOfComponentsToVerify,
+										   int numberOfElementsOfPublicKey) {
+
+	public VerifyCCSchnorrProofsContext {
+		checkNotNull(encryptionGroup);
+
+		checkArgument(numberOfComponentsToVerify == 1 || numberOfComponentsToVerify == ControlComponentNode.ids().size(),
+				"The number of components to verify must be equal to 1 or %s. [numberOfComponentsToVerify: %s]", ControlComponentNode.ids().size(),
+				numberOfComponentsToVerify);
+		checkArgument(numberOfElementsOfPublicKey > 0,
+				"The number of elements of public keys must be strictly positive. [numberOfElementsOfPublicKey: %s]", numberOfElementsOfPublicKey);
+	}
+}

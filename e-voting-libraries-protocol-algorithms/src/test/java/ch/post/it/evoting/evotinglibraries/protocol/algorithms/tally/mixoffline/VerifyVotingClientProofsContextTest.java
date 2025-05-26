@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -29,26 +28,19 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class VerifyVotingClientProofsContextTest {
 
-	private final SecureRandom srand = new SecureRandom();
-	private final Random random = RandomFactory.createRandom();
-	private final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
-	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 	private final GqGroup differentGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
 	private final GqGroupGenerator differentGqGroupGenerator = new GqGroupGenerator(differentGroup);
-	private final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(encryptionGroup);
 	private final int psi_max = 30;
 	private final int delta_max = 2;
 
@@ -61,14 +53,20 @@ class VerifyVotingClientProofsContextTest {
 
 	@BeforeEach
 	void setup() {
+		final SecureRandom srand = new SecureRandom();
 		final int selectableVotingOptions = srand.nextInt(1, 30);
 		final int allowedWriteIns = srand.nextInt(2, 10);
 
-		electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		electionEventId = uuidGenerator.generate();
+		verificationCardSetId = uuidGenerator.generate();
+
+		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(encryptionGroup);
 		pTable = primesMappingTableGenerator.generate(selectableVotingOptions, allowedWriteIns);
+
 		numberOfEligibleVoters = 10;
 
+		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		electionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(delta_max));
 		choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(psi_max));
 	}
@@ -240,7 +238,7 @@ class VerifyVotingClientProofsContextTest {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidElectionEventId);
 
 			assertEquals(expectedMessage, ex.getMessage());
@@ -264,7 +262,7 @@ class VerifyVotingClientProofsContextTest {
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdefABCDEF]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0-9A-F]{32}$].",
 							invalidVerificationCardSetId);
 
 			assertEquals(expectedMessage, ex.getMessage());

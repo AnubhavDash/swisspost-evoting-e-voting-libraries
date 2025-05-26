@@ -1,0 +1,42 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/common/EncryptedVerifiableVote.schema.json",
+	"title": "Encrypted Verifiable Vote",
+	"description": "An object containing the encrypted vote, the encrypted partial Choice Return Codes, and zero-knowledge proofs demonstrating the equivalence between them. This object corresponds to the output of the CreateVote algorithm executed by the voting client.",
+	"type": "object",
+	"properties": {
+		"contextIds": {
+			"$ref": "https://evoting.ch/evotinglibraries/common/ContextIds.schema.json",
+			"description": "The identifiers of the verification card's election event context."
+		},
+		"encryptedVote": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"description": "The product of the selected, encoded voting options and, if elections with write-ins are present, the encoded write-in contents; encrypted with the election public key. A ciphertext with 1 gamma and delta phi elements, where delta - 1 is the number of write-in options of the verification card set. Corresponds to E1 in the specification."
+		},
+		"exponentiatedEncryptedVote": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"description": "The encrypted vote exponentiated to the verification card secret key. A ciphertext with 1 gamma and 1 phi element. Corresponds to E1_tilde in the specification."
+		},
+		"encryptedPartialChoiceReturnCodes": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ElGamalMultiRecipientCiphertext.schema.json",
+			"description": "The verification card's encrypted partial Choice Return Codes.  A ciphertext with 1 gamma and psi phi elements, where psi is the number of selections of the verification card set. Corresponds to E2 in the specification."
+		},
+		"exponentiationProof": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/ExponentiationProof.schema.json",
+			"description": "A zero-knowledge proof that E1 was exponentiated to the verification card secret key. Corresponds to pi_Exp in the specification."
+		},
+		"plaintextEqualityProof": {
+			"$ref": "https://evoting.ch/evotinglibraries/mixnet/PlaintextEqualityProof.schema.json",
+			"description": "A zero-knowledge proof that E1_tilde and the product of the encrypted partial Choice Return Codes encrypt the same plaintext under different public keys. Corresponds to pi_EqEnc in the specification."
+		}
+	},
+	"required": [
+		"contextIds",
+		"encryptedVote",
+		"exponentiatedEncryptedVote",
+		"encryptedPartialChoiceReturnCodes",
+		"exponentiationProof",
+		"plaintextEqualityProof"
+	],
+	"additionalProperties": false
+}

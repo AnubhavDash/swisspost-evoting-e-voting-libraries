@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,17 +18,13 @@ package ch.post.it.evoting.evotinglibraries.xml;
 public final class XsdConstants {
 
 	// Versions
-	public static final String CANTON_CONFIG_XSD_VERSION = "6-0";
-	public static final String SETUP_COMPONENT_EVOTING_PRINT_XSD_VERSION = "1-3";
-	public static final String TALLY_COMPONENT_DECRYPT_XSD_VERSION = "1-3";
-	public static final String TALLY_COMPONENT_ECH_0110_VERSION = "4-0";
+	public static final String CANTON_CONFIG_XSD_VERSION = "7-0";
+	public static final String SETUP_COMPONENT_EVOTING_PRINT_XSD_VERSION = "2-0";
 	public static final String TALLY_COMPONENT_ECH_0222_VERSION = "1-0";
 
 	// XSDs
 	public static final String CANTON_CONFIG_XSD = "/xsd/evoting-config-" + CANTON_CONFIG_XSD_VERSION + ".xsd";
 	public static final String SETUP_COMPONENT_EVOTING_PRINT_XSD = "/xsd/evoting-print-" + SETUP_COMPONENT_EVOTING_PRINT_XSD_VERSION + ".xsd";
-	public static final String TALLY_COMPONENT_DECRYPT_XSD = "/xsd/evoting-decrypt-" + TALLY_COMPONENT_DECRYPT_XSD_VERSION + ".xsd";
-	public static final String TALLY_COMPONENT_ECH_0110 = "/xsd/eCH-0110-" + TALLY_COMPONENT_ECH_0110_VERSION + ".xsd";
 	public static final String TALLY_COMPONENT_ECH_0222 = "/xsd/eCH-0222-" + TALLY_COMPONENT_ECH_0222_VERSION + ".xsd";
 
 	private XsdConstants() {

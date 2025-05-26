@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,48 +17,17 @@ package ch.post.it.evoting.evotinglibraries.domain.signature;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Arrays;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 
-public record CryptoPrimitivesSignature(byte[] signatureContents) {
+public record CryptoPrimitivesSignature(ImmutableByteArray signatureContents) {
 
 	/**
 	 * Creates the representation of a crypto-primitives signature.
 	 *
 	 * @param signatureContents the byte array containing the signature
 	 */
-	public CryptoPrimitivesSignature(final byte[] signatureContents) {
+	public CryptoPrimitivesSignature {
 		checkNotNull(signatureContents);
-
-		this.signatureContents = Arrays.copyOf(signatureContents, signatureContents.length);
-	}
-
-	@Override
-	public byte[] signatureContents() {
-		return Arrays.copyOf(signatureContents, signatureContents.length);
-	}
-
-	@Override
-	public String toString() {
-		return "CryptoPrimitivesSignature{" +
-				"signatureContents=" + Arrays.toString(signatureContents) +
-				'}';
-	}
-
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) {
-			return true;
-		}
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
-		CryptoPrimitivesSignature that = (CryptoPrimitivesSignature) o;
-		return Arrays.equals(signatureContents, that.signatureContents);
-	}
-
-	@Override
-	public int hashCode() {
-		return Arrays.hashCode(signatureContents);
 	}
 
 }

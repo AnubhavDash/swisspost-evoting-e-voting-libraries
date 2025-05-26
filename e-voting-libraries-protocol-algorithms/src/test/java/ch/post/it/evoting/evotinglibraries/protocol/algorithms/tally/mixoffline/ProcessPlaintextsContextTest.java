@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,7 +47,7 @@ class ProcessPlaintextsContextTest {
 	@BeforeEach
 	void setup() {
 		final int numberOfAllowedWriteInsPlusOne = secureRandom.nextInt(5) + 1;
-		final int numberOfSelectableVotingOptions = secureRandom.nextInt(120) + 1;
+		final int numberOfSelectableVotingOptions = secureRandom.nextInt(MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
 		primesMappingTable = primesMappingTableGenerator.generate(numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
 	}
 
