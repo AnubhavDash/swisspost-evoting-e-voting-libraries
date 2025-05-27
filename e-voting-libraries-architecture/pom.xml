@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.0.0-b118</version>
+		<version>1.5.0.0-b119</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-architecture</artifactId>

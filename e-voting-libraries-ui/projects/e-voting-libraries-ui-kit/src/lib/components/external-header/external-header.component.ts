@@ -29,16 +29,22 @@ import {ExternalHeaderConfiguration} from "../../types/external-header-configura
 import {Locale} from "../../types/locale";
 import {SkipLink} from "../../types/skip-link";
 import labels from './external-header.labels.json';
+import {TranslateModule, TranslateService} from "@ngx-translate/core";
+
+const LOCALE_ID = 'ev.language';
 
 @Component({
   selector: 'ev-external-header',
   standalone: true,
-  imports: [CommonModule, RouterLink, NgbCollapseModule, LabelPipe],
+  imports: [CommonModule, RouterLink, NgbCollapseModule, TranslateModule, LabelPipe],
   templateUrl: './external-header.component.html',
   providers: [LabelService]
 })
 export class ExternalHeaderComponent extends LabelledComponent implements OnChanges {
-  @Input({required: true}) currentLocaleId!: (typeof this.appLocales)[number]['id'];
+
+  currentLocaleId!: (typeof this.appLocales)[number]['id'];
+  currentLocale!: Locale;
+
   @Input() appLocales: Locale[] = [
     {
       id: 'de',
@@ -64,8 +70,6 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnChan
   @Input({required: true}) skipLinks!: SkipLink[];
   @Input() configuration?: ExternalHeaderConfiguration;
 
-  @Output() languageChange = new EventEmitter<string>();
-
   override labels = labels;
   isCollapsed = true;
   currentRoute = '.';
@@ -74,7 +78,7 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnChan
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  constructor() {
+  constructor(private translateService: TranslateService) {
     super();
 
     this.route.fragment
@@ -83,6 +87,40 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnChan
       ).subscribe(fragment => {
         this.currentRoute = this.router.url.replace(new RegExp(`#${fragment}$`), '')
       });
+  }
+
+  private get initialLocale(): Locale {
+    const storedLocaleId = localStorage.getItem(LOCALE_ID);
+    const storedLocale =
+        !!storedLocaleId &&
+        this.appLocales.find((locale) => locale.id === storedLocaleId);
+
+    if (storedLocale) return storedLocale;
+
+    const navigatorLocale = this.appLocales.find((locale) =>
+        navigator.language.startsWith(locale.id),
+    );
+
+    if (navigatorLocale) return navigatorLocale;
+
+    const defaultLocale = this.appLocales.find(
+        (locale) => locale.id === this.translateService.defaultLang,
+    );
+
+    return defaultLocale as Locale;
+  }
+
+  override ngOnInit() {
+    super.ngOnInit();
+    this.setLocale(this.initialLocale);
+  }
+
+  setLocale(locale: Locale) {
+    this.currentLocale = locale;
+    this.currentLocaleId = locale.id;
+    this.translateService.use(locale.id);
+    document.documentElement.lang = locale.id;
+    localStorage.setItem(LOCALE_ID, locale.id);
   }
 
   ngOnChanges(changes: SimpleChanges) {
