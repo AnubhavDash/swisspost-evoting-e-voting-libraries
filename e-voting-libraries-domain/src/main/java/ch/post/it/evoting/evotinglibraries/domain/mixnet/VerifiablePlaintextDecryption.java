@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,10 +26,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -41,7 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
  * This is an immutable value class.
  */
 @JsonPropertyOrder({ "decryptedVotes", "decryptionProofs" })
-public class VerifiablePlaintextDecryption implements HashableList {
+public class VerifiablePlaintextDecryption {
 
 	@JsonProperty
 	@JsonDeserialize(using = MessageGroupVectorDeserializer.class)
@@ -99,10 +96,5 @@ public class VerifiablePlaintextDecryption implements HashableList {
 	@Override
 	public int hashCode() {
 		return Objects.hash(decryptedVotes, decryptionProofs, group);
-	}
-
-	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(decryptedVotes, decryptionProofs);
 	}
 }

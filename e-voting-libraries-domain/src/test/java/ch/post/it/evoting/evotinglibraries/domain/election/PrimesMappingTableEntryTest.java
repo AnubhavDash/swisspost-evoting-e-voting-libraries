@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,39 +15,34 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_DELIMITER;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
-import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A PrimesMappingTableEntry")
 class PrimesMappingTableEntryTest extends TestGroupSetup {
 
-	private static String actualVotingOption;
+	private static final String actualVotingOption = "b9c57a40-a555-35e1-972c-a1a6b7e03381";
+	private static final String semanticInformation = "NON_BLANK|Partei01|Partei01|Partei01|Partei01";
+	private static final String correctnessInformation = "correctnessInformation";
 	private static PrimeGqElement encodedVotingOption;
-	private static String semanticInformation;
-	private static String correctnessInformation;
 
 	@BeforeAll
 	static void setUpAll() {
-		final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
-		final PrimesMappingTableEntry primesMappingTableEntry = primesMappingTableGenerator.generate(1).pTable().getFirst();
-
-		actualVotingOption = primesMappingTableEntry.actualVotingOption();
-		encodedVotingOption = primesMappingTableEntry.encodedVotingOption();
-		semanticInformation = primesMappingTableEntry.semanticInformation();
-		correctnessInformation = primesMappingTableEntry.correctnessInformation();
+		encodedVotingOption = gqGroupGenerator.genSmallPrimeMember();
 	}
 
 	@Test
@@ -79,27 +74,23 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 	}
 
 	@Test
-	@DisplayName("created with an empty actual voting option, throws a IllegalArgumentException.")
+	@DisplayName("created with an empty actual voting option, throws a FailedValidationException.")
 	void emptyActualVotingOption() {
-		final IllegalArgumentException failedValidationException = assertThrows(IllegalArgumentException.class,
+		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
 				() -> new PrimesMappingTableEntry("", encodedVotingOption, semanticInformation, correctnessInformation));
 
-		final String expectedMessage = String.format(
-				"The actual voting option should be either two or three identifications concatenated using %s.",
-				ACTUAL_VOTING_OPTION_DELIMITER);
-		assertEquals(Throwables.getRootCause(failedValidationException).getMessage(), expectedMessage);
+		assertTrue(Throwables.getRootCause(failedValidationException).getMessage()
+				.startsWith("The given string does not comply with the required format."));
 	}
 
 	@Test
-	@DisplayName("created with a blank actual voting option, throws a IllegalArgumentException.")
+	@DisplayName("created with a blank actual voting option, throws a FailedValidationException.")
 	void blankActualVotingOption() {
-		final IllegalArgumentException failedValidationException = assertThrows(IllegalArgumentException.class,
+		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
 				() -> new PrimesMappingTableEntry(" ", encodedVotingOption, semanticInformation, correctnessInformation));
 
-		final String expectedMessage = String.format(
-				"The actual voting option should be either two or three identifications concatenated using %s.",
-				ACTUAL_VOTING_OPTION_DELIMITER);
-		assertEquals(Throwables.getRootCause(failedValidationException).getMessage(), expectedMessage);
+		assertTrue(Throwables.getRootCause(failedValidationException).getMessage()
+				.startsWith("The given string does not comply with the required format."));
 	}
 
 	@Test
@@ -130,13 +121,13 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 	@Test
 	@DisplayName("created with an actual voting option too large, throws a FailedValidationException.")
 	void largeActualVotingOption() {
-		final String largeActualVotingOption = "8KU8zJ0OR0ZDgLTDopHrVRAg4c55w8gqdjHPYWx6kh8CIkRQNbF|0";
+		final String largeActualVotingOption = "8KU8zJ0OR0ZDgLTDopHrVRAg4c55w8gqdjHPYWx6kh8CIkRQNbF";
 
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
 				() -> new PrimesMappingTableEntry(largeActualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation));
 
 		assertEquals(
-				"The given string does not comply with the required format. [string: 8KU8zJ0OR0ZDgLTDopHrVRAg4c55w8gqdjHPYWx6kh8CIkRQNbF, format: ^[\\w-]{1,50}$].",
+				"The given string does not comply with the required format. [string: 8KU8zJ0OR0ZDgLTDopHrVRAg4c55w8gqdjHPYWx6kh8CIkRQNbF, format: ^[\\w\\-]{1,50}$].",
 				Throwables.getRootCause(failedValidationException).getMessage());
 	}
 
@@ -146,33 +137,34 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 		assertDoesNotThrow(() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation));
 	}
 
-	@Test
-	@DisplayName("Using invalid actualVotingOptions throws a FailedValidationException.")
-	void invalidXMLTokenForActualVotingOptions() {
-		final String invalidXsToken = "ap|éosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ";
+	@ParameterizedTest
+	@DisplayName("Using invalid actualVotingOptions, throws a FailedValidationException.")
+	@ValueSource(strings = { " a  b", "abc  ", "apéosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ", "<ycx", " sfasdfa", "pk23]", "asdacà!32", " a p2o3m",
+			"<xyz>" })
+	void invalidXMLTokenForActualVotingOptions(final String actualVotingOption) {
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-				() -> new PrimesMappingTableEntry(invalidXsToken, encodedVotingOption, semanticInformation, correctnessInformation));
+				() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation));
 
-		assertEquals(
-				"The given string does not comply with the required format. [string: éosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ, format: ^[\\w-]{1,50}$].",
+		assertEquals(String.format("The given string does not comply with the required format. [string: %s, format: ^[\\w\\-]{1,50}$].",
+						actualVotingOption),
 				Throwables.getRootCause(failedValidationException).getMessage());
 	}
 
-	@Test
-	@DisplayName("Using valid actualVotingOptions does not throw.")
-	void validXMLTokenForActualVotingOptions() {
-		final String validXsToken = "ch_test|aposidvnbq13458z";
-		assertDoesNotThrow(() -> new PrimesMappingTableEntry(validXsToken, encodedVotingOption, semanticInformation, correctnessInformation));
+	@ParameterizedTest
+	@DisplayName("Using valid actualVotingOptions.")
+	@ValueSource(strings = { "aposidvnbq13458z", "ab", "vaner82", "xyz", "a_token", "another-token" })
+	void validXMLTokenForActualVotingOptions(final String actualVotingOption) {
+		assertDoesNotThrow(() -> new PrimesMappingTableEntry(actualVotingOption, encodedVotingOption, semanticInformation, correctnessInformation));
 	}
 
 	@Test
 	void invalidXMLTokenLengthForActualVotingOptions() {
-		final String fiftyOne = "ch_test|abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY";
+		final String fiftyOne = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY";
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
 				() -> new PrimesMappingTableEntry(fiftyOne, encodedVotingOption, semanticInformation, correctnessInformation));
 
 		assertEquals(
-				"The given string does not comply with the required format. [string: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY, format: ^[\\w-]{1,50}$].",
+				"The given string does not comply with the required format. [string: abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY, format: ^[\\w\\-]{1,50}$].",
 				Throwables.getRootCause(failedValidationException).getMessage());
 	}
 }

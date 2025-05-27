@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,8 @@ package ch.post.it.evoting.evotinglibraries.domain.common;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -42,12 +43,12 @@ public record EncryptedVerifiableVote(ContextIds contextIds,
 
 		checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted vote size must be one.");
 		checkArgument(encryptedVote.size() <= encryptedPartialChoiceReturnCodes.size() + 1,
-				"The encrypted vote size must be smaller or equal to the encrypted partial Choice Return Codes size + 1.");
+				"The encrypted vote size must be smaller or equal to the encrypted partial choice return codes size + 1.");
 
 		checkArgument(encryptedVote.getGroup().equals(exponentiatedEncryptedVote.getGroup()),
 				"The groups of the encrypted vote and the exponentiated encrypted vote must be the same.");
 		checkArgument(encryptedVote.getGroup().equals(encryptedPartialChoiceReturnCodes.getGroup()),
-				"The groups of the encrypted vote and the encrypted partial Choice Return Codes must be the same.");
+				"The groups of the encrypted vote and the encrypted partial choice return codes must be the same.");
 		checkArgument(encryptedVote.getGroup().hasSameOrderAs(exponentiationProof.getGroup()),
 				"The groups of the encrypted vote and the exponentiation proof must be of same order.");
 		checkArgument(encryptedVote.getGroup().hasSameOrderAs(plaintextEqualityProof.getGroup()),
@@ -55,9 +56,9 @@ public record EncryptedVerifiableVote(ContextIds contextIds,
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 
-		return ImmutableList.of(contextIds,
+		return List.of(contextIds,
 				encryptedVote,
 				exponentiatedEncryptedVote,
 				encryptedPartialChoiceReturnCodes,

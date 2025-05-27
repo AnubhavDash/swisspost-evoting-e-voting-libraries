@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,23 +15,22 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.Entry.comparingByKey;
-import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.currentXMLGregorianCalendar;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_SPLIT_REGEX;
-import static com.google.common.base.Preconditions.checkNotNull;
-
 import java.math.BigInteger;
+import java.time.LocalDateTime;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
+import javax.xml.datatype.DatatypeConfigurationException;
+import javax.xml.datatype.DatatypeFactory;
+import javax.xml.datatype.XMLGregorianCalendar;
 
 import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
@@ -45,27 +44,24 @@ import ch.ech.xmlns.ech_0222._1.EventRawDataDelivery;
 import ch.ech.xmlns.ech_0222._1.RawDataType;
 import ch.ech.xmlns.ech_0222._1.ReportingBodyType;
 import ch.ech.xmlns.ech_0222._1.VoteRawDataType;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
-import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.BallotVoteType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.ElectionGroupType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.Results;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingdecrypt.VoteType;
 
 public class RawDataDeliveryMapper {
 
@@ -74,19 +70,15 @@ public class RawDataDeliveryMapper {
 	}
 
 	/**
-	 * @param configuration                                    the configuration of the event.
-	 * @param authorizationNameToTallyComponentVotesPayloadMap a map with the authorization name as key, and the related tally component votes payload
-	 *                                                         as value.
+	 * @param configuration the configuration of the event.
+	 * @param decrypt       the evoting-decrypt.
 	 * @return the eCH-0222.
 	 */
-	public static Delivery createECH0222(final String electionEventId, final Configuration configuration,
-			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
-		checkNotNull(configuration);
-		checkNotNull(authorizationNameToTallyComponentVotesPayloadMap);
-
+	public static Delivery createECH0222(final String electionEventId, final Configuration configuration, final Results decrypt) {
 		final Delivery deliveryResult = new Delivery();
+
 		deliveryResult.setDeliveryHeader(createDeliveryHeader(electionEventId));
-		deliveryResult.setRawDataDelivery(createRawDataDelivery(configuration, authorizationNameToTallyComponentVotesPayloadMap));
+		deliveryResult.setRawDataDelivery(createRawDataDelivery(configuration, decrypt));
 
 		return deliveryResult;
 	}
@@ -102,12 +94,12 @@ public class RawDataDeliveryMapper {
 				.withTestDeliveryFlag(false);
 	}
 
-	private static EventRawDataDelivery createRawDataDelivery(final Configuration configuration,
-			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+	private static EventRawDataDelivery createRawDataDelivery(final Configuration configuration, final Results decrypt) {
+
 		final EventRawDataDelivery eventRawDataDelivery = new EventRawDataDelivery();
 
 		eventRawDataDelivery.setReportingBody(createReportingBody());
-		eventRawDataDelivery.setRawData(createRawData(configuration, authorizationNameToTallyComponentVotesPayloadMap));
+		eventRawDataDelivery.setRawData(createRawData(configuration, decrypt));
 
 		return eventRawDataDelivery;
 	}
@@ -128,217 +120,429 @@ public class RawDataDeliveryMapper {
 		return reportingBody;
 	}
 
-	private static RawDataType createRawData(final Configuration configuration,
-			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+	private static RawDataType createRawData(final Configuration configuration, final Results decrypt) {
 		final RawDataType rawDataType = new RawDataType();
 
-		rawDataType.setContestIdentification(configuration.getContest().getContestIdentification());
-		rawDataType.setCountingCircleRawData(createCountingCircleRawData(configuration, authorizationNameToTallyComponentVotesPayloadMap));
+		rawDataType.setContestIdentification(decrypt.getContestIdentification());
+		rawDataType.setCountingCircleRawData(createCountingCircleRawData(configuration, decrypt));
 
 		return rawDataType;
 	}
 
-	private static List<RawDataType.CountingCircleRawData> createCountingCircleRawData(final Configuration configuration,
-			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
-		return authorizationNameToTallyComponentVotesPayloadMap.entrySet().stream()
-				.sorted(comparingByKey())
-				.flatMap(entry -> {
-					final AuthorizationType authorizationType = configuration.getAuthorizations().getAuthorization().stream()
-							.filter(authorization -> authorization.getAuthorizationName().equals(entry.key()))
-							.collect(MoreCollectors.onlyElement());
-					final TallyComponentVotesPayload tallyComponentVotesPayload = entry.value();
+	private static List<RawDataType.CountingCircleRawData> createCountingCircleRawData(final Configuration configuration, final Results decrypt) {
 
-					final Map<String, List<String>> ccIdsToDoiIds = authorizationType.getAuthorizationObject().stream()
-							.map(authorizationObjectType -> new AbstractMap.SimpleEntry<>(
-									authorizationObjectType.getCountingCircle().getCountingCircleIdentification(),
-									authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification()
-							))
-							.collect(Collectors.groupingBy(
-									AbstractMap.SimpleEntry::getKey,
-									Collectors.mapping(AbstractMap.SimpleEntry::getValue, Collectors.toList())
-							));
+		final Map<String, List<VoteType>> mappingDecryptVoteToEch0222 = mappingDecryptVoteToEch0222(decrypt);
+		final Map<String, List<ElectionGroupType>> mappingDecryptElectionToEch0222 = mappingDecryptElectionGroupToEch0222(decrypt);
 
-					return ccIdsToDoiIds.entrySet().stream()
-							.map(ccIdToDoiIds -> {
-								final String ccId = ccIdToDoiIds.getKey();
-								final List<String> doiIds = ccIdToDoiIds.getValue();
+		final List<String> allCountingCircles = new ArrayList<>(mappingDecryptVoteToEch0222.keySet());
+		allCountingCircles.addAll(mappingDecryptElectionToEch0222.keySet());
 
-								final ContestType contest = configuration.getContest();
+		return allCountingCircles.stream()
+				.distinct()
+				.map(ccid -> {
+					final RawDataType.CountingCircleRawData countingCircleRawData = new RawDataType.CountingCircleRawData();
+					countingCircleRawData.setCountingCircleId(ccid);
 
-								final List<VoteType> voteTypes = contest.getVoteInformation().stream()
-										.map(VoteInformationType::getVote)
-										.filter(voteType -> doiIds.contains(voteType.getDomainOfInfluence()))
-										.toList();
-								final List<VoteRawDataType> voteRawData = createVoteRawData(voteTypes, tallyComponentVotesPayload);
+					if (mappingDecryptVoteToEch0222.get(ccid) != null) {
+						countingCircleRawData.setVoteRawData(createVoteRawData(configuration, mappingDecryptVoteToEch0222.get(ccid), ccid));
+					}
 
-								final List<ElectionGroupBallotType> electionGroupBallotTypes = contest.getElectionGroupBallot().stream()
-										.filter(electionGroupBallotType -> doiIds.contains(
-												electionGroupBallotType.getDomainOfInfluence()))
-										.toList();
-								final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = createElectionGroupBallotRawData(
-										electionGroupBallotTypes, tallyComponentVotesPayload);
+					if (mappingDecryptElectionToEch0222.get(ccid) != null) {
+						countingCircleRawData.setElectionGroupBallotRawData(
+								createElectionGroupBallotRawData(configuration, mappingDecryptElectionToEch0222.get(ccid)));
+					}
 
-								final RawDataType.CountingCircleRawData countingCircleRawData = new RawDataType.CountingCircleRawData()
-										.withCountingCircleId(ccId);
-
-								if (tallyComponentVotesPayload.getDecryptedVotes().isEmpty()) {
-									return countingCircleRawData;
-								}
-
-								if (!voteRawData.isEmpty()) {
-									countingCircleRawData.setVoteRawData(voteRawData);
-								}
-								if (!electionGroupBallotRawData.isEmpty()) {
-									countingCircleRawData.setElectionGroupBallotRawData(electionGroupBallotRawData);
-								}
-								return countingCircleRawData;
-							});
+					return countingCircleRawData;
 				})
 				.toList();
 	}
 
-	private static List<VoteRawDataType> createVoteRawData(final List<VoteType> voteTypes,
-			final TallyComponentVotesPayload tallyComponentVotesPayload) {
-		return voteTypes.stream()
-				.map(voteType -> {
-					final List<VoteRawDataType.BallotRawData> ballotRawDataList = voteType.getBallot().stream()
-							.flatMap(ballotType ->
-									tallyComponentVotesPayload.getDecodedVotes().stream()
-											.map(actualSelectedVotingOptions -> {
-												final VoteRawDataType.BallotRawData.BallotCasted ballotCasted = new VoteRawDataType.BallotRawData.BallotCasted()
-														.withQuestionRawData(createQuestionRawData(ballotType, actualSelectedVotingOptions));
+	private static List<VoteRawDataType> createVoteRawData(final Configuration configuration, final List<VoteType> votes,
+			final String countingCircleId) {
 
-												return new VoteRawDataType.BallotRawData()
-														.withBallotIdentification(ballotType.getBallotIdentification())
-														.withBallotCasted(ballotCasted);
+		return votes.stream()
+				.map(vote -> {
+					final Optional<ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType> voteConfig = configuration.getContest()
+							.getVoteInformation().stream().parallel()
+							.map(VoteInformationType::getVote)
+							.filter(vt -> vt.getVoteIdentification().equals(vote.getVoteIdentification()))
+							.findFirst();
 
-											})
-											.filter(ballotRawData -> !ballotRawData.getBallotCasted().getQuestionRawData().isEmpty()))
-							.toList();
-
-					return new VoteRawDataType()
-							.withVoteIdentification(voteType.getVoteIdentification())
-							.withBallotRawData(ballotRawDataList);
+					if (voteConfig.isEmpty()) {
+						throw new IllegalStateException(String.format("voteConfig not found. [countingCircleId: %s]", countingCircleId));
+					} else {
+						final VoteRawDataType voteRawDataType = new VoteRawDataType();
+						voteRawDataType.setVoteIdentification(vote.getVoteIdentification());
+						voteRawDataType.setBallotRawData(createVoteBallotRawData(vote, voteConfig.get()));
+						return voteRawDataType;
+					}
 				})
 				.filter(voteRawDataType -> !voteRawDataType.getBallotRawData().isEmpty())
 				.toList();
 	}
 
-	private static List<VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData> createQuestionRawData(final BallotType ballotType,
-			final ImmutableList<String> actualSelectedVotingOptions) {
-		final boolean isStandardBallot = ballotType.getStandardBallot() != null;
-		return actualSelectedVotingOptions.stream()
-				.filter(actualSelectedVotingOption -> {
-					final String[] identifications = actualSelectedVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
-					final String questionId = identifications[0];
-					if (isStandardBallot && ballotType.getStandardBallot().getQuestionIdentification().equals(questionId)) {
-						return true;
-					} else if (!isStandardBallot) {
-						if (ballotType.getVariantBallot().getStandardQuestion().stream()
-								.map(StandardQuestionType::getQuestionIdentification).toList().contains(questionId)) {
-							return true;
-						}
-						return ballotType.getVariantBallot().getTieBreakQuestion().stream()
-								.map(TieBreakQuestionType::getQuestionIdentification).toList().contains(questionId);
+	private static List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> createElectionGroupBallotRawData(
+			final Configuration configuration, final List<ElectionGroupType> electionGroups) {
+
+		return electionGroups.stream()
+				.flatMap(electionGroup -> electionGroup.getBallot().stream()
+						.map(electionGroupBallot -> createElectionGroupBallot(electionGroup.getElectionGroupIdentification(),
+								electionGroupBallot.getBallotElection(), configuration)))
+				.filter(electionGroupBallotRawData -> !electionGroupBallotRawData.getElectionRawData().isEmpty())
+				.toList();
+	}
+
+	private static RawDataType.CountingCircleRawData.ElectionGroupBallotRawData createElectionGroupBallot(final String electionGroupIdentification,
+			final List<BallotElectionType> ballotElectionTypes, final Configuration configuration) {
+
+		final RawDataType.CountingCircleRawData.ElectionGroupBallotRawData electionGroupBallotRawData = new RawDataType.CountingCircleRawData.ElectionGroupBallotRawData();
+		electionGroupBallotRawData.setElectionGroupIdentification(electionGroupIdentification);
+
+		final List<ElectionRawDataType> elections = ballotElectionTypes.stream()
+				.map(ballotElectionType -> createElectionRawData(configuration, ballotElectionType.getElectionIdentification(), ballotElectionType))
+				.toList();
+
+		electionGroupBallotRawData.setElectionRawData(elections);
+
+		return electionGroupBallotRawData;
+	}
+
+	private static ElectionRawDataType createElectionRawData(final Configuration configuration, final String electionIdentification,
+			final BallotElectionType ballotElectionType) {
+
+		final ElectionRawDataType election = new ElectionRawDataType();
+
+		election.setElectionIdentification(electionIdentification);
+		election.setBallotRawData(createElectionBallotRawData(ballotElectionType, configuration, electionIdentification));
+
+		return election;
+	}
+
+	private static List<VoteRawDataType.BallotRawData> createVoteBallotRawData(final VoteType voteType,
+			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
+
+		return voteType.getBallot().stream()
+				.flatMap(ballotVote -> {
+					final Map<String, VoteRawDataType.BallotRawData> ballotRawDataMap = new HashMap<>();
+
+					for (final String answerId : ballotVote.getChosenAnswerIdentification()) {
+						final String questionId = findQuestionIdentification(answerId, voteConfig);
+						final Integer answerType = findAnswerType(answerId, voteConfig);
+						final String ballotIdentification = findBallotIdentificationFromQuestionIdentification(questionId, voteConfig);
+
+						final VoteRawDataType.BallotRawData ballotRawData = ballotRawDataMap.computeIfAbsent(ballotIdentification,
+								key -> new VoteRawDataType.BallotRawData()
+										.withBallotIdentification(key)
+										.withBallotCasted(new VoteRawDataType.BallotRawData.BallotCasted()));
+
+						final VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData questionRawData = new VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData();
+						questionRawData.setQuestionIdentification(questionId);
+
+						final VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData.Casted castedAnswer = new VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData.Casted();
+						castedAnswer.setCastedVote(BigInteger.valueOf(answerType));
+						castedAnswer.setAnswerOptionIdentification(createAnswerOptionIdentification(answerId, answerType, voteConfig));
+						questionRawData.setCasted(castedAnswer);
+
+						ballotRawData.getBallotCasted().getQuestionRawData().add(questionRawData);
 					}
-					return false;
-				})
-				.map(actualSelectedVotingOption -> {
-					ActualVotingOptionsValidation.validate(actualSelectedVotingOption);
-					final String[] identifications = actualSelectedVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
-					final String questionId = identifications[0];
-					final String answerId = identifications[1];
 
-					final AnswerOptionIdentificationType answerOptionIdentificationType = new AnswerOptionIdentificationType()
-							.withAnswerIdentification(answerId)
-							.withAnswerSequenceNumber(getAnswerSequenceNumber(ballotType, isStandardBallot, answerId))
-							.withAnswerTextInformation(createAnswerTextInformation(ballotType, isStandardBallot, answerId));
-
-					final VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData.Casted casted = new VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData.Casted()
-							.withAnswerOptionIdentification(answerOptionIdentificationType)
-							.withCastedVote(BigInteger.valueOf(findAnswerType(ballotType, answerId)));
-
-					return new VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData()
-							.withQuestionIdentification(questionId)
-							.withCasted(casted);
+					return ballotRawDataMap.values().stream();
 				})
 				.toList();
 	}
 
-	private static BigInteger getAnswerSequenceNumber(final BallotType ballotType, final boolean isStandardBallot, final String answerId) {
-		final Integer answerSequenceNumber;
-		if (isStandardBallot) {
-			answerSequenceNumber = ballotType.getStandardBallot().getAnswer().stream()
-					.filter(standardAnswerType -> standardAnswerType.getAnswerIdentification().equals(answerId))
-					.map(StandardAnswerType::getAnswerPosition)
-					.collect(MoreCollectors.onlyElement());
-		} else {
-			final Optional<StandardAnswerType> standardAnswerType = ballotType.getVariantBallot().getStandardQuestion().stream()
-					.flatMap(standardQuestionType -> standardQuestionType.getAnswer().stream())
-					.filter(answer -> answer.getAnswerIdentification().equals(answerId))
-					.findFirst();
-			if (standardAnswerType.isPresent()) {
-				answerSequenceNumber = standardAnswerType.get().getAnswerPosition();
-			} else {
-				final TiebreakAnswerType tieBrakeAnswerType = ballotType.getVariantBallot().getTieBreakQuestion().stream()
-						.flatMap(tieBreakQuestionType -> tieBreakQuestionType.getAnswer().stream())
-						.filter(answer -> answer.getAnswerIdentification().equals(answerId))
-						.findFirst().orElseThrow(IllegalStateException::new);
-				answerSequenceNumber = tieBrakeAnswerType.getAnswerPosition();
-			}
-		}
-		return BigInteger.valueOf(answerSequenceNumber);
+	private static AnswerOptionIdentificationType createAnswerOptionIdentification(final String answerId, final Integer answerType,
+			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
+
+		final AnswerOptionIdentificationType answerOptionIdentificationType = new AnswerOptionIdentificationType();
+
+		answerOptionIdentificationType.setAnswerIdentification(answerId);
+		answerOptionIdentificationType.setAnswerSequenceNumber(BigInteger.valueOf(answerType));
+		answerOptionIdentificationType.setAnswerTextInformation(createAnswerTextInformation(answerId, voteConfig));
+
+		return answerOptionIdentificationType;
 	}
 
-	private static List<AnswerOptionIdentificationType.AnswerTextInformation> createAnswerTextInformation(final BallotType ballotType,
-			final boolean isStandardBallot, final String answerId) {
-		if (isStandardBallot) {
-			return ballotType.getStandardBallot().getAnswer().stream()
-					.filter(standardAnswerType -> standardAnswerType.getAnswerIdentification().equals(answerId))
-					.flatMap(answer -> answer.getAnswerInfo().stream())
-					.map(answerInformationType -> new AnswerOptionIdentificationType.AnswerTextInformation()
-							.withLanguage(answerInformationType.getLanguage().value())
-							.withAnswerText(answerInformationType.getAnswer()))
-					.toList();
-		} else {
-			final Optional<StandardAnswerType> standardAnswerType = ballotType.getVariantBallot().getStandardQuestion().stream()
-					.flatMap(standardQuestionType -> standardQuestionType.getAnswer().stream())
-					.filter(answer -> answer.getAnswerIdentification().equals(answerId))
-					.findFirst();
-			if (standardAnswerType.isPresent()) {
-				return standardAnswerType.get().getAnswerInfo().stream()
-						.map(answerInformationType -> new AnswerOptionIdentificationType.AnswerTextInformation()
-								.withLanguage(answerInformationType.getLanguage().value())
-								.withAnswerText(answerInformationType.getAnswer()))
-						.toList();
-			} else {
-				final TiebreakAnswerType tieBrakeAnswerType = ballotType.getVariantBallot().getTieBreakQuestion().stream()
-						.flatMap(tieBreakQuestionType -> tieBreakQuestionType.getAnswer().stream())
-						.filter(answer -> answer.getAnswerIdentification().equals(answerId))
-						.findFirst().orElseThrow(IllegalStateException::new);
-				return tieBrakeAnswerType.getAnswerInfo().stream()
-						.map(answerInformationType -> new AnswerOptionIdentificationType.AnswerTextInformation()
-								.withLanguage(answerInformationType.getLanguage().value())
-								.withAnswerText(answerInformationType.getAnswer()))
-						.toList();
-			}
-		}
-	}
+	private static List<AnswerOptionIdentificationType.AnswerTextInformation> createAnswerTextInformation(final String answerId,
+			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
 
-	private static Integer findAnswerType(final BallotType ballotType, final String answerId) {
-		final Optional<StandardAnswerType> answer = Streams.concat(
+		final Optional<StandardAnswerType> answer = voteConfig.getBallot().stream().parallel()
+				.flatMap(ballotType -> Streams.concat(
 						ballotType.getStandardBallot() != null ? ballotType.getStandardBallot().getAnswer().stream() : Stream.empty(),
 						ballotType.getVariantBallot() != null ? ballotType.getVariantBallot().getStandardQuestion().stream()
 								.map(StandardQuestionType::getAnswer)
 								.flatMap(Collection::stream) : Stream.empty()
-				)
+				))
+				.filter(standardAnswer -> standardAnswer.getAnswerIdentification().equals(answerId))
+				.findFirst();
+
+		if (answer.isPresent()) {
+			return answer.get().getAnswerInfo().stream()
+					.map(answerInformation -> {
+						final AnswerOptionIdentificationType.AnswerTextInformation answerTextInformation = new AnswerOptionIdentificationType.AnswerTextInformation();
+						answerTextInformation.setLanguage(answerInformation.getLanguage().value());
+						answerTextInformation.setAnswerText(answerInformation.getAnswer());
+						return answerTextInformation;
+					})
+					.toList();
+		} else {
+			final Optional<TiebreakAnswerType> tieAnswer = voteConfig.getBallot().stream().parallel()
+					.map(BallotType::getVariantBallot)
+					.filter(Objects::nonNull)
+					.map(VariantBallotType::getTieBreakQuestion)
+					.flatMap(Collection::stream)
+					.map(TieBreakQuestionType::getAnswer)
+					.flatMap(Collection::stream)
+					.filter(a -> a.getAnswerIdentification().equals(answerId))
+					.findFirst();
+
+			if (tieAnswer.isPresent()) {
+				return tieAnswer.get().getAnswerInfo().stream()
+						.map(answerInformation -> {
+							final AnswerOptionIdentificationType.AnswerTextInformation answerTextInformation = new AnswerOptionIdentificationType.AnswerTextInformation();
+							answerTextInformation.setLanguage(answerInformation.getLanguage().value());
+							answerTextInformation.setAnswerText(answerInformation.getAnswer());
+							return answerTextInformation;
+						})
+						.toList();
+			} else {
+				throw new IllegalStateException(String.format("Unable to find answer. [answerId: %s]", answerId));
+			}
+		}
+	}
+
+	private static List<ElectionRawDataType.BallotRawData> createElectionBallotRawData(final BallotElectionType ballotElection,
+			final Configuration configuration, final String electionIdentification) {
+
+		final List<ElectionRawDataType.BallotRawData> ballotRawDatas = new ArrayList<>();
+		final ElectionRawDataType.BallotRawData result = new ElectionRawDataType.BallotRawData();
+
+		final List<ElectionRawDataType.BallotRawData.BallotPosition> ballotPositions = createBallotPosition(configuration, ballotElection,
+				electionIdentification);
+		result.setBallotPosition(ballotPositions);
+		result.setListRawData(createListRawData(configuration, ballotElection, electionIdentification));
+
+		final ElectionInformationType electionInformationType = configuration.getContest().getElectionGroupBallot().stream().parallel()
+				.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
+				.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
+				.collect(MoreCollectors.onlyElement());
+
+		final boolean isUnchanged;
+		// If there is no list, the changed/unchanged information is not relevant.
+		if (ballotElection.getChosenListIdentification() != null) {
+			final ListType listType = electionInformationType.getList().stream()
+					.filter(li -> li.getListIdentification().equals(ballotElection.getChosenListIdentification()))
+					.collect(MoreCollectors.onlyElement());
+
+			// For the empty list case.
+			if (listType.isListEmpty()) {
+				final int numberOfMandates = electionInformationType.getElection().getNumberOfMandates();
+
+				isUnchanged = ballotPositions.size() == numberOfMandates &&
+						ballotPositions.stream()
+								// If a candidate has been put on the empty list, the isEmpty field is null.
+								.allMatch(ballotPosition -> Optional.ofNullable(ballotPosition.isIsEmpty()).orElse(false));
+			} else {
+				final List<String> configCandidatesIdentifications = listType.getCandidatePosition().stream()
+						.map(CandidatePositionType::getCandidateIdentification)
+						// Ignore empty positions.
+						.filter(Objects::nonNull)
+						// Sort lexicographically for lists comparison, ignoring permutations.
+						.sorted()
+						.toList();
+				final List<String> decryptCandidatesIdentifications = ballotPositions.stream()
+						// Ignore empty positions.
+						.filter(ballotPosition -> !Optional.ofNullable(ballotPosition.isIsEmpty()).orElse(false))
+						.map(ElectionRawDataType.BallotRawData.BallotPosition::getCandidate)
+						.map(ElectionRawDataType.BallotRawData.BallotPosition.Candidate::getCandidateIdentification)
+						// Sort lexicographically for lists comparison, ignoring permutations.
+						.sorted()
+						.toList();
+
+				isUnchanged = configCandidatesIdentifications.equals(decryptCandidatesIdentifications);
+			}
+
+			result.setIsUnchangedBallot(isUnchanged);
+		}
+
+		ballotRawDatas.add(result);
+
+		return ballotRawDatas;
+	}
+
+	private static List<ElectionRawDataType.BallotRawData.BallotPosition> createBallotPosition(final Configuration configuration,
+			final BallotElectionType ballotElectionType, final String electionIdentification) {
+
+		final List<ElectionRawDataType.BallotRawData.BallotPosition> ballotPositions = new ArrayList<>();
+
+		ballotElectionType.getChosenCandidateIdentification().forEach(chosenCandidateIdentification -> {
+			final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition();
+
+			final Optional<CandidateType> candidate = configuration.getContest().getElectionGroupBallot().stream().parallel()
+					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
+					.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
+					.map(ElectionInformationType::getCandidate)
+					.flatMap(Collection::stream)
+					.filter(ca -> ca.getCandidateIdentification().equals(chosenCandidateIdentification))
+					.findFirst();
+
+			if (candidate.isEmpty()) {
+				throw new IllegalStateException(
+						String.format("Candidate not found. [chosenCandidateIdentification: %s", chosenCandidateIdentification));
+			} else {
+				ballotPosition.setCandidate(createCandidate(candidate.get()));
+				ballotPositions.add(ballotPosition);
+			}
+		});
+
+		ballotElectionType.getChosenCandidateListIdentification().forEach(chosenCandidateListIdentification -> {
+			final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition();
+
+			final Optional<CandidatePositionType> candidatePosition = configuration.getContest().getElectionGroupBallot().stream().parallel()
+					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
+					.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
+					.map(ElectionInformationType::getList)
+					.flatMap(Collection::stream)
+					.map(ListType::getCandidatePosition)
+					.flatMap(Collection::stream)
+					.filter(ca -> ca.getCandidateListIdentification().equals(chosenCandidateListIdentification))
+					.findFirst();
+
+			if (candidatePosition.isEmpty()) {
+				throw new IllegalStateException(String.format("No CandidateListIdentification found. [chosenCandidateListIdentification: %s]",
+						chosenCandidateListIdentification));
+			} else if (candidatePosition.get().getCandidateIdentification() == null) {
+				ballotPosition.setIsEmpty(true);
+				ballotPositions.add(ballotPosition);
+			} else {
+				ballotPosition.setCandidate(createCandidate(candidatePosition.get()));
+				ballotPositions.add(ballotPosition);
+			}
+		});
+
+		ballotElectionType.getChosenWriteInsCandidateValue().forEach(chosenWriteInsCandidateValue -> {
+			final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition();
+			ballotPosition.setCandidate(createCandidate(chosenWriteInsCandidateValue));
+			ballotPositions.add(ballotPosition);
+		});
+
+		return ballotPositions;
+	}
+
+	private static ElectionRawDataType.BallotRawData.BallotPosition.Candidate createCandidate(final CandidatePositionType candidatePosition) {
+		final ElectionRawDataType.BallotRawData.BallotPosition.Candidate candidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate();
+		candidate.setCandidateIdentification(candidatePosition.getCandidateIdentification());
+		candidate.setCandidateReferenceOnPosition(candidatePosition.getCandidateReferenceOnPosition());
+		return candidate;
+	}
+
+	private static ElectionRawDataType.BallotRawData.BallotPosition.Candidate createCandidate(final CandidateType configCandidate) {
+		final ElectionRawDataType.BallotRawData.BallotPosition.Candidate candidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate();
+		candidate.setCandidateIdentification(configCandidate.getCandidateIdentification());
+		candidate.setCandidateReferenceOnPosition(configCandidate.getReferenceOnPosition());
+		return candidate;
+	}
+
+	private static ElectionRawDataType.BallotRawData.BallotPosition.Candidate createCandidate(final String writeIn) {
+		final ElectionRawDataType.BallotRawData.BallotPosition.Candidate candidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate();
+		candidate.setWriteIn(writeIn);
+		return candidate;
+	}
+
+	private static ElectionRawDataType.BallotRawData.ListRawData createListRawData(final Configuration configuration,
+			final BallotElectionType ballotElectionType, final String electionIdentification) {
+
+		if (ballotElectionType.getChosenListIdentification() != null) {
+			final Optional<ListType> list = configuration.getContest().getElectionGroupBallot().stream().parallel()
+					.flatMap(electionGroupBallotType -> electionGroupBallotType.getElectionInformation().stream())
+					.filter(electionInformation -> electionInformation.getElection().getElectionIdentification().equals(electionIdentification))
+					.map(ElectionInformationType::getList)
+					.flatMap(Collection::stream)
+					.filter(li -> li.getListIdentification().equals(ballotElectionType.getChosenListIdentification()))
+					.findFirst();
+
+			if (list.isPresent()) {
+				final ElectionRawDataType.BallotRawData.ListRawData listRawData = new ElectionRawDataType.BallotRawData.ListRawData();
+				listRawData.setListIdentification(list.get().getListIdentification());
+				return listRawData;
+			} else {
+				throw new IllegalStateException(String.format("No list present in configuration. [chosenListIdentification: %s]",
+						ballotElectionType.getChosenListIdentification()));
+			}
+		}
+		return null;
+	}
+
+	private static Map<String, List<VoteType>> mappingDecryptVoteToEch0222(final Results decrypt) {
+		return decrypt.getBallotsBox().stream()
+				.flatMap(ballotBoxType -> ballotBoxType.getCountingCircle().stream())
+				.map(countingCircleType -> new AbstractMap.SimpleEntry<>(
+						countingCircleType.getCountingCircleIdentification(),
+						countingCircleType.getDomainOfInfluence().stream()
+								.flatMap(domainOfInfluenceType -> domainOfInfluenceType.getVote().stream())
+								.toList()))
+				.collect(Collectors.toMap(
+						AbstractMap.SimpleEntry::getKey,
+						AbstractMap.SimpleEntry::getValue,
+						(final List<VoteType> l1, final List<VoteType> l2) -> {
+							final List<VoteType> merged = new ArrayList<>(l1);
+							merged.addAll(l2);
+							return new ArrayList<>(
+									merged.stream()
+											.map(voteType -> new AbstractMap.SimpleEntry<>(voteType.getVoteIdentification(), voteType))
+											.collect(Collectors.toMap(
+													AbstractMap.SimpleEntry::getKey,
+													AbstractMap.SimpleEntry::getValue,
+													(final VoteType v1, final VoteType v2) -> {
+														final List<BallotVoteType> ballotVoteTypes = new ArrayList<>(v1.getBallot());
+														ballotVoteTypes.addAll(new ArrayList<>(v2.getBallot()));
+														final VoteType voteType = new VoteType();
+														voteType.setVoteIdentification(v1.getVoteIdentification());
+														voteType.setBallot(ballotVoteTypes);
+														return voteType;
+													}))
+											.values());
+						}));
+	}
+
+	private static Map<String, List<ElectionGroupType>> mappingDecryptElectionGroupToEch0222(final Results decrypt) {
+		return decrypt.getBallotsBox().stream()
+				.flatMap(ballotBoxType -> ballotBoxType.getCountingCircle().stream())
+				.map(countingCircleType -> new AbstractMap.SimpleEntry<>(
+						countingCircleType.getCountingCircleIdentification(),
+						countingCircleType.getDomainOfInfluence().stream()
+								.flatMap(domainOfInfluenceType -> domainOfInfluenceType.getElectionGroup().stream())
+								.toList()))
+				.collect(Collectors.toMap(
+						AbstractMap.SimpleEntry::getKey,
+						AbstractMap.SimpleEntry::getValue,
+						(List<ElectionGroupType> l1, List<ElectionGroupType> l2) -> {
+							final List<ElectionGroupType> merged = new ArrayList<>(l1);
+							merged.addAll(l2);
+							return merged;
+						}));
+	}
+
+	private static Integer findAnswerType(final String answerId,
+			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
+		final Optional<StandardAnswerType> answer = voteConfig.getBallot().stream().parallel()
+				.flatMap(ballotType -> Streams.concat(
+						ballotType.getStandardBallot() != null ? ballotType.getStandardBallot().getAnswer().stream() : Stream.empty(),
+						ballotType.getVariantBallot() != null ? ballotType.getVariantBallot().getStandardQuestion().stream()
+								.map(StandardQuestionType::getAnswer)
+								.flatMap(Collection::stream) : Stream.empty()
+				))
 				.filter(standardAnswer -> standardAnswer.getAnswerIdentification().equals(answerId))
 				.findFirst();
 
 		if (answer.isPresent()) {
 			return answer.get().getAnswerPosition();
 		} else {
-			final Optional<TiebreakAnswerType> answerTiebreak = ballotType.getVariantBallot().getTieBreakQuestion().stream()
+			final Optional<TiebreakAnswerType> answerTiebreak = voteConfig.getBallot().stream().parallel()
+					.map(BallotType::getVariantBallot)
+					.filter(Objects::nonNull)
+					.map(VariantBallotType::getTieBreakQuestion)
+					.flatMap(Collection::stream)
 					.map(TieBreakQuestionType::getAnswer)
 					.flatMap(Collection::stream)
 					.filter(a -> a.getAnswerIdentification().equals(answerId))
@@ -352,114 +556,72 @@ public class RawDataDeliveryMapper {
 		}
 	}
 
-	private static List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> createElectionGroupBallotRawData(
-			final List<ElectionGroupBallotType> electionGroupBallotTypes, final TallyComponentVotesPayload tallyComponentVotesPayload) {
-		return electionGroupBallotTypes.stream()
-				.flatMap(electionGroupBallotType -> {
-					final int numberOfVotes = tallyComponentVotesPayload.getDecryptedVotes().size();
-					final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = tallyComponentVotesPayload.getDecodedVotes();
-					final ImmutableList<ImmutableList<String>> decodedWriteInVotes = tallyComponentVotesPayload.getDecodedWriteIns();
+	private static String findQuestionIdentification(final String answerId,
+			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
+		final Optional<StandardBallotType> question = voteConfig.getBallot().stream().parallel()
+				.map(BallotType::getStandardBallot)
+				.filter(Objects::nonNull)
+				.filter(standardBallot -> standardBallot.getAnswer().stream()
+						.anyMatch(standardAnswer -> standardAnswer.getAnswerIdentification().equals(answerId)))
+				.findFirst();
 
-					return IntStream.range(0, numberOfVotes)
-							.mapToObj(i -> {
-								final ImmutableList<String> actualSelectedVotingOptionsPerVoter = actualSelectedVotingOptions.get(i);
-								final ImmutableList<String> decodedWriteInVotesPerVoter = decodedWriteInVotes.get(i);
+		if (question.isPresent()) {
+			return question.get().getQuestionIdentification();
+		} else {
+			final Optional<StandardQuestionType> standQuestion = voteConfig.getBallot().stream().parallel()
+					.map(BallotType::getVariantBallot)
+					.filter(Objects::nonNull)
+					.map(VariantBallotType::getStandardQuestion)
+					.flatMap(Collection::stream)
+					.filter(standardQuestion -> standardQuestion.getAnswer().stream()
+							.anyMatch(standardAnswer -> standardAnswer.getAnswerIdentification().equals(answerId)))
+					.findFirst();
 
-								final List<ElectionRawDataType> electionRawData = electionGroupBallotType.getElectionInformation().stream()
-										.map(electionInformationType -> new ElectionRawDataType()
-												.withElectionIdentification(electionInformationType.getElection().getElectionIdentification())
-												.withBallotRawData(createBallotRawData(electionInformationType, actualSelectedVotingOptionsPerVoter,
-														decodedWriteInVotesPerVoter)))
-										.toList();
+			if (standQuestion.isPresent()) {
+				return standQuestion.get().getQuestionIdentification();
+			} else {
+				final Optional<TieBreakQuestionType> tieQuestion = voteConfig.getBallot().stream().parallel()
+						.map(BallotType::getVariantBallot)
+						.filter(Objects::nonNull)
+						.map(VariantBallotType::getTieBreakQuestion)
+						.flatMap(Collection::stream)
+						.filter(tieBreakQuestion -> tieBreakQuestion.getAnswer()
+								.stream().anyMatch(tiebreakAnswer -> tiebreakAnswer.getAnswerIdentification().equals(answerId)))
+						.findFirst();
 
-								return new RawDataType.CountingCircleRawData.ElectionGroupBallotRawData()
-										.withElectionGroupIdentification(electionGroupBallotType.getElectionGroupIdentification())
-										.withElectionRawData(electionRawData);
-							});
-				})
-				.toList();
-	}
-
-	private static ElectionRawDataType.BallotRawData createBallotRawData(final ElectionInformationType electionInformationType,
-			final ImmutableList<String> actualSelectedVotingOptionsPerVoter, final ImmutableList<String> decodedWriteInVotesPerVoter) {
-		final AtomicInteger writeInIndex = new AtomicInteger();
-		final AtomicBoolean isEmptyList = new AtomicBoolean(false);
-
-		final ElectionRawDataType.BallotRawData.ListRawData listRawData = new ElectionRawDataType.BallotRawData.ListRawData();
-		final List<ElectionRawDataType.BallotRawData.BallotPosition> ballotPositions = new ArrayList<>();
-
-		actualSelectedVotingOptionsPerVoter.stream()
-				.filter(actualSelectedVotingOption -> {
-					final String[] identifications = actualSelectedVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
-					final String electionId = identifications[0];
-					return electionInformationType.getElection().getElectionIdentification().equals(electionId);
-				})
-				.forEach(actualSelectedVotingOption -> {
-					final String[] identifications = actualSelectedVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
-					final String answerId = identifications[1];
-
-					final EmptyListType emptyList = electionInformationType.getEmptyList();
-					isEmptyList.set(emptyList.getListIdentification().equals(answerId));
-					if (emptyList.getListIdentification().equals(answerId)) {
-						listRawData.setListIdentification(emptyList.getListIdentification());
-					} else {
-						final Optional<ListType> list = electionInformationType.getList().stream()
-								.filter(listType -> listType.getListIdentification().equals(answerId))
-								.findFirst();
-
-						list.ifPresent(listType -> listRawData.setListIdentification(listType.getListIdentification()));
-					}
-
-					final Optional<CandidateType> candidate = electionInformationType.getCandidate().stream()
-							.filter(candidateType -> candidateType.getCandidateIdentification().equals(answerId))
-							.findFirst();
-
-					candidate.ifPresent(candidateType -> {
-						final ElectionRawDataType.BallotRawData.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate()
-								.withCandidateIdentification(candidateType.getCandidateIdentification())
-								.withCandidateReferenceOnPosition(candidateType.getReferenceOnPosition());
-
-						final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition()
-								.withCandidate(ballotCandidate);
-						ballotPositions.add(ballotPosition);
-					});
-
-					final Optional<EmptyPositionType> emptyPosition = emptyList.getEmptyPosition().stream()
-							.filter(emptyPositionType -> emptyPositionType.getEmptyPositionIdentification().equals(answerId))
-							.findFirst();
-
-					emptyPosition.ifPresent(emptyPositionType -> {
-						final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition()
-								.withIsEmpty(true);
-						ballotPositions.add(ballotPosition);
-					});
-
-					final Optional<WriteInPositionType> writeInPosition = electionInformationType.getWriteInPosition().stream()
-							.filter(writeInPositionType -> writeInPositionType.getWriteInPositionIdentification().equals(answerId))
-							.findFirst();
-
-					writeInPosition.ifPresent(writeInPositionType -> {
-						final ElectionRawDataType.BallotRawData.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate()
-								.withWriteIn(decodedWriteInVotesPerVoter.get(writeInIndex.getAndIncrement()));
-
-						final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition()
-								.withCandidate(ballotCandidate);
-						ballotPositions.add(ballotPosition);
-					});
-				});
-
-		final boolean noListSelected = isEmptyList.get();
-
-		final boolean isUnchangedBallot = noListSelected && ballotPositions.isEmpty();
-
-		final ElectionRawDataType.BallotRawData ballotRawData = new ElectionRawDataType.BallotRawData()
-				.withBallotPosition(ballotPositions)
-				.withIsUnchangedBallot(isUnchangedBallot);
-
-		if (listRawData.getListIdentification() != null) {
-			ballotRawData.setListRawData(listRawData);
+				if (tieQuestion.isPresent()) {
+					return tieQuestion.get().getQuestionIdentification();
+				} else {
+					throw new IllegalStateException(String.format("QuestionIdentification not found. [answerId: %s]", answerId));
+				}
+			}
 		}
-
-		return ballotRawData;
 	}
+
+	private static String findBallotIdentificationFromQuestionIdentification(final String questionId,
+			final ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType voteConfig) {
+		return voteConfig.getBallot().stream()
+				.parallel()
+				.filter(ballotType -> {
+					if (ballotType.getStandardBallot() != null) {
+						return questionId.equals(ballotType.getStandardBallot().getQuestionIdentification());
+					} else {
+						return Stream.concat(
+										ballotType.getVariantBallot().getStandardQuestion().stream().map(StandardQuestionType::getQuestionIdentification),
+										ballotType.getVariantBallot().getTieBreakQuestion().stream().map(TieBreakQuestionType::getQuestionIdentification))
+								.anyMatch(questionId::equals);
+					}
+				}).findFirst()
+				.orElseThrow(() -> new IllegalStateException(String.format("BallotIdentification not found. [questionId: %s]", questionId)))
+				.getBallotIdentification();
+	}
+
+	private static XMLGregorianCalendar currentXMLGregorianCalendar() {
+		try {
+			return DatatypeFactory.newInstance().newXMLGregorianCalendar(LocalDateTime.now().toString());
+		} catch (final DatatypeConfigurationException e) {
+			throw new IllegalStateException("Could not instantiate message date.", e);
+		}
+	}
+
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
+import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -28,7 +29,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 /**
  * Represents the context values needed by the VerifyMixDecOffline algorithm.
@@ -69,8 +69,7 @@ public record VerifyMixDecOfflineContext(GqGroup encryptionGroup,
 				"The election public key and the electoral board public key must have the same size.");
 		checkArgument(electionPublicKey.size() == ccmElectionPublicKeys.getElementSize(),
 				"The election public key and the CCM election public keys must have the same size.");
-		checkArgument(ccmElectionPublicKeys.size() == ControlComponentNode.ids().size(), "There must be exactly %s CCM election public keys.",
-				ControlComponentNode.ids().size());
+		checkArgument(ccmElectionPublicKeys.size() == NODE_IDS.size(), "There must be exactly %s CCM election public keys.", NODE_IDS.size());
 		checkArgument(electionPublicKey.size() >= numberOfWriteInsPlusOne,
 				"The election public key must have at least delta elements. [delta_max: %s, delta: %s]", electionPublicKey.size(),
 				numberOfWriteInsPlusOne);

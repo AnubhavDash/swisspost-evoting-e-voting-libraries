@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,9 +21,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 /**
  * Encapsulates the information contained within an electoral authority.
@@ -34,7 +34,7 @@ public record ElectoralBoard(String id,
 							 String defaultDescription,
 							 String alias,
 							 String status,
-							 ImmutableList<String> boardMembers,
+							 List<String> boardMembers,
 							 Identifier electionEvent) {
 
 	public ElectoralBoard {
@@ -53,7 +53,7 @@ public record ElectoralBoard(String id,
 		private String defaultDescription;
 		private String alias;
 		private String status;
-		private ImmutableList<String> boardMembers;
+		private List<String> boardMembers;
 		private Identifier electionEvent;
 
 		public ElectoralBoardBuilder setId(final String id) {
@@ -81,7 +81,7 @@ public record ElectoralBoard(String id,
 			return this;
 		}
 
-		public ElectoralBoardBuilder setBoardMembers(final ImmutableList<String> boardMembers) {
+		public ElectoralBoardBuilder setBoardMembers(final List<String> boardMembers) {
 			this.boardMembers = boardMembers;
 			return this;
 		}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,18 +15,19 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 
+import com.google.common.base.Preconditions;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -53,99 +54,103 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  */
 public class VerifyVotingClientProofsInput {
 
-	private final ImmutableList<String> confirmedVerificationCardIds;
+	private final List<String> confirmedVerificationCardIds;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedConfirmedVotes;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedVotes;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPartialChoiceReturnCodes;
-	private final ImmutableList<ExponentiationProof> exponentiationProofs;
-	private final ImmutableList<PlaintextEqualityProof> plaintextEqualityProofs;
-	private final ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
+	private final List<ExponentiationProof> exponentiationProofs;
+	private final List<PlaintextEqualityProof> plaintextEqualityProofs;
+	private final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
 
-	@SuppressWarnings("java:S1117")
-	// To facilitate reading with the specifications, we deliberately use the same names for the local variables on which we perform checks.
-	public VerifyVotingClientProofsInput(final ImmutableList<EncryptedVerifiableVote> encryptedVerifiableVotes,
-			final ImmutableMap<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys) {
+	public VerifyVotingClientProofsInput(final List<EncryptedVerifiableVote> encryptedVerifiableVotes,
+			final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeys) {
+		// Input null checks.
 		checkNotNull(encryptedVerifiableVotes);
-		checkArgument(!encryptedVerifiableVotes.isEmpty(), "The list of encrypted verifiable votes must not be empty.");
+		final List<EncryptedVerifiableVote> encryptedVerifiableVotesCopy = encryptedVerifiableVotes.stream()
+				.map(Preconditions::checkNotNull)
+				.toList();
+		checkArgument(!encryptedVerifiableVotesCopy.isEmpty(), "The list of encrypted verifiable votes must not be empty.");
 		checkNotNull(verificationCardPublicKeys);
+		verificationCardPublicKeys.forEach(Preconditions::checkNotNull);
 
-		final ImmutableList<String> confirmedVerificationCardIds = encryptedVerifiableVotes.stream()
+		final List<String> confirmedVerificationCardIdsCopy = encryptedVerifiableVotesCopy.stream()
 				.map(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId())
-				.collect(toImmutableList());
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedConfirmedVotesVector = encryptedVerifiableVotes.stream()
+				.toList();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedConfirmedVotesCopy = encryptedVerifiableVotesCopy.stream()
 				.map(EncryptedVerifiableVote::encryptedVote)
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedVotesVector = encryptedVerifiableVotes.stream()
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedVotesCopy = encryptedVerifiableVotesCopy.stream()
 				.map(EncryptedVerifiableVote::exponentiatedEncryptedVote)
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPartialChoiceReturnCodesVector = encryptedVerifiableVotes.stream()
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPartialChoiceReturnCodesCopy = encryptedVerifiableVotesCopy.stream()
 				.map(EncryptedVerifiableVote::encryptedPartialChoiceReturnCodes)
 				.collect(GroupVector.toGroupVector());
-		final ImmutableList<ExponentiationProof> exponentiationProofs = encryptedVerifiableVotes.stream()
+		final List<ExponentiationProof> exponentiationProofsCopy = encryptedVerifiableVotesCopy.stream()
 				.map(EncryptedVerifiableVote::exponentiationProof)
-				.collect(toImmutableList());
-		final ImmutableList<PlaintextEqualityProof> plaintextEqualityProofs = encryptedVerifiableVotes.stream()
+				.toList();
+		final List<PlaintextEqualityProof> plaintextEqualityProofsCopy = encryptedVerifiableVotesCopy.stream()
 				.map(EncryptedVerifiableVote::plaintextEqualityProof)
-				.collect(toImmutableList());
+				.toList();
+		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysCopy = Map.copyOf(verificationCardPublicKeys);
 
 		// Input empty checks.
-		checkArgument(!confirmedVerificationCardIds.isEmpty(), "The list of confirmed verification card IDs must not be empty.");
-		checkArgument(!encryptedConfirmedVotesVector.isEmpty(), "The list of encrypted, confirmed votes must not be empty.");
-		checkArgument(!exponentiatedEncryptedVotesVector.isEmpty(), "The list of exponentiated, encrypted, confirmed votes must not be empty.");
-		checkArgument(!encryptedPartialChoiceReturnCodesVector.isEmpty(), "The list of encrypted, partial Choice Return Codes must not be empty.");
-		checkArgument(!exponentiationProofs.isEmpty(), "The list of plaintext equality proofs must not be empty.");
-		checkArgument(!plaintextEqualityProofs.isEmpty(), "The list of plaintext equality proofs must not be empty.");
-		checkArgument(!verificationCardPublicKeys.isEmpty(), "The map of verification card public keys must not be empty.");
+		checkArgument(!confirmedVerificationCardIdsCopy.isEmpty(), "The list of confirmed verification card IDs must not be empty.");
+		checkArgument(!encryptedConfirmedVotesCopy.isEmpty(), "The list of encrypted, confirmed votes must not be empty.");
+		checkArgument(!exponentiatedEncryptedVotesCopy.isEmpty(), "The list of exponentiated, encrypted, confirmed votes must not be empty.");
+		checkArgument(!encryptedPartialChoiceReturnCodesCopy.isEmpty(), "The list of encrypted, partial Choice Return Codes must not be empty.");
+		checkArgument(!exponentiationProofsCopy.isEmpty(), "The list of plaintext equality proofs must not be empty.");
+		checkArgument(!plaintextEqualityProofsCopy.isEmpty(), "The list of plaintext equality proofs must not be empty.");
+		checkArgument(verificationCardPublicKeysCopy.size() > 0, "The map of verification card public keys must not be empty.");
 
 		// Input ID checks.
-		confirmedVerificationCardIds.forEach(Validations::validateUUID);
-		verificationCardPublicKeys.keySet().forEach(Validations::validateUUID);
-		final String electionEventId = encryptedVerifiableVotes.get(0).contextIds().electionEventId();
-		checkArgument(allEqual(encryptedVerifiableVotes.stream().map(EncryptedVerifiableVote::contextIds).map(ContextIds::electionEventId),
+		confirmedVerificationCardIdsCopy.forEach(Validations::validateUUID);
+		verificationCardPublicKeysCopy.keySet().forEach(Validations::validateUUID);
+		final String electionEventId = encryptedVerifiableVotesCopy.get(0).contextIds().electionEventId();
+		checkArgument(allEqual(encryptedVerifiableVotesCopy.stream().map(EncryptedVerifiableVote::contextIds).map(ContextIds::electionEventId),
 				e -> e.equals(electionEventId)), "All encrypted verifiable votes should be part of the same election.");
 
 		// Input size checks.
-		final ImmutableList<Integer> inputsSize = ImmutableList.of(confirmedVerificationCardIds.size(), encryptedConfirmedVotesVector.size(),
-				exponentiatedEncryptedVotesVector.size(), encryptedPartialChoiceReturnCodesVector.size(), exponentiationProofs.size(),
-				plaintextEqualityProofs.size());
+		final List<Integer> inputsSize = Arrays.asList(confirmedVerificationCardIdsCopy.size(), encryptedConfirmedVotesCopy.size(),
+				exponentiatedEncryptedVotesCopy.size(), encryptedPartialChoiceReturnCodesCopy.size(), exponentiationProofsCopy.size(),
+				plaintextEqualityProofsCopy.size());
 		checkArgument(allEqual(inputsSize.stream(), Function.identity()), "All control component's lists must be the same size. [N_C: %s]",
 				inputsSize.get(0));
-		exponentiatedEncryptedVotesVector.forEach(
+		exponentiatedEncryptedVotesCopy.forEach(
 				exp -> checkArgument(exp.size() == 1, "The size of each exponentiated, encrypted, confirmed vote should be 1."));
-		checkArgument(encryptedConfirmedVotesVector.get(0).size() > 0, "delta should be strictly greater than 0. [delta: %s]",
-				encryptedConfirmedVotesVector.getElementSize() > 0);
+		checkArgument(encryptedConfirmedVotesCopy.get(0).size() > 0, "delta should be strictly greater than 0. [delta: %s]",
+				encryptedConfirmedVotesCopy.getElementSize() > 0);
 
 		// Input GqGroup checks.
-		final GqGroup gqGroup = encryptedConfirmedVotesVector.get(0).getGroup();
+		final GqGroup gqGroup = encryptedConfirmedVotesCopy.get(0).getGroup();
 
 		checkArgument(allEqual(Streams.concat(
-						encryptedConfirmedVotesVector.stream(),
-						exponentiatedEncryptedVotesVector.stream(),
-						encryptedPartialChoiceReturnCodesVector.stream(),
-						exponentiationProofs.stream(),
-						plaintextEqualityProofs.stream(),
-						verificationCardPublicKeys.values().stream()),
+						encryptedConfirmedVotesCopy.stream(),
+						exponentiatedEncryptedVotesCopy.stream(),
+						encryptedPartialChoiceReturnCodesCopy.stream(),
+						exponentiationProofsCopy.stream(),
+						plaintextEqualityProofsCopy.stream(),
+						verificationCardPublicKeysCopy.values().stream()),
 				elt -> gqGroup.hasSameOrderAs(elt.getGroup())), "All input must have the same group.");
 
 		// Require.
-		final int N_C = confirmedVerificationCardIds.size();
-		final int N_E = verificationCardPublicKeys.size();
+		final int N_C = confirmedVerificationCardIdsCopy.size();
+		final int N_E = verificationCardPublicKeysCopy.size();
 		// At least one confirmed vote is present (N_C >= 1) because confirmedVerificationCardIds is not empty.
 		checkArgument(N_E >= N_C, "N_E should be greater or equal to N_C. [N_E: %s, N_C: %s]", N_E, N_C);
-		checkArgument(hasNoDuplicates(confirmedVerificationCardIds),
+		checkArgument(hasNoDuplicates(confirmedVerificationCardIdsCopy),
 				"The list of confirmed verification card IDs must not contain any duplicates.");
 
-		this.confirmedVerificationCardIds = confirmedVerificationCardIds;
-		this.encryptedConfirmedVotes = encryptedConfirmedVotesVector;
-		this.exponentiatedEncryptedVotes = exponentiatedEncryptedVotesVector;
-		this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodesVector;
-		this.exponentiationProofs = exponentiationProofs;
-		this.plaintextEqualityProofs = plaintextEqualityProofs;
-		this.verificationCardPublicKeys = verificationCardPublicKeys;
+		this.confirmedVerificationCardIds = confirmedVerificationCardIdsCopy;
+		this.encryptedConfirmedVotes = encryptedConfirmedVotesCopy;
+		this.exponentiatedEncryptedVotes = exponentiatedEncryptedVotesCopy;
+		this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodesCopy;
+		this.exponentiationProofs = exponentiationProofsCopy;
+		this.plaintextEqualityProofs = plaintextEqualityProofsCopy;
+		this.verificationCardPublicKeys = verificationCardPublicKeysCopy;
 	}
 
-	public ImmutableList<String> getConfirmedVerificationCardIds() {
-		return confirmedVerificationCardIds;
+	public List<String> getConfirmedVerificationCardIds() {
+		return confirmedVerificationCardIds.stream().toList();
 	}
 
 	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedConfirmedVotes() {
@@ -160,15 +165,15 @@ public class VerifyVotingClientProofsInput {
 		return encryptedPartialChoiceReturnCodes;
 	}
 
-	public ImmutableList<ExponentiationProof> getExponentiationProofs() {
-		return exponentiationProofs;
+	public List<ExponentiationProof> getExponentiationProofs() {
+		return exponentiationProofs.stream().toList();
 	}
 
-	public ImmutableList<PlaintextEqualityProof> getPlaintextEqualityProofs() {
-		return plaintextEqualityProofs;
+	public List<PlaintextEqualityProof> getPlaintextEqualityProofs() {
+		return plaintextEqualityProofs.stream().toList();
 	}
 
-	public ImmutableMap<String, ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys() {
+	public Map<String, ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys() {
 		return verificationCardPublicKeys;
 	}
 }

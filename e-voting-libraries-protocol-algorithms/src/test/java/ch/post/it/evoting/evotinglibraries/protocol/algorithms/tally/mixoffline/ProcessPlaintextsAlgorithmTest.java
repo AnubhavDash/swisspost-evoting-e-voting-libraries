@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory.fromValue;
-import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -27,9 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import java.io.IOException;
 import java.math.BigInteger;
-import java.net.URL;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.stream.Stream;
@@ -43,11 +38,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -56,18 +48,17 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.cryptoprimitives.utils.Strings;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.FactorizeAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.FactorizeAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IntegerToWriteInAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
@@ -128,7 +119,7 @@ class ProcessPlaintextsAlgorithmTest {
 	@BeforeEach
 	void setup() {
 		numberOfAllowedWriteInsPlusOne = secureRandom.nextInt(5) + 1;
-		final int numberOfSelectableVotingOptions = secureRandom.nextInt(MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
+		final int numberOfSelectableVotingOptions = secureRandom.nextInt(120) + 1;
 		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(numberOfSelectableVotingOptions,
 				numberOfAllowedWriteInsPlusOne);
 		context = new ProcessPlaintextsContext(gqGroup, primesMappingTable);
@@ -142,33 +133,31 @@ class ProcessPlaintextsAlgorithmTest {
 	void happyPath() {
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 4);
 
-		final int selectableVotingOptions = 2;
-		final int allowedWriteInsPlusOne = 1;
-		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(encodedVotingOptions, selectableVotingOptions,
-				allowedWriteInsPlusOne);
-		final ImmutableList<String> actualVotingOptions = primesMappingTable.pTable().stream()
-				.map(PrimesMappingTableEntry::actualVotingOption)
-				.collect(toImmutableList());
+		final int numberOfSelectableVotingOptions = 2;
+		final int numberOfAllowedWriteInsPlusOne = 1;
+		final PrimesMappingTable pTable = primesMappingTableGenerator.generate(encodedVotingOptions, numberOfSelectableVotingOptions,
+				numberOfAllowedWriteInsPlusOne);
+		final List<String> actualVotingOptions = pTable.getPTable().stream().map(PrimesMappingTableEntry::actualVotingOption).toList();
 
 		final GqElement gqElement = encodedVotingOptions.get(0).multiply(encodedVotingOptions.get(1));
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotesVector = GroupVector.of(
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)));
 
-		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(gqGroup, primesMappingTable);
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final ProcessPlaintextsOutput processPlaintextsOutput = assertDoesNotThrow(
-				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
+				() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotes = encodedVotingOptions.subVector(0, 2);
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = GroupVector.of(encodedVotes, encodedVotes);
-		final ImmutableList<ImmutableList<String>> L_decodedVotes = ImmutableList.of(
-				ImmutableList.of(actualVotingOptions.get(0), actualVotingOptions.get(1)),
-				ImmutableList.of(actualVotingOptions.get(0), actualVotingOptions.get(1)));
+		final List<List<String>> L_decodedVotes = List.of(
+				List.of(actualVotingOptions.get(0), actualVotingOptions.get(1)),
+				List.of(actualVotingOptions.get(0), actualVotingOptions.get(1)));
 
-		assertEquals(L_votes, processPlaintextsOutput.getListOfDecryptedVotes());
-		assertEquals(L_decodedVotes, processPlaintextsOutput.getListOfDecodedVotes());
-		assertTrue(processPlaintextsOutput.getListOfDecodedWriteIns().stream().allMatch(ImmutableList::isEmpty));
+		assertEquals(L_votes, processPlaintextsOutput.getSelectedEncodedVotingOptions());
+		assertEquals(L_decodedVotes, processPlaintextsOutput.getSelectedDecodedVotingOptions());
+		assertTrue(processPlaintextsOutput.getSelectedDecodedWriteInVotes().stream().allMatch(List::isEmpty));
 	}
 
 	static Stream<String> writeInsProvider() {
@@ -192,7 +181,7 @@ class ProcessPlaintextsAlgorithmTest {
 	@DisplayName("valid decoded write-ins does not throw")
 	void processPlaintextsWithValidDecodedWriteIns(final String writeIn) {
 		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.pTable().stream()
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
@@ -214,23 +203,22 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
 				.multiply(encodedVotingOptions.get(22)); // Variant ballot - tiebreak question 1 - NO answer
 		final GqElement writeInWithDash = writeInToQuadraticResidue(writeIn);
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotesVector = GroupVector.of(
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote1, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, writeInWithDash, writeIn2, writeIn3)));
 
-		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(gqGroup, pTable);
-		final ProcessPlaintextsOutput output = assertDoesNotThrow(
-				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
+		final ProcessPlaintextsOutput output = assertDoesNotThrow(() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
-		assertEquals(Strings.truncate(writeIn, MAXIMUM_WRITE_IN_OPTION_LENGTH),
-				output.getListOfDecodedWriteIns().get(1).get(0));
+		assertEquals(Strings.truncate(writeIn, VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH),
+				output.getSelectedDecodedWriteInVotes().get(1).getFirst());
 	}
 
 	@Test
 	@DisplayName("dummy encoded write-ins give blank decoded write-ins")
 	void processPlaintextsWithEmptyEncodedWriteIns() {
 		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.pTable().stream()
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
@@ -242,22 +230,22 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
 				.multiply(encodedVotingOptions.get(22)); // Variant ballot - tiebreak question 1 - NO answer
 		final GqElement dummyWriteIn = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotesVector = GroupVector.of(
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, dummyWriteIn, dummyWriteIn, dummyWriteIn)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, dummyWriteIn, dummyWriteIn, dummyWriteIn)));
 
-		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(gqGroup, pTable);
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
-				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
+				() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
-		assertEquals(ImmutableList.of(" ", " ", " "), output.getListOfDecodedWriteIns().get(0));
+		assertEquals(List.of(" ", " ", " "), output.getSelectedDecodedWriteInVotes().getFirst());
 	}
 
 	@Test
 	@DisplayName("write-ins longer than the maximum write-in length are truncated")
 	void processPlaintextsWithWriteInsLongerThanMaximumLength() {
 		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.pTable().stream()
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
@@ -281,26 +269,23 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(encodedVotingOptions.get(15)) // Variant ballot - standard question 1 - YES answer
 				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
 				.multiply(encodedVotingOptions.get(21)); // Variant ballot - tiebreak question 1 - YES answer
-
-		// Hardcode first character to 'a' in order to avoid '#' as first character.
-		final String maximumLengthWriteIn = 'a' + createRandom().genRandomString(MAXIMUM_WRITE_IN_OPTION_LENGTH - 1, LatinAlphabet.getInstance());
+		final String maximumLengthWriteIn = RandomFactory.createRandom().genRandomString(MAXIMUM_WRITE_IN_OPTION_LENGTH, LatinAlphabet.getInstance());
 		final GqElement tooLongWriteInResidue = writeInToQuadraticResidue(maximumLengthWriteIn + "a");
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotesVector = GroupVector.of(
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote1, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, tooLongWriteInResidue, writeIn2, writeIn3)));
 
-		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(gqGroup, pTable);
-		final ProcessPlaintextsOutput output = assertDoesNotThrow(
-				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
+		final ProcessPlaintextsOutput output = assertDoesNotThrow(() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
-		assertEquals(maximumLengthWriteIn, output.getListOfDecodedWriteIns().get(1).get(0));
+		assertEquals(maximumLengthWriteIn, output.getSelectedDecodedWriteInVotes().get(1).getFirst());
 	}
 
 	@RepeatedTest(100)
 	@DisplayName("random write-ins processes the plaintexts correctly")
 	void processPlaintextsWithRandomWrite() {
 		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.pTable().stream()
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
@@ -321,12 +306,12 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
 				.multiply(encodedVotingOptions.get(21)); // Variant ballot - tiebreak question 1 - YES answer
 		final GqElement randomWriteIn = new GqGroupGenerator(gqGroup).genMember();
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotesVector = GroupVector.of(
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote1, one, one, one)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, randomWriteIn, one, one)));
 
-		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(gqGroup, pTable);
-		assertDoesNotThrow(() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
+		assertDoesNotThrow(() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 	}
 
 	@Test
@@ -400,7 +385,7 @@ class ProcessPlaintextsAlgorithmTest {
 
 	static Stream<Arguments> invalidFactorizationProvider() {
 		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.pTable().stream()
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 		final GqElement tooFewFactorsVote = encodedVotingOptions.get(9) // Write-in
@@ -441,7 +426,7 @@ class ProcessPlaintextsAlgorithmTest {
 	@DisplayName("vote where the product of primes misses a prime factor throws an IllegalStateException")
 	void processPlaintextsWithMissingFactors(final GqElement invalidVote, final String errorMessage) {
 		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.pTable().stream()
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
@@ -458,13 +443,13 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(encodedVotingOptions.get(15)) // Variant ballot - standard question 1 - YES answer
 				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
 				.multiply(encodedVotingOptions.get(21)); // Variant ballot - tiebreak question 1 - YES answer
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotesVector = GroupVector.of(
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(invalidVote, writeIn1, writeIn2, writeIn3)));
 
-		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(gqGroup, pTable);
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
+				() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 	}
@@ -473,7 +458,7 @@ class ProcessPlaintextsAlgorithmTest {
 	@DisplayName("invalid combination of voting options throws an IllegalStateException")
 	void processPlaintextsInvalidVoteThrows() {
 		final PrimesMappingTable pTable = primesMappingTableGenerator.generate();
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.pTable().stream()
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 
@@ -494,92 +479,25 @@ class ProcessPlaintextsAlgorithmTest {
 				.multiply(encodedVotingOptions.get(15)) // Variant ballot - standard question 1 - YES answer
 				.multiply(encodedVotingOptions.get(18)) // Variant ballot - standard question 2 - YES answer
 				.multiply(encodedVotingOptions.get(19)); // Variant ballot - standard question 2 - NO answer (invalid)
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotesVector = GroupVector.of(
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(invalidVote, writeIn1, writeIn2, writeIn3)));
 
-		final ImmutableList<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
+		final List<String> blankCorrectnessInformation = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
 		final GroupVector<PrimeGqElement, GqGroup> invalidVoteEncodedVO = GroupVector.of(encodedVotingOptions.get(9), encodedVotingOptions.get(10),
 				encodedVotingOptions.get(11), encodedVotingOptions.get(12), encodedVotingOptions.get(15), encodedVotingOptions.get(18),
 				encodedVotingOptions.get(19));
-		final ImmutableList<String> invalidVoteActualVO = primesMappingTableAlgorithms.getActualVotingOptions(pTable, invalidVoteEncodedVO);
-		final ImmutableList<String> invalidVoteCI = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, invalidVoteActualVO);
+		final List<String> invalidVoteActualVO = primesMappingTableAlgorithms.getActualVotingOptions(pTable, invalidVoteEncodedVO);
+		final List<String> invalidVoteCI = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, invalidVoteActualVO);
 
-		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(gqGroup, pTable);
+		final ProcessPlaintextsContext context = new ProcessPlaintextsContext(gqGroup, pTable);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext, plaintextVotesVector));
+				() -> processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes));
 
 		final String expected = String.format(
 				"A decrypted vote contains an invalid combination of voting options. [tau_hat: %s, tau_prime: %s]", blankCorrectnessInformation,
 				invalidVoteCI);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
-	}
-
-	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = ProcessPlaintextsAlgorithm.class.getResource(
-				"/processPlaintexts/process-plaintexts.json");
-
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				objectMapper.readValue(url, TestParameters[].class));
-
-		return parametersList.stream().parallel().map(testParameters -> {
-			try {
-				// Context.
-				final JsonData context = testParameters.getContext();
-				final GqGroup encryptionGroup = objectMapper.readValue(context.getJsonData("encryptionGroup").jsonNode().toString(), GqGroup.class);
-				final PrimesMappingTable primesMappingTable = objectMapper.reader()
-						.withAttribute("group", encryptionGroup)
-						.readValue(context.getJsonData("primesMappingTable").jsonNode().toString(), PrimesMappingTable.class);
-
-				final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(encryptionGroup, primesMappingTable);
-
-				// Input.
-				final JsonData input = testParameters.getInput();
-				final List<ElGamalMultiRecipientMessage> plaintextVotesList = objectMapper.reader()
-						.withAttribute("group", encryptionGroup)
-						.readValue(input.getJsonData("plaintextVotes").jsonNode().traverse(), new TypeReference<>() {
-						});
-				final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.from(plaintextVotesList);
-
-				// Output.
-				final JsonData output = testParameters.getOutput();
-				final List<List<PrimeGqElement>> selectedEncodedVotingOptionsList = objectMapper.reader()
-						.withAttribute("group", encryptionGroup)
-						.readValue(output.getJsonData("selectedEncodedVotingOptions").jsonNode().traverse(), new TypeReference<>() {
-						});
-				final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = selectedEncodedVotingOptionsList.stream()
-						.map(option -> option.stream()
-								.collect(GroupVector.toGroupVector())
-						)
-						.collect(GroupVector.toGroupVector());
-				final ImmutableList<ImmutableList<String>> selectedDecodedVotingOptions = ImmutableList.from(objectMapper.reader()
-						.readValue(output.getJsonData("selectedDecodedVotingOptions").jsonNode().traverse(), new TypeReference<>() {
-						}));
-				final ImmutableList<ImmutableList<String>> selectedDecodedWriteInVotes = ImmutableList.from(objectMapper.reader()
-						.readValue(output.getJsonData("selectedDecodedWriteInVotes").jsonNode().traverse(), new TypeReference<>() {
-						}));
-
-				final ProcessPlaintextsOutput processPlaintextsOutput = new ProcessPlaintextsOutput.Builder()
-						.setListOfDecryptedVotes(selectedEncodedVotingOptions)
-						.setListOfDecodedVotes(selectedDecodedVotingOptions)
-						.setListOfDecodedWriteIns(selectedDecodedWriteInVotes)
-						.build();
-
-				return Arguments.of(processPlaintextsContext, plaintextVotes, processPlaintextsOutput, testParameters.getDescription());
-			} catch (final Exception e) {
-				throw new RuntimeException("Failed to read json test file.", e);
-			}
-		});
-	}
-
-	@ParameterizedTest
-	@DisplayName("processPlaintexts with real values gives expected result")
-	@MethodSource("jsonFileArgumentProvider")
-	void realValuesDoesNotThrow(final ProcessPlaintextsContext context, final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes,
-			final ProcessPlaintextsOutput expected, final String description) {
-		final ProcessPlaintextsOutput output = processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes);
-		assertEquals(expected, output, String.format("assertion failed for: %s", description));
 	}
 
 	private GqElement writeInToQuadraticResidue(final String s) {
