@@ -62,7 +62,7 @@
 					@for (locale of appLocales; track locale) {
 						<li class="nav-item">
 							<button
-									(click)="languageChange.emit(locale.id)"
+									(click)="$event.preventDefault(); setLocale(locale)"
 									[attr.aria-current]="locale.id === currentLocaleId ? true : undefined"
 									[class.active]="locale.id === currentLocaleId"
 									[tabIndex]="locale.id === currentLocaleId ? -1 : 0"
