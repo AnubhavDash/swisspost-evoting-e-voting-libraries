@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,6 +14,9 @@
  * limitations under the License.
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
+
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
 import java.io.IOException;
 
@@ -38,7 +41,7 @@ class ControlComponentShufflePayloadDeserializer extends JsonDeserializer<Contro
 	public ControlComponentShufflePayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
 
-		final JsonNode node = mapper.readTree(parser);
+		final JsonNode node = validate(mapper.readTree(parser), CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA);
 
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);
@@ -60,6 +63,7 @@ class ControlComponentShufflePayloadDeserializer extends JsonDeserializer<Contro
 		final CryptoPrimitivesSignature signature = mapper.reader()
 				.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ControlComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions, signature);
+		return new ControlComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId, nodeId, verifiableShuffle, verifiableDecryptions,
+				signature);
 	}
 }

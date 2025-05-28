@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,8 +23,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URL;
-import java.util.Arrays;
-import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -37,6 +35,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -90,8 +89,10 @@ class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 	}
 
 	private Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = QuadraticResidueToWriteInAlgorithmTest.class.getResource("/toWriteIn/qr-to-write-in.json");
-		final List<TestParameters> parametersList = Arrays.asList(DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+		final URL url = QuadraticResidueToWriteInAlgorithmTest.class.getResource(
+				"/quadraticResidueToWriteIn/quadratic-residue-to-write-in.json");
+		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
+				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {

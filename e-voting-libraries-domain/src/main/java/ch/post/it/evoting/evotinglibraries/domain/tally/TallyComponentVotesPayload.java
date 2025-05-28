@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,23 +15,21 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -39,122 +37,89 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
-import ch.post.it.evoting.evotinglibraries.domain.validations.WriteInValidation;
 
-@JsonPropertyOrder({ "electionEventId", "ballotId", "ballotBoxId", "encryptionGroup", "votes", "actualSelectedVotingOptions",
-		"decodedWriteInVotes", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "ballotBoxId", "decryptedVotes", "decodedVotes", "decodedWriteIns",
+		"signature" })
 @JsonDeserialize(using = TallyComponentVotesPayloadDeserializer.class)
 public class TallyComponentVotesPayload implements SignedPayload {
 
-	private final String electionEventId;
-
-	private final String ballotId;
-
-	private final String ballotBoxId;
 	private final GqGroup encryptionGroup;
-	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
-	private final List<List<String>> actualSelectedVotingOptions;
-	private final List<List<String>> decodedWriteInVotes;
+	private final String electionEventId;
+	private final String ballotBoxId;
+	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
+	private final ImmutableList<ImmutableList<String>> decodedVotes;
+	private final ImmutableList<ImmutableList<String>> decodedWriteIns;
 	private CryptoPrimitivesSignature signature;
 
 	public TallyComponentVotesPayload(
-			final String electionEventId,
-			final String ballotId,
-			final String ballotBoxId,
 			final GqGroup encryptionGroup,
-			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
-			final List<List<String>> actualSelectedVotingOptions,
-			final List<List<String>> decodedWriteInVotes,
+			final String electionEventId,
+			final String ballotBoxId,
+			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes,
+			final ImmutableList<ImmutableList<String>> decodedVotes,
+			final ImmutableList<ImmutableList<String>> decodedWriteIns,
 			final CryptoPrimitivesSignature signature
 	) {
-		this(electionEventId, ballotId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes);
+		this(encryptionGroup, electionEventId, ballotBoxId, decryptedVotes, decodedVotes, decodedWriteIns);
 		this.signature = checkNotNull(signature);
 	}
 
 	public TallyComponentVotesPayload(
-			final String electionEventId,
-			final String ballotId,
-			final String ballotBoxId,
 			final GqGroup encryptionGroup,
-			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes,
-			final List<List<String>> actualSelectedVotingOptions,
-			final List<List<String>> decodedWriteInVotes
+			final String electionEventId,
+			final String ballotBoxId,
+			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes,
+			final ImmutableList<ImmutableList<String>> decodedVotes,
+			final ImmutableList<ImmutableList<String>> decodedWriteIns
 	) {
-		this.electionEventId = validateUUID(electionEventId);
-		this.ballotId = validateUUID(ballotId);
-		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.votes = checkNotNull(votes);
+		this.electionEventId = validateUUID(electionEventId);
+		this.ballotBoxId = validateUUID(ballotBoxId);
+		this.decryptedVotes = checkNotNull(decryptedVotes);
+		this.decodedVotes = checkNotNull(decodedVotes);
 
-		List<List<String>> actualSelectedVotingOptionsCopy = List.copyOf(checkNotNull(actualSelectedVotingOptions));
-
-		actualSelectedVotingOptionsCopy.forEach(Preconditions::checkNotNull);
-		actualSelectedVotingOptionsCopy = actualSelectedVotingOptionsCopy.stream()
-				.map(List::copyOf)
-				.toList();
-
-		actualSelectedVotingOptionsCopy.forEach(options -> options.forEach(Preconditions::checkNotNull));
-
-		this.actualSelectedVotingOptions = actualSelectedVotingOptionsCopy;
-
-		checkArgument(votes.size() == this.actualSelectedVotingOptions.size(), "There must be as many actual selected voting options as votes.");
-		IntStream.range(0, votes.size()).forEach(i -> checkArgument(votes.getElementSize() == this.actualSelectedVotingOptions.get(i).size(),
+		checkArgument(decryptedVotes.size() == this.decodedVotes.size(), "There must be as many actual selected voting options as votes.");
+		IntStream.range(0, decryptedVotes.size()).forEach(i -> checkArgument(
+				decryptedVotes.getElementSize() == this.decodedVotes.get(i).size(),
 				"There must be as many actual selected voting options as votes."));
-		checkArgument(votes.isEmpty() || votes.getGroup().equals(encryptionGroup),
+		checkArgument(decryptedVotes.isEmpty() || decryptedVotes.getGroup().equals(encryptionGroup),
 				"The encryption group of the votes is different from the encryption group.");
 
-		this.actualSelectedVotingOptions.stream()
-				.flatMap(Collection::stream)
+		this.decodedVotes.stream()
+				.flatMap(ImmutableList::stream)
 				.forEach(ActualVotingOptionsValidation::validate);
 
-		List<List<String>> decodedWriteInVotesCopy = List.copyOf(checkNotNull(decodedWriteInVotes));
+		this.decodedWriteIns = checkNotNull(decodedWriteIns);
 
-		decodedWriteInVotesCopy.forEach(Preconditions::checkNotNull);
-		decodedWriteInVotesCopy = decodedWriteInVotesCopy.stream()
-				.map(List::copyOf)
-				.toList();
+		checkArgument(decryptedVotes.size() == this.decodedWriteIns.size(), "There must be as many write-in voting options as votes.");
 
-		decodedWriteInVotesCopy.forEach(options -> options.forEach(WriteInValidation::validate));
-
-		this.decodedWriteInVotes = decodedWriteInVotesCopy;
-
-		checkArgument(votes.size() == this.decodedWriteInVotes.size(), "There must be as many write-in voting options as votes.");
-
-		checkArgument(this.decodedWriteInVotes.stream()
+		checkArgument(this.decodedWriteIns.stream()
 						.allMatch(decodedWriteInVote -> decodedWriteInVote.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS),
 				"The number of write-in voting options must not exceed %s", MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS);
-	}
-
-	public String getElectionEventId() {
-		return electionEventId;
-	}
-
-	public String getBallotId() {
-		return ballotId;
-	}
-
-	public String getBallotBoxId() {
-		return ballotBoxId;
 	}
 
 	public GqGroup getEncryptionGroup() {
 		return encryptionGroup;
 	}
 
-	public GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> getVotes() {
-		return votes;
+	public String getElectionEventId() {
+		return electionEventId;
 	}
 
-	public List<List<String>> getActualSelectedVotingOptions() {
-		return actualSelectedVotingOptions.stream()
-				.map(List::copyOf)
-				.toList();
+	public String getBallotBoxId() {
+		return ballotBoxId;
 	}
 
-	public List<List<String>> getDecodedWriteInVotes() {
-		return decodedWriteInVotes.stream()
-				.map(List::copyOf)
-				.toList();
+	public GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> getDecryptedVotes() {
+		return decryptedVotes;
+	}
+
+	public ImmutableList<ImmutableList<String>> getDecodedVotes() {
+		return decodedVotes;
+	}
+
+	public ImmutableList<ImmutableList<String>> getDecodedWriteIns() {
+		return decodedWriteIns;
 	}
 
 	@Override
@@ -168,40 +133,6 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<Hashable> toHashableForm() {
-		if (!votes.isEmpty()) {
-			return List.of(
-					HashableString.from(electionEventId),
-					HashableString.from(ballotId),
-					HashableString.from(ballotBoxId),
-					encryptionGroup,
-					HashableList.from(votes.stream()
-							.map(vote -> HashableList.from(vote.stream()
-									.map(PrimeGqElement::getValue)
-									.map(HashableBigInteger::from)
-									.toList()))
-							.toList()),
-					HashableList.from(actualSelectedVotingOptions.stream()
-							.map(votingOption -> HashableList.from(votingOption.stream()
-									.map(HashableString::from)
-									.toList()))
-							.toList()),
-					HashableList.from(decodedWriteInVotes.stream()
-							.map(decodedWriteInVote -> HashableList.from(decodedWriteInVote.stream()
-									.map(HashableString::from)
-									.toList()))
-							.toList()));
-		} else {
-
-			return List.of(
-					HashableString.from(electionEventId),
-					HashableString.from(ballotId),
-					HashableString.from(ballotBoxId),
-					encryptionGroup);
-		}
-	}
-
-	@Override
 	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
@@ -210,19 +141,40 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			return false;
 		}
 		final TallyComponentVotesPayload that = (TallyComponentVotesPayload) o;
-		return electionEventId.equals(that.electionEventId) &&
-				ballotId.equals(that.ballotId) &&
-				ballotBoxId.equals(that.ballotBoxId)
-				&& encryptionGroup.equals(that.encryptionGroup) &&
-				votes.equals(that.votes) &&
-				actualSelectedVotingOptions.equals(that.actualSelectedVotingOptions) &&
-				decodedWriteInVotes.equals(that.decodedWriteInVotes) &&
+		return Objects.equals(encryptionGroup, that.encryptionGroup) &&
+				Objects.equals(electionEventId, that.electionEventId) &&
+				Objects.equals(ballotBoxId, that.ballotBoxId) &&
+				Objects.equals(decryptedVotes, that.decryptedVotes) && Objects.equals(decodedVotes, that.decodedVotes) &&
+				Objects.equals(decodedWriteIns, that.decodedWriteIns) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(electionEventId, ballotId, ballotBoxId, encryptionGroup, votes, actualSelectedVotingOptions, decodedWriteInVotes,
-				signature);
+		return Objects.hash(encryptionGroup, electionEventId, ballotBoxId, decryptedVotes, decodedVotes, decodedWriteIns, signature);
+	}
+
+	@Override
+	public ImmutableList<Hashable> toHashableForm() {
+		return ImmutableList.of(
+				encryptionGroup,
+				HashableString.from(electionEventId),
+				HashableString.from(ballotBoxId),
+				decryptedVotes.stream()
+						.map(vote -> vote.stream()
+								.map(PrimeGqElement::getValue)
+								.map(HashableBigInteger::from)
+								.collect(toHashableList()))
+						.collect(toHashableList()),
+				decodedVotes.stream()
+						.map(votingOption -> votingOption.stream()
+								.map(HashableString::from)
+								.collect(toHashableList()))
+						.collect(toHashableList()),
+				decodedWriteIns.stream()
+						.map(decodedWriteInVote -> decodedWriteInVote.stream()
+								.map(HashableString::from)
+								.collect(toHashableList()))
+						.collect(toHashableList()));
 	}
 }

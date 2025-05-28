@@ -1,0 +1,37 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/ElectionTexts.schema.json",
+	"title": "Election Texts",
+	"description": "The texts of an election. We define this object on the level of an election group. Several directly related elections (i.e., elections with a direct connection and common validity rules on the same ballot – e.g, primary and secondary elections) are grouped together in a common election group. Elections without a direct connection are assigned to separate election groups. An election event has 0 to N election texts.",
+	"type": "object",
+	"properties": {
+		"electionGroupIdentification": {
+			"type": "string",
+			"description": "The identifier of the election group. Several directly related elections (i.e., elections with a direct connection and common validity rules on the same ballot – e.g, primary and secondary elections) are grouped together in a common election group. An election event can have 0 to N election groups."
+		},
+		"domainOfInfluence": {
+			"type": "string",
+			"description": "The domain of influence of the election group. An election text has exactly 1 domain of influence."
+		},
+		"electionGroupPosition": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "The position of the election group when displaying the election event. The positions of the election groups and votes must form a continuous sequence starting from 1."
+		},
+		"electionsInformation": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/ElectionInformation.schema.json"
+			},
+			"minItems": 1,
+			"description": "The description of the election, lists, and candidates"
+		}
+	},
+	"required": [
+		"electionGroupIdentification",
+		"domainOfInfluence",
+		"electionGroupPosition",
+		"electionsInformation"
+	],
+	"additionalProperties": false
+}

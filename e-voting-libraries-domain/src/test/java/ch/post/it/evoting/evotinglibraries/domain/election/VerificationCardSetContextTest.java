@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.cryptoprimitives.math.RandomFactory.createRandom;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.MAXIMUM_GRACE_PERIOD;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.MINIMUM_GRACE_PERIOD;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -37,9 +35,10 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation;
@@ -47,31 +46,31 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidat
 @DisplayName("Constructing a VerificationCardSetContext with")
 class VerificationCardSetContextTest {
 
-	private static final Random random = createRandom();
-	private static final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
 	private static final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
 	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
+	private static final ImmutableList<String> domainsOfInfluence = ImmutableList.of("doid-ch1-mu", "doid-ct1-mu");
 	private static String verificationCardSetAlias;
 	private static String verificationCardSetDescription;
 	private static String ballotBoxId;
 	private static LocalDateTime ballotBoxStartTime;
 	private static LocalDateTime ballotBoxFinishTime;
 	private static boolean testBallotBox;
-	private static int numberOfVotingCards;
+	private static int numberOfEligibleVoters;
 	private static int gracePeriod;
 	private static PrimesMappingTable primesMappingTable;
 	private static String verificationCardSetId;
 
 	@BeforeAll
 	static void setupAll() {
-		verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetAlias = random.genRandomString(ID_LENGTH, base16Alphabet);
-		verificationCardSetDescription = random.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-		ballotBoxStartTime = LocalDateTime.now();
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		verificationCardSetId = uuidGenerator.generate();
+		verificationCardSetAlias = uuidGenerator.generate();
+		verificationCardSetDescription = uuidGenerator.generate();
+		ballotBoxId = uuidGenerator.generate();
+		ballotBoxStartTime = LocalDateTimeUtils.now();
 		ballotBoxFinishTime = ballotBoxStartTime.plusYears(5);
 		testBallotBox = Math.random() < 0.5;
-		numberOfVotingCards = 10;
+		numberOfEligibleVoters = 10;
 		gracePeriod = 900;
 		primesMappingTable = primesMappingTableGenerator.generate(2);
 	}
@@ -88,14 +87,15 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
 						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)
 						.build());
 
 		assertAll(
 				() -> assertEquals(primesMappingTable.getNumberOfVotingOptions(), verificationCardSetContext.getNumberOfVotingOptions()),
-				() -> assertEquals(10, verificationCardSetContext.toHashableForm().size())
+				() -> assertEquals(11, verificationCardSetContext.toHashableForm().size())
 		);
 	}
 
@@ -104,7 +104,7 @@ class VerificationCardSetContextTest {
 	@DisplayName("null arguments throws a NullPointerException")
 	void nullArgumentsThrows(final String verificationCardSetId, final String verificationCardSetAlias, final String verificationCardSetDescription,
 			final String ballotBoxId, final LocalDateTime ballotBoxStartTime, final LocalDateTime ballotBoxFinishTime,
-			final PrimesMappingTable primesMappingTable) {
+			final PrimesMappingTable primesMappingTable, final ImmutableList<String> domainsOfInfluence) {
 		assertThrows(NullPointerException.class,
 				new VerificationCardSetContext.Builder()
 						.setVerificationCardSetId(verificationCardSetId)
@@ -114,28 +114,31 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)::build
+						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)::build
 		);
 	}
 
 	private static Stream<Arguments> getNullArguments() {
 		return Stream.of(
 				Arguments.of(null, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime,
-						primesMappingTable),
+						primesMappingTable, domainsOfInfluence),
 				Arguments.of(verificationCardSetId, null, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime,
-						primesMappingTable),
+						primesMappingTable, domainsOfInfluence),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, null, ballotBoxId, ballotBoxStartTime, ballotBoxFinishTime,
-						primesMappingTable),
+						primesMappingTable, domainsOfInfluence),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, null, ballotBoxStartTime,
-						ballotBoxFinishTime, primesMappingTable),
+						ballotBoxFinishTime, primesMappingTable, domainsOfInfluence),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, null, ballotBoxFinishTime,
-						primesMappingTable),
+						primesMappingTable, domainsOfInfluence),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime, null,
-						primesMappingTable),
+						primesMappingTable, domainsOfInfluence),
 				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
-						ballotBoxFinishTime, null)
+						ballotBoxFinishTime, null, domainsOfInfluence),
+				Arguments.of(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
+						ballotBoxFinishTime, primesMappingTable, null)
 		);
 	}
 
@@ -152,9 +155,10 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)::build);
+						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)::build);
 	}
 
 	private static Stream<Arguments> getInvalidIdentifiersArguments() {
@@ -177,9 +181,10 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)::build);
+						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)::build);
 	}
 
 	@ParameterizedTest
@@ -195,9 +200,10 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)::build);
+						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)::build);
 	}
 
 	private static Stream<Arguments> getBlankArguments() {
@@ -221,9 +227,10 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)::build);
+						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)::build);
 	}
 
 	private static Stream<Arguments> getNonUTF8Arguments() {
@@ -246,16 +253,17 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(tooLateBallotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)::build);
+						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)::build);
 		assertEquals("The ballot box start time must not be after the ballot box finish time.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
-	@DisplayName("zero voting cards throws an IllegalArgumentException")
-	void zeroVotingCardsThrows() {
-		final int zeroNumberOfVotingCards = 0;
+	@DisplayName("zero eligible voters throws an IllegalArgumentException")
+	void zeroEligibleVotersThrows() {
+		final int zeroEligibleVoters = 0;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				new VerificationCardSetContext.Builder()
 						.setVerificationCardSetId(verificationCardSetId)
@@ -265,10 +273,11 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(zeroNumberOfVotingCards)
+						.setNumberOfEligibleVoters(zeroEligibleVoters)
 						.setGracePeriod(gracePeriod)
-						.setPrimesMappingTable(primesMappingTable)::build);
-		assertEquals("The number of voting cards must be strictly positive.", Throwables.getRootCause(exception).getMessage());
+						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)::build);
+		assertEquals("The number of eligible voters must be strictly positive.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -283,9 +292,10 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(MINIMUM_GRACE_PERIOD - 1)
-						.setPrimesMappingTable(primesMappingTable)::build);
+						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)::build);
 		final String expected = String.format("The grace period must be in the range [%s, %s]. [gracePeriod: %s]", MINIMUM_GRACE_PERIOD,
 				MAXIMUM_GRACE_PERIOD, MINIMUM_GRACE_PERIOD - 1);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
@@ -303,9 +313,10 @@ class VerificationCardSetContextTest {
 						.setBallotBoxStartTime(ballotBoxStartTime)
 						.setBallotBoxFinishTime(ballotBoxFinishTime)
 						.setTestBallotBox(testBallotBox)
-						.setNumberOfVotingCards(numberOfVotingCards)
+						.setNumberOfEligibleVoters(numberOfEligibleVoters)
 						.setGracePeriod(GracePeriodValidation.MAXIMUM_GRACE_PERIOD + 1)
-						.setPrimesMappingTable(primesMappingTable)::build);
+						.setPrimesMappingTable(primesMappingTable)
+						.setDomainsOfInfluence(domainsOfInfluence)::build);
 		final String expected = String.format("The grace period must be in the range [%s, %s]. [gracePeriod: %s]", MINIMUM_GRACE_PERIOD,
 				MAXIMUM_GRACE_PERIOD, MAXIMUM_GRACE_PERIOD + 1);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());

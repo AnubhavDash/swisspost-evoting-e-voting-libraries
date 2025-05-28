@@ -1,0 +1,32 @@
+{
+	"de": {
+		"results.partyVotes": "Parteistimmen",
+		"results.candidateVotes": "Kandidatenstimmen",
+		"results.additionalVotes": "Zusatzstimmen",
+		"results.candidateName": "Gesamtname"
+	},
+	"fr": {
+		"results.partyVotes": "Suffrages de parti",
+		"results.candidateVotes": "Suffrages nominatifs",
+		"results.additionalVotes": "Suffrages complémentaires",
+		"results.candidateName": "Nom"
+	},
+	"it": {
+		"results.partyVotes": "Suffragi di partito",
+		"results.candidateVotes": "Suffragi personali",
+		"results.additionalVotes": "Suffragi di complemento",
+		"results.candidateName": "Nome"
+	},
+	"rm": {
+		"results.partyVotes": "Vots da partida",
+		"results.candidateVotes": "Vots dal candidat",
+		"results.additionalVotes": "Vots supplementars",
+		"results.candidateName": "Num dal candidat"
+	},
+	"en": {
+		"results.partyVotes": "Party votes",
+		"results.candidateVotes": "Candidate votes",
+		"results.additionalVotes": "Additional votes",
+		"results.candidateName": "Name"
+	}
+}

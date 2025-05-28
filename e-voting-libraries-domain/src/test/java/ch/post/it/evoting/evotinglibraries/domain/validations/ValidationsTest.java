@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateDateFromDateTo;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCSWithPrefix;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
@@ -30,19 +32,40 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigInteger;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
-import java.util.List;
+import java.util.Arrays;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import com.google.common.base.Throwables;
+
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
 class ValidationsTest {
+
+	private static final Random random = RandomFactory.createRandom();
+	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
 	@Nested
 	@DisplayName("Calling hasNoDuplicates with")
@@ -51,22 +74,34 @@ class ValidationsTest {
 		@Test
 		@DisplayName("a null input throws a NullPointerException.")
 		void nullListThrows() {
-			assertThrows(NullPointerException.class, () -> hasNoDuplicates(null));
-			final List<String> nullList = Stream.of("element", null).toList();
-			assertThrows(NullPointerException.class, () -> hasNoDuplicates(nullList));
+			assertThrows(NullPointerException.class, () -> hasNoDuplicates((GroupVector<?, ?>) null));
+			assertThrows(NullPointerException.class, () -> hasNoDuplicates((ImmutableList<?>) null));
 		}
 
 		@Test
 		@DisplayName("an input with duplicates returns false.")
 		void collectionWithDuplicatesReturnsFalse() {
-			final List<String> duplicateList = List.of("element", "duplicate", "duplicate");
-			assertFalse(hasNoDuplicates(duplicateList));
+			final ZqGroup zqGroup = new ZqGroup(BigInteger.TEN);
+			final GroupVector<ZqElement, ZqGroup> duplicateGroupVector = GroupVector.of(
+					ZqElement.create(1, zqGroup),
+					ZqElement.create(3, zqGroup),
+					ZqElement.create(3, zqGroup));
+
+			assertFalse(hasNoDuplicates(duplicateGroupVector));
+			assertFalse(hasNoDuplicates(ImmutableList.of("element", "duplicate", "duplicate")));
 		}
 
 		@Test
 		@DisplayName("an input without duplicates returns true.")
 		void collectionWithoutDuplicatesReturnsTrue() {
-			assertTrue(hasNoDuplicates(List.of("element 1", "element 2")));
+			final ZqGroup zqGroup = new ZqGroup(BigInteger.TEN);
+			final GroupVector<ZqElement, ZqGroup> groupVector = GroupVector.of(ZqElement.create(1, zqGroup), ZqElement.create(3, zqGroup));
+
+			assertTrue(hasNoDuplicates(groupVector));
+			assertTrue(hasNoDuplicates(ImmutableList.of("element 1", "element 2")));
+
+			assertTrue(hasNoDuplicates(GroupVector.empty()));
+			assertTrue(hasNoDuplicates(ImmutableList.emptyList()));
 		}
 	}
 
@@ -74,24 +109,34 @@ class ValidationsTest {
 	@DisplayName("Calling validateUUID with")
 	class ValidateUUID {
 
-		private static final Random random = RandomFactory.createRandom();
-
 		@Test
 		@DisplayName("a null input string throws a NullPointerException.")
 		void nullStringThrows() {
 			assertThrows(NullPointerException.class, () -> validateUUID(null));
 		}
 
-		@Test
+		private static Stream<String> invalidStrings() {
+			final Base16Alphabet base16Alphabet = Base16Alphabet.getInstance();
+			return Stream.of(uuidGenerator.generate().toLowerCase(),
+					random.genRandomString(ID_LENGTH - 1, base16Alphabet),
+					random.genRandomString(ID_LENGTH + 1, base16Alphabet),
+					UUID.randomUUID().toString(),
+					random.genRandomString(ID_LENGTH, LatinAlphabet.getInstance()),
+					".".concat(random.genRandomString(ID_LENGTH - 1, base16Alphabet)),
+					random.genRandomString(ID_LENGTH - 2, base16Alphabet).concat("=="));
+		}
+
+		@ParameterizedTest
+		@MethodSource("invalidStrings")
 		@DisplayName("an invalid input string throws a FailedValidationException.")
-		void invalidStringThrows() {
-			assertThrows(FailedValidationException.class, () -> validateUUID("toValidate"));
+		void invalidStringThrows(final String invalidString) {
+			assertThrows(FailedValidationException.class, () -> validateUUID(invalidString));
 		}
 
 		@Test
 		@DisplayName("a valid input string does not throw.")
 		void validStringDoesNotThrow() {
-			assertDoesNotThrow(() -> validateUUID(random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance())));
+			assertDoesNotThrow(() -> validateUUID(uuidGenerator.generate()));
 		}
 	}
 
@@ -105,10 +150,31 @@ class ValidationsTest {
 			assertThrows(NullPointerException.class, () -> validateBase64Encoded(null));
 		}
 
-		@Test
+		private static String randomBase64String(final int length) {
+			final Base64Alphabet base64Alphabet = Base64Alphabet.getInstance();
+			return random.genRandomString(length, base64Alphabet);
+		}
+
+		private static Stream<String> invalidStrings() {
+			final SecureRandom secureRandom = new SecureRandom();
+
+			final String paddingCharacterAtTheBeginning = "=".concat(randomBase64String(secureRandom.nextInt(1, 8) * 4 - 1));
+			final String paddingCharacterInTheMiddle = randomBase64String(secureRandom.nextInt(1, 4) * 4 - 1).concat("=")
+					.concat(randomBase64String(secureRandom.nextInt(1, 4) * 4));
+			final String stringNotMultipleOfFour = randomBase64String(secureRandom.nextInt(1, 8) * 4 - 3);
+			final String incorrectPaddingAtTheEnd = randomBase64String(secureRandom.nextInt(1, 8) * 4).concat("=");
+			final String characterNotInBase64 = "$a==";
+			return Stream.of(paddingCharacterAtTheBeginning,
+					paddingCharacterInTheMiddle,
+					stringNotMultipleOfFour,
+					incorrectPaddingAtTheEnd,
+					characterNotInBase64);
+		}
+
+		@ParameterizedTest
+		@MethodSource("invalidStrings")
 		@DisplayName("an invalid input string throws a FailedValidationException.")
-		void invalidStringThrows() {
-			final String invalidString = "$$";
+		void invalidStringThrows(final String invalidString) {
 			assertThrows(FailedValidationException.class, () -> validateBase64Encoded(invalidString));
 		}
 
@@ -192,8 +258,6 @@ class ValidationsTest {
 	@DisplayName("Calling validateXsToken with")
 	class validateXsTokenTest {
 
-		private final String validString = "valid_token";
-
 		@Test
 		@DisplayName("null string throws NullPointerException")
 		void nullStringThrows() {
@@ -204,16 +268,29 @@ class ValidationsTest {
 		@DisplayName("wrong length token throws FailedValidationException")
 		void wrongLengthTokenThrows() {
 			assertThrows(FailedValidationException.class, () -> validateXsToken(""));
-			assertThrows(FailedValidationException.class, () -> validateXsToken("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"));
+			assertThrows(FailedValidationException.class, () -> validateXsToken("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY"));
 		}
 
-		@Test
-		@DisplayName("valid parameter does not throw")
-		void validParamDoesNotThrow() {
-			final String validatedString = assertDoesNotThrow(() -> validateXsToken(validString));
-			assertEquals(validString, validatedString);
+		@ParameterizedTest
+		@DisplayName("invalid xml xs:token throws a FailedValidationException.")
+		@ValueSource(strings = { " leadingWhitespace", "trailingWhitespace  ", "double  whitespace", "carriage\return", "li\nefeed", "with\tab",
+				"apéosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ", "<ycx", "pk23]", "asdacà!32", "<xyz>" })
+		void invalidXMLTokenForActualVotingOptions(final String invalidXsToken) {
+			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
+					() -> validateXsToken(invalidXsToken));
+
+			final String expectedMessage = String.format(
+					"The given string does not comply with the required format. [string: %s, format: ^[\\w-]{1,50}$].",
+					invalidXsToken);
+			assertEquals(expectedMessage, Throwables.getRootCause(failedValidationException).getMessage());
 		}
 
+		@ParameterizedTest
+		@DisplayName("valid xml xs:token does not throw")
+		@ValueSource(strings = { "aposidvnbq13458z", "ab", "vaner82", "xyz", "a_token", "another-token" })
+		void validXMLTokenForActualVotingOptions(final String validXsToken) {
+			assertDoesNotThrow(() -> validateXsToken(validXsToken));
+		}
 	}
 
 	@Nested
@@ -236,6 +313,13 @@ class ValidationsTest {
 			assertThrows(IllegalArgumentException.class, () -> validatePartialUUID(validString, -1));
 		}
 
+		@ParameterizedTest
+		@DisplayName("invalid string throws FailedValidationException")
+		@ValueSource(strings = { "ABCD", "abcdef", "ABçDE", "123e4567-e89b-12d3-a456-426614174000", "123E4567E89B12D3A4564266141740==" })
+		void invalidParamsThrows(final String invalidString) {
+			assertThrows(FailedValidationException.class, () -> validatePartialUUID(invalidString, 5));
+		}
+
 		@Test
 		@DisplayName("valid parameters does not throw")
 		void validParamsDoesNotThrow() {
@@ -248,7 +332,7 @@ class ValidationsTest {
 	@DisplayName("Calling validateDateFromDateTo with")
 	class validateDateFromDateToTest {
 
-		private final LocalDateTime from = LocalDateTime.now();
+		private final LocalDateTime from = LocalDateTimeUtils.now();
 		private final LocalDateTime to = from.plusDays(1);
 
 		@Test
@@ -268,6 +352,54 @@ class ValidationsTest {
 		@DisplayName("valid parameters does not throw")
 		void validParamsDoesNotThrow() {
 			assertDoesNotThrow(() -> validateDateFromDateTo(from, to));
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateLanguageMap with")
+	class validateLanguageMapTest {
+
+		private final ImmutableMap<Language, String> languageMap = Arrays.stream(Language.values())
+				.map(language -> ImmutableMap.entry(language, "Text for " + language))
+				.collect(toImmutableMap());
+
+		@Test
+		@DisplayName("null parameters throws NullPointerException")
+		void nullParamsThrows() {
+			assertThrows(NullPointerException.class, () -> validateLanguageMap(null));
+		}
+
+		@Test
+		@DisplayName("not all languages throws IllegalArgumentException")
+		void notAllLanguagesThrows() {
+			final ImmutableMap<Language, String> notAllLanguages = languageMap.entrySet().stream()
+					.limit(languageMap.size() - 1)
+					.collect(toImmutableMap());
+			assertThrows(IllegalArgumentException.class, () -> validateLanguageMap(notAllLanguages));
+		}
+
+		@Test
+		@DisplayName("invalid UTF8 string throws a FailedValidationException.")
+		void invalidUTF8StringThrows() {
+			final ImmutableMap<Language, String> invalidUTF8 = Arrays.stream(Language.values())
+					.map(language -> ImmutableMap.entry(language, "Invalid text \uDFFF for " + language))
+					.collect(toImmutableMap());
+			assertThrows(FailedValidationException.class, () -> validateLanguageMap(invalidUTF8));
+		}
+
+		@Test
+		@DisplayName("blank string throws a IllegalArgumentException.")
+		void blankStringThrows() {
+			final ImmutableMap<Language, String> blank = Arrays.stream(Language.values())
+					.map(language -> ImmutableMap.entry(language, ""))
+					.collect(toImmutableMap());
+			assertThrows(IllegalArgumentException.class, () -> validateLanguageMap(blank));
+		}
+
+		@Test
+		@DisplayName("valid parameters does not throw")
+		void validParamsDoesNotThrow() {
+			assertDoesNotThrow(() -> validateLanguageMap(languageMap));
 		}
 	}
 
