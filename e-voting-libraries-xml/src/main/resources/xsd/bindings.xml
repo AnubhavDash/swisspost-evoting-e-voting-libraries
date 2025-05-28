@@ -76,7 +76,7 @@
 			<xjc:javaType name="java.lang.String" adapter="ch.post.it.evoting.evotinglibraries.xml.adapters.IdentifierAdapter"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0222-1-0.xsd">
+	<jaxb:bindings schemaLocation="eCH-0222-3-0.xsd">
 		<jaxb:bindings>
 			<namespace:prefix name="eCH-0222"/>
 		</jaxb:bindings>

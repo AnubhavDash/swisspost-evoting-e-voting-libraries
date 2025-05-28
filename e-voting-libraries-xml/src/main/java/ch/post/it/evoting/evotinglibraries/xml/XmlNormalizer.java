@@ -23,9 +23,9 @@ import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.ech.xmlns.ech_0222._1.ElectionRawDataType;
-import ch.ech.xmlns.ech_0222._1.EventRawDataDelivery;
-import ch.ech.xmlns.ech_0222._1.RawDataType;
+import ch.ech.xmlns.ech_0222._3.ElectionRawDataType;
+import ch.ech.xmlns.ech_0222._3.EventRawDataDelivery;
+import ch.ech.xmlns.ech_0222._3.RawDataType;
 
 public class XmlNormalizer {
 
@@ -37,9 +37,9 @@ public class XmlNormalizer {
 	 * @param toNormalize the object to normalize
 	 * @return the object normalized in place
 	 */
-	public ch.ech.xmlns.ech_0222._1.Delivery normalizeWriteInsEch0222(final ch.ech.xmlns.ech_0222._1.Delivery toNormalize) {
+	public ch.ech.xmlns.ech_0222._3.Delivery normalizeWriteInsEch0222(final ch.ech.xmlns.ech_0222._3.Delivery toNormalize) {
 		Optional.ofNullable(toNormalize)
-				.map(ch.ech.xmlns.ech_0222._1.Delivery::getRawDataDelivery)
+				.map(ch.ech.xmlns.ech_0222._3.Delivery::getRawDataDelivery)
 				.map(EventRawDataDelivery::getRawData)
 				.ifPresent(this::normalizeWriteInsEch0222RawData);
 
@@ -53,15 +53,13 @@ public class XmlNormalizer {
 				.forEach(countingCircleRawData -> Optional.ofNullable(countingCircleRawData.getElectionGroupBallotRawData())
 						.orElse(Collections.emptyList())
 						.forEach(electionGroupBallotRawData -> electionGroupBallotRawData.getElectionRawData()
-								.forEach(electionRawDataType -> electionRawDataType.getBallotRawData()
-										.forEach(ballotRawData -> ballotRawData.getBallotPosition()
-												.forEach(ballotPosition ->
-														Optional.ofNullable(ballotPosition.getCandidate())
-																.ifPresent(candidate -> normalizeWriteIn(candidate,
-																		ElectionRawDataType.BallotRawData.BallotPosition.Candidate::getWriteIn,
-																		ElectionRawDataType.BallotRawData.BallotPosition.Candidate::setWriteIn)
-																)
-												)
+								.forEach(electionRawDataType -> electionRawDataType.getBallotPosition()
+										.forEach(ballotPosition ->
+												Optional.ofNullable(ballotPosition.getCandidate())
+														.ifPresent(candidate -> normalizeWriteIn(candidate,
+																ElectionRawDataType.BallotPosition.Candidate::getWriteIn,
+																ElectionRawDataType.BallotPosition.Candidate::setWriteIn)
+														)
 										)
 								)
 						)
@@ -72,7 +70,7 @@ public class XmlNormalizer {
 		Optional.ofNullable(getWriteIn.apply(object))
 				.ifPresent(writeIn -> {
 					final String xsTokenNormalizedWriteIn = XmlUtils.xsTokenNormalize(writeIn);
-					final String normalizedWriteIn = xsTokenNormalizedWriteIn.equals("") ? "-" : xsTokenNormalizedWriteIn;
+					final String normalizedWriteIn = xsTokenNormalizedWriteIn.isEmpty() ? "-" : xsTokenNormalizedWriteIn;
 					if (!normalizedWriteIn.equals(writeIn)) {
 						LOGGER.info("Write-in was normalized. [original: {}, normalized: {}]", writeIn, normalizedWriteIn);
 					}
