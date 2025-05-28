@@ -38,13 +38,14 @@ import com.google.common.collect.Streams;
 
 import ch.ech.xmlns.ech_0058._5.HeaderType;
 import ch.ech.xmlns.ech_0058._5.SendingApplicationType;
-import ch.ech.xmlns.ech_0155._4.AnswerOptionIdentificationType;
-import ch.ech.xmlns.ech_0222._1.Delivery;
-import ch.ech.xmlns.ech_0222._1.ElectionRawDataType;
-import ch.ech.xmlns.ech_0222._1.EventRawDataDelivery;
-import ch.ech.xmlns.ech_0222._1.RawDataType;
-import ch.ech.xmlns.ech_0222._1.ReportingBodyType;
-import ch.ech.xmlns.ech_0222._1.VoteRawDataType;
+import ch.ech.xmlns.ech_0155._5.AnswerOptionIdentificationType;
+import ch.ech.xmlns.ech_0222._3.Delivery;
+import ch.ech.xmlns.ech_0222._3.ElectionRawDataType;
+import ch.ech.xmlns.ech_0222._3.EventRawDataDelivery;
+import ch.ech.xmlns.ech_0222._3.RawDataType;
+import ch.ech.xmlns.ech_0222._3.ReportingBodyType;
+import ch.ech.xmlns.ech_0222._3.VoteRawDataType;
+import ch.ech.xmlns.ech_0222._3.VotingCardsInformationType;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
@@ -178,8 +179,13 @@ public class RawDataDeliveryMapper {
 								final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = createElectionGroupBallotRawData(
 										electionGroupBallotTypes, tallyComponentVotesPayload);
 
+								final VotingCardsInformationType votingCardsInformation = new VotingCardsInformationType()
+										.withCountOfReceivedValidVotingCardsTotal(BigInteger.valueOf(tallyComponentVotesPayload.getDecryptedVotes().size()))
+										.withCountOfReceivedInvalidVotingCardsTotal(BigInteger.ZERO);
+
 								final RawDataType.CountingCircleRawData countingCircleRawData = new RawDataType.CountingCircleRawData()
-										.withCountingCircleId(ccId);
+										.withCountingCircleId(ccId)
+										.withVotingCardsInformation(votingCardsInformation);
 
 								if (tallyComponentVotesPayload.getDecryptedVotes().isEmpty()) {
 									return countingCircleRawData;
@@ -209,7 +215,7 @@ public class RawDataDeliveryMapper {
 														.withQuestionRawData(createQuestionRawData(ballotType, actualSelectedVotingOptions));
 
 												return new VoteRawDataType.BallotRawData()
-														.withBallotIdentification(ballotType.getBallotIdentification())
+														.withElectronicBallotIdentification(ballotType.getBallotIdentification())
 														.withBallotCasted(ballotCasted);
 
 											})
@@ -366,10 +372,22 @@ public class RawDataDeliveryMapper {
 								final ImmutableList<String> decodedWriteInVotesPerVoter = decodedWriteInVotes.get(i);
 
 								final List<ElectionRawDataType> electionRawData = electionGroupBallotType.getElectionInformation().stream()
-										.map(electionInformationType -> new ElectionRawDataType()
-												.withElectionIdentification(electionInformationType.getElection().getElectionIdentification())
-												.withBallotRawData(createBallotRawData(electionInformationType, actualSelectedVotingOptionsPerVoter,
-														decodedWriteInVotesPerVoter)))
+										.map(electionInformationType -> {
+											final BallotRawData ballotRawData = createBallotRawData(electionInformationType,
+													actualSelectedVotingOptionsPerVoter,
+													decodedWriteInVotesPerVoter);
+											final ElectionRawDataType electionRawDataType = new ElectionRawDataType()
+													.withElectionIdentification(electionInformationType.getElection().getElectionIdentification())
+													.withListRawData(ballotRawData.listRawData)
+													.withBallotPosition(ballotRawData.ballotPositions)
+													.withIsUnchangedBallot(ballotRawData.isUnchangedBallot);
+
+											if (ballotRawData.listRawData() != null) {
+												electionRawDataType.setListRawData(ballotRawData.listRawData());
+											}
+
+											return electionRawDataType;
+										})
 										.toList();
 
 								return new RawDataType.CountingCircleRawData.ElectionGroupBallotRawData()
@@ -380,13 +398,15 @@ public class RawDataDeliveryMapper {
 				.toList();
 	}
 
-	private static ElectionRawDataType.BallotRawData createBallotRawData(final ElectionInformationType electionInformationType,
+	private record BallotRawData(ElectionRawDataType.ListRawData listRawData, List<ElectionRawDataType.BallotPosition> ballotPositions, boolean isUnchangedBallot) {}
+
+	private static BallotRawData createBallotRawData(final ElectionInformationType electionInformationType,
 			final ImmutableList<String> actualSelectedVotingOptionsPerVoter, final ImmutableList<String> decodedWriteInVotesPerVoter) {
 		final AtomicInteger writeInIndex = new AtomicInteger();
 		final AtomicBoolean isEmptyList = new AtomicBoolean(false);
 
-		final ElectionRawDataType.BallotRawData.ListRawData listRawData = new ElectionRawDataType.BallotRawData.ListRawData();
-		final List<ElectionRawDataType.BallotRawData.BallotPosition> ballotPositions = new ArrayList<>();
+		final ElectionRawDataType.ListRawData listRawData = new ElectionRawDataType.ListRawData();
+		final List<ElectionRawDataType.BallotPosition> ballotPositions = new ArrayList<>();
 
 		actualSelectedVotingOptionsPerVoter.stream()
 				.filter(actualSelectedVotingOption -> {
@@ -415,11 +435,11 @@ public class RawDataDeliveryMapper {
 							.findFirst();
 
 					candidate.ifPresent(candidateType -> {
-						final ElectionRawDataType.BallotRawData.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate()
+						final ElectionRawDataType.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotPosition.Candidate()
 								.withCandidateIdentification(candidateType.getCandidateIdentification())
 								.withCandidateReferenceOnPosition(candidateType.getReferenceOnPosition());
 
-						final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition()
+						final ElectionRawDataType.BallotPosition ballotPosition = new ElectionRawDataType.BallotPosition()
 								.withCandidate(ballotCandidate);
 						ballotPositions.add(ballotPosition);
 					});
@@ -429,7 +449,7 @@ public class RawDataDeliveryMapper {
 							.findFirst();
 
 					emptyPosition.ifPresent(emptyPositionType -> {
-						final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition()
+						final ElectionRawDataType.BallotPosition ballotPosition = new ElectionRawDataType.BallotPosition()
 								.withIsEmpty(true);
 						ballotPositions.add(ballotPosition);
 					});
@@ -439,10 +459,10 @@ public class RawDataDeliveryMapper {
 							.findFirst();
 
 					writeInPosition.ifPresent(writeInPositionType -> {
-						final ElectionRawDataType.BallotRawData.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotRawData.BallotPosition.Candidate()
+						final ElectionRawDataType.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotPosition.Candidate()
 								.withWriteIn(decodedWriteInVotesPerVoter.get(writeInIndex.getAndIncrement()));
 
-						final ElectionRawDataType.BallotRawData.BallotPosition ballotPosition = new ElectionRawDataType.BallotRawData.BallotPosition()
+						final ElectionRawDataType.BallotPosition ballotPosition = new ElectionRawDataType.BallotPosition()
 								.withCandidate(ballotCandidate);
 						ballotPositions.add(ballotPosition);
 					});
@@ -452,14 +472,6 @@ public class RawDataDeliveryMapper {
 
 		final boolean isUnchangedBallot = noListSelected && ballotPositions.isEmpty();
 
-		final ElectionRawDataType.BallotRawData ballotRawData = new ElectionRawDataType.BallotRawData()
-				.withBallotPosition(ballotPositions)
-				.withIsUnchangedBallot(isUnchangedBallot);
-
-		if (listRawData.getListIdentification() != null) {
-			ballotRawData.setListRawData(listRawData);
-		}
-
-		return ballotRawData;
+		return new BallotRawData(listRawData.getListIdentification() != null ? listRawData : null, ballotPositions, isUnchangedBallot);
 	}
 }
