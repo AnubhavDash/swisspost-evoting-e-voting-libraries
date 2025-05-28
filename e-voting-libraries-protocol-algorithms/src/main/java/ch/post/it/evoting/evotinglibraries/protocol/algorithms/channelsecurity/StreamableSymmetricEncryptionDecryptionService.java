@@ -43,7 +43,6 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 
 /**
@@ -89,8 +88,7 @@ public class StreamableSymmetricEncryptionDecryptionService {
 			final Argon2Hash argon2Hash = argon2.genArgon2id(toBytes(password));
 			final ImmutableByteArray derivedKey = argon2Hash.tag();
 			final ImmutableByteArray salt = argon2Hash.salt();
-			final ImmutableByteArray nonce = new ImmutableByteArray(
-					random.genRandomString(NONCE_BYTE_LENGTH, Base16Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8));
+			final ImmutableByteArray nonce = random.randomBytes(NONCE_BYTE_LENGTH);
 
 			// This is equivalent to the for loop in the specification
 			try (final CipherOutputStream cipherOutputStream = encryptionStream(derivedKey, nonce, associatedData, outputStream)) {

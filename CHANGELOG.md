@@ -2,8 +2,9 @@
 
 ## Release 1.4.5
 
-Release 1.4.5 includes the following improvement:
+Release 1.4.5 includes the following improvements:
 
+* Fixed a bug in the StreamedEncryptionDecryptionService that resulted in nonces with insufficient entropy.
 * Updated dependencies and third-party libraries including a small simplification to handle null values in the hashable factories.
 
 ## Release 1.4.4

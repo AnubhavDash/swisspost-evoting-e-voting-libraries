@@ -32,7 +32,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
-import org.bouncycastle.util.Strings;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -265,8 +264,8 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 				final String description)
 				throws IOException {
 			// mock Random to use the same nonce as in the test file.
-			when(mockRandom.genRandomString(12, Base16Alphabet.getInstance()))
-					.thenReturn(Strings.fromByteArray(expectedNonce.elements()));
+			when(mockRandom.randomBytes(12)).thenReturn(expectedNonce);
+
 			// mock Argon2 to use the same salt as in the test file.
 			final ImmutableByteArray passwordBytes = streamableSymmetricEncryptionDecryptionService.toBytes(password);
 			final ImmutableByteArray tag = argon2Standard.getArgon2id(passwordBytes, expectedSalt);
@@ -296,7 +295,6 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 		void getStreamPlaintextJsonValues(final ImmutableByteArray salt, final ImmutableByteArray nonce, final ImmutableByteArray C,
 				final char[] password, final ImmutableByteArray associated, final ImmutableByteArray expected, final String description)
 				throws IOException {
-
 			final ImmutableByteArray encryptedBytes = ImmutableByteArray.concat(salt, nonce, C);
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(encryptedBytes.elements())) {
 				final InputStream actual = argon2StandardEncryptionDecryptionService.getStreamPlaintext(is, password, associated);
