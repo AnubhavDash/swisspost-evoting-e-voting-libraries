@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.0.0-b121</version>
+		<version>1.5.0.0-b122</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-ui</artifactId>
@@ -43,9 +43,9 @@
 		<sonar.javascript.lcov.reportPaths>${project.basedir}/coverage/lcov.info</sonar.javascript.lcov.reportPaths>
 
 		<!-- PLUGIN properties -->
-		<maven-clean-plugin.version>3.4.1</maven-clean-plugin.version>
-		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
-		<exec-maven-plugin.version>3.5.0</exec-maven-plugin.version>
+		<maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
+		<jacoco-maven-plugin.version>0.8.13</jacoco-maven-plugin.version>
+		<exec-maven-plugin.version>3.5.1</exec-maven-plugin.version>
 		<maven-assembly-plugin.version>3.7.1</maven-assembly-plugin.version>
 
 	</properties>
