@@ -32,7 +32,7 @@
 	<properties>
 		<assertj.version>3.27.3</assertj.version>
 		<jakarta.xml.bind-api.version>4.0.2</jakarta.xml.bind-api.version>
-		<jaxb-maven-plugin.version>4.0.8</jaxb-maven-plugin.version>
+		<jaxb-maven-plugin.version>4.0.9</jaxb-maven-plugin.version>
 		<jaxb-runtime.version>4.0.5</jaxb-runtime.version>
 		<mapstruct.version>1.6.3</mapstruct.version>
 		<slf4j-api.version>2.0.17</slf4j-api.version>

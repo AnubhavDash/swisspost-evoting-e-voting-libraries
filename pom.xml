@@ -46,7 +46,7 @@
 		<project.build.outputTimestamp>2024-11-01T16:25:15+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-		<dependency-check-maven.version>12.1.0</dependency-check-maven.version>
+		<dependency-check-maven.version>12.1.1</dependency-check-maven.version>
 		<maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
 		<maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[21.0.7]</maven-enforcer-plugin.requiredJavaVersion>
@@ -67,16 +67,16 @@
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
 		<sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>
 
-		<archunit.version>1.4.0</archunit.version>
-		<crypto-primitives.version>1.5.0.0-b30</crypto-primitives.version>
-		<guava.version>33.4.6-jre</guava.version>
-		<jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
-		<junit-jupiter.version>5.12.1</junit-jupiter.version>
-		<micrometer-tracing.version>1.4.4</micrometer-tracing.version>
-		<mockito.version>5.16.1</mockito.version>
-		<reactor.version>3.7.4</reactor.version>
+		<archunit.version>1.4.1</archunit.version>
+		<crypto-primitives.version>1.5.0.0-b31</crypto-primitives.version>
+		<guava.version>33.4.8-jre</guava.version>
+		<jacoco-maven-plugin.version>0.8.13</jacoco-maven-plugin.version>
+		<junit-jupiter.version>5.13.0</junit-jupiter.version>
+		<micrometer-tracing.version>1.5.0</micrometer-tracing.version>
+		<mockito.version>5.18.0</mockito.version>
+		<reactor.version>3.7.6</reactor.version>
 		<slf4j.version>2.0.17</slf4j.version>
-		<spring-jdbc.version>6.2.5</spring-jdbc.version>
+		<spring-jdbc.version>6.2.7</spring-jdbc.version>
 		<testdata.version>1.5.0.0-b32</testdata.version>
 
 	</properties>
