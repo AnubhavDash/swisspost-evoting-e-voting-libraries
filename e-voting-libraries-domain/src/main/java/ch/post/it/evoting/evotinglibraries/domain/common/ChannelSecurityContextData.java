@@ -32,7 +32,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
  */
 public final class ChannelSecurityContextData {
 
-	public static final String NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE = "The node id must be part of the known node ids. [nodeId: %s]";
+	static final String NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE = "The node id must be part of the known node ids. [nodeId: %s]";
 
 	private ChannelSecurityContextData() {
 		// utility class
@@ -40,176 +40,172 @@ public final class ChannelSecurityContextData {
 
 	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message (p, q, g, seed, <b>p</b>, n<sub>max</sub>, &psi;<sub>max</sub>, &delta;<sub>max</sub>,
-	 * {vcs, pTable, N<sub>E</sub>}<sup>&forall;vcs</sup>).
+	 * @return The additional context data for the message ElectionEventContextPayload.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	public static Hashable electionEventContext(final String electionEventId) {
-		validateUUID(electionEventId);
+		final String ee = validateUUID(electionEventId);
 
 		return HashableList.of(
 				HashableString.from("election event context"),
-				HashableString.from(electionEventId));
+				HashableString.from(ee));
 	}
 
 	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( pk<sub>CCRj</sub>, EL<sub>pk,j</sub>, π<sub>ELpk,j</sub>, π<sub>ELpkCCR,j</sub>).
+	 * @return The additional context data for the message ControlComponentPublicKeysPayload.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentPublicKeys(final int nodeId, final String electionEventId) {
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
 
 		return HashableList.of(
 				HashableString.from("OnlineCC keys"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee));
 	}
 
 	/**
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( {vc<sub>id</sub>, K<sub>id</sub>, c<sub>pCC,id</sub>,
-	 * c<sub>ck,id</sub>}<sup>N_E-1</sup><sub>id=0</sub>, L<sub>pCC</sub> ).
+	 * @return The additional context data for the message SetupComponentVerificationDataPayload.
 	 * @throws NullPointerException      if any id is null.
 	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable setupComponentVerificationData(final String electionEventId, final String verificationCardSetId) {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
 
 		return HashableList.of(
 				HashableString.from("verification data"),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId));
+				HashableString.from(ee),
+				HashableString.from(vcs));
 	}
 
 	/**
 	 * @param nodeId                j, the node id. Must be part of the known node ids.
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( {vc<sub>id</sub>, K<sub>j,id</sub>, Kc<sub>j,id</sub>, c<sub>expPCC,j,id</sub>,
-	 * c<sub>expCK,j,id</sub>, &pi;<sub>expPCC,j,id</sub>, &pi;<sub>expCK,j,id</sub>}<sup>N_E-1</sup><sub>id=0</sub> ).
-	 * @throws NullPointerException      if the election event id or the verification card set id is null.
-	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
+	 * @return The additional context data for the message ControlComponentCodeSharesPayload.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentCodeShares(final int nodeId, final String electionEventId, final String verificationCardSetId) {
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
 
 		return HashableList.of(
 				HashableString.from("encrypted code shares"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee),
+				HashableString.from(vcs));
 	}
 
 	/**
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message L<sub>lVCC</sub>.
-	 * @throws NullPointerException      if the election event id or the verification card set id is null.
-	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable setupComponentLVCCAllowList(final String electionEventId, final String verificationCardSetId) {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
 
 		return HashableList.of(
 				HashableString.from("lvcc allow list"),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId));
+				HashableString.from(ee),
+				HashableString.from(vcs));
 	}
 
 	/**
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message CMtable.
-	 * @throws NullPointerException      if the election event id or the verification card set id is null.
-	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable setupComponentCMTable(final String electionEventId, final String verificationCardSetId) {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
 
 		return HashableList.of(
 				HashableString.from("cm table"),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId));
+				HashableString.from(ee),
+				HashableString.from(vcs));
 	}
 
 	/**
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message VCks.
-	 * @throws NullPointerException      if the election event id or the verification card set id is null.
-	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable setupComponentVerificationCardKeystores(final String electionEventId, final String verificationCardSetId) {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
 
 		return HashableList.of(
 				HashableString.from("vc keystore"),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId));
+				HashableString.from(ee),
+				HashableString.from(vcs));
 	}
 
 	/**
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message ( credentialID, hAuth ).
-	 * @throws NullPointerException      if the election event id or the verification card set id is null.
-	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable setupComponentVoterAuthenticationData(final String electionEventId, final String verificationCardSetId) {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
 
 		return HashableList.of(
 				HashableString.from("voter authentication"),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId));
+				HashableString.from(ee),
+				HashableString.from(vcs));
 	}
 
 	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( {j, pk<sub>CCRj</sub>, &pi;<sub>pkCCR,j</sub> , EL<sub>pk,j</sub>, &pi;<sub>ELpk,j</sub>
-	 * }<sup>4</sup><sub>j=1</sub>, EB<sub>pk</sub>, &pi;<sub>EB</sub>, EL<sub>pk</sub>, pk<sub>CCR</sub> ).
+	 * @return The additional context data for the message SetupComponentPublicKeysPayload.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	public static Hashable setupComponentPublicKeys(final String electionEventId) {
-		validateUUID(electionEventId);
+		final String ee = validateUUID(electionEventId);
 
 		return HashableList.of(
 				HashableString.from("public keys"),
 				HashableString.from("setup"),
-				HashableString.from(electionEventId));
+				HashableString.from(ee));
 	}
 
 	/**
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( vc, K ).
-	 * @throws NullPointerException      if the election event id or the verification card set id is null.
-	 * @throws FailedValidationException if the election event id or the verification card set id is not a valid UUID.
+	 * @return The additional context data for the message SetupComponentTallyDataPayload.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable setupComponentTallyData(final String electionEventId, final String verificationCardSetId) {
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
 
 		return HashableList.of(
 				HashableString.from("tally data"),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId));
+				HashableString.from(ee),
+				HashableString.from(vcs));
 	}
 
 	/**
@@ -219,11 +215,11 @@ public final class ChannelSecurityContextData {
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	public static Hashable setupComponentElectoralBoardHashes(final String electionEventId) {
-		validateUUID(electionEventId);
+		final String ee = validateUUID(electionEventId);
 
 		return HashableList.of(
 				HashableString.from("electoral board hashes"),
-				HashableString.from(electionEventId));
+				HashableString.from(ee));
 	}
 
 	/**
@@ -231,21 +227,20 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message ( E1, E2, E&#771;1, π<sub>Exp</sub>, π<sub>EqEnc</sub> ).
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable votingServerEncryptedVote(final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
-
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		validateUUID(verificationCardId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
+		final String vc_id = validateUUID(verificationCardId);
 
 		return HashableList.of(
 				HashableString.from("encrypted vote"),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId),
-				HashableString.from(verificationCardId));
+				HashableString.from(ee),
+				HashableString.from(vcs),
+				HashableString.from(vc_id));
 	}
 
 	/**
@@ -254,24 +249,23 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message ( d<sub>j</sub>, π<sub>decPCC,j</sub> ).
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentPartialDecrypt(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
-
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		validateUUID(verificationCardId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
+		final String vc_id = validateUUID(verificationCardId);
 
 		return HashableList.of(
 				HashableString.from("partial decrypt"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId),
-				HashableString.from(verificationCardId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee),
+				HashableString.from(vcs),
+				HashableString.from(vc_id));
 	}
 
 	/**
@@ -279,25 +273,24 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message lCC<sub>j,id</sub>.
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @return The additional context data for the message ControlComponentlCCSharePayload.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentlCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
-
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		validateUUID(verificationCardId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
+		final String vc_id = validateUUID(verificationCardId);
 
 		return HashableList.of(
 				HashableString.from("lcc share"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId),
-				HashableString.from(verificationCardId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee),
+				HashableString.from(vcs),
+				HashableString.from(vc_id));
 	}
 
 	/**
@@ -305,20 +298,19 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message CK<sub>id</sub>.
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable votingServerConfirm(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		validateUUID(verificationCardId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
+		final String vc_id = validateUUID(verificationCardId);
 
 		return HashableList.of(
 				HashableString.from("confirmation key"),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId),
-				HashableString.from(verificationCardId));
+				HashableString.from(ee),
+				HashableString.from(vcs),
+				HashableString.from(vc_id));
 	}
 
 	/**
@@ -326,25 +318,24 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message hlVCC<sub>j,id</sub>.
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @return The additional context data for the message ControlComponenthlVCCSharePayload.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponenthlVCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
-
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		validateUUID(verificationCardId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
+		final String vc_id = validateUUID(verificationCardId);
 
 		return HashableList.of(
 				HashableString.from("hlvcc"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId),
-				HashableString.from(verificationCardId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee),
+				HashableString.from(vcs),
+				HashableString.from(vc_id));
 	}
 
 	/**
@@ -352,24 +343,23 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId       ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param verificationCardId    vc<sub>id</sub>, the verification card id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message lVCC<sub>j,id</sub>.
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @return The additional context data for the message ControlComponentlVCCSharePayload.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentlVCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
-
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-		validateUUID(verificationCardSetId);
-		validateUUID(verificationCardId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
+		final String vcs = validateUUID(verificationCardSetId);
+		final String vc_id = validateUUID(verificationCardId);
 
 		return HashableList.of(HashableString.from("lvcc share"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId),
-				HashableString.from(verificationCardSetId),
-				HashableString.from(verificationCardId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee),
+				HashableString.from(vcs),
+				HashableString.from(vc_id));
 	}
 
 	/**
@@ -377,159 +367,152 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
 	 * @return The additional context data for the message hvc<sub>j</sub>.
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentVotesHash(final int nodeId, final String electionEventId, final String ballotBoxId) {
-
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
+		final String bb = validateUUID(ballotBoxId);
 
 		return HashableList.of(
 				HashableString.from("voteshash"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId),
-				HashableString.from(ballotBoxId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee),
+				HashableString.from(bb));
 	}
 
 	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( { vc<sub>j,i</sub>, E1<sub>j,i</sub>, E&#771;1<sub>j,i</sub>, E2<sub>j,i</sub>,
-	 * &pi;<sub>Exp,j,i</sub>, &pi;<sub>EqEnc,j,i</sub> }<sup>N_E-1</sup><sub>id=0</sub> ).
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @return The additional context data for the message ControlComponentBallotBoxPayload.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentBallotBox(final int nodeId, final String electionEventId, final String ballotBoxId) {
-
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
+		final String bb = validateUUID(ballotBoxId);
 
 		return HashableList.of(
 				HashableString.from("ballotbox"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId),
-				HashableString.from(ballotBoxId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee),
+				HashableString.from(bb));
 	}
 
 	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message (c<sub>mix,j</sub>, π<sub>mix,j</sub>, c<sub>dec,j</sub>, π<sub>dec,j</sub>).
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @return The additional context data for the message ControlComponentShufflePayload.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentShuffle(final int nodeId, final String electionEventId, final String ballotBoxId) {
-
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
+		final String bb = validateUUID(ballotBoxId);
 
 		return HashableList.of(
 				HashableString.from("shuffle"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId),
-				HashableString.from(ballotBoxId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee),
+				HashableString.from(bb));
 	}
 
 	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( c<sub>mix,5</sub>, π<sub>mix,5</sub>, m, π<sub>dec,5</sub>).
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @return The additional context data for the message TallyComponentShufflePayload.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable tallyComponentShuffle(final String electionEventId, final String ballotBoxId) {
-
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
+		final String ee = validateUUID(electionEventId);
+		final String bb = validateUUID(ballotBoxId);
 
 		return HashableList.of(
 				HashableString.from("shuffle"),
 				HashableString.from("offline"),
-				HashableString.from(electionEventId),
-				HashableString.from(ballotBoxId));
+				HashableString.from(ee),
+				HashableString.from(bb));
 	}
 
 	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId     bb, the ballot box id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message ( L<sub>votes</sub>, L<sub>decodedVotes</sub>, L<sub>writeIns</sub> ).
-	 * @throws NullPointerException      if any input id is null.
-	 * @throws FailedValidationException if any input id is not a valid UUID.
+	 * @return The additional context data for the message TallyComponentVotesPayload.
+	 * @throws NullPointerException      if any id is null.
+	 * @throws FailedValidationException if any id is not a valid UUID.
 	 */
 	public static Hashable tallyComponentVotes(final String electionEventId, final String ballotBoxId) {
-
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
+		final String ee = validateUUID(electionEventId);
+		final String bb = validateUUID(ballotBoxId);
 
 		return HashableList.of(
 				HashableString.from("decoded votes"),
-				HashableString.from(electionEventId),
-				HashableString.from(ballotBoxId));
-	}
-
-	/**
-	 * @return The additional context data for the message eCH 0222 XML.
-	 */
-	public static Hashable tallyComponentEch0222() {
-		return HashableString.from("eCH 0222");
+				HashableString.from(ee),
+				HashableString.from(bb));
 	}
 
 	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message eee<sub>j</sub>.
+	 * @return The additional context data for the message ControlComponentExtractedElectionEventPayload.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentExtractedElectionEvent(final int nodeId, final String electionEventId) {
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
 
 		return HashableList.of(
 				HashableString.from("extracted election event"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee));
 	}
 
 	/**
 	 * @param nodeId          j, the node id. Must be part of the known node ids.
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message evc<sub>j</sub>.
+	 * @return The additional context data for the message ControlComponentExtractedVerificationCardsPayload.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 * @throws IllegalArgumentException  if the node id is not part of the known node ids.
 	 */
 	public static Hashable controlComponentExtractedVerificationCards(final int nodeId, final String electionEventId) {
-		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
-		validateUUID(electionEventId);
+		final BigInteger j = validateControlComponentNodeId(nodeId);
+		final String ee = validateUUID(electionEventId);
 
 		return HashableList.of(
 				HashableString.from("extracted verification cards"),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableString.from(electionEventId));
+				HashableBigInteger.from(j),
+				HashableString.from(ee));
 	}
 
 	/**
 	 * @param electionEventId ee, the election event id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message rcv.
+	 * @return The additional context data for the message DisputeResolverResolvedConfirmedVotesPayload.
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	public static Hashable disputeResolverResolvedConfirmedVotes(final String electionEventId) {
-		validateUUID(electionEventId);
+		final String ee = validateUUID(electionEventId);
 
 		return HashableList.of(
 				HashableString.from("resolved confirmed votes"),
-				HashableString.from(electionEventId));
+				HashableString.from(ee));
+	}
+
+	private static BigInteger validateControlComponentNodeId(final int nodeId) {
+		checkArgument(ControlComponentNode.ids().contains(nodeId), NODE_ID_INPUT_VALIDATION_ERROR_MESSAGE, nodeId);
+
+		return BigInteger.valueOf(nodeId);
 	}
 }

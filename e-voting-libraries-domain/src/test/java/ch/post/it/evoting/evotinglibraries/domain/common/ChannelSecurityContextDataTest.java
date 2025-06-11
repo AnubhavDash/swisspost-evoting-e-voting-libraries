@@ -38,12 +38,6 @@ class ChannelSecurityContextDataTest {
 
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 
-	@Test
-	@DisplayName("tallyComponentEch0222 returns expected value")
-	void tallyComponentEch0222() {
-		assertEquals("eCH 0222", ChannelSecurityContextData.tallyComponentEch0222().toHashableForm());
-	}
-
 	@Nested
 	@DisplayName("electionEventContext with")
 	class ElectionEventContext {
