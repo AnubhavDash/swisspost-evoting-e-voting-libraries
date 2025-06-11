@@ -17,10 +17,12 @@ package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.Entry.comparingByKey;
 import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.currentXMLGregorianCalendar;
+import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.toXMLGregorianCalendar;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.time.LocalDateTime;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -32,6 +34,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
+import javax.xml.datatype.XMLGregorianCalendar;
 
 import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
@@ -70,6 +74,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositi
 
 public class RawDataDeliveryMapper {
 
+	private static final XMLGregorianCalendar fixedDate = toXMLGregorianCalendar(LocalDateTime.of(2020, 1, 1, 0, 0, 0));
+
 	private RawDataDeliveryMapper() {
 		// Intentionally left blank.
 	}
@@ -80,25 +86,25 @@ public class RawDataDeliveryMapper {
 	 *                                                         as value.
 	 * @return the eCH-0222.
 	 */
-	public static Delivery createECH0222(final String electionEventId, final Configuration configuration,
+	public static Delivery createECH0222(final Configuration configuration,
 			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
 		checkNotNull(configuration);
 		checkNotNull(authorizationNameToTallyComponentVotesPayloadMap);
 
 		final Delivery deliveryResult = new Delivery();
-		deliveryResult.setDeliveryHeader(createDeliveryHeader(electionEventId));
+		deliveryResult.setDeliveryHeader(createDeliveryHeader());
 		deliveryResult.setRawDataDelivery(createRawDataDelivery(configuration, authorizationNameToTallyComponentVotesPayloadMap));
 
 		return deliveryResult;
 	}
 
-	private static HeaderType createDeliveryHeader(final String electionEventId) {
+	private static HeaderType createDeliveryHeader() {
 		return new HeaderType()
-				.withSenderId("http://www.post.ch")
-				.withMessageId(electionEventId)
-				.withMessageType("http://www.post.ch")
+				.withSenderId("https://www.post.ch")
+				.withMessageId(fixedDate.toString())
+				.withMessageType("https://www.post.ch")
 				.withSendingApplication(createSendingApplication())
-				.withMessageDate(currentXMLGregorianCalendar())
+				.withMessageDate(fixedDate)
 				.withAction("1")
 				.withTestDeliveryFlag(false);
 	}
@@ -124,7 +130,7 @@ public class RawDataDeliveryMapper {
 		final ReportingBodyType reportingBody = new ReportingBodyType();
 
 		reportingBody.setReportingBodyIdentification("SwissPost");
-		reportingBody.setCreationDateTime(currentXMLGregorianCalendar());
+		reportingBody.setCreationDateTime(fixedDate);
 
 		return reportingBody;
 	}
