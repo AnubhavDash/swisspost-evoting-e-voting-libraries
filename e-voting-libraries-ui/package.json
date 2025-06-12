@@ -1,6 +1,6 @@
 {
 	"name": "e-voting-libraries-ui",
-	"version": "1.5.0-0-b122",
+	"version": "1.5.0-0-b123",
 	"scripts": {
 		"ng": "ng",
 		"start": "npm-run-all --parallel --print-label start:**",

@@ -46,7 +46,7 @@ public class GetHashExtractedElectionEventAlgorithm {
 	 *                                   <li>hContext, the hash election event context.</li>
 	 *                                   <li>(p, q, g), the encryption group.</li>
 	 *                                   <li>ee, the election event id.</li>
-	 *                                   <li>The list of extracted verification card sets. Each {@link ExtractedVerificationCardSet} contains the following:
+	 *                                   <li>evcs, the list of extracted verification card sets. Each {@link ExtractedVerificationCardSet} contains the following:
 	 *                                   <ul>
 	 *                                       <li>h, the hash context.</li>
 	 *                                       <li>vcs, the verification card set id.</li>
