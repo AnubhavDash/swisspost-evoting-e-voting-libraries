@@ -16,6 +16,9 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.EMPTY;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,6 +33,7 @@ import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -47,7 +51,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Profile;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.AEAD;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Base32Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -55,6 +58,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
+@SuppressWarnings({ "java:S117", "java:S116" })
 @DisplayName("genStreamCiphertext and getStreamPlaintext with")
 class StreamableSymmetricEncryptionDecryptionServiceTest {
 
@@ -66,7 +70,7 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 
 	private final byte[] BYTES = random.genRandomString(4096, Base32Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8);
 	private final char[] PASSWORD = "password".toCharArray();
-	private final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.of(new byte[] { 1 });
+	private final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.of(new byte[] { 0b11111 });
 
 	@Test
 	@DisplayName("valid values gives the expected plaintext.")
@@ -180,11 +184,13 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 	@DisplayName("implementation aligned to spec for")
 	class SpecAlignment {
 
+		private final int NONCE_BYTE_LENGTH = aead.getNonceLengthBytes();
+
 		@Test
 		@DisplayName("genStreamCiphertext gives the expected plaintext.")
 		void genStreamCiphertextSpecAlignedToSpec() throws IOException {
 			final GenStreamCiphertextOutput output = genStreamCiphertextSpec(ImmutableByteArray.of(BYTES), PASSWORD, ASSOCIATED_DATA);
-			final ImmutableByteArray outputByteArray = ImmutableByteArray.concat(output.salt, output.nonce, output.C);
+			final ImmutableByteArray outputByteArray = output.concat;
 
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(outputByteArray.elements())) {
 				final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA);
@@ -202,7 +208,7 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 
 				try (final ByteArrayInputStream encryptedBytes = new ByteArrayInputStream(encryptedStream.toByteArray())) {
 					final ImmutableByteArray salt = ImmutableByteArray.of(encryptedBytes.readNBytes(16));
-					final ImmutableByteArray nonce = ImmutableByteArray.of(encryptedBytes.readNBytes(12));
+					final ImmutableByteArray nonce = ImmutableByteArray.of(encryptedBytes.readNBytes(NONCE_BYTE_LENGTH));
 					final ImmutableByteArray C = ImmutableByteArray.of(encryptedBytes.readAllBytes());
 
 					final ImmutableByteArray plaintext = getStreamPlaintextSpec(salt, nonce, C, PASSWORD, ASSOCIATED_DATA);
@@ -212,38 +218,109 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 			}
 		}
 
-		private GenStreamCiphertextOutput genStreamCiphertextSpec(final ImmutableByteArray P, final char[] password,
-				final ImmutableByteArray associated) {
+		/**
+		 * Symmetrically encrypts a streamable byte array using a key derived from a password. The key derivation uses the memory-hard Argon2 PBKDF to
+		 * enhance security against brute-force attacks.
+		 *
+		 * @param plaintext      P, the plaintext to be encrypted.
+		 * @param password       the password to be used.
+		 * @param associatedData associated, additional and non-encrypted input that is authenticated during encryption.
+		 */
+		private GenStreamCiphertextOutput genStreamCiphertextSpec(final ImmutableByteArray plaintext, final char[] password,
+				final ImmutableByteArray associatedData) {
 
+			// Input.
+			final ImmutableByteArray P = plaintext;
+			final ImmutableByteArray associated = associatedData;
+
+			// Operation.
 			final Argon2Hash argon2Hash = argon2.genArgon2id(streamableSymmetricEncryptionDecryptionService.toBytes(password));
 			final ImmutableByteArray derivedKey = argon2Hash.tag();
 			final ImmutableByteArray salt = argon2Hash.salt();
 
-			final ImmutableByteArray nonce = new ImmutableByteArray(
-					random.genRandomString(aead.getNonceLengthBytes(), Base16Alphabet.getInstance()).getBytes(StandardCharsets.UTF_8));
+			final ImmutableByteArray nonce = random.randomBytes(NONCE_BYTE_LENGTH);
+			ImmutableByteArray C = EMPTY;
 
-			// The block size is the size of the plaintext.
-			final ImmutableByteArray block = P;
+			// The block size is the size of the plaintext because aead.authenticatedEncryption doesn't work for multiple blocks.
+			final ImmutableByteArrayIterator iterator = new ImmutableByteArrayIterator(P, P.length());
+			while (iterator.hasNext()) { // Corresponds to !endOfData(P).
+				final ImmutableByteArray block = iterator.next(); // Corresponds to readNextBlock(P).
+				final ImmutableByteArray encryptedBlock = aead.authenticatedEncryption(derivedKey, nonce, block, associated);
 
-			final ImmutableByteArray encryptedBlock = aead.authenticatedEncryption(derivedKey, nonce, block, associated);
+				C = ImmutableByteArray.concat(C, encryptedBlock);
+			}
 
-			return new GenStreamCiphertextOutput(salt, nonce, encryptedBlock);
+			return new GenStreamCiphertextOutput(ImmutableByteArray.concat(salt, nonce, C));
 		}
 
-		private ImmutableByteArray getStreamPlaintextSpec(final ImmutableByteArray salt, final ImmutableByteArray nonce, final ImmutableByteArray C,
-				final char[] password, final ImmutableByteArray associated) {
+		/**
+		 * Symmetrically decrypts a streamable byte array representation of the ciphertext using a key derived from a password. The key derivation
+		 * uses the memory-hard Argon2 PBKDF to enhance security against brute-force attacks.
+		 *
+		 * @param salt           the salt used for key derivation.
+		 * @param nonce          the nonce used for decryption.
+		 * @param ciphertext     C, the authenticated ciphertext to be decrypted.
+		 * @param password       the password to be used.
+		 * @param associatedData associated, additional and non-encrypted input that is authenticated during decryption.
+		 * @return the plaintext
+		 */
+		private ImmutableByteArray getStreamPlaintextSpec(final ImmutableByteArray salt, final ImmutableByteArray nonce,
+				final ImmutableByteArray ciphertext, final char[] password, final ImmutableByteArray associatedData) {
 
+			// Input.
+			final ImmutableByteArray C = ciphertext;
+			final ImmutableByteArray associated = associatedData;
+
+			// Operation.
 			final ImmutableByteArray derivedKey = argon2.getArgon2id(streamableSymmetricEncryptionDecryptionService.toBytes(password), salt);
 
-			// The block size is the size of the ciphertext.
-			final ImmutableByteArray block = C;
+			ImmutableByteArray P = EMPTY;
 
-			final ImmutableByteArray decryptedBlock = aead.authenticatedDecryption(derivedKey, nonce, associated, block);
+			// The block size is the size of the ciphertext because aead.authenticatedDecryption doesn't work for multiple blocks.
+			final ImmutableByteArrayIterator iterator = new ImmutableByteArrayIterator(C, C.length());
+			while (iterator.hasNext()) { // Corresponds to !endOfData(C).
+				final ImmutableByteArray block = iterator.next(); // Corresponds to readNextBlock(C).
+				final ImmutableByteArray decryptedBlock = aead.authenticatedDecryption(derivedKey, nonce, associated, block);
 
-			return decryptedBlock;
+				P = ImmutableByteArray.concat(P, decryptedBlock);
+			}
+
+			return P;
 		}
 
-		private record GenStreamCiphertextOutput(ImmutableByteArray salt, ImmutableByteArray nonce, ImmutableByteArray C) {
+		private static class ImmutableByteArrayIterator implements Iterator<ImmutableByteArray> {
+
+			private final ImmutableByteArray array;
+			private final int blockSize;
+
+			private int index = 0;
+
+			public ImmutableByteArrayIterator(final ImmutableByteArray array, final int blockSize) {
+				this.array = checkNotNull(array);
+				checkArgument(blockSize > 0, "blockSize must be greater than 0");
+				this.blockSize = blockSize;
+			}
+
+			@Override
+			public boolean hasNext() {
+				return index < array.length();
+			}
+
+			@Override
+			public ImmutableByteArray next() {
+				checkState(hasNext(), "No more elements to iterate over.");
+
+				final int remaining = array.length() - index;
+				final int size = Math.min(blockSize, remaining);
+				final byte[] block = new byte[size];
+				System.arraycopy(array.elements(), index, block, 0, size);
+				index += size;
+
+				return ImmutableByteArray.of(block);
+			}
+		}
+
+		private record GenStreamCiphertextOutput(ImmutableByteArray concat) {
 		}
 	}
 

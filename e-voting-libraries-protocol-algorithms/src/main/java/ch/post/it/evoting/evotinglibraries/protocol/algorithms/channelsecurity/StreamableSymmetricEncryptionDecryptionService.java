@@ -15,6 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -48,6 +50,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 /**
  * Class implementing the {@code genStreamCiphertext} and {@code getStreamPlaintext} algorithms.
  */
+@SuppressWarnings("java:S117")
 public class StreamableSymmetricEncryptionDecryptionService {
 
 	private static final String AES = "AES";
@@ -60,7 +63,6 @@ public class StreamableSymmetricEncryptionDecryptionService {
 	private final Argon2 argon2;
 
 	public StreamableSymmetricEncryptionDecryptionService(final Random random, final Argon2 argon2) {
-
 		this.random = random;
 		this.argon2 = argon2;
 	}
@@ -77,13 +79,24 @@ public class StreamableSymmetricEncryptionDecryptionService {
 	 * Be aware that the security of this mechanism depends on ensuring that nonces are never reused. Consequently, operational measures must
 	 * guarantee that the system calling this method has access to a source of high-quality entropy.
 	 *
-	 * @param outputStream   the ciphertext resulting from the encryption.
-	 * @param inputStream    the plaintext to be encrypted.
-	 * @param password       the password to be used.
-	 * @param associatedData additional, non-encrypted input that is authenticated during encryption.
+	 * @param outputStream   salt || nonce || C, the salt, nonce and authenticated ciphertext resulting from the encryption.
+	 * @param inputStream    P, the plaintext to be encrypted.
+	 * @param password       password, the password to be used.
+	 * @param associatedData associated, additional and non-encrypted input that is authenticated during encryption.
 	 */
 	public void genStreamCiphertext(final OutputStream outputStream, final InputStream inputStream, final char[] password,
 			final ImmutableByteArray associatedData) {
+
+		checkNotNull(password);
+
+		// Input.
+		final InputStream P = checkNotNull(inputStream);
+		final ImmutableByteArray associated = checkNotNull(associatedData);
+
+		// Output.
+		final OutputStream salt_nonce_C = checkNotNull(outputStream);
+
+		// Operation.
 		try {
 			final Argon2Hash argon2Hash = argon2.genArgon2id(toBytes(password));
 			final ImmutableByteArray derivedKey = argon2Hash.tag();
@@ -91,10 +104,10 @@ public class StreamableSymmetricEncryptionDecryptionService {
 			final ImmutableByteArray nonce = random.randomBytes(NONCE_BYTE_LENGTH);
 
 			// This is equivalent to the for loop in the specification
-			try (final CipherOutputStream cipherOutputStream = encryptionStream(derivedKey, nonce, associatedData, outputStream)) {
-				outputStream.write(salt.elements());
-				outputStream.write(nonce.elements());
-				inputStream.transferTo(cipherOutputStream);
+			try (final CipherOutputStream cipherOutputStream = encryptionStream(derivedKey, nonce, associated, salt_nonce_C)) {
+				salt_nonce_C.write(salt.elements());
+				salt_nonce_C.write(nonce.elements());
+				P.transferTo(cipherOutputStream);
 			}
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
@@ -109,19 +122,25 @@ public class StreamableSymmetricEncryptionDecryptionService {
 	 * Instead of accepting a byte array as input, the method takes an input stream and an output stream as arguments. Internally, the method does not
 	 * explicitly use a while loop with endOfData and readNextBlock methods. Instead, it employs an equivalent stream cipher object to process the
 	 * data.
-	 * </p>
 	 *
-	 * @param inputStream    the ciphertext to be decrypted.
-	 * @param password       the password to be used.
+	 * @param inputStream    salt || nonce || C, the salt, nonce and authenticated ciphertext to be decrypted.
+	 * @param password       password, the password to be used.
 	 * @param associatedData additional, non-encrypted input that is authenticated during decryption.
-	 * @return the plaintext
+	 * @return the plaintext P.
 	 */
 	public InputStream getStreamPlaintext(final InputStream inputStream, final char[] password, final ImmutableByteArray associatedData) {
+		checkNotNull(password);
+
+		// Input.
+		final InputStream salt_nonce_C = checkNotNull(inputStream);
+		final ImmutableByteArray associated = checkNotNull(associatedData);
+
+		// Operation.
 		try {
-			final ImmutableByteArray salt = new ImmutableByteArray(inputStream.readNBytes(SALT_BYTE_LENGTH));
-			final ImmutableByteArray nonce = new ImmutableByteArray(inputStream.readNBytes(NONCE_BYTE_LENGTH));
+			final ImmutableByteArray salt = new ImmutableByteArray(salt_nonce_C.readNBytes(SALT_BYTE_LENGTH));
+			final ImmutableByteArray nonce = new ImmutableByteArray(salt_nonce_C.readNBytes(NONCE_BYTE_LENGTH));
 			final ImmutableByteArray derivedKey = argon2.getArgon2id(toBytes(password), salt);
-			return decryptionStream(derivedKey, nonce, associatedData, inputStream);
+			return decryptionStream(derivedKey, nonce, associated, salt_nonce_C);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -136,17 +155,17 @@ public class StreamableSymmetricEncryptionDecryptionService {
 		return new ImmutableByteArray(bytes);
 	}
 
-	private CipherOutputStream encryptionStream(final ImmutableByteArray secretKey, final ImmutableByteArray nonce,
+	private CipherOutputStream encryptionStream(final ImmutableByteArray derivedKey, final ImmutableByteArray nonce,
 			final ImmutableByteArray associatedData, final OutputStream output) {
-		final Cipher cipher = getCipher(secretKey, nonce, Cipher.ENCRYPT_MODE);
+		final Cipher cipher = getCipher(derivedKey, nonce, Cipher.ENCRYPT_MODE);
 		cipher.updateAAD(associatedData.elements());
 
 		return new CipherOutputStream(output, cipher);
 	}
 
-	private CipherInputStream decryptionStream(final ImmutableByteArray secretKey, final ImmutableByteArray nonce,
+	private CipherInputStream decryptionStream(final ImmutableByteArray derivedKey, final ImmutableByteArray nonce,
 			final ImmutableByteArray associatedData, final InputStream input) {
-		final Cipher cipher = getCipher(secretKey, nonce, Cipher.DECRYPT_MODE);
+		final Cipher cipher = getCipher(derivedKey, nonce, Cipher.DECRYPT_MODE);
 		cipher.updateAAD(associatedData.elements());
 
 		return new CipherInputStream(input, cipher);
