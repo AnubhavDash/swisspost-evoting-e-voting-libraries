@@ -68,7 +68,7 @@
 		<sonar-maven-plugin.version>5.1.0.4751</sonar-maven-plugin.version>
 
 		<archunit.version>1.4.1</archunit.version>
-		<crypto-primitives.version>1.5.0.0-b31</crypto-primitives.version>
+		<crypto-primitives.version>1.5.0.0-RC10</crypto-primitives.version>
 		<guava.version>33.4.8-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.13</jacoco-maven-plugin.version>
 		<junit-jupiter.version>5.13.0</junit-jupiter.version>
@@ -77,7 +77,7 @@
 		<reactor.version>3.7.6</reactor.version>
 		<slf4j.version>2.0.17</slf4j.version>
 		<spring-jdbc.version>6.2.7</spring-jdbc.version>
-		<testdata.version>1.5.0.0-b32</testdata.version>
+		<testdata.version>1.5.0.0-RC10</testdata.version>
 
 	</properties>
 
