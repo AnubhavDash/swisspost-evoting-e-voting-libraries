@@ -17,6 +17,7 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.disputeres
 
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
@@ -32,6 +33,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 public record ConfirmVoteAgreementInput(ImmutableList<String> ccrHashedLongVoteCastReturnCodeShares) {
 
 	public ConfirmVoteAgreementInput {
+		checkNotNull(ccrHashedLongVoteCastReturnCodeShares);
 		checkArgument(ccrHashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.ids().size(),
 				"There must be as many CCR's hashed long Vote Cast Return Code shares as node ids.");
 		checkArgument(ccrHashedLongVoteCastReturnCodeShares.stream().allMatch(share -> share.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH),

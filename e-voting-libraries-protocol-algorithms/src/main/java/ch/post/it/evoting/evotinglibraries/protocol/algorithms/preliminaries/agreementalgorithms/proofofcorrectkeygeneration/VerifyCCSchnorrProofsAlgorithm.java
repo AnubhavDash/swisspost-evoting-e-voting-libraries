@@ -89,10 +89,12 @@ public class VerifyCCSchnorrProofsAlgorithm {
 
 		// Operation.
 		return IntStream.range(0, N_V).parallel()
+				// for j in [1, N_V]
 				// The specification uses 1 indexing, but we are bound to 0 indexing. The loop is equivalent to [1, N_V]
 				.mapToObj(j -> {
 					final AuxiliaryInformation i_aux_j = i_aux.append(integerToString(j + 1)); // Due to zero indexing
 					return IntStream.range(0, N_pk).parallel()
+							// for i in [0, N_pk)
 							.mapToObj(i -> {
 								final SchnorrProof pi_pkCC_j_i = pi_pkCC.get(j).get(i);
 								final GqElement pk_CC_j_i = pk_CC.get(j).get(i);
