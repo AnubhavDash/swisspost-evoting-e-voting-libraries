@@ -186,7 +186,8 @@ public class RawDataDeliveryMapper {
 										electionGroupBallotTypes, tallyComponentVotesPayload);
 
 								final VotingCardsInformationType votingCardsInformation = new VotingCardsInformationType()
-										.withCountOfReceivedValidVotingCardsTotal(BigInteger.valueOf(tallyComponentVotesPayload.getDecryptedVotes().size()))
+										.withCountOfReceivedValidVotingCardsTotal(
+												BigInteger.valueOf(tallyComponentVotesPayload.getDecryptedVotes().size()))
 										.withCountOfReceivedInvalidVotingCardsTotal(BigInteger.ZERO);
 
 								final RawDataType.CountingCircleRawData countingCircleRawData = new RawDataType.CountingCircleRawData()
@@ -366,22 +367,26 @@ public class RawDataDeliveryMapper {
 
 	private static List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> createElectionGroupBallotRawData(
 			final List<ElectionGroupBallotType> electionGroupBallotTypes, final TallyComponentVotesPayload tallyComponentVotesPayload) {
-		return electionGroupBallotTypes.stream()
-				.flatMap(electionGroupBallotType -> {
-					final int numberOfVotes = tallyComponentVotesPayload.getDecryptedVotes().size();
-					final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = tallyComponentVotesPayload.getDecodedVotes();
-					final ImmutableList<ImmutableList<String>> decodedWriteInVotes = tallyComponentVotesPayload.getDecodedWriteIns();
+		final int numberOfVotes = tallyComponentVotesPayload.getDecryptedVotes().size();
+		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = tallyComponentVotesPayload.getDecodedVotes();
+		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = tallyComponentVotesPayload.getDecodedWriteIns();
+		final AtomicInteger[] writeInIndex = new AtomicInteger[numberOfVotes];
 
-					return IntStream.range(0, numberOfVotes)
+		return electionGroupBallotTypes.stream()
+				.flatMap(electionGroupBallotType -> IntStream.range(0, numberOfVotes)
 							.mapToObj(i -> {
 								final ImmutableList<String> actualSelectedVotingOptionsPerVoter = actualSelectedVotingOptions.get(i);
 								final ImmutableList<String> decodedWriteInVotesPerVoter = decodedWriteInVotes.get(i);
+								if (writeInIndex[i] == null) {
+									writeInIndex[i] = new AtomicInteger();
+								}
 
 								final List<ElectionRawDataType> electionRawData = electionGroupBallotType.getElectionInformation().stream()
 										.map(electionInformationType -> {
 											final BallotRawData ballotRawData = createBallotRawData(electionInformationType,
 													actualSelectedVotingOptionsPerVoter,
-													decodedWriteInVotesPerVoter);
+													decodedWriteInVotesPerVoter, writeInIndex[i]);
+											writeInIndex[i].set(ballotRawData.lastWriteInIndex);
 											final ElectionRawDataType electionRawDataType = new ElectionRawDataType()
 													.withElectionIdentification(electionInformationType.getElection().getElectionIdentification())
 													.withListRawData(ballotRawData.listRawData)
@@ -399,16 +404,16 @@ public class RawDataDeliveryMapper {
 								return new RawDataType.CountingCircleRawData.ElectionGroupBallotRawData()
 										.withElectionGroupIdentification(electionGroupBallotType.getElectionGroupIdentification())
 										.withElectionRawData(electionRawData);
-							});
-				})
+							}))
 				.toList();
 	}
 
-	private record BallotRawData(ElectionRawDataType.ListRawData listRawData, List<ElectionRawDataType.BallotPosition> ballotPositions, boolean isUnchangedBallot) {}
+	private record BallotRawData(ElectionRawDataType.ListRawData listRawData, List<ElectionRawDataType.BallotPosition> ballotPositions,
+								 boolean isUnchangedBallot, int lastWriteInIndex) {
+	}
 
 	private static BallotRawData createBallotRawData(final ElectionInformationType electionInformationType,
-			final ImmutableList<String> actualSelectedVotingOptionsPerVoter, final ImmutableList<String> decodedWriteInVotesPerVoter) {
-		final AtomicInteger writeInIndex = new AtomicInteger();
+			final ImmutableList<String> actualSelectedVotingOptionsPerVoter, final ImmutableList<String> decodedWriteInVotesPerVoter, final AtomicInteger writeInIndex) {
 		final AtomicBoolean isEmptyList = new AtomicBoolean(false);
 
 		final ElectionRawDataType.ListRawData listRawData = new ElectionRawDataType.ListRawData();
@@ -478,6 +483,6 @@ public class RawDataDeliveryMapper {
 
 		final boolean isUnchangedBallot = noListSelected && ballotPositions.isEmpty();
 
-		return new BallotRawData(listRawData.getListIdentification() != null ? listRawData : null, ballotPositions, isUnchangedBallot);
+		return new BallotRawData(listRawData.getListIdentification() != null ? listRawData : null, ballotPositions, isUnchangedBallot, writeInIndex.get());
 	}
 }
