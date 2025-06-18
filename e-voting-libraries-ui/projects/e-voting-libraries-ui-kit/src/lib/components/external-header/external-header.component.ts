@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, DestroyRef, EventEmitter, inject, Input, OnChanges, Output, SimpleChanges} from '@angular/core';
+import {Component, DestroyRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges} from '@angular/core';
 import {CommonModule} from "@angular/common";
 import localeDeCH from '@angular/common/locales/de-CH';
 import localeFrCH from '@angular/common/locales/fr-CH';
@@ -40,11 +40,8 @@ const LOCALE_ID = 'ev.language';
   templateUrl: './external-header.component.html',
   providers: [LabelService]
 })
-export class ExternalHeaderComponent extends LabelledComponent implements OnChanges {
-
-  currentLocaleId!: (typeof this.appLocales)[number]['id'];
-  currentLocale!: Locale;
-
+export class ExternalHeaderComponent extends LabelledComponent implements OnInit, OnChanges {
+  // Default supported languages: [de, fr, it, rm]
   @Input() appLocales: Locale[] = [
     {
       id: 'de',
@@ -70,15 +67,19 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnChan
   @Input({required: true}) skipLinks!: SkipLink[];
   @Input() configuration?: ExternalHeaderConfiguration;
 
+  @Output() languageChange = new EventEmitter<string>();
+
+  currentLocaleId!: (typeof this.appLocales)[number]['id'];
   override labels = labels;
   isCollapsed = true;
   currentRoute = '.';
 
-  private destroyRef = inject(DestroyRef);
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly translateService = inject(TranslateService);
 
-  constructor(private translateService: TranslateService) {
+  constructor() {
     super();
 
     this.route.fragment
@@ -116,11 +117,11 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnChan
   }
 
   setLocale(locale: Locale) {
-    this.currentLocale = locale;
     this.currentLocaleId = locale.id;
     this.translateService.use(locale.id);
     document.documentElement.lang = locale.id;
     localStorage.setItem(LOCALE_ID, locale.id);
+    this.languageChange.emit(locale.id);
   }
 
   ngOnChanges(changes: SimpleChanges) {
