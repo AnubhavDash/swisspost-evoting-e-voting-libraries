@@ -19,8 +19,7 @@
 		@for (skipLink of skipLinks; track skipLink) {
 			<a [routerLink]="currentRoute" class="btn btn-light rounded-0 visually-hidden-focusable"
 			   [fragment]="skipLink.fragment">
-				<span>{{skipLink.label}}</span>
-				<!-- vp-icon name="chevron-right"></vp-icon -->
+				<span>{{ skipLink.label }}</span>
 			</a>
 		}
 	</div>
@@ -51,7 +50,6 @@
 				class="btn navbar-toggler rounded-0 border-0 my-2"
 				type="button"
 		>
-			<!-- vp-icon [class.collapsed]="isCollapsed" name="chevron-up"></vp-icon -->
 		</button>
 		<div [(ngbCollapse)]="isCollapsed" class="navbar-collapse flex-grow-0" id="navbarNav">
 			<div class="navbar-nav flex-row justify-content-between gap-3 py-2 py-md-0">

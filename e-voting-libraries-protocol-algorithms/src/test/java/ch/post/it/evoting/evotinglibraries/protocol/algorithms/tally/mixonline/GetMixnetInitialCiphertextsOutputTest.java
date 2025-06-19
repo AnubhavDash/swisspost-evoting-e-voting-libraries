@@ -38,17 +38,20 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
+@SuppressWarnings("java:S117")
 @DisplayName("A GetMixnetInitialCiphertextsOutput built with")
 class GetMixnetInitialCiphertextsOutputTest extends TestGroupSetup {
-	private static final int N = 2;
-	private static final int l = 1;
-	private static final Random random = RandomFactory.createRandom();
+
 	private static String encryptedConfirmedVotesHash;
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> mixnetInitialCiphertexts;
 
 	@BeforeEach
 	void setUp() {
+		final Random random = RandomFactory.createRandom();
 		encryptedConfirmedVotesHash = random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, Base64Alphabet.getInstance());
+
+		final int N = 2;
+		final int l = 1;
 		mixnetInitialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 	}
 

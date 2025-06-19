@@ -44,8 +44,8 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 @DisplayName("A ProcessPlaintextsOutput built with")
 class ProcessPlaintextsOutputTest {
 
+	private static final int DESIRED_NUMBER_OF_PRIMES = 3;
 	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
-	private static final int desiredNumberOfPrimes = 3;
 	private static final ImmutableList<ImmutableList<String>> L_decodedVotes = ImmutableList.of(
 			ImmutableList.of(
 					"ch_test|57a30570-1722-3a7e-a8f9-7dd643d7f33",
@@ -66,8 +66,8 @@ class ProcessPlaintextsOutputTest {
 	static void setUp() {
 		L_votes = GroupVector.from(
 				GroupVector.of(
-						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes),
-						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes)));
+						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, DESIRED_NUMBER_OF_PRIMES),
+						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, DESIRED_NUMBER_OF_PRIMES)));
 		builder = new ProcessPlaintextsOutput.Builder()
 				.setListOfDecryptedVotes(L_votes)
 				.setListOfDecodedVotes(L_decodedVotes)

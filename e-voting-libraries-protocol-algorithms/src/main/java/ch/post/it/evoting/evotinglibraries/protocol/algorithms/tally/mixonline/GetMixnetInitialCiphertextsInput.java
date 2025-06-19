@@ -37,6 +37,6 @@ public record GetMixnetInitialCiphertextsInput(ImmutableMap<String, ElGamalMulti
 		encryptedConfirmedVotes.keySet().forEach(Validations::validateUUID);
 
 		// The GroupVector constructor checks all ciphertexts have the same group and the same size.
-		encryptedConfirmedVotes.values().stream().collect(toGroupVector());
+		checkNotNull(encryptedConfirmedVotes.values().stream().collect(toGroupVector()));
 	}
 }

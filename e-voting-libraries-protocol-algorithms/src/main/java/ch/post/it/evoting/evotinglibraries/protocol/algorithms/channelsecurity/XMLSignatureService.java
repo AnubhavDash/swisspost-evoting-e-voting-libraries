@@ -20,26 +20,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.security.InvalidAlgorithmParameterException;
-import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.util.List;
 
-import javax.xml.crypto.MarshalException;
-import javax.xml.crypto.dsig.CanonicalizationMethod;
-import javax.xml.crypto.dsig.DigestMethod;
-import javax.xml.crypto.dsig.Reference;
-import javax.xml.crypto.dsig.SignatureMethod;
-import javax.xml.crypto.dsig.SignedInfo;
-import javax.xml.crypto.dsig.Transform;
-import javax.xml.crypto.dsig.XMLSignature;
-import javax.xml.crypto.dsig.XMLSignatureException;
-import javax.xml.crypto.dsig.XMLSignatureFactory;
-import javax.xml.crypto.dsig.dom.DOMSignContext;
-import javax.xml.crypto.dsig.dom.DOMValidateContext;
-import javax.xml.crypto.dsig.spec.C14NMethodParameterSpec;
-import javax.xml.crypto.dsig.spec.TransformParameterSpec;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.Transformer;
@@ -49,14 +32,32 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 public class XMLSignatureService {
 
-	private final String DEFAULT_NAMESPACE_PREFIX = "ds";
+	private static final String DEFAULT_NAMESPACE_PREFIX = "ds";
+	private final GenXMLSignatureAlgorithm genXMLSignatureAlgorithm;
+	private final VerifyXMLSignatureAlgorithm verifyXMLSignatureAlgorithm;
+	private final TransformerFactory transformerFactory;
+	private final DocumentBuilderFactory documentBuilderFactory;
+
+	public XMLSignatureService() {
+		this.genXMLSignatureAlgorithm = new GenXMLSignatureAlgorithm(DEFAULT_NAMESPACE_PREFIX);
+		this.verifyXMLSignatureAlgorithm = new VerifyXMLSignatureAlgorithm(DEFAULT_NAMESPACE_PREFIX);
+		this.transformerFactory = TransformerFactory.newInstance();
+		this.documentBuilderFactory = DocumentBuilderFactory.newInstance();
+
+		documentBuilderFactory.setNamespaceAware(true);
+		documentBuilderFactory.setExpandEntityReferences(false);
+		try {
+			documentBuilderFactory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+			documentBuilderFactory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+			documentBuilderFactory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+		} catch (final ParserConfigurationException e) {
+			throw new IllegalArgumentException("Cannot set features for the document builder factory", e);
+		}
+	}
 
 	/**
 	 * Generates a signature for a xml document.
@@ -78,100 +79,15 @@ public class XMLSignatureService {
 	public void genXMLSignature(final InputStream xmlDocumentStream, final OutputStream signedXmlDocumentStream, final PrivateKey signingKey,
 			final String... signatureParentElementNames) {
 		checkNotNull(xmlDocumentStream);
-		final OutputStream D_signed = checkNotNull(signedXmlDocumentStream);
-		final PrivateKey sk = checkNotNull(signingKey);
+		checkNotNull(signedXmlDocumentStream);
+		checkNotNull(signingKey);
 
-		// Operation
-		final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-		documentBuilderFactory.setNamespaceAware(true);
-		final Document D;
-		try {
-			D = documentBuilderFactory.newDocumentBuilder().parse(xmlDocumentStream);
-		} catch (final SAXException | ParserConfigurationException | IOException e) {
-			throw new IllegalArgumentException("Cannot parse XML document", e);
-		}
+		final Document D = readXmlDocument(xmlDocumentStream);
 
-		// Create a DOMSignContext and specify the RSA PrivateKey and
-		// location of the resulting XMLSignature's parent element
-		final Element documentElement = D.getDocumentElement();
-		final DOMSignContext domSignContext = new DOMSignContext(sk, documentElement);
-		domSignContext.setDefaultNamespacePrefix(DEFAULT_NAMESPACE_PREFIX);
+		final Document signedDocument = genXMLSignatureAlgorithm.genXMLSignature(D, signingKey,
+				signatureParentElementNames);
 
-		final Node parentNode = getParentNode(signatureParentElementNames, documentElement, D);
-		domSignContext.setParent(parentNode);
-
-		// Create a DOM XMLSignatureFactory that will be used to generate the enveloped signature
-		final XMLSignatureFactory xmlSignatureFactory = XMLSignatureFactory.getInstance("DOM");
-		final CanonicalizationMethod canonicalizationMethod;
-		final Transform transform;
-		final DigestMethod digestMethod;
-		final SignatureMethod signatureMethod;
-		try {
-			canonicalizationMethod = xmlSignatureFactory.newCanonicalizationMethod(CanonicalizationMethod.EXCLUSIVE, (C14NMethodParameterSpec) null);
-			transform = xmlSignatureFactory.newTransform(Transform.ENVELOPED, (TransformParameterSpec) null);
-			digestMethod = xmlSignatureFactory.newDigestMethod(DigestMethod.SHA256, null);
-			signatureMethod = xmlSignatureFactory.newSignatureMethod(SignatureMethod.RSA_PSS, null);
-		} catch (final InvalidAlgorithmParameterException e) {
-			throw new IllegalStateException("Cannot invoke the specified algorithm.", e);
-		} catch (final NoSuchAlgorithmException e) {
-			throw new IllegalStateException("The specified algorithm does not exist.", e);
-		}
-
-		// Create a Reference to the enveloped document (in this case we are
-		// signing the whole document, so a URI of "" signifies that) and
-		// also specify the SHA256 digest algorithm and the ENVELOPED Transform.
-		final Reference ref = xmlSignatureFactory.newReference("", digestMethod, List.of(transform), null, null);
-
-		// Create the SignedInfo
-		final SignedInfo SI = xmlSignatureFactory.newSignedInfo(
-				canonicalizationMethod,
-				signatureMethod, List.of(ref));
-
-		// Create the XMLSignature (but don't sign it yet)
-		final XMLSignature signature = xmlSignatureFactory.newXMLSignature(SI, null);
-
-		// Marshal, generate (and sign) the enveloped signature
-		try {
-			signature.sign(domSignContext);
-		} catch (final MarshalException e) {
-			throw new RuntimeException(e);
-		} catch (final XMLSignatureException e) {
-			throw new IllegalStateException(e);
-		}
-
-		// output the resulting document
-		try {
-			final TransformerFactory transformerFactory = TransformerFactory.newInstance();
-			final Transformer transformer = transformerFactory.newTransformer();
-			transformer.transform(new DOMSource(D), new StreamResult(D_signed));
-		} catch (final TransformerException e) {
-			throw new IllegalStateException("Could not transform xml document", e);
-		}
-
-	}
-
-	private static Node getParentNode(final String[] signatureParentElementNames, final Element documentElement, final Document D) {
-		Node parentNode = documentElement;
-		if (signatureParentElementNames != null) {
-			for (final String childNodeName : signatureParentElementNames) {
-				final NodeList childNodes = parentNode.getChildNodes();
-				boolean found = false;
-				for (int j = 0; j < childNodes.getLength(); j++) {
-					final Node childNode = childNodes.item(j);
-					if (childNode.getNodeType() == Node.ELEMENT_NODE && childNode.getNodeName().equals(childNodeName)) {
-						parentNode = childNode;
-						found = true;
-						break;
-					}
-				}
-				if (!found) {
-					final Element childElement = D.createElement(childNodeName);
-					parentNode.appendChild(childElement);
-					parentNode = childElement;
-				}
-			}
-		}
-		return parentNode;
+		writeXmlDocument(signedDocument, signedXmlDocumentStream);
 	}
 
 	/**
@@ -181,39 +97,31 @@ public class XMLSignatureService {
 	 * @param publicKey               the public key to be used for the signature verification. Must be non-null.
 	 * @return true if the verification is successful, false otherwise.
 	 */
-	@SuppressWarnings("java:S117")
 	public boolean verifyXMLSignature(final InputStream signedXmlDocumentStream, final PublicKey publicKey) {
 		checkNotNull(signedXmlDocumentStream);
 		checkNotNull(publicKey);
-		final DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
-		documentBuilderFactory.setNamespaceAware(true);
-		final Document D_signed;
+
+		final Document signedDocument = readXmlDocument(signedXmlDocumentStream);
+
+		return verifyXMLSignatureAlgorithm.verifyXMLSignature(signedDocument, publicKey);
+	}
+
+	private Document readXmlDocument(final InputStream xmlDocumentStream) {
+		final Document document;
 		try {
-			D_signed = documentBuilderFactory.newDocumentBuilder().parse(signedXmlDocumentStream);
+			document = documentBuilderFactory.newDocumentBuilder().parse(xmlDocumentStream);
 		} catch (final SAXException | ParserConfigurationException | IOException e) {
-			throw new IllegalArgumentException("Cannot parse signed XML document", e);
+			throw new IllegalArgumentException("Cannot parse XML document", e);
 		}
+		return document;
+	}
 
-		final NodeList nodeList = D_signed.getElementsByTagNameNS(XMLSignature.XMLNS, "Signature");
-		if (nodeList.getLength() == 0) {
-			throw new IllegalArgumentException("Cannot find Signature element");
-		}
-
-		final DOMValidateContext domValidateContext = new DOMValidateContext(publicKey, nodeList.item(0));
-		domValidateContext.setDefaultNamespacePrefix(DEFAULT_NAMESPACE_PREFIX);
-		final XMLSignatureFactory xmlSignatureFactory = XMLSignatureFactory.getInstance("DOM");
-		final XMLSignature signature;
+	private void writeXmlDocument(final Document document, final OutputStream outputStream) {
 		try {
-			signature = xmlSignatureFactory.unmarshalXMLSignature(domValidateContext);
-		} catch (final MarshalException e) {
-			throw new IllegalStateException("Cannot unmarshal the signature.", e);
-		}
-
-		try {
-			return signature.validate(domValidateContext);
-		} catch (final XMLSignatureException e) {
-			throw new IllegalStateException(
-					"An error occurred while verifying the xml signature.", e);
+			final Transformer transformer = transformerFactory.newTransformer();
+			transformer.transform(new DOMSource(document), new StreamResult(outputStream));
+		} catch (final TransformerException e) {
+			throw new IllegalStateException("Could not transform xml document", e);
 		}
 	}
 }
