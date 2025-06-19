@@ -99,7 +99,7 @@ class ControlComponentPayloadListValidationTest {
 
 		@Override
 		public void setSignature(final CryptoPrimitivesSignature signature) {
-
+			// Do nothing.
 		}
 	}
 }

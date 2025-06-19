@@ -43,9 +43,9 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationEx
 
 @DisplayName("A ControlComponentVotesHashPayload")
 class ControlComponentVotesHashPayloadTest extends MapperSetUp {
+	private static final int NODE_ID = 1;
 	private static final Base64Alphabet base64Alphabet = Base64Alphabet.getInstance();
 	private static final ControlComponentVotesHashPayloadGenerator controlComponentVotesHashPayloadGenerator = new ControlComponentVotesHashPayloadGenerator();
-	private static final int nodeId = 1;
 	private static String electionEventId;
 	private static String ballotBoxId;
 	private static String encryptedConfirmedVotesHash;
@@ -56,7 +56,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 	@BeforeAll
 	static void setUpAll() throws JsonProcessingException {
 
-		controlComponentVotesHashPayload = controlComponentVotesHashPayloadGenerator.generate(nodeId);
+		controlComponentVotesHashPayload = controlComponentVotesHashPayloadGenerator.generate(NODE_ID);
 
 		electionEventId = controlComponentVotesHashPayload.getElectionEventId();
 		ballotBoxId = controlComponentVotesHashPayload.getBallotBoxId();
@@ -72,7 +72,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 		final JsonNode ballotBoxIdNode = mapper.readTree(mapper.writeValueAsString(ballotBoxId));
 		rootNode.set("ballotBoxId", ballotBoxIdNode);
 
-		rootNode.put("nodeId", nodeId);
+		rootNode.put("nodeId", NODE_ID);
 
 		final JsonNode encryptedConfirmedVotesHashNode = mapper.readTree(mapper.writeValueAsString(encryptedConfirmedVotesHash));
 		rootNode.set("encryptedConfirmedVotesHash", encryptedConfirmedVotesHashNode);
@@ -116,11 +116,11 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 		void constructWithNullParameters() {
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponentVotesHashPayload(null, ballotBoxId, nodeId, encryptedConfirmedVotesHash)),
+							() -> new ControlComponentVotesHashPayload(null, ballotBoxId, NODE_ID, encryptedConfirmedVotesHash)),
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponentVotesHashPayload(electionEventId, null, nodeId, encryptedConfirmedVotesHash)),
+							() -> new ControlComponentVotesHashPayload(electionEventId, null, NODE_ID, encryptedConfirmedVotesHash)),
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, nodeId, null))
+							() -> new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, NODE_ID, null))
 			);
 		}
 
@@ -143,7 +143,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 					.collect(Collectors.joining());
 
 			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-					() -> new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, nodeId, longerEncryptedConfirmedVotesHash));
+					() -> new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, NODE_ID, longerEncryptedConfirmedVotesHash));
 			assertEquals(String.format("The hash of the encrypted, confirmed votes must be of size %s. [size: %s]", BASE64_ENCODED_HASH_OUTPUT_LENGTH,
 					longerEncryptedConfirmedVotesHash.length()), Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
@@ -156,7 +156,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 					.collect(Collectors.joining());
 
 			final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-					() -> new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, nodeId, shorterEncryptedConfirmedVotesHash));
+					() -> new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, NODE_ID, shorterEncryptedConfirmedVotesHash));
 			assertEquals(String.format("The hash of the encrypted, confirmed votes must be of size %s. [size: %s]", BASE64_ENCODED_HASH_OUTPUT_LENGTH,
 					shorterEncryptedConfirmedVotesHash.length()), Throwables.getRootCause(illegalArgumentException).getMessage());
 		}
@@ -169,7 +169,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 					.collect(Collectors.joining()) + "$";
 
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
-					() -> new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, nodeId, nonBase64EncryptedConfirmedVotesHash));
+					() -> new ControlComponentVotesHashPayload(electionEventId, ballotBoxId, NODE_ID, nonBase64EncryptedConfirmedVotesHash));
 			assertEquals(String.format("The given string is not a valid Base64 encoded string. [string: %s].", nonBase64EncryptedConfirmedVotesHash),
 					Throwables.getRootCause(failedValidationException).getMessage());
 		}

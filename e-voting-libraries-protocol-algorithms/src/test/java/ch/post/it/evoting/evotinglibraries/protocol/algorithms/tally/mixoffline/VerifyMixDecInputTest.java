@@ -39,6 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.utils.Validations;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
+@SuppressWarnings("java:S117")
 @DisplayName("A VerifyMixDecInput built with")
 class VerifyMixDecInputTest extends TestGroupSetup {
 
