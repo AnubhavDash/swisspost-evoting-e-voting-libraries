@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.Entry.comparingByKey;
-import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.currentXMLGregorianCalendar;
 import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.toXMLGregorianCalendar;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -25,9 +24,11 @@ import java.math.BigInteger;
 import java.time.LocalDateTime;
 import java.util.AbstractMap;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -36,6 +37,9 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import javax.xml.datatype.XMLGregorianCalendar;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.MoreCollectors;
 import com.google.common.collect.Streams;
@@ -56,6 +60,7 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPaylo
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
@@ -75,6 +80,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositi
 public class RawDataDeliveryMapper {
 
 	private static final XMLGregorianCalendar fixedDate = toXMLGregorianCalendar(LocalDateTime.of(2020, 1, 1, 0, 0, 0));
+	private static final Logger log = LoggerFactory.getLogger(RawDataDeliveryMapper.class);
 
 	private RawDataDeliveryMapper() {
 		// Intentionally left blank.
@@ -182,13 +188,16 @@ public class RawDataDeliveryMapper {
 										.filter(electionGroupBallotType -> doiIds.contains(
 												electionGroupBallotType.getDomainOfInfluence()))
 										.toList();
-								final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = createElectionGroupBallotRawData(
+								final ElectionGroupBallotRawDataAndInvalidVotes electionGroupBallotRawDataAndInvalidVotes = createElectionGroupBallotRawData(
 										electionGroupBallotTypes, tallyComponentVotesPayload);
 
+								final int numberOfVotes = tallyComponentVotesPayload.getDecryptedVotes().size();
+								// The eCH-0222 standard filters out votes for party lists without candidates when the minimalCandidateSelection parameter is set to 1 and reports them as invalid votes.
+								final long numberOfInvalidVotes = electionGroupBallotRawDataAndInvalidVotes.numberOfInvalidVotes();
+
 								final VotingCardsInformationType votingCardsInformation = new VotingCardsInformationType()
-										.withCountOfReceivedValidVotingCardsTotal(
-												BigInteger.valueOf(tallyComponentVotesPayload.getDecryptedVotes().size()))
-										.withCountOfReceivedInvalidVotingCardsTotal(BigInteger.ZERO);
+										.withCountOfReceivedValidVotingCardsTotal(BigInteger.valueOf(numberOfVotes - numberOfInvalidVotes))
+										.withCountOfReceivedInvalidVotingCardsTotal(BigInteger.valueOf(numberOfInvalidVotes));
 
 								final RawDataType.CountingCircleRawData countingCircleRawData = new RawDataType.CountingCircleRawData()
 										.withCountingCircleId(ccId)
@@ -201,13 +210,18 @@ public class RawDataDeliveryMapper {
 								if (!voteRawData.isEmpty()) {
 									countingCircleRawData.setVoteRawData(voteRawData);
 								}
-								if (!electionGroupBallotRawData.isEmpty()) {
-									countingCircleRawData.setElectionGroupBallotRawData(electionGroupBallotRawData);
+								if (!electionGroupBallotRawDataAndInvalidVotes.electionGroupBallotRawData.isEmpty()) {
+									countingCircleRawData.setElectionGroupBallotRawData(
+											electionGroupBallotRawDataAndInvalidVotes.electionGroupBallotRawData);
 								}
 								return countingCircleRawData;
 							});
 				})
 				.toList();
+	}
+
+	record ElectionGroupBallotRawDataAndInvalidVotes(List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData,
+													 long numberOfInvalidVotes) {
 	}
 
 	private static List<VoteRawDataType> createVoteRawData(final List<VoteType> voteTypes,
@@ -289,14 +303,14 @@ public class RawDataDeliveryMapper {
 			final Optional<StandardAnswerType> standardAnswerType = ballotType.getVariantBallot().getStandardQuestion().stream()
 					.flatMap(standardQuestionType -> standardQuestionType.getAnswer().stream())
 					.filter(answer -> answer.getAnswerIdentification().equals(answerId))
-					.findFirst();
+					.collect(MoreCollectors.toOptional());
 			if (standardAnswerType.isPresent()) {
 				answerSequenceNumber = standardAnswerType.get().getAnswerPosition();
 			} else {
 				final TiebreakAnswerType tieBrakeAnswerType = ballotType.getVariantBallot().getTieBreakQuestion().stream()
 						.flatMap(tieBreakQuestionType -> tieBreakQuestionType.getAnswer().stream())
 						.filter(answer -> answer.getAnswerIdentification().equals(answerId))
-						.findFirst().orElseThrow(IllegalStateException::new);
+						.collect(MoreCollectors.onlyElement());
 				answerSequenceNumber = tieBrakeAnswerType.getAnswerPosition();
 			}
 		}
@@ -317,7 +331,7 @@ public class RawDataDeliveryMapper {
 			final Optional<StandardAnswerType> standardAnswerType = ballotType.getVariantBallot().getStandardQuestion().stream()
 					.flatMap(standardQuestionType -> standardQuestionType.getAnswer().stream())
 					.filter(answer -> answer.getAnswerIdentification().equals(answerId))
-					.findFirst();
+					.collect(MoreCollectors.toOptional());
 			if (standardAnswerType.isPresent()) {
 				return standardAnswerType.get().getAnswerInfo().stream()
 						.map(answerInformationType -> new AnswerOptionIdentificationType.AnswerTextInformation()
@@ -328,7 +342,7 @@ public class RawDataDeliveryMapper {
 				final TiebreakAnswerType tieBrakeAnswerType = ballotType.getVariantBallot().getTieBreakQuestion().stream()
 						.flatMap(tieBreakQuestionType -> tieBreakQuestionType.getAnswer().stream())
 						.filter(answer -> answer.getAnswerIdentification().equals(answerId))
-						.findFirst().orElseThrow(IllegalStateException::new);
+						.collect(MoreCollectors.onlyElement());
 				return tieBrakeAnswerType.getAnswerInfo().stream()
 						.map(answerInformationType -> new AnswerOptionIdentificationType.AnswerTextInformation()
 								.withLanguage(answerInformationType.getLanguage().value())
@@ -346,7 +360,7 @@ public class RawDataDeliveryMapper {
 								.flatMap(Collection::stream) : Stream.empty()
 				)
 				.filter(standardAnswer -> standardAnswer.getAnswerIdentification().equals(answerId))
-				.findFirst();
+				.collect(MoreCollectors.toOptional());
 
 		if (answer.isPresent()) {
 			return answer.get().getAnswerPosition();
@@ -355,7 +369,7 @@ public class RawDataDeliveryMapper {
 					.map(TieBreakQuestionType::getAnswer)
 					.flatMap(Collection::stream)
 					.filter(a -> a.getAnswerIdentification().equals(answerId))
-					.findFirst();
+					.collect(MoreCollectors.toOptional());
 
 			if (answerTiebreak.isPresent()) {
 				return answerTiebreak.get().getAnswerPosition();
@@ -365,56 +379,61 @@ public class RawDataDeliveryMapper {
 		}
 	}
 
-	private static List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> createElectionGroupBallotRawData(
+	private static ElectionGroupBallotRawDataAndInvalidVotes createElectionGroupBallotRawData(
 			final List<ElectionGroupBallotType> electionGroupBallotTypes, final TallyComponentVotesPayload tallyComponentVotesPayload) {
 		final int numberOfVotes = tallyComponentVotesPayload.getDecryptedVotes().size();
 		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = tallyComponentVotesPayload.getDecodedVotes();
 		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = tallyComponentVotesPayload.getDecodedWriteIns();
 		final AtomicInteger[] writeInIndex = new AtomicInteger[numberOfVotes];
+		final AtomicBoolean[] isInvalidVote = new AtomicBoolean[numberOfVotes];
 
-		return electionGroupBallotTypes.stream()
+		for (int i = 0; i < numberOfVotes; i++) {
+			writeInIndex[i] = new AtomicInteger();
+			isInvalidVote[i] = new AtomicBoolean(false);
+		}
+
+		final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = electionGroupBallotTypes.stream()
 				.flatMap(electionGroupBallotType -> IntStream.range(0, numberOfVotes)
-							.mapToObj(i -> {
-								final ImmutableList<String> actualSelectedVotingOptionsPerVoter = actualSelectedVotingOptions.get(i);
-								final ImmutableList<String> decodedWriteInVotesPerVoter = decodedWriteInVotes.get(i);
-								if (writeInIndex[i] == null) {
-									writeInIndex[i] = new AtomicInteger();
-								}
+						.mapToObj(i -> {
+							final ImmutableList<String> actualSelectedVotingOptionsPerVoter = actualSelectedVotingOptions.get(i);
+							final ImmutableList<String> decodedWriteInVotesPerVoter = decodedWriteInVotes.get(i);
 
-								final List<ElectionRawDataType> electionRawData = electionGroupBallotType.getElectionInformation().stream()
-										.map(electionInformationType -> {
-											final BallotRawData ballotRawData = createBallotRawData(electionInformationType,
-													actualSelectedVotingOptionsPerVoter,
-													decodedWriteInVotesPerVoter, writeInIndex[i]);
-											writeInIndex[i].set(ballotRawData.lastWriteInIndex);
-											final ElectionRawDataType electionRawDataType = new ElectionRawDataType()
-													.withElectionIdentification(electionInformationType.getElection().getElectionIdentification())
-													.withListRawData(ballotRawData.listRawData)
-													.withBallotPosition(ballotRawData.ballotPositions)
-													.withIsUnchangedBallot(ballotRawData.isUnchangedBallot);
+							final List<ElectionRawDataType> electionRawData = electionGroupBallotType.getElectionInformation().stream()
+									.map(electionInformationType -> {
+										final ElectionRawDataOrInvalid electionRawDataOrInvalid = createElectionRawData(electionInformationType,
+												actualSelectedVotingOptionsPerVoter,
+												decodedWriteInVotesPerVoter, writeInIndex[i]);
+										writeInIndex[i].set(electionRawDataOrInvalid.lastWriteInIndex);
 
-											if (ballotRawData.listRawData() != null) {
-												electionRawDataType.setListRawData(ballotRawData.listRawData());
-											}
+										if (electionRawDataOrInvalid.isInvalidBallot) {
+											isInvalidVote[i].set(true);
+											log.warn("The raw data (eCH-0222) filtered out an invalid vote. [election: {}, election group: {}].", electionInformationType.getElection().getElectionIdentification(),
+													electionGroupBallotType.getElectionGroupIdentification());
+										}
 
-											return electionRawDataType;
-										})
-										.toList();
+										return electionRawDataOrInvalid;
+									})
+									.filter(electionRawDataOrInvalid -> !electionRawDataOrInvalid.isInvalidBallot())
+									.map(ElectionRawDataOrInvalid::electionRawDataType)
+									.toList();
 
-								return new RawDataType.CountingCircleRawData.ElectionGroupBallotRawData()
-										.withElectionGroupIdentification(electionGroupBallotType.getElectionGroupIdentification())
-										.withElectionRawData(electionRawData);
-							}))
+							return new RawDataType.CountingCircleRawData.ElectionGroupBallotRawData()
+									.withElectionGroupIdentification(electionGroupBallotType.getElectionGroupIdentification())
+									.withElectionRawData(electionRawData);
+						}))
+				.filter(electionGroupBallot -> !electionGroupBallot.getElectionRawData().isEmpty())
 				.toList();
+
+		return new ElectionGroupBallotRawDataAndInvalidVotes(electionGroupBallotRawData,
+				Arrays.stream(isInvalidVote).filter(AtomicBoolean::get).count());
 	}
 
-	private record BallotRawData(ElectionRawDataType.ListRawData listRawData, List<ElectionRawDataType.BallotPosition> ballotPositions,
-								 boolean isUnchangedBallot, int lastWriteInIndex) {
+	private record ElectionRawDataOrInvalid(ElectionRawDataType electionRawDataType, int lastWriteInIndex, boolean isInvalidBallot) {
 	}
 
-	private static BallotRawData createBallotRawData(final ElectionInformationType electionInformationType,
-			final ImmutableList<String> actualSelectedVotingOptionsPerVoter, final ImmutableList<String> decodedWriteInVotesPerVoter, final AtomicInteger writeInIndex) {
-		final AtomicBoolean isEmptyList = new AtomicBoolean(false);
+	private static ElectionRawDataOrInvalid createElectionRawData(final ElectionInformationType electionInformationType,
+			final ImmutableList<String> actualSelectedVotingOptionsPerVoter, final ImmutableList<String> decodedWriteInVotesPerVoter,
+			final AtomicInteger writeInIndex) {
 
 		final ElectionRawDataType.ListRawData listRawData = new ElectionRawDataType.ListRawData();
 		final List<ElectionRawDataType.BallotPosition> ballotPositions = new ArrayList<>();
@@ -430,20 +449,19 @@ public class RawDataDeliveryMapper {
 					final String answerId = identifications[1];
 
 					final EmptyListType emptyList = electionInformationType.getEmptyList();
-					isEmptyList.set(emptyList.getListIdentification().equals(answerId));
 					if (emptyList.getListIdentification().equals(answerId)) {
 						listRawData.setListIdentification(emptyList.getListIdentification());
 					} else {
 						final Optional<ListType> list = electionInformationType.getList().stream()
 								.filter(listType -> listType.getListIdentification().equals(answerId))
-								.findFirst();
+								.collect(MoreCollectors.toOptional());
 
 						list.ifPresent(listType -> listRawData.setListIdentification(listType.getListIdentification()));
 					}
 
 					final Optional<CandidateType> candidate = electionInformationType.getCandidate().stream()
 							.filter(candidateType -> candidateType.getCandidateIdentification().equals(answerId))
-							.findFirst();
+							.collect(MoreCollectors.toOptional());
 
 					candidate.ifPresent(candidateType -> {
 						final ElectionRawDataType.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotPosition.Candidate()
@@ -457,7 +475,7 @@ public class RawDataDeliveryMapper {
 
 					final Optional<EmptyPositionType> emptyPosition = emptyList.getEmptyPosition().stream()
 							.filter(emptyPositionType -> emptyPositionType.getEmptyPositionIdentification().equals(answerId))
-							.findFirst();
+							.collect(MoreCollectors.toOptional());
 
 					emptyPosition.ifPresent(emptyPositionType -> {
 						final ElectionRawDataType.BallotPosition ballotPosition = new ElectionRawDataType.BallotPosition()
@@ -467,7 +485,7 @@ public class RawDataDeliveryMapper {
 
 					final Optional<WriteInPositionType> writeInPosition = electionInformationType.getWriteInPosition().stream()
 							.filter(writeInPositionType -> writeInPositionType.getWriteInPositionIdentification().equals(answerId))
-							.findFirst();
+							.collect(MoreCollectors.toOptional());
 
 					writeInPosition.ifPresent(writeInPositionType -> {
 						final ElectionRawDataType.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotPosition.Candidate()
@@ -479,10 +497,50 @@ public class RawDataDeliveryMapper {
 					});
 				});
 
-		final boolean noListSelected = isEmptyList.get();
+		final String emptyListId = electionInformationType.getEmptyList().getListIdentification();
+		final boolean noListSelected = emptyListId.equals(listRawData.getListIdentification());
+		final boolean noCandidatesSelected = ballotPositions.stream()
+				.allMatch(ballotPosition -> ballotPosition.isIsEmpty() != null && ballotPosition.isIsEmpty());
 
-		final boolean isUnchangedBallot = noListSelected && ballotPositions.isEmpty();
+		final boolean isInvalidBallot =
+				!noListSelected && noCandidatesSelected && electionInformationType.getElection().getMinimalCandidateSelectionInList() > 0;
 
-		return new BallotRawData(listRawData.getListIdentification() != null ? listRawData : null, ballotPositions, isUnchangedBallot, writeInIndex.get());
+		final boolean isUnchangedBallot =
+				noListSelected && noCandidatesSelected || isUnchangedCandidateList(electionInformationType, listRawData, ballotPositions);
+
+		final ElectionRawDataType electionRawDataType = new ElectionRawDataType()
+				.withElectionIdentification(electionInformationType.getElection().getElectionIdentification())
+				.withListRawData(listRawData.getListIdentification() != null ? listRawData : null)
+				.withBallotPosition(ballotPositions)
+				.withIsUnchangedBallot(isUnchangedBallot);
+
+		return new ElectionRawDataOrInvalid(electionRawDataType, writeInIndex.get(), isInvalidBallot);
+	}
+
+	private static boolean isUnchangedCandidateList(final ElectionInformationType electionInformationType,
+			final ElectionRawDataType.ListRawData listRawData,
+			final List<ElectionRawDataType.BallotPosition> ballotPositions) {
+
+		final Optional<ListType> candidateList = electionInformationType.getList().stream()
+				.filter(listType -> listType.getListIdentification().equals(listRawData.getListIdentification()))
+				.collect(MoreCollectors.toOptional());
+
+		final List<String> candidateIds = ballotPositions.stream()
+				.map(ElectionRawDataType.BallotPosition::getCandidate)
+				.filter(Objects::nonNull)
+				.map(ElectionRawDataType.BallotPosition.Candidate::getCandidateIdentification)
+				.sorted()
+				.toList();
+
+		if (candidateList.isPresent()) {
+			final List<String> candidateIdsFromList = candidateList.get().getCandidatePosition().stream()
+					.map(CandidatePositionType::getCandidateIdentification)
+					.sorted()
+					.toList();
+
+			return candidateIds.equals(candidateIdsFromList);
+		}
+
+		return candidateIds.isEmpty();
 	}
 }
