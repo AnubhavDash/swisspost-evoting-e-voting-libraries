@@ -220,10 +220,6 @@ public class RawDataDeliveryMapper {
 				.toList();
 	}
 
-	record ElectionGroupBallotRawDataAndInvalidVotes(List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData,
-													 long numberOfInvalidVotes) {
-	}
-
 	private static List<VoteRawDataType> createVoteRawData(final List<VoteType> voteTypes,
 			final TallyComponentVotesPayload tallyComponentVotesPayload) {
 		return voteTypes.stream()
@@ -407,7 +403,8 @@ public class RawDataDeliveryMapper {
 
 										if (electionRawDataOrInvalid.isInvalidBallot) {
 											isInvalidVote[i].set(true);
-											log.warn("The raw data (eCH-0222) filtered out an invalid vote. [election: {}, election group: {}].", electionInformationType.getElection().getElectionIdentification(),
+											log.warn("The raw data (eCH-0222) filtered out an invalid vote. [election: {}, election group: {}].",
+													electionInformationType.getElection().getElectionIdentification(),
 													electionGroupBallotType.getElectionGroupIdentification());
 										}
 
@@ -426,9 +423,6 @@ public class RawDataDeliveryMapper {
 
 		return new ElectionGroupBallotRawDataAndInvalidVotes(electionGroupBallotRawData,
 				Arrays.stream(isInvalidVote).filter(AtomicBoolean::get).count());
-	}
-
-	private record ElectionRawDataOrInvalid(ElectionRawDataType electionRawDataType, int lastWriteInIndex, boolean isInvalidBallot) {
 	}
 
 	private static ElectionRawDataOrInvalid createElectionRawData(final ElectionInformationType electionInformationType,
@@ -498,7 +492,8 @@ public class RawDataDeliveryMapper {
 				});
 
 		final String emptyListId = electionInformationType.getEmptyList().getListIdentification();
-		final boolean noListSelected = emptyListId.equals(listRawData.getListIdentification());
+		final boolean noListSelected = Objects.isNull(listRawData.getListIdentification()) ||
+				emptyListId.equals(listRawData.getListIdentification());
 		final boolean noCandidatesSelected = ballotPositions.stream()
 				.allMatch(ballotPosition -> ballotPosition.isIsEmpty() != null && ballotPosition.isIsEmpty());
 
@@ -542,5 +537,13 @@ public class RawDataDeliveryMapper {
 		}
 
 		return candidateIds.isEmpty();
+	}
+
+	private record ElectionGroupBallotRawDataAndInvalidVotes(
+			List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData,
+			long numberOfInvalidVotes) {
+	}
+
+	private record ElectionRawDataOrInvalid(ElectionRawDataType electionRawDataType, int lastWriteInIndex, boolean isInvalidBallot) {
 	}
 }
