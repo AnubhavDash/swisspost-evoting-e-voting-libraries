@@ -21,6 +21,7 @@ export interface VoterAnswers {
 
 export interface VoteAnswers {
 	voteIdentification: string;
+	votePosition: number;
 	chosenAnswers: ChosenAnswer[];
 }
 
@@ -32,6 +33,7 @@ export interface ChosenAnswer {
 
 export interface ElectionAnswers {
 	electionGroupIdentification: string;
+	electionGroupPosition: number;
 	electionsInformation: ElectionInformationAnswers[];
 }
 
