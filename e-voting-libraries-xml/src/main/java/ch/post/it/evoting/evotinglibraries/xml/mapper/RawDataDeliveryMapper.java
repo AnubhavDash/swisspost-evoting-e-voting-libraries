@@ -500,8 +500,8 @@ public class RawDataDeliveryMapper {
 		final boolean isInvalidBallot =
 				!noListSelected && noCandidatesSelected && electionInformationType.getElection().getMinimalCandidateSelectionInList() > 0;
 
-		final boolean isUnchangedBallot =
-				noListSelected && noCandidatesSelected || isUnchangedCandidateList(electionInformationType, listRawData, ballotPositions);
+
+		final boolean isUnchangedBallot = isUnchangedBallot(electionInformationType, listRawData, ballotPositions);
 
 		final ElectionRawDataType electionRawDataType = new ElectionRawDataType()
 				.withElectionIdentification(electionInformationType.getElection().getElectionIdentification())
@@ -512,9 +512,28 @@ public class RawDataDeliveryMapper {
 		return new ElectionRawDataOrInvalid(electionRawDataType, writeInIndex.get(), isInvalidBallot);
 	}
 
-	private static boolean isUnchangedCandidateList(final ElectionInformationType electionInformationType,
+	/**
+	 * Checks if the candidate selection is unchanged.
+	 * <p>
+	 * If any write-in was selected, the ballot is considered as changed.
+	 * Otherwise, the ballot is considered unchanged, if either no list and no candidates,
+	 * or a list and all candidates belonging to it were selected.
+	 * @param electionInformationType the election information
+	 * @param listRawData the selected list
+	 * @param ballotPositions the ballot positions with the selected candidates
+	 * @return true if the candidate selection is unchanged, false otherwise
+	 */
+	private static boolean isUnchangedBallot(final ElectionInformationType electionInformationType,
 			final ElectionRawDataType.ListRawData listRawData,
 			final List<ElectionRawDataType.BallotPosition> ballotPositions) {
+		final boolean areWriteInsSelected = ballotPositions.stream()
+				.map(ElectionRawDataType.BallotPosition::getCandidate)
+				.filter(Objects::nonNull)
+				.anyMatch(candidate -> candidate.getCandidateIdentification() == null);
+
+		if (areWriteInsSelected) {
+			return false;
+		}
 
 		final Optional<ListType> candidateList = electionInformationType.getList().stream()
 				.filter(listType -> listType.getListIdentification().equals(listRawData.getListIdentification()))
