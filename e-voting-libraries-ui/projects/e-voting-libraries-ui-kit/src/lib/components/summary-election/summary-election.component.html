@@ -100,6 +100,27 @@
 				{{ (election.writeInsAllowed ? 'yes' : 'no') | label }}
 			</dd>
 
+			<dt class="col-md-4">
+				{{ 'number-of-candidates' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ numberOfCandidates }}
+			</dd>
+
+			<dt class="col-md-4">
+				{{ 'number-of-non-empty-lists' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ numberOfNonEmptyLists }}
+			</dd>
+
+			<dt class="col-md-4">
+				{{ 'number-of-union-lists' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ numberOfUnionLists }}
+			</dd>
+
 			<ev-summary-authorizations-lite [authorizations]="electionGroup.authorizations"></ev-summary-authorizations-lite>
 		</dl>
 	</div>
