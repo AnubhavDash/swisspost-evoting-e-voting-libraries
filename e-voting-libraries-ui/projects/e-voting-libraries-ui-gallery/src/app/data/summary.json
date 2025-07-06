@@ -657,7 +657,8 @@
 								}
 							]
 						}
-					]
+					],
+					"listUnions": []
 				}
 			]
 		},
@@ -782,7 +783,68 @@
 							"incumbent": false
 						}
 					],
-					"lists": []
+					"lists": [
+						{
+							"listIdentification": "244ab111-a5d4-4090-bed3-79f850a27fa1",
+							"listIndentureNumber": "01a",
+							"listDescription": [
+								{
+									"language": "de",
+									"shortDescription": "Partei 01",
+									"longDescription": "Partei 01"
+								},
+								{
+									"language": "fr",
+									"shortDescription": "Partei 01",
+									"longDescription": "Partei 01"
+								},
+								{
+									"language": "it",
+									"shortDescription": "Partei 01",
+									"longDescription": "Partei 01"
+								},
+								{
+									"language": "rm",
+									"shortDescription": "Partei 01",
+									"longDescription": "Partei 01"
+								}
+							],
+							"listOrderOfPrecedence": 1,
+							"candidatePositionsSummary": [
+								{
+									"candidateIdentification": "9bfe1f69-6d35-4966-b281-a5dc39655e3a"
+								}
+							]
+						}
+					],
+					"listUnions": [
+						{
+							"listUnionIdentification": "9bf162c8-0fc3-41ab-8aa3-2bde4d8cd26a",
+							"listUnionDescription": [
+								{
+									"language": "de",
+									"listUnionDescription": "Vereinigte Liste 1"
+								},
+								{
+									"language": "fr",
+									"listUnionDescription": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03"
+								},
+								{
+									"language": "it",
+									"listUnionDescription": "Lista unita 1: Partei 01 - Partei 02 - Partei 03"
+								},
+								{
+									"language": "rm",
+									"listUnionDescription": "Glista unida 1: Partei 01 - Partei 02 - Partei 03"
+								}
+							],
+							"listUnionType": 2,
+							"referencedLists": [
+								"244ab111-a5d4-4090-bed3-79f850a27fa1",
+								"244ab111-a5d4-4090-bed3-79f850a27fa1"
+							]
+						}
+					]
 				}
 			]
 		}

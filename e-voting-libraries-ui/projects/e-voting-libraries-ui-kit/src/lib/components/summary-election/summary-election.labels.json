@@ -12,6 +12,9 @@
 		"number-of-mandates": "Anzahl der Mandate",
 		"candidate-accumulation": "Akkumulierung",
 		"write-ins-allowed": "WriteIns erlaubt",
+		"number-of-candidates" : "Anzahl Kandidaten",
+		"number-of-non-empty-lists": "Anzahl der nicht-leeren Listen",
+		"number-of-union-lists" : "Anzahl Listenverbindungen",
 		"yes": "Ja",
 		"no": "Nein"
 	},
@@ -28,6 +31,9 @@
 		"number-of-mandates": "Nombre de mandats",
 		"candidate-accumulation": "Cumul des candidats",
 		"write-ins-allowed": "Write-ins autorisés",
+		"number-of-candidates" : "Nombre de candidats",
+		"number-of-non-empty-lists": "Nombre de listes non vides",
+		"number-of-union-lists" : "Nombre d'apparentements",
 		"yes": "Oui",
 		"no": "Non"
 	},
@@ -44,6 +50,9 @@
 		"number-of-mandates": "Numero di mandati",
 		"candidate-accumulation": "Accumulo dei candidati",
 		"write-ins-allowed": "Write-ins permesso",
+		"number-of-candidates" : "Numero di candidati",
+		"number-of-non-empty-lists": "Numero di liste non vuote",
+		"number-of-union-lists" : "Numero di apparentamenti",
 		"yes": "Sì",
 		"no": "No"
 	},
@@ -60,6 +69,9 @@
 		"number-of-mandates": "Dumber da mandats",
 		"candidate-accumulation": "Accumulaziun da candidats",
 		"write-ins-allowed": "Write-ins lubids",
+		"number-of-candidates" : "Dumber da candidats",
+		"number-of-non-empty-lists": "Dumber da glistas betg vidas",
+		"number-of-union-lists" : "Dumber da glistas da l'uniun",
 		"yes": "Gea",
 		"no": "Na"
 	},
@@ -76,6 +88,9 @@
 		"number-of-mandates": "Number of Mandates",
 		"candidate-accumulation": "Candidate Accumulation",
 		"write-ins-allowed": "Write-ins Allowed",
+		"number-of-candidates" : "Number of candidates",
+		"number-of-non-empty-lists": "Number of non-empty lists",
+		"number-of-union-lists" : "Number of list unions",
 		"yes": "Yes",
 		"no": "No"
 	}

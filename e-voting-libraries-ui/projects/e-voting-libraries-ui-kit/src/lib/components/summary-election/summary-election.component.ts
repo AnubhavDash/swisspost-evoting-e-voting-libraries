@@ -38,6 +38,10 @@ export class SummaryElectionComponent implements OnChanges {
 	readonly ElectionType = ElectionTypeSummary;
 	readonly PrimarySecondaryType = PrimarySecondaryTypeSummary;
 	descriptionByLanguage = new Map<DescriptionSummary['language'], DescriptionSummary>;
+	numberOfCandidates!: number;
+	numberOfNonEmptyLists!: number;
+	numberOfUnionLists!: number;
+
 
 	constructor(
 		private readonly labelService: LabelService,
@@ -51,6 +55,12 @@ export class SummaryElectionComponent implements OnChanges {
 			this.election.electionDescription.forEach(description => {
 				this.descriptionByLanguage.set(description.language, description);
 			});
+			this.numberOfCandidates = this.election.candidates.length;
+			this.numberOfNonEmptyLists = this.election.lists.length;
+			this.numberOfUnionLists = this.election.listUnions.length;
 		}
 	}
+
+
+
 }

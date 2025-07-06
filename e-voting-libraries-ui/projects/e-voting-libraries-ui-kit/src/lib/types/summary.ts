@@ -72,7 +72,6 @@ export interface QuestionSummary {
 	answers: AnswerSummary[];
 }
 
-
 export interface AnswerSummary {
 	answerPosition: number;
 	answerInfo: MultiLanguage<string>;
@@ -96,6 +95,9 @@ export interface ElectionSummary {
 	numberOfMandates: number;
 	candidateAccumulation: number;
 	writeInsAllowed: boolean;
+	candidates: CandidateSummary[];
+	lists: ListSummary[];
+	listUnions: ListUnionSummary[];
 	electionDescription: DescriptionSummary[];
 }
 
@@ -113,6 +115,41 @@ export enum PrimarySecondaryTypeSummary {
 /**
  * Shared
  */
+
+export interface CandidateSummary {
+	candidateId: string;
+	familyName: string;
+	firstName: string;
+	callName: string;
+	dateOfBirth: number;
+	incumbent: boolean;
+	referenceOnPosition: string;
+	eligibility: string;
+}
+
+export interface ListSummary {
+	listIdentification: string;
+	listIndentureNumber: string;
+	listDescription: DescriptionSummary[];
+	listOrderOfPrecedence: number;
+	candidatePositionsSummary: CandidatePositionSummary[];
+}
+
+export interface CandidatePositionSummary {
+	candidateIdentification: string;
+}
+
+export interface ListUnionDescriptionInfo {
+	language: string;
+	listUnionDescription: string;
+}
+
+export interface ListUnionSummary {
+	listUnionIdentification: string;
+	listUnionDescription: ListUnionDescriptionInfo[];
+	listUnionType: number;
+	referencedLists: string[];
+}
 
 export interface DescriptionSummary {
 	language: string;
