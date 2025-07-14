@@ -39,7 +39,7 @@ class FactorizeContextTest {
 	private static GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
 
 	@BeforeAll
-	public static void setUp() {
+	static void setUp() {
 		numberOfSelections = 46;
 		encryptionGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
 		encodedVotingOptions = Stream.of(3, 7, 17, 37)

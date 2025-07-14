@@ -26,13 +26,15 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
+import java.security.PrivateKey;
+import java.security.PublicKey;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class XMLSignatureServiceTest {
 
-	private static final String xmlDocumentString = """
+	private static final String XML_DOCUMENT_STRING = """
 			<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 			<test>
 			  <field1>value</field1>
@@ -58,26 +60,34 @@ class XMLSignatureServiceTest {
 
 	@Test
 	void genXMLSignatureWithNullInputsThrows() throws IOException {
-		assertThrows(NullPointerException.class, () -> xmlSignatureService.genXMLSignature(null, new ByteArrayOutputStream(), keyPair.getPrivate()));
-		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(xmlDocumentString.getBytes(StandardCharsets.UTF_8))) {
+		final ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+		final PrivateKey privateKey = keyPair.getPrivate();
+
+		assertThrows(NullPointerException.class, () -> xmlSignatureService.genXMLSignature(null, byteArrayOutputStream, privateKey));
+
+		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(XML_DOCUMENT_STRING.getBytes(StandardCharsets.UTF_8))) {
 			assertThrows(NullPointerException.class,
-					() -> xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, null, keyPair.getPrivate()));
+					() -> xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, null, privateKey));
 		}
-		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(xmlDocumentString.getBytes(StandardCharsets.UTF_8))) {
+
+		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(XML_DOCUMENT_STRING.getBytes(StandardCharsets.UTF_8))) {
 			assertThrows(NullPointerException.class,
-					() -> xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, new ByteArrayOutputStream(), null));
+					() -> xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, byteArrayOutputStream, null));
 		}
 	}
 
 	@Test
 	void verifyXMLSignatureWithNullInputsThrows() {
-		assertThrows(NullPointerException.class, () -> xmlSignatureService.verifyXMLSignature(new ByteArrayInputStream(new byte[] {}), null));
-		assertThrows(NullPointerException.class, () -> xmlSignatureService.verifyXMLSignature(null, keyPair.getPublic()));
+		final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(new byte[] {});
+		final PublicKey publicKey = keyPair.getPublic();
+
+		assertThrows(NullPointerException.class, () -> xmlSignatureService.verifyXMLSignature(byteArrayInputStream, null));
+		assertThrows(NullPointerException.class, () -> xmlSignatureService.verifyXMLSignature(null, publicKey));
 	}
 
 	@Test
 	void signThenVerifyXMLSignatureWithValidInputDoesNotThrow() throws IOException {
-		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(xmlDocumentString.getBytes(StandardCharsets.UTF_8));
+		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(XML_DOCUMENT_STRING.getBytes(StandardCharsets.UTF_8));
 				final ByteArrayOutputStream signedDocumentOutput = new ByteArrayOutputStream()) {
 			xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, signedDocumentOutput, keyPair.getPrivate());
 			try (final ByteArrayInputStream signedDocumentInput = new ByteArrayInputStream(signedDocumentOutput.toByteArray())) {
@@ -89,7 +99,7 @@ class XMLSignatureServiceTest {
 
 	@Test
 	void signThenVerifyXMLSignatureInParentNodeWithValidInputDoesNotThrow() throws IOException {
-		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(xmlDocumentString.getBytes(StandardCharsets.UTF_8));
+		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(XML_DOCUMENT_STRING.getBytes(StandardCharsets.UTF_8));
 				final ByteArrayOutputStream signedDocumentOutput = new ByteArrayOutputStream()) {
 			xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, signedDocumentOutput, keyPair.getPrivate(), "extra");
 			try (final ByteArrayInputStream signedDocumentInput = new ByteArrayInputStream(signedDocumentOutput.toByteArray())) {
@@ -101,7 +111,7 @@ class XMLSignatureServiceTest {
 
 	@Test
 	void signThenVerifyXMLSignatureInParentNodeToBeCreatedWithValidInputDoesNotThrow() throws IOException {
-		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(xmlDocumentString.getBytes(StandardCharsets.UTF_8));
+		try (final ByteArrayInputStream unsignedXmlDocumentStream = new ByteArrayInputStream(XML_DOCUMENT_STRING.getBytes(StandardCharsets.UTF_8));
 				final ByteArrayOutputStream signedDocumentOutput = new ByteArrayOutputStream()) {
 			xmlSignatureService.genXMLSignature(unsignedXmlDocumentStream, signedDocumentOutput, keyPair.getPrivate(), "field3", "item2", "extra");
 			try (final ByteArrayInputStream signedDocumentInput = new ByteArrayInputStream(signedDocumentOutput.toByteArray())) {

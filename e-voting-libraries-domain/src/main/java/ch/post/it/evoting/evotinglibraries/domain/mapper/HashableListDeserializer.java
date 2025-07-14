@@ -39,28 +39,28 @@ public class HashableListDeserializer extends JsonDeserializer<HashableList> {
 		final JsonNode rootNode = mapper.readTree(jsonParser);
 
 		// Recursively parse the JSON array and create the HashableList
-		final List<Hashable> elements = parseHashableElements(rootNode, mapper);
+		final List<Hashable> elements = parseHashableElements(rootNode);
 		return HashableList.from(ImmutableList.from(elements));
 	}
 
-	private List<Hashable> parseHashableElements(final JsonNode node, final ObjectMapper mapper) {
+	private List<Hashable> parseHashableElements(final JsonNode node) {
 		final List<Hashable> list = new ArrayList<>();
 
 		for (final JsonNode elementNode : node) {
 			if (elementNode.isArray()) {
 				// Nested list: recursively parse the array into a HashableList
-				final HashableList nestedList = HashableList.from(ImmutableList.from(parseHashableElements(elementNode, mapper)));
+				final HashableList nestedList = HashableList.from(ImmutableList.from(parseHashableElements(elementNode)));
 				list.add(nestedList);
 			} else {
 				// Parse individual Hashable elements (e.g., HashableBigInteger)
-				final Hashable hashableElement = parseHashableElement(elementNode, mapper);
+				final Hashable hashableElement = parseHashableElement(elementNode);
 				list.add(hashableElement);
 			}
 		}
 		return list;
 	}
 
-	private Hashable parseHashableElement(final JsonNode node, final ObjectMapper mapper) {
+	private Hashable parseHashableElement(final JsonNode node) {
 		if (node.isNumber()) {
 			return HashableBigInteger.from(node.bigIntegerValue());
 		}

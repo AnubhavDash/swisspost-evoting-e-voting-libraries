@@ -79,9 +79,7 @@ public class CorrectnessInformationUtils {
 	 * @throws NullPointerException if {@code electionIdentifier} is null.
 	 */
 	public static String getEmptyPositionCorrectnessInformation(final String electionIdentifier) {
-		checkNotNull(electionIdentifier);
-
-		return validate(join(CORRECTNESS_INFORMATION_CANDIDATE_PREFIX, electionIdentifier));
+		return getCandidateCorrectnessInformation(electionIdentifier);
 	}
 
 	/**
@@ -92,9 +90,7 @@ public class CorrectnessInformationUtils {
 	 * @throws NullPointerException if {@code electionIdentifier} is null.
 	 */
 	public static String getWriteInPositionCorrectnessInformation(final String electionIdentifier) {
-		checkNotNull(electionIdentifier);
-
-		return validate(join(CORRECTNESS_INFORMATION_CANDIDATE_PREFIX, electionIdentifier));
+		return getCandidateCorrectnessInformation(electionIdentifier);
 	}
 
 	private static String join(final String prefix, final String electionIdentifier) {

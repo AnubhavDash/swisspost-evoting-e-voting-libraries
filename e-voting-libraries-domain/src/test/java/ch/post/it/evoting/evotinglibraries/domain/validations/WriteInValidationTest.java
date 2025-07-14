@@ -29,7 +29,7 @@ import com.google.common.base.Throwables;
 @DisplayName("validate write in with")
 class WriteInValidationTest {
 
-	private final String VALID_WRITE_IN = "Rot Rougež, 25.08.1978, (CH)";
+	private static final String VALID_WRITE_IN = "Rot Rougež, 25.08.1978, (CH)";
 
 	@Test
 	@DisplayName("a null write-in throws a NullPointerException.")

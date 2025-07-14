@@ -60,7 +60,7 @@ class DecodeWriteInsAlgorithmTest {
 	private static DecodeWriteInsAlgorithm decodeWriteInsAlgorithm;
 
 	@BeforeAll
-	public static void setupAll() {
+	static void setupAll() {
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = GroupVector.of(PrimeGqElementFactory.fromValue(17, gqGroup));
 		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(

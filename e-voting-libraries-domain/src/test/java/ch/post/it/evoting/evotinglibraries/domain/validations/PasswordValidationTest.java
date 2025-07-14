@@ -101,9 +101,9 @@ class PasswordValidationTest {
 	@Test
 	@DisplayName("a valid password encoded in ISO-8859-1 returns the encoded password in UTF-8.")
 	void validISO88591PasswordReturnsUTF8EncodedPassword() {
-		final char[] ISO88591Password = "<kÃ\u0087ÃªeÃ¢JBÂ¦Ã°Ã²Ã\u0098OÃ\u009CÃ\u0090[ÃµÃ©dÃ¼9Ã§?Â¤Â¥,5Ã\u009A2Â¢`Â¼Â®}x7%Ã¤Ã\u009FÂ·Ã¾Ã¥Ã¸Ã\u0099ÂªÃ\u008BY>,}NMÃ¾f+Ã\u0083Ã¿(>Â¼Ã±Ã\u0088Ã¢Ã£".toCharArray();
+		final char[] iso88591Password = "<kÃ\u0087ÃªeÃ¢JBÂ¦Ã°Ã²Ã\u0098OÃ\u009CÃ\u0090[ÃµÃ©dÃ¼9Ã§?Â¤Â¥,5Ã\u009A2Â¢`Â¼Â®}x7%Ã¤Ã\u009FÂ·Ã¾Ã¥Ã¸Ã\u0099ÂªÃ\u008BY>,}NMÃ¾f+Ã\u0083Ã¿(>Â¼Ã±Ã\u0088Ã¢Ã£".toCharArray();
 
 		final char[] expected = "<kÇêeâJB¦ðòØOÜÐ[õédü9ç?¤¥,5Ú2¢`¼®}x7%äß·þåøÙªËY>,}NMþf+Ãÿ(>¼ñÈâã".toCharArray();
-		assertArrayEquals(expected, PasswordValidation.validate(ISO88591Password, "ISO-8859-1Password", StandardCharsets.ISO_8859_1));
+		assertArrayEquals(expected, PasswordValidation.validate(iso88591Password, "ISO-8859-1Password", StandardCharsets.ISO_8859_1));
 	}
 }
