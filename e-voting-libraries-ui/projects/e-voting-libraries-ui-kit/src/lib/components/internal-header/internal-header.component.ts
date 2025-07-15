@@ -78,10 +78,10 @@ export class InternalHeaderComponent extends LabelledHostlessComponent {
 		if (!this.color) {
 			this.colorMode = 'dark';
 		} else{
-			var r = parseInt(this.color.substring(1,3),16);
-			var g = parseInt(this.color.substring(3,5),16);
-			var b = parseInt(this.color.substring(5,7),16);
-			var yiq = ((r*299)+(g*587)+(b*114))/1000;
+			const r = parseInt(this.color.substring(1, 3), 16);
+			const g = parseInt(this.color.substring(3, 5), 16);
+			const b = parseInt(this.color.substring(5, 7), 16);
+			const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
 			this.colorMode =  (yiq >= 128) ? 'light' : 'dark';
 		}
 	}

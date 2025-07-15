@@ -44,6 +44,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 class VerifyMixDecInputTest extends TestGroupSetup {
 
 	private static final int N = 2;
+
+	@SuppressWarnings("java:S115") // Aligned with our conventions.
 	private static final int l = 1;
 
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);

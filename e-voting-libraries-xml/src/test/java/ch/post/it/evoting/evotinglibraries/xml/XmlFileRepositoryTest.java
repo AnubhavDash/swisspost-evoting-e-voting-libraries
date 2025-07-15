@@ -79,7 +79,7 @@ class XmlFileRepositoryTest {
 	@XmlRootElement(name = "test")
 	@XmlAccessorType(XmlAccessType.FIELD)
 	@XmlType(name = "test", propOrder = { "token" })
-	static public class TestXmlClass {
+	public static class TestXmlClass {
 
 		@XmlElement(required = true)
 		@XmlJavaTypeAdapter(CollapsedStringAdapter.class)

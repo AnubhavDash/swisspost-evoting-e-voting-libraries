@@ -44,7 +44,7 @@ class FactorizeAlgorithmTest {
 	private static int psi;
 
 	@BeforeAll
-	public static void setUpAll() {
+	static void setUpAll() {
 		factorizeAlgorithm = new FactorizeAlgorithm();
 		// Set up a GqGroup and valid primes encoding the voting options.
 		gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));

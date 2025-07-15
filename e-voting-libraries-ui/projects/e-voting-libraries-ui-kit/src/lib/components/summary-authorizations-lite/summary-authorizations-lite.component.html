@@ -14,6 +14,10 @@
   ~ limitations under the License.
   -->
 <ng-template>
+	<!--
+		This ng-template is always rendered inside a <dl> container in its parent component.
+		SonarQube warning about missing <dl> can be safely ignored.
+	-->
 	<dt class="col-md-4">
 		{{ 'regular-ballot-boxes' | label }} ({{ regularAuthorizations.length }})
 	</dt>

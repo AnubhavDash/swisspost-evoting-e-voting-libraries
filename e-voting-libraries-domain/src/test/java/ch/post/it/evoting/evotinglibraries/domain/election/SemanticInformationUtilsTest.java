@@ -32,7 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
 class SemanticInformationUtilsTest {
 
-	private final static ImmutableList<String> DESCRIPTION_INFO = ImmutableList.of(
+	private static final ImmutableList<String> DESCRIPTION_INFO = ImmutableList.of(
 			"(DE)Description",
 			"(FR)Description",
 			"(IT)Description",

@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 @DisplayName("GracePeriodValidation calling")
 class GracePeriodValidationTest {
 
-	final static SecureRandom SECURE_RANDOM = new SecureRandom();
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 	@Test
 	@DisplayName("validate with a grace period smaller than the minimum grace period throws an IllegalArgumentException")
