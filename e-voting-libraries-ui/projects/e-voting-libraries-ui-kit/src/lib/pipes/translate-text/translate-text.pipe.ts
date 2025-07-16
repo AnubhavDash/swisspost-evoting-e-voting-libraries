@@ -44,10 +44,10 @@ export class TranslateTextPipe implements PipeTransform {
 
 	transform(value: TranslatableText, defaultLang?: string): string {
 		const currentLang = this.currentLang.toUpperCase();
-		if (currentLang in value) return value[currentLang as keyof typeof value];
+		if (currentLang in value) return <string>value[currentLang as keyof typeof value];
 
 		const defaultLangUpperCase = defaultLang ? defaultLang.toUpperCase() : 'DE';
-		if (defaultLangUpperCase in value) return value[defaultLangUpperCase as keyof typeof value];
+		if (defaultLangUpperCase in value) return <string>value[defaultLangUpperCase as keyof typeof value];
 
 		return '';
 	}

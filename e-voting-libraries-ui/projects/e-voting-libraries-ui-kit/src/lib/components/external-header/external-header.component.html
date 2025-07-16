@@ -13,6 +13,27 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
+
+
+<ng-template #headerBars>
+	@if (configuration?.bars; as bars) {
+		<div aria-hidden="true" class="header-bar">
+			@for (bar of bars; track bar) {
+				<div
+						[style.background-color]="bar.color"
+						[style.height]="bar.height.desktop + 'px'"
+						class="d-none d-md-block"
+				></div>
+				<div
+						[style.background-color]="bar.color"
+						[style.height]="bar.height.mobile + 'px'"
+						class="d-md-none"
+				></div>
+			}
+		</div>
+	}
+</ng-template>
+
 <nav [style.background]="configuration?.background" class="navbar navbar-expand-md navbar-light border-bottom">
 	<!-- Skip link -->
 	<div class="position-absolute top-0 start-0">
@@ -50,6 +71,7 @@
 				class="btn navbar-toggler rounded-0 border-0 my-2"
 				type="button"
 		>
+			<i [ngClass]="{'collapsed bi-chevron-down':isCollapsed, 'bi-chevron-up': !isCollapsed }" aria-hidden="true"></i>
 		</button>
 		<div [(ngbCollapse)]="isCollapsed" class="navbar-collapse flex-grow-0" id="navbarNav">
 			<div class="navbar-nav flex-row justify-content-between gap-3 py-2 py-md-0">
@@ -64,7 +86,7 @@
 									[attr.aria-current]="locale.id === currentLocaleId ? true : undefined"
 									[class.active]="locale.id === currentLocaleId"
 									[tabIndex]="locale.id === currentLocaleId ? -1 : 0"
-									class="btn btn-link link-dark nav-link rounded-0"
+									class="btn btn-link link-dark nav-link mx-md-0 mx-1"
 									type="button"
 							>
 								<span class="visually-hidden">{{ locale.name }}</span>
@@ -78,19 +100,4 @@
 		</div>
 	</div>
 </nav>
-@if (configuration?.bars; as bars) {
-	<div aria-hidden="true" class="header-bar">
-		@for (bar of bars; track bar) {
-			<div
-					[style.background-color]="bar.color"
-					[style.height]="bar.height.desktop + 'px'"
-					class="d-none d-md-block"
-			></div>
-			<div
-					[style.background-color]="bar.color"
-					[style.height]="bar.height.mobile + 'px'"
-					class="d-md-none"
-			></div>
-		}
-	</div>
-}
+<ng-container [ngTemplateOutlet]="headerBars" />
