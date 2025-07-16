@@ -158,7 +158,8 @@ export interface TranslatableText {
 	DE: string,
 	FR: string,
 	IT: string,
-	RM: string
+	RM: string,
+	EN?: string
 }
 
 export const enum ElectionRelation {

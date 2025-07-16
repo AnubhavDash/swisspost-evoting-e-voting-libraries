@@ -15,9 +15,9 @@
  */
 
 import localeDeCH from '@angular/common/locales/de-CH';
-import localeEnGB from '@angular/common/locales/en-GB';
 import localeFrCH from '@angular/common/locales/fr-CH';
 import localeItCH from '@angular/common/locales/it-CH';
+import localeEnCH from '@angular/common/locales/en-CH';
 import {Component, Input, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
@@ -39,6 +39,7 @@ const LOCALE_ID = 'ev.language';
 })
 export class LanguageSelectorComponent extends LabelledHostlessComponent implements OnInit {
 
+  // Default supported languages: [de, fr, it, en]
   @Input() appLocales: Locale[] = [
     {
       id: 'de',
@@ -58,7 +59,7 @@ export class LanguageSelectorComponent extends LabelledHostlessComponent impleme
     {
       id: 'en',
       name: 'English',
-      data: localeEnGB,
+      data: localeEnCH,
     }
   ];
 
@@ -66,7 +67,7 @@ export class LanguageSelectorComponent extends LabelledHostlessComponent impleme
 
   currentLocale!: Locale;
 
-  constructor(private translateService: TranslateService) {
+  constructor(private readonly translateService: TranslateService) {
     super();
   }
 

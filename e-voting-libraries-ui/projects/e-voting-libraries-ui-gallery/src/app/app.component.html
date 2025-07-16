@@ -16,15 +16,13 @@
 <main class="container my-5">
 	<h1>Component Gallery</h1>
 
-		<section>
-
-			<h2>ev-language-selector</h2>
+			<h2 class="mt-3">ev-language-selector</h2>
 			<ev-language-selector></ev-language-selector>
 
-			<h2>ev-external-header</h2>
-			<ev-external-header [configuration]="headerConfig" currentLocaleId="de" [skipLinks]="[]"></ev-external-header>
+			<h2 class="mt-3">ev-external-header</h2>
+			<ev-external-header [configuration]="headerConfig"></ev-external-header>
 
-			<h2>ev-internal-header</h2>
+			<h2 class="mt-3">ev-internal-header</h2>
 			<ev-internal-header [color]="'#088da5'" title="Application Name" [version]="'1.4.1.0-SNAPSHOT'">
 
 				<div>
@@ -33,19 +31,19 @@
 
 			</ev-internal-header>
 
-			<h2>ev-progressbar</h2>
+			<h2 class="mt-3">ev-progressbar</h2>
 			<div class="mt-4 mb-3">
 				<ev-progressbar icon="memory" label="Physical memory in use by active processes" [value]="35"/>
 			</div>
 
-			<h2>ev-summary and ev-scrollbar</h2>
+			<h2 class="mt-3">ev-summary and ev-scrollbar</h2>
 			<div class="mt-4 mb-3 scrollbar-container">
 				<ev-scrollbar>
 					<ev-summary  [summary]="summary" [headingLevel]="3" />
 				</ev-scrollbar>
 			</div>
 
-			<h2>ev-page-action</h2>
+			<h2 class="mt-3">ev-page-action</h2>
 
 			<ev-page-actions [status]="status">
 
@@ -122,6 +120,6 @@
 
 			</ev-page-actions>
 
-		</section>
+
 
 </main>

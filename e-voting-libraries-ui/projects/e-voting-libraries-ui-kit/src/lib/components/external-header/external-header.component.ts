@@ -19,6 +19,7 @@ import localeDeCH from '@angular/common/locales/de-CH';
 import localeFrCH from '@angular/common/locales/fr-CH';
 import localeItCH from '@angular/common/locales/it-CH';
 import localeRm from '@angular/common/locales/rm';
+import localeEnCH from '@angular/common/locales/en-CH';
 import {NgbCollapseModule} from "@ng-bootstrap/ng-bootstrap";
 import {ActivatedRoute, Router, RouterLink} from "@angular/router";
 import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
@@ -41,8 +42,9 @@ const LOCALE_ID = 'ev.language';
   providers: [LabelService]
 })
 export class ExternalHeaderComponent extends LabelledComponent implements OnInit, OnChanges {
-  // Default supported languages: [de, fr, it, rm]
-  @Input() appLocales: Locale[] = [
+  @Input({required: true}) configuration?: ExternalHeaderConfiguration;
+  // Default supported languages: [de, fr, it, rm, en]
+  @Input({required: false}) appLocales: Locale[] = [
     {
       id: 'de',
       name: 'Deutsch',
@@ -62,10 +64,14 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnInit
       id: 'rm',
       name: 'Rumantsch',
       data: localeRm,
+    },
+    {
+      id: 'en',
+      name: 'English',
+      data: localeEnCH,
     }
   ];
-  @Input({required: true}) skipLinks!: SkipLink[];
-  @Input() configuration?: ExternalHeaderConfiguration;
+  @Input({required: false}) skipLinks: SkipLink[] = [];
 
   @Output() languageChange = new EventEmitter<string>();
 
@@ -90,7 +96,31 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnInit
       });
   }
 
-  private get initialLocale(): Locale {
+  ngOnChanges(changes: SimpleChanges) {
+    if ('configuration' in changes) {
+      const logoTitles = this.configuration?.logo.title;
+      if (logoTitles && Object.keys(logoTitles)
+          .map((k) => k.toLowerCase())
+          .includes(this.currentLocale.id)) return;
+
+      console.warn('[ev-external-header] No logo title found for current locale');
+    }
+  }
+
+  override ngOnInit() {
+    super.ngOnInit();
+    this.setLocale(this.currentLocale);
+  }
+
+  setLocale(locale: Locale) {
+    this.currentLocaleId = locale.id;
+    this.translateService.use(locale.id);
+    document.documentElement.lang = locale.id;
+    localStorage.setItem(LOCALE_ID, locale.id);
+    this.languageChange.emit(locale.id);
+  }
+
+  private get currentLocale(): Locale {
     const storedLocaleId = localStorage.getItem(LOCALE_ID);
     const storedLocale =
         !!storedLocaleId &&
@@ -109,27 +139,5 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnInit
     );
 
     return defaultLocale as Locale;
-  }
-
-  override ngOnInit() {
-    super.ngOnInit();
-    this.setLocale(this.initialLocale);
-  }
-
-  setLocale(locale: Locale) {
-    this.currentLocaleId = locale.id;
-    this.translateService.use(locale.id);
-    document.documentElement.lang = locale.id;
-    localStorage.setItem(LOCALE_ID, locale.id);
-    this.languageChange.emit(locale.id);
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if ('configuration' in changes || 'currentLocaleId' in changes) {
-      const logoTitles = this.configuration?.logo.title;
-      if (logoTitles && this.currentLocaleId in logoTitles) return;
-
-      console.warn('[ev-external-header] No logo title found for current locale');
-    }
   }
 }
