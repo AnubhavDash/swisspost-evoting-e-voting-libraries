@@ -120,6 +120,7 @@ class GenXMLSignatureAlgorithm {
 
 	private Document sign(final SignedInfo SI, final PrivateKey sk, final Document D, final String... signatureLocation) {
 		// Specify the location where the signature element will be inserted in the document
+		removeSignatureIfPresent(D);
 		final DOMSignContext domSignContext = new DOMSignContext(sk, getParentNode(signatureLocation, D));
 		domSignContext.setDefaultNamespacePrefix(defaultNamespacePrefix);
 
@@ -160,5 +161,15 @@ class GenXMLSignatureAlgorithm {
 			}
 		}
 		return parentNode;
+	}
+
+	private void removeSignatureIfPresent(final Document document) {
+		final NodeList signatureNodes = document.getElementsByTagName("ds:Signature");
+		if (signatureNodes.getLength() > 0) {
+			final Node signatureNode = signatureNodes.item(0);
+			if (signatureNode.getParentNode() != null) {
+				signatureNode.getParentNode().removeChild(signatureNode);
+			}
+		}
 	}
 }
