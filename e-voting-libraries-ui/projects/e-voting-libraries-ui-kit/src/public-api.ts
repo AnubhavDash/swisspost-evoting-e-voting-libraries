@@ -19,6 +19,7 @@
  */
 
 export * from './lib/components/ballot-box-results/results/results.component';
+export * from './lib/components/ballot-box-results/results-helpers';
 export * from './lib/components/external-header/external-header.component';
 export * from './lib/components/internal-header/internal-header.component';
 export * from './lib/components/language-selector/language-selector.component';
