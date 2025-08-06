@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ElectionAttributesAliasConstants.ALIAS_JOIN_DELIMITER;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -33,19 +33,13 @@ class ActualVotingOptionsValidationTest {
 	}
 
 	@Test
-	@DisplayName("validate with empty string throws a IllegalArgumentException")
-	void validateWithEmptyStringThrows() {
-		assertThrows(IllegalArgumentException.class, () -> ActualVotingOptionsValidation.validate(""));
-	}
-
-	@Test
 	@DisplayName("validate without identification throws an IllegalArgumentException")
 	void validateWithoutIdentificationThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> ActualVotingOptionsValidation.validate("|"));
 		final String expectedMessage = String.format(
-				"The actual voting option should be either two or three identifications concatenated using %s.",
-				ACTUAL_VOTING_OPTION_DELIMITER);
+				"The actual voting option should be either one, two or three identifications concatenated using %s.",
+				ALIAS_JOIN_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
 
@@ -55,8 +49,8 @@ class ActualVotingOptionsValidationTest {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> ActualVotingOptionsValidation.validate("a|b|c|d"));
 		final String expectedMessage = String.format(
-				"The actual voting option should be either two or three identifications concatenated using %s.",
-				ACTUAL_VOTING_OPTION_DELIMITER);
+				"The actual voting option should be either one, two or three identifications concatenated using %s.",
+				ALIAS_JOIN_DELIMITER);
 		assertEquals(expectedMessage, exception.getMessage());
 	}
 
@@ -71,6 +65,7 @@ class ActualVotingOptionsValidationTest {
 	@Test
 	@DisplayName("validate with allowed number of identifications as xs tokens does not throw")
 	void validateWithValidActualVotingOptionsDoesNotThrow() {
+		assertDoesNotThrow(() -> ActualVotingOptionsValidation.validate("3aa38c9e-6e93-3159-91e1-c3da90681572"));
 		assertDoesNotThrow(() -> ActualVotingOptionsValidation.validate("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572"));
 		assertDoesNotThrow(() -> ActualVotingOptionsValidation.validate("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572|1"));
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -34,12 +35,11 @@ public record SetupComponentVerificationData(
 ) implements HashableList {
 
 	/**
-	 * Encapsulates the setup component's output when precomputing return codes (both choice return codes and vote cast return codes) in the setup
-	 * phase - namely in the algorithm GenVerDat.
+	 * Creates a record used as the input for return code (choice return codes and vote cast return codes) generation requests.
 	 *
 	 * @param verificationCardId                             the verification card identifier.
 	 * @param verificationCardPublicKey                      the verification card public key.
-	 * @param encryptedHashedSquaredPartialChoiceReturnCodes the encrypted hashed squared partial Choice Return Codes.
+	 * @param encryptedHashedSquaredPartialChoiceReturnCodes the encrypted hashed squared partial choice return codes.
 	 * @param encryptedHashedSquaredConfirmationKey          the encrypted hashed squared confirmation key.
 	 */
 	public SetupComponentVerificationData {
@@ -50,7 +50,7 @@ public record SetupComponentVerificationData(
 		checkNotNull(verificationCardPublicKey);
 
 		checkArgument(encryptedHashedSquaredConfirmationKey.getGroup().equals(encryptedHashedSquaredPartialChoiceReturnCodes.getGroup()),
-				"The encrypted hashed squared confirmation key and the encrypted hashed squared partial Choice Return Codes must have the same group.");
+				"The encrypted hashed squared confirmation key and the encrypted hashed squared Partial Choice Return Codes must have the same group.");
 		checkArgument(encryptedHashedSquaredConfirmationKey.getGroup().equals(verificationCardPublicKey.getGroup()),
 				"The encrypted hashed squared confirmation key and the verification card public key must have the same group.");
 		checkArgument(encryptedHashedSquaredConfirmationKey.size() == 1, "The encrypted hashed squared confirmation key must be of size 1.");
@@ -58,9 +58,8 @@ public record SetupComponentVerificationData(
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
-				HashableString.from(verificationCardId),
+	public List<Hashable> toHashableForm() {
+		return List.of(HashableString.from(verificationCardId),
 				verificationCardPublicKey,
 				encryptedHashedSquaredPartialChoiceReturnCodes,
 				encryptedHashedSquaredConfirmationKey);

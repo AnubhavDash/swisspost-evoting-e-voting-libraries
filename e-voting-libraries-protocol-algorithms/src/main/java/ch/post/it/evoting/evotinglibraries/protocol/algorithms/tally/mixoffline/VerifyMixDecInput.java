@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,7 +19,9 @@ import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import java.util.List;
+import java.util.Objects;
+
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -46,8 +48,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
  * </ul>
  */
 public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts,
-								ImmutableList<VerifiableShuffle> precedingVerifiableShuffledVotes,
-								ImmutableList<VerifiableDecryptions> precedingVerifiableDecryptedVotes) {
+								List<VerifiableShuffle> precedingVerifiableShuffledVotes,
+								List<VerifiableDecryptions> precedingVerifiableDecryptedVotes) {
 
 	public VerifyMixDecInput {
 		checkNotNull(initialCiphertexts);
@@ -57,6 +59,9 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 		checkArgument(!initialCiphertexts.isEmpty(), "The vector of initial ciphertexts must not be empty.");
 		checkArgument(!precedingVerifiableShuffledVotes.isEmpty(), "The list of verifiable shuffles must not be empty.");
 		checkArgument(!precedingVerifiableDecryptedVotes.isEmpty(), "The list of verifiable decryptions must not be empty.");
+		checkArgument(precedingVerifiableShuffledVotes.stream().allMatch(Objects::nonNull), "The verifiable shuffles must not contain any null.");
+		checkArgument(precedingVerifiableDecryptedVotes.stream().allMatch(Objects::nonNull),
+				"The verifiable decryptions must not contain any null.");
 
 		// Shuffles cross-checks.
 		checkArgument(allEqual(precedingVerifiableShuffledVotes.stream(), s -> s.shuffledCiphertexts().getGroup()),

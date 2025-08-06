@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,7 +29,7 @@ import com.google.common.base.Throwables;
 @DisplayName("validate write in with")
 class WriteInValidationTest {
 
-	private static final String VALID_WRITE_IN = "Rot Rougež, 25.08.1978, (CH)";
+	private final String VALID_WRITE_IN = "Rot Rougež, 25.08.1978, (CH)";
 
 	@Test
 	@DisplayName("a null write-in throws a NullPointerException.")

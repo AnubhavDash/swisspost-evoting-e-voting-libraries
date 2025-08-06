@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2024 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,11 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -29,68 +29,60 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
 public record ElectionEventContext(String electionEventId,
 								   String electionEventAlias,
 								   String electionEventDescription,
-								   ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
+								   List<VerificationCardSetContext> verificationCardSetContexts,
 								   LocalDateTime startTime,
 								   LocalDateTime finishTime,
 								   int maximumNumberOfVotingOptions,
 								   int maximumNumberOfSelections,
-								   int maximumNumberOfWriteInsPlusOne,
-								   ImmutableList<VoteTexts> votesTexts,
-								   ImmutableList<ElectionTexts> electionsTexts) implements HashableList {
+								   int maximumNumberOfWriteInsPlusOne) implements HashableList {
 
-	public ElectionEventContext(
-			final String electionEventId,
+	public ElectionEventContext(final String electionEventId,
 			final String electionEventAlias,
 			final String electionEventDescription,
-			final ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
+			final List<VerificationCardSetContext> verificationCardSetContexts,
 			final LocalDateTime startTime,
 			final LocalDateTime finishTime,
 			final int maximumNumberOfVotingOptions,
 			final int maximumNumberOfSelections,
-			final int maximumNumberOfWriteInsPlusOne,
-			final ImmutableList<VoteTexts> votesTexts,
-			final ImmutableList<ElectionTexts> electionsTexts) {
+			final int maximumNumberOfWriteInsPlusOne) {
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.electionEventAlias = validateXsToken(electionEventAlias);
 		this.electionEventDescription = validateNonBlankUCS(electionEventDescription);
 		this.verificationCardSetContexts = checkNotNull(verificationCardSetContexts).stream()
+				.map(Preconditions::checkNotNull)
 				.sorted(Comparator.comparing(VerificationCardSetContext::getVerificationCardSetId))
-				.collect(toImmutableList());
+				.toList();
 		this.startTime = checkNotNull(startTime);
 		this.finishTime = checkNotNull(finishTime);
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
 		this.maximumNumberOfSelections = maximumNumberOfSelections;
 		this.maximumNumberOfWriteInsPlusOne = maximumNumberOfWriteInsPlusOne;
-		this.votesTexts = checkNotNull(votesTexts);
-		this.electionsTexts = checkNotNull(electionsTexts);
 
 		checkArgument(!this.verificationCardSetContexts.isEmpty(), "VerificationCardSetContexts cannot be empty.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
 				.map(VerificationCardSetContext::getBallotBoxId)
-				.collect(toImmutableList())), "VerificationCardSetContexts cannot contain duplicate BallotBoxIds.");
+				.toList()), "VerificationCardSetContexts cannot contain duplicate BallotBoxIds.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
 				.map(VerificationCardSetContext::getVerificationCardSetId)
-				.collect(toImmutableList())), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetIds.");
+				.toList()), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetIds.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
 				.map(VerificationCardSetContext::getVerificationCardSetAlias)
-				.collect(toImmutableList())), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetAliases.");
+				.toList()), "VerificationCardSetContexts cannot contain duplicate VerificationCardSetAliases.");
 		checkArgument(startTime.isBefore(finishTime) || startTime.equals(finishTime), "The start time must not be after the finish time.");
 		checkArgument(this.verificationCardSetContexts.stream()
 						.map(VerificationCardSetContext::getBallotBoxStartTime)
@@ -123,7 +115,7 @@ public record ElectionEventContext(String electionEventId,
 		checkArgument(maximumNumberOfSelections == this.verificationCardSetContexts.stream()
 				.parallel()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
-				.map(primesMappingTable -> primesMappingTable.pTable().stream()
+				.map(primesMappingTable -> primesMappingTable.getPTable().stream()
 						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
 						.count())
 				.max(Long::compareTo)
@@ -131,29 +123,27 @@ public record ElectionEventContext(String electionEventId,
 		checkArgument(maximumNumberOfWriteInsPlusOne == this.verificationCardSetContexts.stream()
 				.parallel()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
-				.map(primesMappingTable -> primesMappingTable.pTable().stream()
+				.map(primesMappingTable -> primesMappingTable.getPTable().stream()
 						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 						.count() + 1)
 				.max(Long::compareTo)
 				.orElse(0L), "The maximum number of write-ins + 1 is not correct.");
-		checkArgument(!this.votesTexts.isEmpty() || !this.electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
 
 	@JsonIgnore
 	public GqGroup encryptionGroup() {
 		// The primes mapping tables of the election event context all have the same group.
-		return verificationCardSetContexts.get(0).getPrimesMappingTable().getEncryptionGroup();
+		return verificationCardSetContexts.getFirst().getPrimesMappingTable().getEncryptionGroup();
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(encryptionGroup(),
-				HashableString.from(electionEventId),
+	public List<Hashable> toHashableForm() {
+		return List.of(HashableString.from(electionEventId),
 				HashableString.from(electionEventAlias),
 				HashableString.from(electionEventDescription),
 				HashableList.from(verificationCardSetContexts),
-				HashableString.from(LocalDateTimeUtils.format(startTime)),
-				HashableString.from(LocalDateTimeUtils.format(finishTime)),
+				HashableString.from(startTime.format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
+				HashableString.from(finishTime.format(ISO8601_LOCAL_DATETIME_WITHOUT_TIMEZONE_FORMAT)),
 				HashableBigInteger.from(maximumNumberOfVotingOptions),
 				HashableBigInteger.from(maximumNumberOfSelections),
 				HashableBigInteger.from(maximumNumberOfWriteInsPlusOne));
