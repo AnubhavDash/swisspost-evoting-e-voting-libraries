@@ -58,6 +58,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
+import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
@@ -90,7 +91,7 @@ public class RawDataDeliveryMapper {
 	 * @param configuration                                    the configuration of the event.
 	 * @param authorizationNameToTallyComponentVotesPayloadMap a map with the authorization name as key, and the related tally component votes payload
 	 *                                                         as value.
-	 * @return the eCH-0222.
+	 * @return the normalized eCH-0222.
 	 */
 	public static Delivery createECH0222(final Configuration configuration,
 			final ImmutableMap<String, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
@@ -101,7 +102,9 @@ public class RawDataDeliveryMapper {
 		deliveryResult.setDeliveryHeader(createDeliveryHeader());
 		deliveryResult.setRawDataDelivery(createRawDataDelivery(configuration, authorizationNameToTallyComponentVotesPayloadMap));
 
-		return deliveryResult;
+		final XmlNormalizer xmlNormalizer = new XmlNormalizer();
+
+		return xmlNormalizer.normalizeWriteInsEch0222(deliveryResult);
 	}
 
 	private static HeaderType createDeliveryHeader() {
@@ -500,7 +503,6 @@ public class RawDataDeliveryMapper {
 		final boolean isInvalidBallot =
 				!noListSelected && noCandidatesSelected && electionInformationType.getElection().getMinimalCandidateSelectionInList() > 0;
 
-
 		final boolean isUnchangedBallot = isUnchangedBallot(electionInformationType, listRawData, ballotPositions);
 
 		final ElectionRawDataType electionRawDataType = new ElectionRawDataType()
@@ -515,12 +517,12 @@ public class RawDataDeliveryMapper {
 	/**
 	 * Checks if the candidate selection is unchanged.
 	 * <p>
-	 * If any write-in was selected, the ballot is considered as changed.
-	 * Otherwise, the ballot is considered unchanged, if either no list and no candidates,
-	 * or a list and all candidates belonging to it were selected.
+	 * If any write-in was selected, the ballot is considered as changed. Otherwise, the ballot is considered unchanged, if either no list and no
+	 * candidates, or a list and all candidates belonging to it were selected.
+	 *
 	 * @param electionInformationType the election information
-	 * @param listRawData the selected list
-	 * @param ballotPositions the ballot positions with the selected candidates
+	 * @param listRawData             the selected list
+	 * @param ballotPositions         the ballot positions with the selected candidates
 	 * @return true if the candidate selection is unchanged, false otherwise
 	 */
 	private static boolean isUnchangedBallot(final ElectionInformationType electionInformationType,
