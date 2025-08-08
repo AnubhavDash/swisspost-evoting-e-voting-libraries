@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,18 +15,19 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -35,41 +36,43 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class SetupComponentPublicKeysPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Hash hash = HashFactory.createHash();
 	private static final GqGroup encryptionGroup = SerializationTestData.getGqGroup();
-	private static final Random random = RandomFactory.createRandom();
 	private static final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationTestData.createSchnorrProofs(2);
 	private static SetupComponentPublicKeysPayload setupComponentPublicKeysPayload;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
-		final String electionEventId = random.genRandomString(ID_LENGTH, Base16Alphabet.getInstance());
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
 
 		// Create payload.
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
-		IntStream.rangeClosed(1, 4).forEach(nodeId -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId)));
+		final ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys = IntStream.rangeClosed(1, 4)
+				.mapToObj(SetupComponentPublicKeysPayloadTest::generateCombinedControlComponentPublicKeys)
+				.collect(toImmutableList());
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = SerializationTestData.getPublicKey();
 
@@ -90,7 +93,7 @@ class SetupComponentPublicKeysPayloadTest {
 				electoralBoardPublicKey, schnorrProofs, electionPublicKey, choiceReturnCodesPublicKey);
 		setupComponentPublicKeysPayload = new SetupComponentPublicKeysPayload(encryptionGroup, electionEventId, setupComponentPublicKeys);
 
-		final byte[] payloadHash = hash.recursiveHash(setupComponentPublicKeysPayload);
+		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentPublicKeysPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentPublicKeysPayload.setSignature(signature);
 
@@ -158,6 +161,26 @@ class SetupComponentPublicKeysPayloadTest {
 	void deserializePayload() throws IOException {
 		final SetupComponentPublicKeysPayload deserializedPayload = mapper.readValue(rootNode.toString(), SetupComponentPublicKeysPayload.class);
 		assertEquals(setupComponentPublicKeysPayload, deserializedPayload);
+	}
+
+	static Stream<String> getInvalidStructure() {
+		final ObjectNode invalidElectionEventId = rootNode.deepCopy();
+		invalidElectionEventId.put("electionEventId", "invalidId");
+
+		final ObjectNode invalidSignature = rootNode.deepCopy();
+		invalidSignature.put("signature", "invalidSignature");
+
+		final ObjectNode additionalValue = rootNode.deepCopy();
+		additionalValue.put("additionalValue", "additionalValue");
+
+		return Stream.of(invalidElectionEventId.toString(), invalidSignature.toString(), additionalValue.toString());
+	}
+
+	@ParameterizedTest
+	@MethodSource("getInvalidStructure")
+	@DisplayName("deserialized with invalid structure throws a FailedValidationException")
+	void deserializeWithInvalidStructure(final String invalidStructure) {
+		assertThrows(FailedValidationException.class, () -> mapper.readValue(invalidStructure, SetupComponentPublicKeysPayload.class));
 	}
 
 	@Test

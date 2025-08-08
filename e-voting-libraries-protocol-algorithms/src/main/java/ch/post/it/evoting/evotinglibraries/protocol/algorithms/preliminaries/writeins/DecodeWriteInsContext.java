@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,7 +32,8 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
  *     <li>&delta;, the number of allowed write-ins + 1 for this specific ballot box. In range [1, &delta;<sub>sup</sub>].</li>
  * </ul>
  */
-public record DecodeWriteInsContext(GroupVector<PrimeGqElement, GqGroup> encodedWriteInVotingOptions, int numberOfSelections, int numberOfWriteInsPlusOne) {
+public record DecodeWriteInsContext(GroupVector<PrimeGqElement, GqGroup> encodedWriteInVotingOptions, int numberOfSelections,
+									int numberOfWriteInsPlusOne) {
 
 	public DecodeWriteInsContext {
 		checkNotNull(encodedWriteInVotingOptions);

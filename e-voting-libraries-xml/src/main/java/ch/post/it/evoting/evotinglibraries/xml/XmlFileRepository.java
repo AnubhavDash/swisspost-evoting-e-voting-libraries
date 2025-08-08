@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,6 +43,8 @@ import javax.xml.transform.stream.StreamResult;
 import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -54,8 +56,11 @@ import jakarta.xml.bind.Unmarshaller;
 
 public class XmlFileRepository<T> {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(XmlFileRepository.class);
+
 	private static final String XML_EXTENSION = ".xml";
 	private static final String XSD_EXTENSION = ".xsd";
+	private static final String WRONG_SCHEMA_MESSAGE = "The provided schema file path does not target an XSD file. [schemaResourceName: %s]";
 
 	/**
 	 * Reads the provided source file, validates it against the provided schema file and returns the object of type {@code clazz} representing the
@@ -74,15 +79,39 @@ public class XmlFileRepository<T> {
 	 */
 	public T read(final Path sourceFilePath, final String schemaResourceName, final Class<T> clazz) {
 		checkNotNull(sourceFilePath);
+		checkNotNull(schemaResourceName);
+		checkNotNull(clazz);
+
 		checkArgument(sourceFilePath.toString().toLowerCase(Locale.ENGLISH).endsWith(XML_EXTENSION),
 				"The provided source file path does not target an XML file. [sourceFilePath: %s]", sourceFilePath);
 		checkArgument(Files.exists(sourceFilePath), "The provided source file does not exist. [sourceFilePath: %s]", sourceFilePath);
 
-		try (final InputStream inputStream = Files.newInputStream(sourceFilePath)) {
-			return read(inputStream, schemaResourceName, clazz);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Could not read file. [sourceFilePath: %s]", sourceFilePath), e);
-		}
+		checkArgument(schemaResourceName.toLowerCase(Locale.ENGLISH).endsWith(XSD_EXTENSION), WRONG_SCHEMA_MESSAGE, schemaResourceName);
+
+		return readFromPath(sourceFilePath, schemaResourceName, clazz);
+	}
+
+	/**
+	 * Reads the provided source file without schema validation and returns the object of type {@code clazz} representing the
+	 * source file.
+	 *
+	 * @param sourceFilePath     the path to the source file.
+	 * @param clazz              the class of the object to be returned.
+	 * @return the object of type {@code clazz} representing the source file.
+	 * @throws NullPointerException     if any of the inputs is null.
+	 * @throws IllegalArgumentException if the source file has not the XML extension or does not exist.
+	 */
+	public T readWithoutSchemaValidation(final Path sourceFilePath, final Class<T> clazz) {
+		checkNotNull(sourceFilePath);
+		checkNotNull(clazz);
+
+		checkArgument(sourceFilePath.toString().toLowerCase(Locale.ENGLISH).endsWith(XML_EXTENSION),
+				"The provided source file path does not target an XML file. [sourceFilePath: %s]", sourceFilePath);
+		checkArgument(Files.exists(sourceFilePath), "The provided source file does not exist. [sourceFilePath: %s]", sourceFilePath);
+
+		LOGGER.warn("Reading file without schema validation. [sourceFilePath: {}]", sourceFilePath);
+
+		return readFromPath(sourceFilePath, null, clazz);
 	}
 
 	/**
@@ -105,12 +134,27 @@ public class XmlFileRepository<T> {
 		checkNotNull(schemaResourceName);
 		checkNotNull(clazz);
 
-		checkArgument(schemaResourceName.toLowerCase(Locale.ENGLISH).endsWith(XSD_EXTENSION),
-				"The provided schema file path does not target an XSD file. [schemaResourceName: %s]", schemaResourceName);
+		checkArgument(schemaResourceName.toLowerCase(Locale.ENGLISH).endsWith(XSD_EXTENSION), WRONG_SCHEMA_MESSAGE, schemaResourceName);
 
+		return readFromInputStream(inputStream, schemaResourceName, clazz);
+	}
+
+	private T readFromPath(final Path sourceFilePath, final String schemaResourceName, final Class<T> clazz) {
+		try (final InputStream inputStream = Files.newInputStream(sourceFilePath)) {
+			return readFromInputStream(inputStream, schemaResourceName, clazz);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Could not read file. [sourceFilePath: %s]", sourceFilePath), e);
+		}
+	}
+
+	private T readFromInputStream(final InputStream inputStream, final String schemaResourceName, final Class<T> clazz) {
 		final JAXBContext jaxbContext = newJaxbContext(clazz);
-		final Schema schema = loadSchema(schemaResourceName);
-		final Unmarshaller jaxbUnmarshaller = createUnmarshaller(jaxbContext, schema);
+		final Unmarshaller jaxbUnmarshaller = createUnmarshaller(jaxbContext);
+
+		if (schemaResourceName != null) {
+			final Schema schema = loadSchema(schemaResourceName);
+			jaxbUnmarshaller.setSchema(schema);
+		}
 
 		try {
 			final SAXParserFactory spf = SAXParserFactory.newInstance();
@@ -145,8 +189,7 @@ public class XmlFileRepository<T> {
 		checkNotNull(schemaResourceName);
 		checkNotNull(destinationFilePath);
 
-		checkArgument(schemaResourceName.toLowerCase(Locale.ENGLISH).endsWith(XSD_EXTENSION),
-				"The provided schema file path does not target an XSD file. [schemaResourceName: %s]", schemaResourceName);
+		checkArgument(schemaResourceName.toLowerCase(Locale.ENGLISH).endsWith(XSD_EXTENSION), WRONG_SCHEMA_MESSAGE, schemaResourceName);
 
 		checkArgument(destinationFilePath.toString().toLowerCase(Locale.ENGLISH).endsWith(XML_EXTENSION),
 				"The provided destination file path does not target an XML file. [destinationFilePath: %s]", destinationFilePath);
@@ -175,14 +218,42 @@ public class XmlFileRepository<T> {
 		return destinationFilePath;
 	}
 
-	private static Unmarshaller createUnmarshaller(final JAXBContext jaxbContext, final Schema schema) {
+	/**
+	 * Writes the provided object to an {@link OutputStream} while validating it against the provided schema file.
+	 *
+	 * @param object              the object to be written.
+	 * @param schemaResourceName  the path to the schema file.
+	 * @throws NullPointerException     if any of the inputs is null.
+	 * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>the schema file has not the XSD extension or does not exist.</li>
+	 *                                      <li>the destination file has not the XML extension.</li>
+	 *                                  </ul>
+	 */
+	public void write(final OutputStream out, final T object, final String schemaResourceName) {
+		checkNotNull(object);
+		checkNotNull(schemaResourceName);
+
+		checkArgument(schemaResourceName.toLowerCase(Locale.ENGLISH).endsWith(XSD_EXTENSION), WRONG_SCHEMA_MESSAGE, schemaResourceName);
+
+		final JAXBContext jaxbContext = newJaxbContext(object.getClass());
+		final Schema schema = loadSchema(schemaResourceName);
+		final Marshaller jaxbMarshaller = createMarshaller(jaxbContext, schema);
+
+		try {
+			jaxbMarshaller.marshal(object, out);
+		} catch (final JAXBException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private static Unmarshaller createUnmarshaller(final JAXBContext jaxbContext) {
 		final Unmarshaller jaxbUnmarshaller;
 		try {
 			jaxbUnmarshaller = jaxbContext.createUnmarshaller();
 		} catch (final JAXBException e) {
 			throw new IllegalStateException("Failed to create unmarshaller", e);
 		}
-		jaxbUnmarshaller.setSchema(schema);
 		return jaxbUnmarshaller;
 	}
 

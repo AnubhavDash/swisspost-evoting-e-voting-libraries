@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 @DisplayName("GracePeriodValidation calling")
 class GracePeriodValidationTest {
 
-	final static SecureRandom SECURE_RANDOM = new SecureRandom();
+	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 	@Test
 	@DisplayName("validate with a grace period smaller than the minimum grace period throws an IllegalArgumentException")

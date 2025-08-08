@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,19 +23,22 @@ import static org.mockito.Mockito.spy;
 
 import java.io.IOException;
 import java.security.SecureRandom;
-import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -47,11 +50,12 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 class ControlComponentShufflePayloadTest extends MapperSetUp {
 
-	private static final String ELECTION_EVENT_ID = "4b7a8f063b564dbf8e24420d3f52f54f";
-	private static final String BALLOT_BOX_ID = "cbf8ac1c1bcf444da0ccf5d7e956153b";
+	private static final String ELECTION_EVENT_ID = "4B7A8F063B564DBF8E24420D3F52F54F";
+	private static final String BALLOT_BOX_ID = "CBF8AC1C1BCF444DA0CCF5D7E956153B";
 	private static final int NBR_CIPHERTEXT = 4;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final byte[] randomBytes = new byte[10];
@@ -66,17 +70,16 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 
 		final GqGroup gqGroup = SerializationTestData.getGqGroup();
 
-		final List<ElGamalMultiRecipientCiphertext> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
 
 		final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = SerializationTestData.getDecryptionProofs(ciphertexts.size());
-		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(GroupVector.from(ciphertexts), decryptionProofs);
+		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, decryptionProofs);
 
 		// Generate random bytes for signature content and create payload signature.
 		secureRandom.nextBytes(randomBytes);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new ImmutableByteArray(randomBytes));
 
-		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(GroupVector.from(ciphertexts),
-				SerializationTestData.createShuffleArgument());
+		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, SerializationTestData.createShuffleArgument());
 
 		controlComponentShufflePayload = new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, 1, verifiableShuffle,
 				verifiableDecryptions, signature);
@@ -121,6 +124,35 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 		assertEquals(controlComponentShufflePayload, deserializedPayload);
 	}
 
+	static Stream<String> getInvalidStructure() {
+		final ObjectNode invalidElectionEventId = rootNode.deepCopy();
+		invalidElectionEventId.put("electionEventId", "invalidId");
+
+		final ObjectNode invalidBallotBoxId = rootNode.deepCopy();
+		invalidBallotBoxId.put("ballotBoxId", "invalidId");
+
+		final ObjectNode invalidVerifiableShuffle = rootNode.deepCopy();
+		invalidVerifiableShuffle.put("verifiableShuffle", "invalidVerifiableShuffle");
+
+		final ObjectNode invalidShuffleArgument = rootNode.deepCopy();
+		final ObjectNode invalidVerifiableShuffleNode = mapper.createObjectNode();
+		invalidVerifiableShuffleNode.put("verifiableShuffleArgument", "invalidShuffleArgument");
+		invalidShuffleArgument.set("verifiableShuffle", invalidVerifiableShuffleNode);
+
+		final ObjectNode additionalValue = rootNode.deepCopy();
+		additionalValue.put("additionalValue", "additionalValue");
+
+		return Stream.of(invalidElectionEventId.toString(), invalidBallotBoxId.toString(), invalidVerifiableShuffle.toString(),
+				invalidShuffleArgument.toString(), additionalValue.toString());
+	}
+
+	@ParameterizedTest
+	@MethodSource("getInvalidStructure")
+	@DisplayName("deserialize with invalid structure throws a FailedValidationException")
+	void deserializeWithInvalidStructure(final String invalidStructure) {
+		assertThrows(FailedValidationException.class, () -> mapper.readValue(invalidStructure, ControlComponentShufflePayload.class));
+	}
+
 	@Test
 	@DisplayName("serialize then deserialized gives original ShufflePayload")
 	void cycle() throws IOException {
@@ -148,13 +180,12 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 			electionEventId = ELECTION_EVENT_ID;
 			ballotBoxId = BALLOT_BOX_ID;
 			nodeId = secureRandom.nextInt(4) + 1;
-			final List<ElGamalMultiRecipientCiphertext> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = SerializationTestData.getCiphertexts(NBR_CIPHERTEXT);
 
 			final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = SerializationTestData.getDecryptionProofs(ciphertexts.size());
-			verifiableDecryptions = new VerifiableDecryptions(GroupVector.from(ciphertexts), decryptionProofs);
+			verifiableDecryptions = new VerifiableDecryptions(ciphertexts, decryptionProofs);
 
-			verifiableShuffle = new VerifiableShuffle(GroupVector.from(ciphertexts),
-					SerializationTestData.createShuffleArgument());
+			verifiableShuffle = new VerifiableShuffle(ciphertexts, SerializationTestData.createShuffleArgument());
 		}
 
 		@Test

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,20 +15,21 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.evotinglibraries.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedControlComponentPayload;
 
@@ -42,17 +43,9 @@ class ControlComponentPayloadListValidationTest {
 	}
 
 	@Test
-	@DisplayName("validate with list containing null throws a NullPointerException")
-	void validateWithListContainingNullThrows() {
-		final ArrayList<SignedControlComponentPayload> listWithNull = new ArrayList<>();
-		listWithNull.add(null);
-		assertThrows(NullPointerException.class, () -> ControlComponentPayloadListValidation.validate(listWithNull));
-	}
-
-	@Test
 	@DisplayName("validate with empty list throws an IllegalArgumentException")
 	void validateWithEmptyListThrows() {
-		final ArrayList<EmptySignedPayload> emptyList = new ArrayList<>();
+		final ImmutableList<EmptySignedPayload> emptyList = ImmutableList.emptyList();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> ControlComponentPayloadListValidation.validate(emptyList));
 		final String expectedErrorMessage = "The list of Control Component payloads must not be empty.";
@@ -63,23 +56,19 @@ class ControlComponentPayloadListValidationTest {
 	@DisplayName("validate with list size different 4 throws an IllegalArgumentException")
 	void validateWithListWrongSizeThrows() {
 		final EmptySignedPayload signedPayload = new EmptySignedPayload();
-		final ArrayList<EmptySignedPayload> tooShortList = new ArrayList<>();
-		tooShortList.add(signedPayload);
-		tooShortList.add(signedPayload);
-		tooShortList.add(signedPayload);
+		final ImmutableList<EmptySignedPayload> tooShortList = Stream.generate(() -> signedPayload)
+				.limit(ControlComponentNode.ids().size() - 1)
+				.collect(toImmutableList());
 
 		final IllegalArgumentException exception1 = assertThrows(IllegalArgumentException.class,
 				() -> ControlComponentPayloadListValidation.validate(tooShortList));
-		final String expectedErrorMessage = String.format("There must be exactly %s %ss.", NODE_IDS.size(),
+		final String expectedErrorMessage = String.format("There must be exactly %s %ss.", ControlComponentNode.ids().size(),
 				signedPayload.getClass().getSimpleName());
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception1).getMessage());
 
-		final ArrayList<EmptySignedPayload> tooLongList = new ArrayList<>();
-		tooLongList.add(signedPayload);
-		tooLongList.add(signedPayload);
-		tooLongList.add(signedPayload);
-		tooLongList.add(signedPayload);
-		tooLongList.add(signedPayload);
+		final ImmutableList<EmptySignedPayload> tooLongList = Stream.generate(() -> signedPayload)
+				.limit(ControlComponentNode.ids().size() + 1)
+				.collect(toImmutableList());
 
 		final IllegalArgumentException exception2 = assertThrows(IllegalArgumentException.class,
 				() -> ControlComponentPayloadListValidation.validate(tooLongList));
@@ -99,7 +88,7 @@ class ControlComponentPayloadListValidationTest {
 		}
 
 		@Override
-		public List<? extends Hashable> toHashableForm() {
+		public ImmutableList<Hashable> toHashableForm() {
 			return null;
 		}
 
@@ -110,7 +99,7 @@ class ControlComponentPayloadListValidationTest {
 
 		@Override
 		public void setSignature(final CryptoPrimitivesSignature signature) {
-
+			// Do nothing.
 		}
 	}
 }

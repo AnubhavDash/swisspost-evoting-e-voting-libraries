@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,17 +15,19 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.tally.mixoffline;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.List;
-import java.util.Map;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.collection.AuxiliaryInformation;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -35,8 +37,8 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.GetHashContextAlgorithm;
-import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.votingoptions.PrimesMappingTableAlgorithms;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
+import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
 /**
  * Implements the VerifyVotingClientProofs algorithm.
@@ -60,13 +62,13 @@ public class VerifyVotingClientProofsAlgorithm {
 	 * @param context the {@link VerifyVotingClientProofsContext}. Must be non-null.
 	 * @param input   the {@link VerifyVotingClientProofsInput}. Must be non-null.
 	 * @return true if the proofs are valid, false otherwise.
-	 * @throws NullPointerException if the context or input are null.
-     * @throws IllegalArgumentException if
+	 * @throws NullPointerException     if the context or input are null.
+	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the {@code context} and the {@code input} have different groups.</li>
 	 *                                      <li>one of the encrypted partial Choice Return Codes' size is not equal to &psi;.</li>
 	 *                                      <li>one of the encrypted confirmed vote's size is not equal to &delta;.</li>
-     *                                      <li>the size of the KMap differs from the number of eligible voters.</li>
+	 *                                      <li>the size of the KMap differs from the number of eligible voters.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -91,17 +93,17 @@ public class VerifyVotingClientProofsAlgorithm {
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.getChoiceReturnCodesEncryptionPublicKey();
 
 		// Input.
-		final List<String> vc_1 = input.getConfirmedVerificationCardIds();
+		final ImmutableList<String> vc_1 = input.getConfirmedVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E1_1 = input.getEncryptedConfirmedVotes();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E1_1_tilde = input.getExponentiatedEncryptedVotes();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E2_1 = input.getEncryptedPartialChoiceReturnCodes();
-		final List<ExponentiationProof> pi_Exp_1 = input.getExponentiationProofs();
-		final List<PlaintextEqualityProof> pi_EqEnc_1 = input.getPlaintextEqualityProofs();
-		final Map<String, ElGamalMultiRecipientPublicKey> KMap = input.getVerificationCardPublicKeys();
+		final ImmutableList<ExponentiationProof> pi_Exp_1 = input.getExponentiationProofs();
+		final ImmutableList<PlaintextEqualityProof> pi_EqEnc_1 = input.getPlaintextEqualityProofs();
+		final ImmutableMap<String, ElGamalMultiRecipientPublicKey> KMap = input.getVerificationCardPublicKeys();
 
 		// Cross-checks.
-		checkArgument(E2_1.get(0).size() == psi, "The size of each encrypted, partial Choice Return Code should be equal to psi. [psi: %s]", psi);
-		checkArgument(E1_1.get(0).size() == delta, "The size of each encrypted, confirmed vote should be equal to delta. [delta: %s]",
+		checkArgument(E2_1.getFirst().size() == psi, "The size of each encrypted, partial Choice Return Code should be equal to psi. [psi: %s]", psi);
+		checkArgument(E1_1.getFirst().size() == delta, "The size of each encrypted, confirmed vote should be equal to delta. [delta: %s]",
 				delta);
 		checkArgument(KMap.size() == N_E, "The size of the KMap should be equal to the number of eligible voters. [KMap_size: %s, N_E: %s]",
 				KMap.size(), N_E);
@@ -118,7 +120,7 @@ public class VerifyVotingClientProofsAlgorithm {
 		}
 
 		final int N_C = vc_1.size();
-		final List<ClientVerifs> clientVerifs = IntStream.range(0, N_C).parallel()
+		final ImmutableList<ClientVerifs> clientVerifs = IntStream.range(0, N_C).parallel()
 				.mapToObj(i -> {
 					final String vc_1_i = vc_1.get(i);
 					final GqElement K_id = KMap.get(vc_1_i).getKeyElements().get(0);
@@ -130,15 +132,15 @@ public class VerifyVotingClientProofsAlgorithm {
 					final ElGamalMultiRecipientCiphertext E2_1_i = E2_1.get(i);
 					final GqElement gamma_2 = E2_1_i.getGamma();
 					final ElGamalMultiRecipientCiphertext E2_i_tilde = ElGamalMultiRecipientCiphertext.create(gamma_2,
-							List.of(E2_1_i.getPhis().stream().limit(psi).reduce(identity, GqElement::multiply)));
+							GroupVector.of(E2_1_i.getPhis().stream().limit(psi).reduce(identity, GqElement::multiply)));
 
-					final List<String> i_aux = Streams.concat(
+					final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
 							Stream.of("CreateVote", vc_1_i, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 							Stream.of(integerToString(E1_1_i.getGamma().getValue())),
 							E1_1_i.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
 							Stream.of(integerToString(gamma_2.getValue())),
 							E2_1_i.getPhis().stream().map(Phi_2_i -> integerToString(Phi_2_i.getValue()))
-					).toList();
+					).collect(toImmutableList()));
 
 					final GqElement gamma_1 = E1_1_i.getGamma();
 					final GqElement Phi_1_0 = E1_1_i.get(0);
@@ -157,10 +159,9 @@ public class VerifyVotingClientProofsAlgorithm {
 							pi_EqEnc_1_i, i_aux);
 
 					return new ClientVerifs(verifyExp, verifyEqEnc);
-				})
-				.toList();
+				}).collect(toImmutableList());
 
-		return clientVerifs.parallelStream().allMatch(verifications -> verifications.verifyExp && verifications.verifyEqEnc);
+		return clientVerifs.stream().parallel().allMatch(verifications -> verifications.verifyExp && verifications.verifyEqEnc);
 	}
 
 }

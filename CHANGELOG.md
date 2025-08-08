@@ -1,5 +1,38 @@
 # Changelog
 
+## Release 1.5.0
+
+Release 1.5.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+
+We want to thank the experts for their high-quality, constructive remarks:
+
+* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
+* Aleksander Essex (Western University Canada)
+* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+The following functionalities and improvements are included in release 1.5.0:
+
+* Implement the algorithms GenXMLSignature and VerifyXMLSignature and use them for all XML interfaces.
+* Update the eCH-0222 file from Version 1.0 to Version 3.0 (eCH terminology v1.2).
+* Remove the XML files evoting-decrypt and eCH-0110.
+* Improved and streamlined the digital signature of XML files by using the XML signature syntax as defined in the system specification.
+* Implement new Election Event Result object structure.
+* Implement the new agreement algorithm GetHashExtractedElectionEvent.
+* Update the evoting-config interface to version 7.0 and the evoting-print interface to version 2.0.
+* Ensure correct input format to VerifyCCSchnorrProofs in the algorithm VerifyKeyGenerationSchnorrProofs (feedback from Rolf Haenni, Reto Koenig, Philipp Locher).
+* Increase the maximum supported number of selections from 120 to 150.
+* Extend the electoral model with election relevant information.
+* Implement new multi-tenancy helper classes.
+* Various improvements related to JSON test files and json-schema, including:
+  * Replace base16 by base64 in JsonData and JSON test files.
+  * Ensure usage of g=4 in test vectors (feedback from Aleksander Essex).
+  * Add JSON test data for various algorithms.
+  * Validate all generated JSON files with a json-schema and improve validations (only uppercase UUID).
+* Streamable Symmetric Encryption and Decryption for Dataset Security: implement the algorithms GenStreamCiphertext and GetStreamCiphertext use them where applicable.
+* Various improvements related to Measure A.15 of the Catalogue of Measures, namely using new immutable classes from crypto-primitives.
+* Minor code improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.4.5
 
 Release 1.4.5 includes the following improvements:
@@ -29,13 +62,7 @@ Release 1.4.3.1 includes the following improvement:
     
 ## Release 1.4.3
 
-Release 1.4.3 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
-
-We want to thank the experts for their high-quality, constructive remarks:
-
-* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
-* Aleksander Essex (Western University Canada)
-* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+Release 1.4.3 includes some feedback from the Federal Chancellery's mandated experts (see above) and other experts of the community.
 
 The following functionalities and improvements are included in release 1.4.3:
 

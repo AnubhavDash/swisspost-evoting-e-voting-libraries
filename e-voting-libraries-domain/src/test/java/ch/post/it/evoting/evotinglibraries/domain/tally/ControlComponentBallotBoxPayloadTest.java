@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2024 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,10 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.util.Collections;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -30,14 +27,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
+import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
-import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
-import ch.post.it.evoting.cryptoprimitives.math.Base16Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
@@ -45,6 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
+import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -52,21 +48,21 @@ import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSign
 
 class ControlComponentBallotBoxPayloadTest {
 
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-	private static final Random random = RandomFactory.createRandom();
-	private static final Alphabet base16Alphabet = Base16Alphabet.getInstance();
-	private static final String electionEventId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardSetId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String verificationCardId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final String ballotBoxId = random.genRandomString(ID_LENGTH, base16Alphabet);
-	private static final int nodeId = 2;
 	private static final Hash hash = HashFactory.createHash();
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final int NODE_ID = 2;
 
 	private static ObjectNode rootNode;
 	private static ControlComponentBallotBoxPayload controlComponentBallotBoxPayload;
 
 	@BeforeAll
 	static void setUpAll() {
+		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
+		final String electionEventId = uuidGenerator.generate();
+		final String verificationCardSetId = uuidGenerator.generate();
+		final String verificationCardId = uuidGenerator.generate();
+		final String ballotBoxId = uuidGenerator.generate();
+
 		final GqGroup gqGroup = GroupTestData.getGqGroup();
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
@@ -84,9 +80,9 @@ class ControlComponentBallotBoxPayloadTest {
 		final EncryptedVerifiableVote encryptedVerifiableVote = new EncryptedVerifiableVote(contextIds, encryptedVote, exponentiatedEncryptedVote,
 				encryptedPartialChoiceReturnCodes, exponentiationProof, plaintextEqualityProof);
 
-		final ControlComponentBallotBoxPayload payload = new ControlComponentBallotBoxPayload(gqGroup, electionEventId, ballotBoxId, nodeId,
-				Collections.singletonList(encryptedVerifiableVote));
-		final byte[] payloadHash = hash.recursiveHash(payload);
+		final ControlComponentBallotBoxPayload payload = new ControlComponentBallotBoxPayload(gqGroup, electionEventId, ballotBoxId, NODE_ID,
+				ImmutableList.of(encryptedVerifiableVote));
+		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
 
@@ -99,7 +95,7 @@ class ControlComponentBallotBoxPayloadTest {
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 		rootNode.put("electionEventId", electionEventId);
 		rootNode.put("ballotBoxId", ballotBoxId);
-		rootNode.put("nodeId", nodeId);
+		rootNode.put("nodeId", NODE_ID);
 
 		final ObjectNode contextIdNode = objectMapper.createObjectNode();
 		contextIdNode.put("electionEventId", electionEventId);
