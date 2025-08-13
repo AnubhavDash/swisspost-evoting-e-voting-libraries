@@ -1,5 +1,17 @@
 # Changelog
 
+## Release 1.5.1
+
+Release 1.5.1 is a minor maintenance patch containing the following changes:
+
+* Fix the incorrect order in the display of Choice Return Codes in certain types of elections.
+* Added normalization of the XML file in the CreateECH0222XML method.
+* Remove old signature field when resigning a XML document.
+* Fix the problem with calculating the isUnchangedBallot field in the eCH-0222 XML file.
+* Add additional information about elections in the election event overview.
+* Minor code improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.0
 
 Release 1.5.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
