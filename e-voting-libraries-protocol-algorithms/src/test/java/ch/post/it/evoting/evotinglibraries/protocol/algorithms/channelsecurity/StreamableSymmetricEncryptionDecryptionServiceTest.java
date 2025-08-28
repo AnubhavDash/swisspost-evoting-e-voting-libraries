@@ -391,10 +391,7 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 				final JsonData input = testParameters.getInput();
 				final ImmutableByteArray P = input.get("P", ImmutableByteArray.class);
 				final char[] password = input.get("password", String.class).toCharArray();
-				final ImmutableByteArray associated = Arrays.stream(input.get("associated", String[].class))
-						.map(data -> data.getBytes(StandardCharsets.UTF_8))
-						.map(ImmutableByteArray::of)
-						.reduce(ImmutableByteArray.of(), ImmutableByteArray::concat);
+				final ImmutableByteArray associated = input.get("associated", ImmutableByteArray.class);
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
@@ -419,10 +416,7 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 				final ImmutableByteArray nonce = input.get("nonce", ImmutableByteArray.class);
 				final ImmutableByteArray C = input.get("C", ImmutableByteArray.class);
 				final char[] password = input.get("password", String.class).toCharArray();
-				final ImmutableByteArray associated = Arrays.stream(input.get("associated", String[].class))
-						.map(data -> data.getBytes(StandardCharsets.UTF_8))
-						.map(ImmutableByteArray::of)
-						.reduce(ImmutableByteArray.of(), ImmutableByteArray::concat);
+				final ImmutableByteArray associated = input.get("associated", ImmutableByteArray.class);
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
