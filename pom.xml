@@ -33,6 +33,7 @@
 		<module>e-voting-libraries-direct-trust</module>
 		<module>e-voting-libraries-ui</module>
 		<module>e-voting-libraries-multitenancy</module>
+		<module>e-voting-libraries-toolbox</module>
 		<module>reproducible-build</module>
 	</modules>
 
