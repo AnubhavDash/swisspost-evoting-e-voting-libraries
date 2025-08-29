@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
-import {CommonModule} from "@angular/common";
+
 
 import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
 import {AnswerSummary, DescriptionSummary, QuestionSummary} from '../../types/summary';
@@ -25,7 +25,7 @@ import {MarkdownPipe} from "../../pipes/markdown/markdown.pipe";
 	selector: 'ev-summary-question',
 	standalone: true,
 	templateUrl: './summary-question.component.html',
-	imports: [CommonModule, MarkdownPipe]
+	imports: [MarkdownPipe]
 })
 export class SummaryQuestionComponent implements OnChanges {
 	@Input({required: true}) question!: QuestionSummary;

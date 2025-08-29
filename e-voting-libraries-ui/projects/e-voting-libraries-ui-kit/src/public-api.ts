@@ -36,6 +36,7 @@ export * from './lib/pipes/translate-text/translate-text.pipe';
 export * from './lib/types/electoral-model';
 export * from './lib/types/ballot-box-results';
 export * from './lib/types/external-header-configuration';
+export * from './lib/types/locale';
 export * from './lib/types/skip-link';
 export * from './lib/types/status';
 export * from './lib/types/summary';

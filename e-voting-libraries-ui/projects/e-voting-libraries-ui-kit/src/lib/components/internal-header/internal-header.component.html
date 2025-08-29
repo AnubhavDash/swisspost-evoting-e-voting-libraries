@@ -14,18 +14,20 @@
   ~ limitations under the License.
   -->
 <nav class="navbar navbar-expand border-bottom" [attr.data-bs-theme]="colorMode" [style.background-color]="color">
-<div class="container-fluid">
-	<span *ngIf="title" class="navbar-brand fw-light text-uppercase">{{ title }}</span>
+	<div class="container-fluid">
+		@if (title) {
+			<span class="navbar-brand fw-light text-uppercase">{{ title }}</span>
+		}
 
-	<div class="navbar-brand fw-light custom-content" [attr.data-bs-theme]="colorMode">
-		<ng-content></ng-content>
+		<div class="navbar-brand fw-light custom-content" [attr.data-bs-theme]="colorMode">
+			<ng-content></ng-content>
+		</div>
+
+		<ul class="navbar-nav ms-auto gap-3" role="menubar">
+			<li class="nav-item" display="dynamic">
+				<ev-language-selector></ev-language-selector>
+			</li>
+		</ul>
+		<span class="navbar-brand fw-light ms-3 text-uppercase version">{{ version }}</span>
 	</div>
-
-	<ul class="navbar-nav ms-auto gap-3" role="menubar">
-		<li class="nav-item" display="dynamic">
-			<ev-language-selector></ev-language-selector>
-		</li>
-	</ul>
-	<span class="navbar-brand fw-light ms-3 text-uppercase version">{{ version }}</span>
-</div>
 </nav>

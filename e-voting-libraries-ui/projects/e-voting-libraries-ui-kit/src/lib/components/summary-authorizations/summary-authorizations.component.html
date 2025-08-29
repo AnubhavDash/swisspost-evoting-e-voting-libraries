@@ -17,86 +17,82 @@
 	<div class="card-header" role="heading" [attr.aria-level]="headingLevel">
 		{{ 'regular-ballot-boxes' | label }} ({{ regularAuthorizations.length }})
 	</div>
-	<ng-container *ngIf="regularAuthorizations.length > 0; else noRegularAuthorizations">
-		<div *ngFor="let authorization of regularAuthorizations; last as isLastAuthorization"
-			 [class.border-bottom]="!isLastAuthorization"
-			 class="card-body">
-			<dl class="row mb-0">
-				<dt  class="col-md-4" >
-					{{ 'name' | label }}
-				</dt>
-				<dd class="col-md-8">
-					{{ authorization.authorizationName }}
-				</dd>
-
-				<dt class="col-md-4">
-					{{ 'date' | label }}
-				</dt>
-				<dd class="col-md-8">
-					{{ 'from' | label }}
-					{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
-
-					{{ 'to' | label }}
-					{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
-				</dd>
-
-				<dt class="col-md-4">
-					{{ 'number-of-voters' | label }}
-				</dt>
-				<dd class="col-md-8">
-					{{ authorization.numberOfVoters }}
-				</dd>
-			</dl>
-		</div>
-	</ng-container>
-
-	<ng-template #noRegularAuthorizations>
+	@if (regularAuthorizations.length > 0) {
+		@for (authorization of regularAuthorizations; track authorization; let isLastAuthorization = $last) {
+			<div
+					[class.border-bottom]="!isLastAuthorization"
+					class="card-body">
+				<dl class="row mb-0">
+					<dt class="col-md-4">
+						{{ 'name' | label }}
+					</dt>
+					<dd class="col-md-8">
+						{{ authorization.authorizationName }}
+					</dd>
+					<dt class="col-md-4">
+						{{ 'date' | label }}
+					</dt>
+					<dd class="col-md-8">
+						{{ 'from' | label }}
+						{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
+						{{ 'to' | label }}
+						{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
+					</dd>
+					<dt class="col-md-4">
+						{{ 'number-of-voters' | label }}
+					</dt>
+					<dd class="col-md-8">
+						{{ authorization.numberOfVoters }}
+					</dd>
+				</dl>
+			</div>
+		}
+	} @else {
 		<div class="card-body">
 			{{ 'no-regular-ballot-boxes' | label }}
 		</div>
-	</ng-template>
+	}
+
 </div>
 
 <div class="card mt-2">
 	<div class="card-header" role="heading" [attr.aria-level]="headingLevel">
 		{{ 'test-ballot-boxes' | label }} ({{ testAuthorizations.length }})
 	</div>
-	<ng-container *ngIf="testAuthorizations.length > 0; else noTestAuthorizations">
-		<div *ngFor="let authorization of testAuthorizations; last as isLastAuthorization"
-			 [class.border-bottom]="!isLastAuthorization"
-			 class="card-body">
-			<dl class="row mb-0">
-				<dt  class="col-md-4" >
-					{{ 'name' | label }}
-				</dt>
-				<dd class="col-md-8">
-					{{ authorization.authorizationName }}
-				</dd>
-
-				<dt class="col-md-4">
-					{{ 'date' | label }}
-				</dt>
-				<dd class="col-md-8">
-					{{ 'from' | label }}
-					{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
-
-					{{ 'to' | label }}
-					{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
-				</dd>
-
-				<dt class="col-md-4">
-					{{ 'number-of-voters' | label }}
-				</dt>
-				<dd class="col-md-8">
-					{{ authorization.numberOfVoters }}
-				</dd>
-			</dl>
-		</div>
-	</ng-container>
-
-	<ng-template #noTestAuthorizations>
+	@if (testAuthorizations.length > 0) {
+		@for (authorization of testAuthorizations; track authorization; let isLastAuthorization = $last) {
+			<div
+					[class.border-bottom]="!isLastAuthorization"
+					class="card-body">
+				<dl class="row mb-0">
+					<dt class="col-md-4">
+						{{ 'name' | label }}
+					</dt>
+					<dd class="col-md-8">
+						{{ authorization.authorizationName }}
+					</dd>
+					<dt class="col-md-4">
+						{{ 'date' | label }}
+					</dt>
+					<dd class="col-md-8">
+						{{ 'from' | label }}
+						{{ authorization.fromDate | date: 'dd.MM.yyyy HH:mm' }}
+						{{ 'to' | label }}
+						{{ authorization.toDate | date: 'dd.MM.yyyy HH:mm' }}
+					</dd>
+					<dt class="col-md-4">
+						{{ 'number-of-voters' | label }}
+					</dt>
+					<dd class="col-md-8">
+						{{ authorization.numberOfVoters }}
+					</dd>
+				</dl>
+			</div>
+		}
+	} @else {
 		<div class="card-body">
 			{{ 'no-regular-ballot-boxes' | label }}
 		</div>
-	</ng-template>
+	}
+
 </div>

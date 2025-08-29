@@ -13,14 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component, Input} from '@angular/core';
 import {NgbProgressbar, NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
 	selector: 'ev-progressbar',
 	standalone: true,
-	imports: [CommonModule, NgbProgressbar, NgbTooltip],
+	imports: [NgbProgressbar, NgbTooltip],
 	templateUrl: './progressbar.component.html',
 })
 export class ProgressbarComponent {

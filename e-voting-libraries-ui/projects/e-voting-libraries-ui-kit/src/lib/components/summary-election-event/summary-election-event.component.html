@@ -72,23 +72,25 @@
 				{{ summary.voterTotal }}
 			</dd>
 
-			<ng-container *ngIf="summary.extendedAuthenticationType.length">
+			@if (summary.extendedAuthenticationType.length) {
 				<dt class="col-md-4">
 					{{ 'extended-authentication-factor' | label }}
 				</dt>
 				<dd class="col-md-8">
 					<ul class="list-unstyled mb-0">
-						<li *ngFor="let extendedFactor of summary.extendedAuthenticationType">
-							<span
-									*ngIf="extendedFactor === ExtendedAuthenticationFactor.BirthDate"
-							>{{ 'date-of-birth' | label }}</span>
-							<span
-									*ngIf="extendedFactor === ExtendedAuthenticationFactor.BirthYear"
-							>{{ 'year-of-birth' | label }}</span>
-						</li>
+						@for (extendedFactor of summary.extendedAuthenticationType; track extendedFactor) {
+							<li>
+								@if (extendedFactor === ExtendedAuthenticationFactor.BirthDate) {
+									<span>{{ 'date-of-birth' | label }}</span>
+								}
+								@if (extendedFactor === ExtendedAuthenticationFactor.BirthYear) {
+									<span>{{ 'year-of-birth' | label }}</span>
+								}
+							</li>
+						}
 					</ul>
 				</dd>
-			</ng-container>
+			}
 		</dl>
 	</div>
 </div>

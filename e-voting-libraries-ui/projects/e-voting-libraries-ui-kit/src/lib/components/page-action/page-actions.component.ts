@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 import {Component, Input} from '@angular/core';
-import {CommonModule} from '@angular/common';
+
 import {TranslateModule} from '@ngx-translate/core';
 import {Status} from "../../types/status";
 
 @Component({
   selector: 'ev-page-actions',
   standalone: true,
-  imports: [CommonModule, TranslateModule],
+  imports: [TranslateModule],
   templateUrl: './page-actions.component.html',
 })
 export class PageActionsComponent {

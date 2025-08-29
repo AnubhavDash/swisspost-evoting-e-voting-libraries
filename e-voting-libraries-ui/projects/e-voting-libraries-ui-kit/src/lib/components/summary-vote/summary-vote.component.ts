@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
 import {HeadingLevel} from '../../types/heading-level';
@@ -29,10 +29,9 @@ import labels from './summary-vote.labels.json';
 	selector: 'ev-summary-vote',
 	standalone: true,
 	imports: [
-		CommonModule,
 		SummaryAuthorizationsLiteComponent,
 		LabelPipe,
-		SummaryQuestionComponent,
+		SummaryQuestionComponent
 	],
 	templateUrl: './summary-vote.component.html',
 	providers: [

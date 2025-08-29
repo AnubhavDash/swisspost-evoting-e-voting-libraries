@@ -15,11 +15,15 @@
   -->
 
 <div [ngbTooltip]="label" class="d-flex gap-2 align-items-center" container="body">
-	<div aria-hidden="true" class="d-flex gap-2 align-items-center">
-		<i *ngIf="icon" class="bi bi-{{icon}} fs-5 flex-shrink-0"></i>
-		<span *ngIf="value > 0" class="font-monospace text-end" style="width: 4ch">{{ value }}%</span>
-	</div>
-	<div class="flex-fill">
-		<ngb-progressbar [animated]="true" [ariaLabel]="label" [striped]="true" [value]="value" height="1rem" type="dark"/>
-	</div>
+  <div aria-hidden="true" class="d-flex gap-2 align-items-center">
+    @if (icon) {
+      <i class="bi bi-{{icon}} fs-5 flex-shrink-0"></i>
+    }
+    @if (value > 0) {
+      <span class="font-monospace text-end" style="width: 4ch">{{ value }}%</span>
+    }
+  </div>
+  <div class="flex-fill">
+    <ngb-progressbar [animated]="true" [ariaLabel]="label" [striped]="true" [value]="value" height="1rem" type="dark"/>
+  </div>
 </div>
