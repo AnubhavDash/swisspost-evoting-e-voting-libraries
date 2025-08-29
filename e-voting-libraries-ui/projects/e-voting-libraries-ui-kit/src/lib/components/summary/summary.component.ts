@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {HeadingLevel} from '../../types/heading-level';
 import {ElectionGroupSummary, Summary, VoteSummary} from '../../types/summary';
@@ -27,12 +27,11 @@ import {SummaryVoteComponent} from '../summary-vote/summary-vote.component';
 	selector: 'ev-summary',
 	standalone: true,
 	imports: [
-		CommonModule,
 		SummaryElectionEventComponent,
 		SummaryElectoralBoardComponent,
 		SummaryVoteComponent,
 		SummaryElectionComponent,
-		SummaryAuthorizationsComponent,
+		SummaryAuthorizationsComponent
 	],
 	templateUrl: './summary.component.html'
 })

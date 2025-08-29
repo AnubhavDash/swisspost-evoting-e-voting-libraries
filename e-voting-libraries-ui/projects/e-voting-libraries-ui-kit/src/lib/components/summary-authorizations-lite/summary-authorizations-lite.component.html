@@ -15,30 +15,40 @@
   -->
 <ng-template>
 	<!--
-		This ng-template is always rendered inside a <dl> container in its parent component.
-		SonarQube warning about missing <dl> can be safely ignored.
+	This ng-template is always rendered inside a <dl> container in its parent component.
+	SonarQube warning about missing <dl> can be safely ignored.
 	-->
 	<dt class="col-md-4">
 		{{ 'regular-ballot-boxes' | label }} ({{ regularAuthorizations.length }})
 	</dt>
 	<dd class="col-md-8">
-		<ul *ngIf="regularAuthorizations.length; else noRegularAuthorizations" class="list-unstyled m-0">
-			<li *ngFor="let authorization of regularAuthorizations">
-				{{ authorization.authorizationName }}
-			</li>
-		</ul>
-		<ng-template #noRegularAuthorizations>{{ 'no-regular-ballot-boxes' | label }}</ng-template>
+		@if (regularAuthorizations.length) {
+			<ul class="list-unstyled m-0">
+				@for (authorization of regularAuthorizations; track authorization) {
+					<li>
+						{{ authorization.authorizationName }}
+					</li>
+				}
+			</ul>
+		} @else {
+			{{ 'no-regular-ballot-boxes' | label }}
+		}
 	</dd>
 
 	<dt class="col-md-4">
 		{{ 'test-ballot-boxes' | label }} ({{ testAuthorizations.length }})
 	</dt>
 	<dd class="col-md-8">
-		<ul *ngIf="testAuthorizations.length; else noTestAuthorizations" class="list-unstyled m-0">
-			<li *ngFor="let authorization of testAuthorizations">
-				{{ authorization.authorizationName }}
-			</li>
-		</ul>
-		<ng-template #noTestAuthorizations>{{ 'no-test-ballot-boxes' | label }}</ng-template>
+		@if (testAuthorizations.length) {
+			<ul class="list-unstyled m-0">
+				@for (authorization of testAuthorizations; track authorization) {
+					<li>
+						{{ authorization.authorizationName }}
+					</li>
+				}
+			</ul>
+		} @else {
+			{{ 'no-test-ballot-boxes' | label }}
+		}
 	</dd>
 </ng-template>

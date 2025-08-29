@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component, OnInit} from '@angular/core';
 import {
 	ExternalHeaderComponent,
@@ -33,14 +33,13 @@ import summary from "./data/summary.json";
 	selector: 'ui-root',
 	standalone: true,
 	imports: [
-		CommonModule,
 		SummaryComponent,
 		ScrollbarComponent,
 		ProgressbarComponent,
 		PageActionsComponent,
 		LanguageSelectorComponent,
 		ExternalHeaderComponent,
-		InternalHeaderComponent,
+		InternalHeaderComponent
 	],
 	templateUrl: './app.component.html',
 	styleUrl: './app.component.scss',

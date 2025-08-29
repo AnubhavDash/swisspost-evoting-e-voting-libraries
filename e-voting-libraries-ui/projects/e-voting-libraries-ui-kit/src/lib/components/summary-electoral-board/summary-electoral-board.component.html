@@ -40,16 +40,18 @@
 				{{ summary.electoralBoard.electoralBoardDescription }}
 			</dd>
 
-			<ng-container *ngIf="summary.electoralBoard.members?.length">
+			@if (summary.electoralBoard.members?.length) {
 				<dt class="col-md-4">
 					{{ 'board-members' | label }}
 				</dt>
 				<dd class="col-md-8">
 					<ul class="list-unstyled mb-0">
-						<li *ngFor="let member of summary.electoralBoard.members">{{ member }}</li>
+						@for (member of summary.electoralBoard.members; track member) {
+							<li>{{ member }}</li>
+						}
 					</ul>
 				</dd>
-			</ng-container>
+			}
 		</dl>
 	</div>
 </div>

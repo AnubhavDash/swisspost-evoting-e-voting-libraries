@@ -15,7 +15,7 @@
  */
 import {Component, Input} from '@angular/core';
 import {BallotBoxResults} from '../../../types/ballot-box-results';
-import {CommonModule} from "@angular/common";
+
 import {ConcatPipe} from "../../../pipes/concat/concat.pipe";
 import {SortByPipe} from "../../../pipes/sort-by/sort-by.pipe";
 import {isElectionTexts, isVoteTexts} from "../../../types/electoral-model";
@@ -35,7 +35,6 @@ import labels from './results.labels.json';
 	templateUrl: './results.component.html',
 	standalone: true,
 	imports: [
-		CommonModule,
 		ConcatPipe,
 		SortByPipe,
 		TranslateTextPipe,
@@ -47,7 +46,7 @@ import labels from './results.labels.json';
 	],
 	providers: [LabelService]
 })
-export class ResultsComponent  extends LabelledComponent {
+export class ResultsComponent extends LabelledComponent {
 	@Input({required: true}) ballotBoxResults!: BallotBoxResults;
 	@Input({required: false}) forceExpanded = false;
 	override labels = labels;

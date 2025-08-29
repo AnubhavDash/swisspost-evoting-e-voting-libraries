@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {AuthorizationSummary} from '../../types/summary';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
@@ -25,8 +25,7 @@ import labels from './summary-authorizations-lite.labels.json';
 	selector: 'ev-summary-authorizations-lite',
 	standalone: true,
 	imports: [
-		CommonModule,
-		LabelPipe,
+		LabelPipe
 	],
 	templateUrl: './summary-authorizations-lite.component.html',
 	providers: [LabelService]

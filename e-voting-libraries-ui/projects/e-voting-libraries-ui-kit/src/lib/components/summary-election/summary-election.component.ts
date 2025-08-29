@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 import {DescriptionSummary, ElectionGroupSummary, ElectionSummary, ElectionTypeSummary, PrimarySecondaryTypeSummary} from '../../types/summary';
 import {HeadingLevel} from '../../types/heading-level';
@@ -27,7 +27,7 @@ import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
 	selector: 'ev-summary-election',
 	standalone: true,
 	templateUrl: './summary-election.component.html',
-	imports: [CommonModule, LabelPipe, SummaryAuthorizationsLiteComponent],
+	imports: [LabelPipe, SummaryAuthorizationsLiteComponent],
 	providers: [LabelService],
 })
 export class SummaryElectionComponent implements OnChanges {

@@ -15,14 +15,16 @@
   -->
 <div class="card">
 	<div class="card-header d-flex gap-2" role="heading" [attr.aria-level]="headingLevel">
-			<span [ngSwitch]="election.primarySecondaryType">
-				<ng-container *ngSwitchCase="PrimarySecondaryType.None">
-					{{ electionGroup.electionGroupPosition }}.
-				</ng-container>
-				<ng-container *ngSwitchDefault>
-					{{ electionGroup.electionGroupPosition }}.{{ election.electionPosition }}.
-				</ng-container>
-			</span>
+    <span>
+      @switch (election.primarySecondaryType) {
+		  @case (PrimarySecondaryType.None) {
+			  {{ electionGroup.electionGroupPosition }}.
+		  }
+		  @default {
+			  {{ electionGroup.electionGroupPosition }}.{{ election.electionPosition }}.
+		  }
+	  }
+    </span>
 
 		{{ 'election' | label }}
 	</div>
@@ -55,28 +57,32 @@
 			<dt class="col-md-4">
 				{{ 'type' | label }}
 			</dt>
-			<dd [ngSwitch]="election.electionType" class="col-md-8">
-				<ng-container *ngSwitchCase="ElectionType.Proportional">
-					{{ 'proportional-election' | label }}
-				</ng-container>
-				<ng-container *ngSwitchCase="ElectionType.Majority">
-					{{ 'majority-election' | label }}
-				</ng-container>
+			<dd class="col-md-8">
+				@switch (election.electionType) {
+					@case (ElectionType.Proportional) {
+						{{ 'proportional-election' | label }}
+					}
+					@case (ElectionType.Majority) {
+						{{ 'majority-election' | label }}
+					}
+				}
 			</dd>
 
 			<dt class="col-md-4">
 				{{ 'primary-secondary-election' | label }}
 			</dt>
-			<dd [ngSwitch]="election.primarySecondaryType" class="col-md-8">
-				<ng-container *ngSwitchCase="PrimarySecondaryType.Primary">
-					{{ 'primary-election' | label }}
-				</ng-container>
-				<ng-container *ngSwitchCase="PrimarySecondaryType.Secondary">
-					{{ 'secondary-election' | label }}
-				</ng-container>
-				<ng-container *ngSwitchDefault>
-					{{ 'no' | label }}
-				</ng-container>
+			<dd class="col-md-8">
+				@switch (election.primarySecondaryType) {
+					@case (PrimarySecondaryType.Primary) {
+						{{ 'primary-election' | label }}
+					}
+					@case (PrimarySecondaryType.Secondary) {
+						{{ 'secondary-election' | label }}
+					}
+					@default {
+						{{ 'no' | label }}
+					}
+				}
 			</dd>
 
 			<dt class="col-md-4">

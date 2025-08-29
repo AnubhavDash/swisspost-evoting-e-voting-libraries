@@ -1,16 +1,16 @@
 {
   "name": "e-voting-libraries-ui-kit",
-  "version": "1.5.1-1-b0",
+  "version": "1.5.1-1-b1",
   "peerDependencies": {
-    "@angular/common": "^19.0.0",
-    "@angular/core": "^19.0.0",
-    "@ng-bootstrap/ng-bootstrap": "^18.0.0",
+    "@angular/common": "^20.2.1",
+    "@angular/core": "^20.2.1",
+    "@ng-bootstrap/ng-bootstrap": "^19.0.1",
     "@ngx-translate/core": "^16.0.0",
     "@ngx-translate/http-loader": "^16.0.0",
-    "bootstrap": "^5.3.3",
+    "bootstrap": "^5.3.7",
     "bootstrap-icons": "^1.11.3",
     "marked": "^15.0.0",
-    "ngx-markdown": "^19.0.0",
+    "ngx-markdown": "^20.0.0",
     "simplebar-angular": "^3.3.0"
   },
   "dependencies": {

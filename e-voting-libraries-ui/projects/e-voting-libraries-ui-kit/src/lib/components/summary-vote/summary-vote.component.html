@@ -20,9 +20,11 @@
 	<div class="card-body">
 		<div class="list-group">
 			<ul class="list-group-item list-group-item-light fw-semibold list-unstyled">
-				<li *ngFor="let language of OFFICIAL_LANGUAGES">
-					{{ vote.voteDescription[language] }}
-				</li>
+				@for (language of OFFICIAL_LANGUAGES; track language) {
+					<li>
+						{{ vote.voteDescription[language] }}
+					</li>
+				}
 			</ul>
 		</div>
 
@@ -48,9 +50,11 @@
 			</dt>
 			<dd>
 				<ul aria-labelledby="questions" class="list-group list-group-flush">
-					<li *ngFor="let question of questions" class="list-group-item py-3 px-0">
-						<ev-summary-question class="d-flex gap-2" [question]="question"/>
-					</li>
+					@for (question of questions; track question) {
+						<li class="list-group-item py-3 px-0">
+							<ev-summary-question class="d-flex gap-2" [question]="question"/>
+						</li>
+					}
 				</ul>
 			</dd>
 		</dl>

@@ -27,14 +27,17 @@
 	</ul>
 
 	<div class="row">
-		<div *ngFor="let answer of answers" class="col d-flex gap-2">
-			<p class="m-0">{{ answer.answerPosition }}.</p>
-
-			<ul class="list-unstyled">
-				<li *ngFor="let language of OFFICIAL_LANGUAGES">
-					{{ answer.answerInfo[language] }}
-				</li>
-			</ul>
-		</div>
+		@for (answer of answers; track answer) {
+			<div class="col d-flex gap-2">
+				<p class="m-0">{{ answer.answerPosition }}.</p>
+				<ul class="list-unstyled">
+					@for (language of OFFICIAL_LANGUAGES; track language) {
+						<li>
+							{{ answer.answerInfo[language] }}
+						</li>
+					}
+				</ul>
+			</div>
+		}
 	</div>
 </div>

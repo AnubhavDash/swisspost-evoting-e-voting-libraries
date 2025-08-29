@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {CommonModule} from '@angular/common';
+
 import {Component, Input} from '@angular/core';
 import {HeadingLevel} from '../../types/heading-level';
 import {Summary} from '../../types/summary';
@@ -26,8 +26,7 @@ import labels from './summary-electoral-board.labels.json';
 	selector: 'ev-summary-electoral-board',
 	standalone: true,
 	imports: [
-		CommonModule,
-		LabelPipe,
+		LabelPipe
 	],
 	templateUrl: './summary-electoral-board.component.html',
 	providers: [LabelService]
