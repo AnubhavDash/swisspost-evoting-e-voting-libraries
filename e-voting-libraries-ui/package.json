@@ -1,6 +1,6 @@
 {
 	"name": "e-voting-libraries-ui",
-	"version": "1.5.1-1-b1",
+	"version": "1.5.1-1-b2",
 	"scripts": {
 		"ng": "ng",
 		"start": "npm-run-all --parallel --print-label start:**",
@@ -28,7 +28,7 @@
 		"@ngx-translate/core": "16.0.4",
 		"@ngx-translate/http-loader": "16.0.1",
 		"@popperjs/core": "2.11.8",
-		"bootstrap": "5.3.7",
+		"bootstrap": "5.3.8",
 		"bootstrap-icons": "1.13.1",
 		"marked": "15.0.12",
 		"ngx-markdown": "20.0.0",
@@ -42,11 +42,11 @@
 		"@angular-eslint/eslint-plugin": "20.2.0",
 		"@angular-eslint/eslint-plugin-template": "20.2.0",
 		"@angular-eslint/template-parser": "20.2.0",
-		"@angular/build": "20.2.0",
-		"@angular/cli": "20.2.0",
+		"@angular/build": "20.2.1",
+		"@angular/cli": "20.2.1",
 		"@angular/compiler-cli": "20.2.1",
-		"@types/jasmine": "5.1.8",
-		"@typescript-eslint/eslint-plugin": "8.40.0",
+		"@types/jasmine": "5.1.9",
+		"@typescript-eslint/eslint-plugin": "8.41.0",
 		"jasmine-core": "5.9.0",
 		"karma": "6.4.4",
 		"karma-chrome-launcher": "3.2.0",
@@ -58,7 +58,7 @@
 		"ngx-translate-testing": "7.0.0",
 		"npm-run-all2": "8.0.4",
 		"rimraf": "6.0.1",
-		"typescript": "5.8.3",
+		"typescript": "5.9.2",
 		"wait-on": "8.0.4"
 	}
 }
