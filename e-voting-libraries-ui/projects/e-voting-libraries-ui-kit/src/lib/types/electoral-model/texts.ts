@@ -120,6 +120,7 @@ export interface Candidate {
 
 export interface List {
 	listIdentification: string;
+	listIndentureNumber: string;
 	listDescription: TranslatableText;
 	listOrderOfPrecedence: number;
 	candidatePositions: CandidatePosition[];

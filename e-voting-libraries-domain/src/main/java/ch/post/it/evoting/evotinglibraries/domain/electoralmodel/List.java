@@ -26,13 +26,14 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record List(String listIdentification, ImmutableMap<Language, String> listDescription, int listOrderOfPrecedence,
+public record List(String listIdentification, String listIndentureNumber, ImmutableMap<Language, String> listDescription, int listOrderOfPrecedence,
 				   ImmutableList<CandidatePosition> candidatePositions, ImmutableMap<Language, String> displayListLine1,
 				   ImmutableMap<Language, String> displayListLine2, ImmutableMap<Language, String> displayListLine3,
 				   ImmutableMap<Language, String> displayListLine4, ImmutableMap<Language, String> displayListLine5) {
 
 	public List {
 		validateXsToken(listIdentification);
+		validateXsToken(listIndentureNumber);
 		validateLanguageMap(listDescription);
 		checkArgument(listOrderOfPrecedence >= 0, "The list order of precedence must be positive.");
 		checkNotNull(candidatePositions);

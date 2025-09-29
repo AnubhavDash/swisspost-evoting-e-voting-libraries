@@ -22,10 +22,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
-public record EmptyList(String listIdentification, ImmutableMap<Language, String> listDescription, ImmutableList<EmptyPosition> emptyPositions) {
+public record EmptyList(String listIdentification, String listIndentureNumber, ImmutableMap<Language, String> listDescription, ImmutableList<EmptyPosition> emptyPositions) {
 
 	public EmptyList {
 		validateXsToken(listIdentification);
+		checkNotNull(listIndentureNumber);
 		validateLanguageMap(listDescription);
 		checkNotNull(emptyPositions);
 	}

@@ -231,7 +231,7 @@ public class ElectionEventContextPayloadGenerator {
 		final ImmutableMap<Language, String> emptyPositionText = createLanguageMap("Kein Name ausgewählt", "Aucun nom sélectionné",
 				"Nessun nominativo selezionato", "Nagin num selecziunà");
 		final EmptyPosition emptyPosition = new EmptyPosition("1cde3adc-d3b8-3077-95b4-21ac2958a8fe", 1, emptyPositionText);
-		final EmptyList emptyList = new EmptyList("99", listDescription, ImmutableList.of(emptyPosition));
+		final EmptyList emptyList = new EmptyList("99", "99", listDescription, ImmutableList.of(emptyPosition));
 		final ImmutableMap<Language, String> writeInDescriptions = createLanguageMap("Write-in description", "Write-in description",
 				"Write-in description",
 				"Write-in description");

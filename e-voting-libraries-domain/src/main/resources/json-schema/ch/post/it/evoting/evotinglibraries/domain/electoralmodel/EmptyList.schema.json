@@ -9,6 +9,10 @@
 			"type": "string",
 			"description": "The identifier of the empty list"
 		},
+		"listIndentureNumber": {
+			"type": "string",
+			"description": "An identure number of the list"
+		},
 		"listDescription": {
 			"type": "object",
 			"description": "The description of the empty list in all national languages"
