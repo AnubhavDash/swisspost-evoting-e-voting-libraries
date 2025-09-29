@@ -9,6 +9,10 @@
 			"type": "string",
 			"description": "An identifier of the list"
 		},
+		"listIndentureNumber": {
+			"type": "string",
+			"description": "An indenture number of the list"
+		},
 		"listDescription": {
 			"type": "object",
 			"description": "The list's description"

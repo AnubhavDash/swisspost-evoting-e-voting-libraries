@@ -19,7 +19,7 @@
 	@for (list of electionInformation.lists; track list; let index = $index; let last = $last) {
 		<button (click)="toggleCollapse(index)" type="button" class="list-group-item list-group-item-action list-group-item-light"
 				[ngClass]="{'active': collapsedStates[index], 'rounded-bottom': last && !collapsedStates[index], 'border-0': last}">
-			{{ list.listDescription | translateText }}
+			{{ list.listIndentureNumber }} {{ list.listDescription | translateText }}
 		</button>
 		<div [ngbCollapse]="!collapsedStates[index]" class="list-group-item p-3" [class.rounded-bottom]="last">
 			<ev-results-number [resultNumber]="getListPartyVotesResult(electionInformation.election.electionIdentification, list, electionsResults)"
