@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigInteger;
-import java.net.URL;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -89,10 +89,10 @@ class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 	}
 
 	private Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = QuadraticResidueToWriteInAlgorithmTest.class.getResource(
+		final InputStream inputStream = QuadraticResidueToWriteInAlgorithmTest.class.getResourceAsStream(
 				"/quadraticResidueToWriteIn/quadratic-residue-to-write-in.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {

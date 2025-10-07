@@ -23,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigInteger;
-import java.net.URL;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.stream.Stream;
@@ -81,10 +81,10 @@ class IsWriteInOptionAlgorithmTest {
 	}
 
 	private static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = IsWriteInOptionAlgorithmTest.class.getResource(
+		final InputStream inputStream = IsWriteInOptionAlgorithmTest.class.getResourceAsStream(
 				"/isWriteInOption/is-write-in-option.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {

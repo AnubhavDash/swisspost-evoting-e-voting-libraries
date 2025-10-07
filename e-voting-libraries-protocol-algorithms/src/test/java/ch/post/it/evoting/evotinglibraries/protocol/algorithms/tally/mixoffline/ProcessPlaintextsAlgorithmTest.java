@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigInteger;
-import java.net.URL;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.stream.Stream;
@@ -516,12 +516,12 @@ class ProcessPlaintextsAlgorithmTest {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = ProcessPlaintextsAlgorithm.class.getResource(
+		final InputStream inputStream = ProcessPlaintextsAlgorithm.class.getResourceAsStream(
 				"/processPlaintexts/process-plaintexts.json");
 
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				objectMapper.readValue(url, TestParameters[].class));
+				objectMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try {

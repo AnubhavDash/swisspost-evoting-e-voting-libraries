@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigInteger;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -197,10 +197,10 @@ class DecodeWriteInsAlgorithmTest {
 	}
 
 	private static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = DecodeWriteInsAlgorithmTest.class.getResource(
+		final InputStream inputStream = DecodeWriteInsAlgorithmTest.class.getResourceAsStream(
 				"/decodeWriteIns/decode-write-ins.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
