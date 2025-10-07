@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.net.URL;
+import java.io.InputStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -156,10 +156,10 @@ class GetHashElectionEventContextAlgorithmTest {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = GetHashElectionEventContextAlgorithm.class.getResource(
+		final InputStream inputStream = GetHashElectionEventContextAlgorithm.class.getResourceAsStream(
 				"/getHashElectionEventContext/get-hash-election-event-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {

@@ -30,9 +30,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.stream.Stream;
 
@@ -381,10 +379,10 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 		}
 
 		private static Stream<Arguments> genStreamCiphertextJsonFileArgumentProvider() throws IOException {
-			final URL url = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResource(
+			final InputStream inputStream = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResourceAsStream(
 					"/genStreamCiphertext/gen-stream-ciphertext.json");
 			final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-					DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+					DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 			return parametersList.stream().parallel().map(testParameters -> {
 				// Input.
@@ -404,10 +402,10 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 		}
 
 		private static Stream<Arguments> getStreamPlaintextJsonFileArgumentProvider() throws IOException {
-			final URL url = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResource(
+			final InputStream inputStream = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResourceAsStream(
 					"/getStreamPlaintext/get-stream-plaintext.json");
 			final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-					DomainObjectMapper.getNewInstance().readValue(url, TestParameters[].class));
+					DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 			return parametersList.stream().parallel().map(testParameters -> {
 				// Input.

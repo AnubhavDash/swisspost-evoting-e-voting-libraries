@@ -23,8 +23,8 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigInteger;
-import java.net.URL;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -243,12 +243,12 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final URL url = GetMixnetInitialCiphertextsAlgorithm.class.getResource(
+		final InputStream inputStream = GetMixnetInitialCiphertextsAlgorithm.class.getResourceAsStream(
 				"/getMixnetInitialCiphertexts/get-mixnet-initial-ciphertexts.json");
 
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				objectMapper.readValue(url, TestParameters[].class));
+				objectMapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try {
