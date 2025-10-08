@@ -1,5 +1,15 @@
 # Changelog
 
+## Release 1.5.2
+
+Release 1.5.2 is a minor maintenance patch containing the following changes:
+
+* Fixed encoding of associated data in the GenStreamCiphertext and GetPlaintextCiphertext (reported in GitLab Issue [5](https://gitlab.com/swisspost-evoting/e-voting/e-voting-libraries/-/issues/5)).
+* Fixed an issue with missing logs in case of signature failures by adding an output to input stream converter.
+* Various improvements in the display of the ballot box results such as adding the list indenture number.
+* Minor code improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.1
 
 Release 1.5.1 is a minor maintenance patch containing the following changes:
