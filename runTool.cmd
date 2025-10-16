@@ -22,7 +22,7 @@ rem ****************************************************************************
 SETLOCAL
 set maven.version=3.9.11
 set ant.version=1.7.0
-set java.version=jdk21.0.8_9
+set java.version=jdk25.0.0_36
 set eclipse.version=4.2.2-2.0.0
 set eclipse-workspace.version=4.2.2-2.0.0
 set tomcat.version=8.0.18-x64
