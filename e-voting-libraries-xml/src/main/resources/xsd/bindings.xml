@@ -91,7 +91,7 @@
 			<namespace:prefix name="ds"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="evoting-config-7-0.xsd">
+	<jaxb:bindings schemaLocation="evoting-config-8-0.xsd">
 		<jaxb:schemaBindings>
 			<jaxb:package name="ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig"/>
 		</jaxb:schemaBindings>
