@@ -29,7 +29,7 @@ export class LabelService {
 	) {
 		this.languageChanges$ = this.translate.onLangChange.pipe(
 			map(languageChange => languageChange.lang),
-			startWith(this.translate.getCurrentLang() || this.translate.getFallbackLang() || ''),
+			startWith(this.translate.getCurrentLang() || this.translate.getFallbackLang() || this.translate.getLangs()[0]),
 			takeUntilDestroyed(),
 		);
 	}
@@ -49,7 +49,7 @@ export class LabelService {
 
 	getLabelFrom<T>(data: Record<string, T>): Observable<T> {
 		return this.languageChanges$.pipe(
-			map(currentLanguage => data[currentLanguage] ?? data[this.translate.getFallbackLang() || ''])
+			map(currentLanguage => data[currentLanguage] ?? data[this.translate.getFallbackLang() || this.translate.getLangs()[0]])
 		);
 	}
 }
