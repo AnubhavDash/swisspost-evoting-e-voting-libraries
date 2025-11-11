@@ -59,6 +59,7 @@ public class GetHashElectionEventContextAlgorithm {
 	 *                                     <li>N<sub>E</sub>, the number of eligible voters for this verification card set.</li>
 	 *                                     <li>gracePeriod, the grace period.</li>
 	 *                                     <li>pTable, the {@link PrimesMappingTable}.</li>
+     *                                     <li>DoI, the list of domains of influence</li>
 	 *                                  </ul></li>
 	 *                                  <li>t<sub>s,ee</sub>, the election event start time.</li>
 	 *                                  <li>t<sub>f,ee</sub>, the election event finish time.</li>
