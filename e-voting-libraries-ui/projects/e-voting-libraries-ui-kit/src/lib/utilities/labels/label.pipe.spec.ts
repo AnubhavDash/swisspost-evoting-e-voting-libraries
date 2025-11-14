@@ -16,8 +16,7 @@
 import {Component} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockProvider} from 'ng-mocks';
-import {TranslateService} from '@ngx-translate/core';
-import {of} from 'rxjs';
+import {TranslateTestingModule} from 'ngx-translate-testing';
 import {LabelPipe} from './label.pipe';
 import {LabelService} from './label.service';
 
@@ -41,13 +40,15 @@ describe('LabelPipe', () => {
 		await TestBed.configureTestingModule({
 			declarations: [HostComponent],
 			imports: [
-				LabelPipe
+				LabelPipe,
+				TranslateTestingModule.withTranslations({
+					'en': {
+						[`${componentSelector}.${labelKey}`]: expectedLabel,
+					},
+				})
 			],
 			providers: [
-				MockProvider(LabelService),
-				MockProvider(TranslateService, {
-					get: (key: string) => of(key === `${componentSelector}.${labelKey}` ? expectedLabel : key)
-				})
+				MockProvider(LabelService)
 			]
 		})
 			.compileComponents();
