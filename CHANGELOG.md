@@ -1,5 +1,13 @@
 # Changelog
 
+## Release 1.5.2.1
+
+Release 1.5.2.1 is a minor maintenance patch containing the following changes:
+
+* Added a missing parameter in the Java Documentation of the GetHashElectionEventContext algorithm (feedback from Rolf Haenni, Reto Koenig, Philipp Locher).
+* Isolated improvements to build reproducibility.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.2
 
 Release 1.5.2 is a minor maintenance patch containing the following changes:
