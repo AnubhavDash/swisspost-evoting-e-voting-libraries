@@ -21,7 +21,7 @@
 	<ul class="list-unstyled mb-3">
 		@for (language of OFFICIAL_LANGUAGES; track language) {
 			@if (questionByLanguage.get(language); as question) {
-				<li [innerHTML]="question | markdown: {allowLinks: false, allowBlock: false}"></li>
+				<li [innerHTML]="question | markdown: {allowLinks: false, allowBlock: true}"></li>
 			}
 		}
 	</ul>
