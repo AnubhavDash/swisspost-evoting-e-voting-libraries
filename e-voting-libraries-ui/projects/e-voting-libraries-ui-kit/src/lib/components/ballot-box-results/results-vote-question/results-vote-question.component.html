@@ -15,5 +15,5 @@
   -->
 <div class="mb-2">
 	<span class="mb-0"><strong>{{ questionNumber }}. </strong></span>
-	<span [innerHTML]="question | translateText | markdown: { allowLinks: false, allowBlock: false }"></span>
+	<span [innerHTML]="question | translateText | markdown: { allowLinks: false, allowBlock: true }"></span>
 </div>

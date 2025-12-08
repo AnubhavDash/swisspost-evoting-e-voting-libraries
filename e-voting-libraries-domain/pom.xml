@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.2.2-b2</version>
+		<version>1.6.0.0-b9</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-domain</artifactId>
@@ -31,7 +31,7 @@
 
 	<properties>
 		<bouncycastle.version>1.82</bouncycastle.version>
-		<jackson.version>2.20.1</jackson.version>
+		<jackson.version>2.20.0</jackson.version>
 		<json-schema-validator.version>1.5.9</json-schema-validator.version>
 	</properties>
 
