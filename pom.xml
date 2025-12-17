@@ -34,7 +34,6 @@
 		<module>e-voting-libraries-ui</module>
 		<module>e-voting-libraries-multitenancy</module>
 		<module>e-voting-libraries-toolbox</module>
-		<module>reproducible-build</module>
 	</modules>
 
 	<properties>
@@ -351,6 +350,21 @@
 								</artifactItem>
 							</artifactItems>
 						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>ch.post.it.evoting.hashgenerator</groupId>
+				<artifactId>hash-generator-maven-plugin</artifactId>
+				<version>1.0.0.0-b0</version>
+				<configuration>
+					<excludeClassifiers>javadoc,tests,sources</excludeClassifiers>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>hash-generator</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>
