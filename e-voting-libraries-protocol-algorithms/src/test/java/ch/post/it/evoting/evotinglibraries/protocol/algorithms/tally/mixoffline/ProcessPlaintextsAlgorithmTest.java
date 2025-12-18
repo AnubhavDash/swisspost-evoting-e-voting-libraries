@@ -27,10 +27,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -43,8 +43,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -73,6 +71,9 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.IsWriteInOptionAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.QuadraticResidueToWriteInAlgorithm;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
 /**
  * Tests of ProcessPlaintextsAlgorithm.
  * <ul>
@@ -99,6 +100,7 @@ import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wri
  * </ul>
  */
 @DisplayName("ProcessPlaintexts with")
+@SuppressWarnings("java:S117")
 class ProcessPlaintextsAlgorithmTest {
 
 	private static final SecureRandom secureRandom = new SecureRandom();
@@ -515,50 +517,57 @@ class ProcessPlaintextsAlgorithmTest {
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = ProcessPlaintextsAlgorithm.class.getResourceAsStream(
 				"/processPlaintexts/process-plaintexts.json");
 
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final JsonMapper mapper = DomainObjectMapper.getNewInstance();
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				objectMapper.readValue(inputStream, TestParameters[].class));
+				mapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try {
 				// Context.
 				final JsonData context = testParameters.getContext();
-				final GqGroup encryptionGroup = objectMapper.readValue(context.getJsonData("encryptionGroup").jsonNode().toString(), GqGroup.class);
-				final PrimesMappingTable primesMappingTable = objectMapper.reader()
+				final GqGroup encryptionGroup = mapper.readValue(context.getJsonData("encryptionGroup").jsonNode().toString(), GqGroup.class);
+				final PrimesMappingTable primesMappingTable = mapper.readerFor(PrimesMappingTable.class)
 						.withAttribute("group", encryptionGroup)
-						.readValue(context.getJsonData("primesMappingTable").jsonNode().toString(), PrimesMappingTable.class);
+						.readValue(context.getJsonData("primesMappingTable").jsonNode().toString());
 
 				final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(encryptionGroup, primesMappingTable);
 
 				// Input.
 				final JsonData input = testParameters.getInput();
-				final List<ElGamalMultiRecipientMessage> plaintextVotesList = objectMapper.reader()
+				final List<ElGamalMultiRecipientMessage> plaintextVotesList = List.of(mapper.readerForArrayOf(ElGamalMultiRecipientMessage.class)
 						.withAttribute("group", encryptionGroup)
-						.readValue(input.getJsonData("plaintextVotes").jsonNode().traverse(), new TypeReference<>() {
-						});
+						.readValue(input.getJsonData("plaintextVotes").jsonNode()));
 				final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.from(plaintextVotesList);
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
-				final List<List<PrimeGqElement>> selectedEncodedVotingOptionsList = objectMapper.reader()
-						.withAttribute("group", encryptionGroup)
-						.readValue(output.getJsonData("selectedEncodedVotingOptions").jsonNode().traverse(), new TypeReference<>() {
-						});
-				final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = selectedEncodedVotingOptionsList.stream()
-						.map(option -> option.stream()
-								.collect(GroupVector.toGroupVector())
-						)
+
+				final JsonNode selectedEncodedVotingOptionsNodes = output.getJsonData("selectedEncodedVotingOptions").jsonNode();
+				final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = selectedEncodedVotingOptionsNodes.values().stream()
+						.map(selectedEncodeVotingOptionsNode -> (PrimeGqElement[]) mapper.readerForArrayOf(PrimeGqElement.class)
+								.withAttribute("group", encryptionGroup)
+								.readValue(selectedEncodeVotingOptionsNode))
+						.map(Arrays::asList)
+						.map(GroupVector::from)
 						.collect(GroupVector.toGroupVector());
-				final ImmutableList<ImmutableList<String>> selectedDecodedVotingOptions = ImmutableList.from(objectMapper.reader()
-						.readValue(output.getJsonData("selectedDecodedVotingOptions").jsonNode().traverse(), new TypeReference<>() {
-						}));
-				final ImmutableList<ImmutableList<String>> selectedDecodedWriteInVotes = ImmutableList.from(objectMapper.reader()
-						.readValue(output.getJsonData("selectedDecodedWriteInVotes").jsonNode().traverse(), new TypeReference<>() {
-						}));
+				final JsonNode selectedDecodedVotingOptionsNodes = output.getJsonData("selectedDecodedVotingOptions").jsonNode();
+				final ImmutableList<ImmutableList<String>> selectedDecodedVotingOptions = selectedDecodedVotingOptionsNodes.values().stream()
+						.map(selectedDecodeVotingOptionsNode -> (String[]) mapper.readerForArrayOf(String.class)
+								.readValue(selectedDecodeVotingOptionsNode))
+						.map(Arrays::asList)
+						.map(ImmutableList::from)
+						.collect(ImmutableList.toImmutableList());
+				final JsonNode selectedDecodedWriteInVotesNodes = output.getJsonData("selectedDecodedWriteInVotes").jsonNode();
+				final ImmutableList<ImmutableList<String>> selectedDecodedWriteInVotes = selectedDecodedWriteInVotesNodes.values().stream()
+						.map(selectedDecodedWriteInVotesNode -> (String[]) mapper.readerForArrayOf(String.class)
+								.readValue(selectedDecodedWriteInVotesNode))
+						.map(Arrays::asList)
+						.map(ImmutableList::from)
+						.collect(ImmutableList.toImmutableList());
 
 				final ProcessPlaintextsOutput processPlaintextsOutput = new ProcessPlaintextsOutput.Builder()
 						.setListOfDecryptedVotes(selectedEncodedVotingOptions)

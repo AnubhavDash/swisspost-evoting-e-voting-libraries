@@ -25,8 +25,6 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
@@ -34,9 +32,11 @@ import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 
+import tools.jackson.databind.json.JsonMapper;
+
 class PartialPrimesMappingTableEntryBuilderTest {
 
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
 
 	@Test
 	void testDoesNotThrow() throws URISyntaxException {
@@ -54,7 +54,7 @@ class PartialPrimesMappingTableEntryBuilderTest {
 				configuration,
 				domainsOfInfluence);
 
-		assertDoesNotThrow(() -> objectMapper.writeValueAsString(partialPrimesMappingTableEntries));
+		assertDoesNotThrow(() -> mapper.writeValueAsString(partialPrimesMappingTableEntries));
 	}
 
 }
