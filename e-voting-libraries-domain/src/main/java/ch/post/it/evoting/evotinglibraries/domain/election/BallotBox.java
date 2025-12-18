@@ -25,11 +25,14 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 /**
  * Encapsulates the information contained within a ballot box.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonPropertyOrder({ "id", "defaultTitle", "defaultDescription", "alias", "dateFrom", "dateTo", "test", "status", "gracePeriod", "electionEvent",
+		"electoralBoard" })
 public record BallotBox(String id,
 						String defaultTitle,
 						String defaultDescription,

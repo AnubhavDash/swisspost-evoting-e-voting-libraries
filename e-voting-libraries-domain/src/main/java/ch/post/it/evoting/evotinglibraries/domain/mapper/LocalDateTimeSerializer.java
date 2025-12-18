@@ -15,19 +15,19 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
-import java.io.IOException;
 import java.time.LocalDateTime;
-
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
 
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
-public class LocalDateTimeSerializer extends JsonSerializer<LocalDateTime> {
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+
+public class LocalDateTimeSerializer extends ValueSerializer<LocalDateTime> {
+
 	@Override
-	public void serialize(final LocalDateTime localDateTime, final JsonGenerator jsonGenerator, final SerializerProvider serializerProvider)
-			throws IOException {
-		jsonGenerator.writeString(LocalDateTimeUtils.format(localDateTime));
+	public void serialize(final LocalDateTime localDateTime, final tools.jackson.core.JsonGenerator generator, final SerializationContext context)
+			throws JacksonException {
+		generator.writeString(LocalDateTimeUtils.format(localDateTime));
 	}
 }

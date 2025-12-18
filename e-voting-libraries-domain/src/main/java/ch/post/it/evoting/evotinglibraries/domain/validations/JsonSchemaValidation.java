@@ -20,11 +20,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.networknt.schema.Error;
 import com.networknt.schema.ExecutionConfig;
 import com.networknt.schema.InputFormat;
 import com.networknt.schema.Schema;
+
+import tools.jackson.databind.JsonNode;
 
 public class JsonSchemaValidation {
 

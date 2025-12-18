@@ -31,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -42,6 +43,8 @@ import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
+@JsonPropertyOrder({ "electionEventId", "electionEventAlias", "electionEventDescription", "verificationCardSetContexts", "startTime", "finishTime",
+		"maximumNumberOfVotingOptions", "maximumNumberOfSelections", "maximumNumberOfWriteInsPlusOne", "votesTexts", "electionsTexts" })
 public record ElectionEventContext(String electionEventId,
 								   String electionEventAlias,
 								   String electionEventDescription,

@@ -17,23 +17,20 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.base64ToBigInteger;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
 /**
  * Deserializes a json to a {@link ZqElement}.
  */
-class ZqElementDeserializer extends JsonDeserializer<ZqElement> {
+class ZqElementDeserializer extends ValueDeserializer<ZqElement> {
 
 	/**
 	 * The {@code context} must provide the {@link GqGroup} that will be used to reconstruct the various {@link GqElement}s.
@@ -41,11 +38,11 @@ class ZqElementDeserializer extends JsonDeserializer<ZqElement> {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public ZqElement deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
+	public ZqElement deserialize(final JsonParser parser, final DeserializationContext context) {
 		final GqGroup gqGroup = (GqGroup) context.getAttribute("group");
 
-		final JsonNode node = new ObjectMapper().readTree(parser);
-		final String value = node.asText();
+		final JsonNode node = parser.readValueAsTree();
+		final String value = node.asString();
 
 		return ZqElement.create(base64ToBigInteger(value), ZqGroup.sameOrderAs(gqGroup));
 	}
