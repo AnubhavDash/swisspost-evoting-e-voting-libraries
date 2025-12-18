@@ -45,7 +45,7 @@
 		<!-- PLUGIN properties -->
 		<maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
 		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
-		<maven-assembly-plugin.version>3.7.1</maven-assembly-plugin.version>
+		<maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
 
 	</properties>
 
