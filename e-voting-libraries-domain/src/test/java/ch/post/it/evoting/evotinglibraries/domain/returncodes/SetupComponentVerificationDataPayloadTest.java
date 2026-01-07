@@ -18,20 +18,22 @@ package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
-
-import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A SetupComponentVerificationDataPayload")
 class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
@@ -44,7 +46,7 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 	private static ObjectNode rootNode;
 
 	@BeforeAll
-	static void setupAll() {
+	static void setupAll() throws IOException {
 		requestPayload = SerializationTestData.getRequestPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, CHUNK_ID);
 
 		// Create expected json.
@@ -53,7 +55,7 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializeReturnCodeGenerationRequestPayload() {
+	void serializeReturnCodeGenerationRequestPayload() throws JsonProcessingException {
 		final String serializedPayload = mapper.writeValueAsString(requestPayload);
 
 		assertEquals(rootNode.toString(), serializedPayload);
@@ -61,7 +63,7 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializeReturnCodeGenerationRequestPayload() {
+	void deserializeReturnCodeGenerationRequestPayload() throws IOException {
 		final SetupComponentVerificationDataPayload deserializedPayload = mapper
 				.readValue(rootNode.toString(), SetupComponentVerificationDataPayload.class);
 
@@ -70,7 +72,7 @@ class SetupComponentVerificationDataPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws IOException {
 		final SetupComponentVerificationDataPayload deserializedPayload = mapper
 				.readValue(mapper.writeValueAsString(requestPayload), SetupComponentVerificationDataPayload.class);
 

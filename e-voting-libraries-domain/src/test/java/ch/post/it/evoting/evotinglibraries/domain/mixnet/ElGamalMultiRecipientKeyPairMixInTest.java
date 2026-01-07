@@ -17,11 +17,17 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
 import java.security.SecureRandom;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -31,14 +37,10 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
-
 @DisplayName("An ElGamalMultiRecipientKeyPair")
 class ElGamalMultiRecipientKeyPairMixInTest {
 
-	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Random randomService = RandomFactory.createRandom();
 	private static final SecureRandom secureRandom = new SecureRandom();
 
@@ -65,7 +67,7 @@ class ElGamalMultiRecipientKeyPairMixInTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializeElGamalMultiRecipientKeyPair() {
+	void serializeElGamalMultiRecipientKeyPair() throws JsonProcessingException {
 		final String serializedMessage = mapper.writeValueAsString(keyPair);
 
 		assertEquals(rootNode.toString(), serializedMessage);
@@ -73,20 +75,20 @@ class ElGamalMultiRecipientKeyPairMixInTest {
 
 	@Test
 	@DisplayName("deserialized gives expected key pair")
-	void deserializeElGamalMultiRecipientKeyPair() {
-		final ElGamalMultiRecipientKeyPair deserializedKeyPair = mapper.readerFor(ElGamalMultiRecipientKeyPair.class)
+	void deserializeElGamalMultiRecipientKeyPair() throws IOException {
+		final ElGamalMultiRecipientKeyPair deserializedKeyPair = mapper.reader()
 				.withAttribute("group", gqGroup)
-				.readValue(rootNode.toString());
+				.readValue(rootNode.toString(), ElGamalMultiRecipientKeyPair.class);
 
 		assertEquals(keyPair, deserializedKeyPair);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original key pair")
-	void cycle() {
-		final ElGamalMultiRecipientKeyPair deserializedKeyPair = mapper.readerFor(ElGamalMultiRecipientKeyPair.class)
+	void cycle() throws IOException {
+		final ElGamalMultiRecipientKeyPair deserializedKeyPair = mapper.reader()
 				.withAttribute("group", gqGroup)
-				.readValue(mapper.writeValueAsString(keyPair));
+				.readValue(mapper.writeValueAsString(keyPair), ElGamalMultiRecipientKeyPair.class);
 
 		assertEquals(keyPair, deserializedKeyPair);
 	}

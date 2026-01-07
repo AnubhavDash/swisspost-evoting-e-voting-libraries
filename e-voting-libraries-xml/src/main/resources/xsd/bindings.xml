@@ -107,13 +107,4 @@
 			<namespace:prefix name="print"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0045-voter-extension-1-0.xsd">
-		<namespace:prefix name="eCH-0045-voterExt"/>
-		<jaxb:schemaBindings>
-			<jaxb:package name="ch.post.it.evoting.evotinglibraries.xml.xmlns.ech045voterextension"/>
-		</jaxb:schemaBindings>
-		<jaxb:bindings>
-			<namespace:prefix name="eCH-0045-voterExt"/>
-		</jaxb:bindings>
-	</jaxb:bindings>
 </jaxb:bindings>

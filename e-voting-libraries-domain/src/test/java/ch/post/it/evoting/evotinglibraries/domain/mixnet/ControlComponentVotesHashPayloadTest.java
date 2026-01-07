@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -28,6 +29,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.Base64Alphabet;
@@ -36,9 +40,6 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ControlComponentVotesHashPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A ControlComponentVotesHashPayload")
 class ControlComponentVotesHashPayloadTest extends MapperSetUp {
@@ -53,7 +54,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 	private static ControlComponentVotesHashPayload controlComponentVotesHashPayload;
 
 	@BeforeAll
-	static void setUpAll() {
+	static void setUpAll() throws JsonProcessingException {
 
 		controlComponentVotesHashPayload = controlComponentVotesHashPayloadGenerator.generate(NODE_ID);
 
@@ -82,7 +83,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
+	void serializePayload() throws JsonProcessingException {
 		final String serialized = mapper.writeValueAsString(controlComponentVotesHashPayload);
 
 		assertEquals(rootNode.toString(), serialized);
@@ -90,7 +91,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected")
-	void deserializePayload() {
+	void deserializePayload() throws IOException {
 		final ControlComponentVotesHashPayload deserializedPayload = mapper.readValue(rootNode.toString(), ControlComponentVotesHashPayload.class);
 
 		assertEquals(controlComponentVotesHashPayload, deserializedPayload);
@@ -98,7 +99,7 @@ class ControlComponentVotesHashPayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialize then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws IOException {
 		final String serializedPayload = mapper.writeValueAsString(controlComponentVotesHashPayload);
 
 		final ControlComponentVotesHashPayload deserializedPayload = mapper.readValue(serializedPayload, ControlComponentVotesHashPayload.class);

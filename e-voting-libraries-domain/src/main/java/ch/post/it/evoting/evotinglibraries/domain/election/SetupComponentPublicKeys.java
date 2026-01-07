@@ -21,6 +21,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.stream.Stream;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.Streams;
 
@@ -36,8 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SchnorrProofDeserializer;
-
-import tools.jackson.databind.annotation.JsonDeserialize;
 
 public record SetupComponentPublicKeys(ImmutableList<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
 									   ElGamalMultiRecipientPublicKey electoralBoardPublicKey,

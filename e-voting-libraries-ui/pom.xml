@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.6.0.0-b10</version>
+		<version>1.6.0.0-b11</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-ui</artifactId>
@@ -45,7 +45,7 @@
 		<!-- PLUGIN properties -->
 		<maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
 		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
-		<maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
+		<maven-assembly-plugin.version>3.7.1</maven-assembly-plugin.version>
 
 	</properties>
 
