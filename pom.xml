@@ -67,20 +67,20 @@
 		<sonar.junit.reportPaths>${project.basedir}/target/surefire-reports/</sonar.junit.reportPaths>
 		<sonar.java.source>${maven.compiler.release}</sonar.java.source>
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
-		<sonar-maven-plugin.version>5.4.0.6343</sonar-maven-plugin.version>
+		<sonar-maven-plugin.version>5.5.0.6356</sonar-maven-plugin.version>
 
 		<archunit.version>1.4.1</archunit.version>
 		<crypto-primitives.version>1.6.0.0-b4</crypto-primitives.version>
-		<exec-maven-plugin.version>3.6.2</exec-maven-plugin.version>
+		<exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
 		<guava.version>33.5.0-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
 		<junit-jupiter.version>6.0.1</junit-jupiter.version>
-		<micrometer-tracing.version>1.6.0</micrometer-tracing.version>
-		<mockito.version>5.20.0</mockito.version>
-		<reactor.version>3.8.0</reactor.version>
+		<micrometer-tracing.version>1.6.1</micrometer-tracing.version>
+		<mockito.version>5.21.0</mockito.version>
+		<reactor.version>3.8.1</reactor.version>
 		<slf4j.version>2.0.17</slf4j.version>
-		<spring-jdbc.version>7.0.1</spring-jdbc.version>
-		<testdata.version>1.6.0.0-b3</testdata.version>
+		<spring-jdbc.version>7.0.2</spring-jdbc.version>
+		<testdata.version>1.6.0.0-b4</testdata.version>
 
 	</properties>
 
