@@ -19,6 +19,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotin
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -41,6 +42,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.SemanticInformatio
  * @param correctnessInformation &#964;<sub>i</sub>, the correctness information related to the voting option. Must be non-null and a valid
  *                               combination of xml xs:token.
  */
+@JsonPropertyOrder({"actualVotingOption", "encodedVotingOption", "semanticInformation", "correctnessInformation"})
 public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement encodedVotingOption, String semanticInformation,
 									  String correctnessInformation) implements GroupVectorElement<GqGroup>, HashableList {
 

@@ -1055,7 +1055,14 @@
 					</xs:sequence>
 				</xs:complexType>
 			</xs:element>
-			<xs:element name="physicalAddress" type="config:physicalAddressType" minOccurs="0"/>
+			<xs:element name="physicalAddress" minOccurs="0">
+				<xs:complexType>
+					<xs:choice>
+						<xs:element name="structuredPhysicalAddress" type="config:structuredPhysicalAddressType"/>
+						<xs:element name="unstructuredPhysicalAddress" type="config:unstructuredPhysicalAddressType"/>
+					</xs:choice>
+				</xs:complexType>
+			</xs:element>
 			<xs:element name="electronicAddress" type="config:electronicAddressType" minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -1069,7 +1076,89 @@
 			<xs:element name="person" type="config:personType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="physicalAddressType">
+	<xs:complexType name="unstructuredPhysicalAddressType">
+		<xs:sequence>
+			<xs:element name="addressLine1">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="50"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:sequence>
+				<xs:element name="addressLine2">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:minLength value="1"/>
+							<xs:maxLength value="50"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:element>
+				<xs:sequence minOccurs="0">
+					<xs:element name="addressLine3">
+						<xs:simpleType>
+							<xs:restriction base="xs:token">
+								<xs:minLength value="1"/>
+								<xs:maxLength value="50"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:sequence minOccurs="0">
+						<xs:element name="addressLine4">
+							<xs:simpleType>
+								<xs:restriction base="xs:token">
+									<xs:minLength value="1"/>
+									<xs:maxLength value="50"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+						<xs:sequence minOccurs="0">
+							<xs:element name="addressLine5">
+								<xs:simpleType>
+									<xs:restriction base="xs:token">
+										<xs:minLength value="1"/>
+										<xs:maxLength value="50"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:sequence minOccurs="0">
+								<xs:element name="addressLine6">
+									<xs:simpleType>
+										<xs:restriction base="xs:token">
+											<xs:minLength value="1"/>
+											<xs:maxLength value="50"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:sequence minOccurs="0">
+									<xs:element name="addressLine7">
+										<xs:simpleType>
+											<xs:restriction base="xs:token">
+												<xs:minLength value="1"/>
+												<xs:maxLength value="50"/>
+											</xs:restriction>
+										</xs:simpleType>
+									</xs:element>
+								</xs:sequence>
+							</xs:sequence>
+						</xs:sequence>
+					</xs:sequence>
+				</xs:sequence>
+			</xs:sequence>
+			<xs:element name="countryIdISO2">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="2"/>
+						<xs:maxLength value="2"/>
+						<xs:pattern value="[A-Z]{2}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="frankingArea" type="config:frankingAreaType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="structuredPhysicalAddressType">
 		<xs:sequence>
 			<xs:element name="mrMrs" type="config:mrMrsType" minOccurs="0"/>
 			<xs:element name="title" minOccurs="0">
@@ -1086,13 +1175,15 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="lastName" minOccurs="0">
+			<xs:element name="lastName">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:maxLength value="30"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<xs:element name="addressLine1" type="xs:token" minOccurs="0"/>
+			<xs:element name="addressLine2" type="xs:token" minOccurs="0"/>
 			<xs:element name="street" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
@@ -1136,14 +1227,21 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="town" minOccurs="0">
+			<xs:element name="locality" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:maxLength value="40"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="country" minOccurs="0">
+			<xs:element name="town">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:maxLength value="40"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="countryIdISO2">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:minLength value="2"/>
@@ -1158,13 +1256,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="belowTitleLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowNameLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowStreetLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowPostOfficeBoxLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowTownLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowCountryLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="frankingArea" type="config:frankingAreaType" minOccurs="0"/>
+			<xs:element name="frankingArea" type="config:frankingAreaType"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:simpleType name="frankingAreaType">

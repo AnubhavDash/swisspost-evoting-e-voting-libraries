@@ -25,11 +25,13 @@ import java.time.LocalDateTime;
 
 import com.fasterxml.jackson.annotation.JsonGetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 /**
  * Encapsulates the information contained within an election event.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonPropertyOrder({"id", "defaultTitle", "defaultDescription", "alias", "dateFrom", "dateTo", "gracePeriod"})
 public record ElectionEvent(String id,
 							String defaultTitle,
 							String defaultDescription,

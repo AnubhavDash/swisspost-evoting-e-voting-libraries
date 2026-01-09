@@ -18,14 +18,15 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.SingleValueProductArgument;
+
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonPOJOBuilder;
 
 @SuppressWarnings({ "java:S100", "java:S116", "java:S117", "java:S1845", "unused" })
 @JsonPropertyOrder({ "c_d", "c_delta", "c_Delta", "a_tilde", "b_tilde", "r_tilde", "s_tilde" })
@@ -57,13 +58,28 @@ public abstract class SingleValueProductArgumentMixIn {
 	@JsonPOJOBuilder(withPrefix = "with_")
 	public interface SingleValueProductArgumentBuilderMixIn {
 
-		@JsonProperty
+		@JsonProperty("c_d")
+		SingleValueProductArgument.Builder with_c_d(final GqElement c_d);
+
+		@JsonProperty("c_delta")
+		SingleValueProductArgument.Builder with_c_delta(final GqElement c_delta);
+
+		@JsonProperty("c_Delta")
+		SingleValueProductArgument.Builder with_c_Delta(final GqElement c_Delta);
+
+		@JsonProperty("a_tilde")
 		@JsonDeserialize(using = ZqGroupVectorDeserializer.class)
 		SingleValueProductArgument.Builder with_a_tilde(final GroupVector<ZqElement, ZqGroup> a_tilde);
 
-		@JsonProperty
+		@JsonProperty("b_tilde")
 		@JsonDeserialize(using = ZqGroupVectorDeserializer.class)
 		SingleValueProductArgument.Builder with_b_tilde(final GroupVector<ZqElement, ZqGroup> b_tilde);
+
+		@JsonProperty("r_tilde")
+		SingleValueProductArgument.Builder with_r_tilde(final ZqElement r_tilde);
+
+		@JsonProperty("s_tilde")
+		SingleValueProductArgument.Builder with_s_tilde(final ZqElement s_tilde);
 
 	}
 

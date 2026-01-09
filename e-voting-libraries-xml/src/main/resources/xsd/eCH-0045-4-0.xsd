@@ -10,6 +10,7 @@
     <xs:import namespace="http://www.ech.ch/xmlns/eCH-0058/5" schemaLocation="eCH-0058-5-0.xsd"/>
     <xs:import namespace="http://www.ech.ch/xmlns/eCH-0021/7" schemaLocation="eCH-0021-7-0.xsd"/>
     <xs:import namespace="http://www.ech.ch/xmlns/eCH-0155/4" schemaLocation="eCH-0155-4-0.xsd"/>
+    <xs:import namespace="http://www.evoting.ch/xmlns/ech0045VoterExtension/1" schemaLocation="eCH-0045-voter-extension-1-0.xsd"/>
     <xs:simpleType name="identifierType">
         <xs:restriction base="xs:token">
             <xs:maxLength value="50"/>

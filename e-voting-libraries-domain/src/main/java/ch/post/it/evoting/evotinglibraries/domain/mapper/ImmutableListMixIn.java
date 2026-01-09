@@ -30,6 +30,12 @@ public abstract class ImmutableListMixIn<T> {
 	@JsonIgnore
 	abstract boolean isEmpty();
 
+	@JsonIgnore
+	abstract T getFirst();
+
+	@JsonIgnore
+	abstract T getLast();
+
 	@JsonCreator
 	static <T> ImmutableListMixIn<T> from(final List<T> elements) {
 		return null;
