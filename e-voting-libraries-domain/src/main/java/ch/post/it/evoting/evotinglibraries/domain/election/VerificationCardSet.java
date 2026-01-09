@@ -24,7 +24,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
@@ -32,8 +31,6 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
  * Encapsulates the information contained within a verification card set.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-@JsonPropertyOrder({ "id", "defaultTitle", "defaultDescription", "alias", "numberOfEligibleVoters", "status", "electionEvent", "ballotBox",
-		"domainsOfInfluence" })
 public record VerificationCardSet(String id,
 								  String defaultTitle,
 								  String defaultDescription,

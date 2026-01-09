@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
 import java.security.SecureRandom;
@@ -40,6 +41,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -63,8 +65,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
-
-import tools.jackson.databind.node.ArrayNode;
 
 @DisplayName("GetHashContextAlgorithm calling")
 class GetHashContextAlgorithmTest {
@@ -202,7 +202,7 @@ class GetHashContextAlgorithmTest {
 						choiceReturnCodesEncryptionPublicKey), String.format("assertion failed for: %s", description));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() {
+	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
 		final InputStream inputStream = GetHashContextAlgorithmTest.class.getResourceAsStream(
 				"/getHashContext/get-hash-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
@@ -255,7 +255,7 @@ class GetHashContextAlgorithmTest {
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
-				final String hash = output.jsonNode().asString();
+				final String hash = output.jsonNode().asText();
 
 				return Arguments.of(gqGroup, electionEventId, verificationCardSetId, pTable, electionPublicKey, ccrEncryptionPublicKey, hash,
 						testParameters.getDescription());

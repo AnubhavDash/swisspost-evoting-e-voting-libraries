@@ -18,7 +18,7 @@ import {MockPipe, MockProvider} from 'ng-mocks';
 import {LabelService} from '../../utilities/labels/label.service';
 
 import {SummaryQuestionComponent} from './summary-question.component';
-import {MarkdownPipe} from "../../pipes/markdown/markdown.pipe";
+import {MarkdownPipe} from "ngx-markdown";
 import {QuestionSummary} from "../../types/summary";
 
 describe('SummaryQuestionComponent', () => {

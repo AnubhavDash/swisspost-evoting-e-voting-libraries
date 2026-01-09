@@ -28,6 +28,10 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -40,13 +44,9 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.TallyComponentVotesPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
-
 class TallyComponentVotesPayloadTest {
 
-	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final TallyComponentVotesPayloadGenerator tallyComponentVotesPayloadGenerator = new TallyComponentVotesPayloadGenerator();
 
 	private static GqGroup gqGroup;
@@ -71,7 +71,7 @@ class TallyComponentVotesPayloadTest {
 		gqGroup = tallyComponentVotesPayload.getEncryptionGroup();
 
 		// Create expected Json.
-		rootNode = mapper.createObjectNode();
+		rootNode = objectMapper.createObjectNode();
 
 		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(gqGroup);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
@@ -94,16 +94,16 @@ class TallyComponentVotesPayloadTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
-		final String serializedPayload = mapper.writeValueAsString(tallyComponentVotesPayload);
+	void serializePayload() throws JsonProcessingException {
+		final String serializedPayload = objectMapper.writeValueAsString(tallyComponentVotesPayload);
 
 		assertEquals(rootNode.toString(), serializedPayload);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() {
-		final TallyComponentVotesPayload deserializedPayload = mapper.readValue(rootNode.toString(),
+	void deserializePayload() throws JsonProcessingException {
+		final TallyComponentVotesPayload deserializedPayload = objectMapper.readValue(rootNode.toString(),
 				TallyComponentVotesPayload.class);
 
 		assertEquals(tallyComponentVotesPayload, deserializedPayload);
@@ -111,9 +111,9 @@ class TallyComponentVotesPayloadTest {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
-		final TallyComponentVotesPayload deserializedPayload = mapper
-				.readValue(mapper.writeValueAsString(tallyComponentVotesPayload), TallyComponentVotesPayload.class);
+	void cycle() throws JsonProcessingException {
+		final TallyComponentVotesPayload deserializedPayload = objectMapper
+				.readValue(objectMapper.writeValueAsString(tallyComponentVotesPayload), TallyComponentVotesPayload.class);
 
 		assertEquals(tallyComponentVotesPayload, deserializedPayload);
 	}
