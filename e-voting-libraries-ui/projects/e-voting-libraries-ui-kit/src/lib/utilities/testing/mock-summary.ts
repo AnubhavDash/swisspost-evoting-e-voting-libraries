@@ -64,6 +64,9 @@ export const mockSummary = {
 					numberOfMandates: 6,
 					candidateAccumulation: 1,
 					writeInsAllowed: false,
+					candidates: [],
+					lists: [],
+					listUnions: [],
 					electionDescription: [
 						{
 							language: 'de',

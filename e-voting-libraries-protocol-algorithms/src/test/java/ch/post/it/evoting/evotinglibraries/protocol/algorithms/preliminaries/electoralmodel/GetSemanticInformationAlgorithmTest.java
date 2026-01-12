@@ -26,6 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
 /**
@@ -34,10 +35,10 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 @DisplayName("A GetSemanticInformationAlgorithm calling getSemanticInformation")
 class GetSemanticInformationAlgorithmTest {
 
-	private static final ImmutableList<String> semanticInformation = ImmutableList.of(
-			"NON_BLANK|First|John|John|1975-02-02",
-			"BLANK|99|99|99|99",
-			"BLANK|EMPTY_CANDIDATE_POSITION-1");
+	private static final ImmutableList<SemanticInformation> semanticInformation = ImmutableList.of(
+			new SemanticInformation("NON_BLANK|First|John|John|1975-02-02"),
+			new SemanticInformation("BLANK|99|99|99|99"),
+			new SemanticInformation("BLANK|EMPTY_CANDIDATE_POSITION-1"));
 
 	private static final GqGroup gqGroup = GroupTestData.getGroupP59();
 	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator(gqGroup);
@@ -60,7 +61,7 @@ class GetSemanticInformationAlgorithmTest {
 	@DisplayName("with valid inputs behaves as expected.")
 	@Test
 	void happyPath() {
-		final ImmutableList<String> getSemanticInformation =
+		final ImmutableList<SemanticInformation> getSemanticInformation =
 				getSemanticInformationAlgorithm.getSemanticInformation(primesMappingTable);
 
 		assertEquals(semanticInformation, getSemanticInformation);

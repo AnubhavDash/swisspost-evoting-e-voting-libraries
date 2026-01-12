@@ -20,9 +20,12 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
+@JsonPropertyOrder({"voteIdentification", "domainOfInfluence", "votePosition", "voteDescription", "ballots"})
 public record VoteTexts(String voteIdentification, String domainOfInfluence, int votePosition, ImmutableMap<Language, String> voteDescription,
 						ImmutableList<Ballot> ballots) {
 

@@ -15,17 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
-import java.time.LocalDateTime;
-
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.MapperFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -73,8 +62,17 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiableShuffleMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ZeroArgumentMixIn;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ZqElementMixIn;
 
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.core.json.JsonFactory;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
+
 /**
- * Global configuration of the {@link ObjectMapper} needed to serialize/deserialize the mixnet domain objects. This configuration adds all necessary
+ * Global configuration of the {@link JsonMapper} needed to serialize/deserialize the mixnet domain objects. This configuration adds all necessary
  * mixIns and serializers.
  */
 public class DomainObjectMapper {
@@ -84,12 +82,31 @@ public class DomainObjectMapper {
 	}
 
 	/**
-	 * @return a new instance of an already configured {@link ObjectMapper}.
+	 * @return a new instance of an already configured {@link JsonMapper}.
 	 */
-	public static ObjectMapper getNewInstance() {
-		return JsonMapper.builder()
-				// Primitive elements.
-				.addMixIn(GqElement.class, GqElementMixIn.class)
+	public static JsonMapper getNewInstance() {
+		return addMixInsTo(JsonMapper.builder())
+				.build();
+	}
+
+	public static JsonMapper getNewInstance(final StreamReadConstraints streamReadConstraints) {
+		final JsonFactory jsonFactory = JsonFactory.builder()
+				.streamReadConstraints(streamReadConstraints)
+				.build();
+
+		return addMixInsTo(JsonMapper.builder(jsonFactory))
+				.build();
+	}
+
+	static JacksonModule newImmutableByteArray() {
+		final SimpleModule module = new SimpleModule();
+		module.addSerializer(ImmutableByteArray.class, new ImmutableByteArraySerializer());
+		module.addDeserializer(ImmutableByteArray.class, new ImmutableByteArrayDeserializer());
+		return module;
+	}
+
+	private static JsonMapper.Builder addMixInsTo(final JsonMapper.Builder builder) {
+		return builder.addMixIn(GqElement.class, GqElementMixIn.class)
 				.addMixIn(ZqElement.class, ZqElementMixIn.class)
 				.addMixIn(PrimeGqElement.class, PrimeGqElementMixIn.class)
 				.addMixIn(GqGroup.class, GqGroupMixIn.class)
@@ -124,26 +141,12 @@ public class DomainObjectMapper {
 				.addMixIn(ImmutableMap.class, ImmutableMapMixIn.class)
 				.addMixIn(ImmutableSet.class, ImmutableSetMixIn.class)
 				.disable(MapperFeature.USE_GETTERS_AS_SETTERS)
-				.addModule(newJavaTimeModule())
-				.disable(SerializationFeature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS)
-				.disable(DeserializationFeature.READ_DATE_TIMESTAMPS_AS_NANOSECONDS)
-				.addModule(newImmutableByteArray())
-				.build()
-				.registerModule(new Jdk8Module());
-	}
-
-	private static JavaTimeModule newJavaTimeModule() {
-		final JavaTimeModule module = new JavaTimeModule();
-		module.addSerializer(LocalDateTime.class, new LocalDateTimeSerializer());
-		module.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer());
-		return module;
-	}
-
-	static SimpleModule newImmutableByteArray() {
-		final SimpleModule module = new SimpleModule();
-		module.addSerializer(ImmutableByteArray.class, new ImmutableByteArraySerializer());
-		module.addDeserializer(ImmutableByteArray.class, new ImmutableByteArrayDeserializer());
-		return module;
+				.disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+				.disable(DeserializationFeature.FAIL_ON_MISSING_CREATOR_PROPERTIES)
+				.disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+				.disable(DateTimeFeature.WRITE_DATE_TIMESTAMPS_AS_NANOSECONDS)
+				.disable(DateTimeFeature.READ_DATE_TIMESTAMPS_AS_NANOSECONDS)
+				.addModule(newImmutableByteArray());
 	}
 
 }

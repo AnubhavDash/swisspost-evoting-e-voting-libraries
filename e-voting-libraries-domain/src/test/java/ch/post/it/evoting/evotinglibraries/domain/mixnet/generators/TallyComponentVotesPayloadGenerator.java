@@ -26,6 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 
@@ -58,9 +59,10 @@ public class TallyComponentVotesPayloadGenerator {
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes = GroupVector.of(GroupVector.from(primeGroupMembers),
 				GroupVector.from(primeGroupMembers));
 
-		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = decryptedVotes.stream()
+		final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions = decryptedVotes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream()
 						.map(v -> "124124aa-154153|id-for-candidate")
+						.map(ActualVotingOption::new)
 						.collect(toImmutableList()))
 				.collect(toImmutableList());
 
