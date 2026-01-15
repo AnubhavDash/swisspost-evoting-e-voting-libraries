@@ -111,10 +111,10 @@ class GetHashElectionEventContextAlgorithmTest {
 					final PrimesMappingTable p = v.getPrimesMappingTable();
 					final ImmutableList<HashableList> v_p_tau_sigma = p.pTable().stream()
 							.map(pTable -> HashableList.of(
-									HashableString.from(pTable.actualVotingOption()),
+									HashableString.from(pTable.actualVotingOption().value()),
 									HashableBigInteger.from(pTable.encodedVotingOption().getValue()),
-									HashableString.from(pTable.semanticInformation()),
-									HashableString.from(pTable.correctnessInformation())))
+									HashableString.from(pTable.semanticInformation().value()),
+									HashableString.from(pTable.correctnessInformation().value())))
 							.collect(toImmutableList());
 					final HashableList h_pTable_j = HashableList.of(HashableList.from(v_p_tau_sigma));
 

@@ -24,6 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
@@ -39,7 +40,7 @@ public class TallyComponentVotesPayloadDeserializer extends ValueDeserializer<Ta
 		final JsonNode node = parser.readValueAsTree();
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
-		
+
 		final String electionEventId = context.readTreeAsValue(node.get("electionEventId"), String.class);
 		final String ballotBoxId = context.readTreeAsValue(node.get("ballotBoxId"), String.class);
 
@@ -49,8 +50,8 @@ public class TallyComponentVotesPayloadDeserializer extends ValueDeserializer<Ta
 				.map(GroupVector::of)
 				.collect(toGroupVector());
 
-		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = Arrays.stream(context
-						.readTreeAsValue(node.get("decodedVotes"), String[][].class))
+		final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions = Arrays.stream(context
+						.readTreeAsValue(node.get("decodedVotes"), ActualVotingOption[][].class))
 				.map(Arrays::stream)
 				.map(stream -> stream.collect(toImmutableList()))
 				.collect(toImmutableList());

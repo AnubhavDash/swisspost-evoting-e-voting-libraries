@@ -16,17 +16,10 @@
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
@@ -38,7 +31,6 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.TallyComponentVotesPayloadGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -49,26 +41,21 @@ class TallyComponentVotesPayloadTest {
 	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final TallyComponentVotesPayloadGenerator tallyComponentVotesPayloadGenerator = new TallyComponentVotesPayloadGenerator();
 
-	private static GqGroup gqGroup;
-	private static String ballotBoxId;
 	private static ObjectNode rootNode;
-	private static String electionEventId;
-	private static ImmutableList<ImmutableList<String>> decodedWriteIns;
 	private static TallyComponentVotesPayload tallyComponentVotesPayload;
-	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
 
 	@BeforeAll
 	static void setUpAll() {
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
-		electionEventId = uuidGenerator.generate();
-		ballotBoxId = uuidGenerator.generate();
+		final String electionEventId = uuidGenerator.generate();
+		final String ballotBoxId = uuidGenerator.generate();
 
 		// Create payload.
 		tallyComponentVotesPayload = tallyComponentVotesPayloadGenerator.generate(electionEventId, ballotBoxId);
 
-		decryptedVotes = tallyComponentVotesPayload.getDecryptedVotes();
-		decodedWriteIns = tallyComponentVotesPayload.getDecodedWriteIns();
-		gqGroup = tallyComponentVotesPayload.getEncryptionGroup();
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes = tallyComponentVotesPayload.getDecryptedVotes();
+		final ImmutableList<ImmutableList<String>> decodedWriteIns = tallyComponentVotesPayload.getDecodedWriteIns();
+		final GqGroup gqGroup = tallyComponentVotesPayload.getEncryptionGroup();
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();
@@ -116,33 +103,5 @@ class TallyComponentVotesPayloadTest {
 				.readValue(mapper.writeValueAsString(tallyComponentVotesPayload), TallyComponentVotesPayload.class);
 
 		assertEquals(tallyComponentVotesPayload, deserializedPayload);
-	}
-
-	@ParameterizedTest
-	@MethodSource("invalidActualVotingOptions")
-	@DisplayName("created with invalid actual voting options throws FailedValidationException.")
-	void invalidActualVotingOptionThrows(final ImmutableList<ImmutableList<String>> invalidVotingOptions) {
-		final FailedValidationException exception = assertThrows(FailedValidationException.class,
-				() -> new TallyComponentVotesPayload(gqGroup, electionEventId, ballotBoxId, decryptedVotes, invalidVotingOptions, decodedWriteIns));
-
-		assertTrue(Throwables.getRootCause(exception).getMessage().startsWith("The given string does not comply with the required format."));
-	}
-
-	private static Stream<Arguments> invalidActualVotingOptions() {
-		final ImmutableList<ImmutableList<String>> greaterThanMax = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("123456789101112131415161718192021222324252627282930|0", "valid|4", "valid|3"));
-		final ImmutableList<ImmutableList<String>> blank = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("   |  ", "valid|4", "valid|3"));
-		final ImmutableList<ImmutableList<String>> invalidXml = ImmutableList.of(
-				ImmutableList.of("valid|0", "valid|1", "valid|2"),
-				ImmutableList.of("invalid| ", "valid|4", "valid|3"));
-
-		return Stream.of(
-				Arguments.of(greaterThanMax),
-				Arguments.of(blank),
-				Arguments.of(invalidXml)
-		);
 	}
 }

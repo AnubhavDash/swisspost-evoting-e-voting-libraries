@@ -41,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -270,7 +271,7 @@ public class SerializationUtils {
 		return mapper.readTree(mapper.writeValueAsString(votes));
 	}
 
-	public static JsonNode createActualSelectedVotingOptionsNode(final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions) {
+	public static JsonNode createActualSelectedVotingOptionsNode(final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions) {
 		return mapper.readTree(mapper.writeValueAsString(actualSelectedVotingOptions));
 	}
 
