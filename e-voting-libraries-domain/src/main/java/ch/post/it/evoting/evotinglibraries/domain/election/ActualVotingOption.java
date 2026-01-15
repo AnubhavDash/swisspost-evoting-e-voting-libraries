@@ -63,11 +63,11 @@ public record ActualVotingOption(@JsonValue
 		checkArgument(identifications.length == 2 || identifications.length == 3,
 				"The actual voting option should be either two or three identifications concatenated using %s.",
 				ACTUAL_VOTING_OPTION_DELIMITER);
+		Arrays.stream(identifications).forEach(Validations::validateXsToken);
 		if (identifications.length == 3) {
 			final int candidateAccumulation = Integer.parseInt(identifications[2]);
 			checkArgument(candidateAccumulation >= 0, "The candidate accumulation must be a non-negative integer converted to a string.");
 		}
-		Arrays.stream(identifications).forEach(Validations::validateXsToken);
 	}
 
 	/**

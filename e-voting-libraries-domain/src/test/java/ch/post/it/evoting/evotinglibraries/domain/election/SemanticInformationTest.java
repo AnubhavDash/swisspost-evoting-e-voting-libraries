@@ -15,7 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.EMPTY_CANDIDATE_POSITION;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.SEMANTIC_INFORMATION_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.WRITE_IN_POSITION;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getAnswerSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getBlankCandidatePositionSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getCandidateSemanticInformation;
@@ -27,7 +29,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Arrays;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -106,20 +107,73 @@ class SemanticInformationTest {
 
 		@Test
 		@DisplayName("invalid prefix throws an IllegalArgumentException")
-		void semanticInformationWithoutValidPrefixThrows() {
+		void semanticInformationWithInvalidPrefixThrows() {
 			final String invalidPrefixSemanticInformation = "NON_BLANKFirst|Jack|JJ|1956-02-02";
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new SemanticInformation(invalidPrefixSemanticInformation));
-			assertEquals(String.format("The semantic information prefix is not valid. [semanticInformation: %s]", invalidPrefixSemanticInformation),
-					exception.getMessage());
+			final String expected = String.format("The semantic information prefix is not valid. [semanticInformation: %s]",
+					invalidPrefixSemanticInformation);
+			assertEquals(expected, exception.getMessage());
+		}
+
+		@Test
+		@DisplayName("invalid format throws an IllegalArgumentException")
+		void semanticInformationWithInvalidFormatThrows() {
+			final String invalidFormatSemanticInformation = String.format("%s%s%s%d", VotingOptionType.NON_BLANK.name(),
+					SEMANTIC_INFORMATION_DELIMITER, WRITE_IN_POSITION, 1);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new SemanticInformation(invalidFormatSemanticInformation));
+			final String expected = String.format(
+					"The semantic information does not conform to any of the expected formats. [semanticInformation: %s]",
+					invalidFormatSemanticInformation);
+			assertEquals(expected, exception.getMessage());
+		}
+
+		@ParameterizedTest
+		@MethodSource("provideInvalidPositionSemanticInformation")
+		@DisplayName("invalid format for blank candidate or write-in position throws an IllegalArgumentException")
+		void semanticInformationPositionWithInvalidFormatThrows(final String positionType, final VotingOptionType prefix, final String constant,
+				final String invalidFormatSemanticInformation) {
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new SemanticInformation(invalidFormatSemanticInformation));
+			final String expected = String.format(
+					"The semantic information of a %s position should be in the format %s%s%s[position number].",
+					positionType, prefix, SEMANTIC_INFORMATION_DELIMITER, constant);
+			assertEquals(expected, exception.getMessage());
 		}
 
 		@Test
 		@DisplayName("non-blank UTF8 string and valid prefix does not throw")
 		void semanticInformationHappyPath() {
-			Arrays.stream(VotingOptionType.values()).map(VotingOptionType::name)
-					.forEach(prefix -> assertDoesNotThrow(
-							() -> new SemanticInformation(String.format("%s|description (de, fr, it, rm)", prefix))));
+			assertDoesNotThrow(() -> new SemanticInformation(
+					String.format("%s|DE: description|FR: description|IT: description|RM: description", VotingOptionType.NON_BLANK.name())));
+			assertDoesNotThrow(() -> new SemanticInformation(
+					String.format("%s|DE: description|FR: description|IT: description|RM: description", VotingOptionType.BLANK.name())));
+			assertDoesNotThrow(() -> new SemanticInformation(
+					String.format("%s|%s0", VotingOptionType.WRITE_IN.name(), WRITE_IN_POSITION)));
+		}
+
+		private static Stream<Arguments> provideInvalidPositionSemanticInformation() {
+			return Stream.of(
+					Arguments.of("blank candidate", VotingOptionType.BLANK, EMPTY_CANDIDATE_POSITION,
+							String.format("%s%s blank position %d", VotingOptionType.BLANK.name(), SEMANTIC_INFORMATION_DELIMITER, 1)),
+					Arguments.of("blank candidate", VotingOptionType.BLANK, EMPTY_CANDIDATE_POSITION,
+							String.format("%s%s%s%d blank", VotingOptionType.BLANK.name(), SEMANTIC_INFORMATION_DELIMITER, EMPTY_CANDIDATE_POSITION,
+									1)),
+					Arguments.of("blank candidate", VotingOptionType.BLANK, EMPTY_CANDIDATE_POSITION,
+							String.format("%s%s%s-%d", VotingOptionType.BLANK.name(), SEMANTIC_INFORMATION_DELIMITER, EMPTY_CANDIDATE_POSITION, 1)),
+					Arguments.of("blank candidate", VotingOptionType.BLANK, EMPTY_CANDIDATE_POSITION,
+							String.format("%s%s%s%d", VotingOptionType.BLANK.name(), SEMANTIC_INFORMATION_DELIMITER, WRITE_IN_POSITION, 1)),
+					Arguments.of("write-in", VotingOptionType.WRITE_IN, WRITE_IN_POSITION,
+							String.format("%s%s write-in position %d", VotingOptionType.WRITE_IN.name(), SEMANTIC_INFORMATION_DELIMITER, 1)),
+					Arguments.of("write-in", VotingOptionType.WRITE_IN, WRITE_IN_POSITION,
+							String.format("%s%s%s%d write-in", VotingOptionType.WRITE_IN.name(), SEMANTIC_INFORMATION_DELIMITER, WRITE_IN_POSITION,
+									1)),
+					Arguments.of("write-in", VotingOptionType.WRITE_IN, WRITE_IN_POSITION,
+							String.format("%s%s%s-%d", VotingOptionType.WRITE_IN.name(), SEMANTIC_INFORMATION_DELIMITER, WRITE_IN_POSITION, 1)),
+					Arguments.of("write-in", VotingOptionType.WRITE_IN, WRITE_IN_POSITION,
+							String.format("%s%s%s%d", VotingOptionType.WRITE_IN.name(), SEMANTIC_INFORMATION_DELIMITER, EMPTY_CANDIDATE_POSITION, 1))
+			);
 		}
 	}
 

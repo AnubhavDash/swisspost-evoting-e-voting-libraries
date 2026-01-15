@@ -68,12 +68,10 @@ class ActualVotingOptionTest {
 		@DisplayName("non-integer candidate accumulation throws a NumberFormatException")
 		void actualVotingOptionWithNonIntegerCandidateAccumulationThrows() {
 			assertThrows(NumberFormatException.class, () -> new ActualVotingOption("a|b|c"));
-			assertThrows(NumberFormatException.class, () -> new ActualVotingOption("a|b|"));
-			assertThrows(NumberFormatException.class, () -> new ActualVotingOption("|a|b"));
 		}
 
 		@Test
-		@DisplayName("a negative candidate accumulation throws a IllegalArgumentException")
+		@DisplayName("a negative candidate accumulation throws an IllegalArgumentException")
 		void actualVotingOptionWithNegativeCandidateAccumulationThrows() {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ActualVotingOption("a|b|-1"));
@@ -88,10 +86,18 @@ class ActualVotingOptionTest {
 			assertThrows(FailedValidationException.class, () -> new ActualVotingOption(invalidActualVotingOption));
 		}
 
+		@ParameterizedTest
+		@MethodSource("provideMalformedStructure")
+		@DisplayName("a malformed structure throws a FailedValidationException")
+		void actualVotingOptionWithMalformedStructureThrows(final String invalidActualVotingOption) {
+			assertThrows(FailedValidationException.class, () -> new ActualVotingOption(invalidActualVotingOption));
+		}
+
 		@Test
 		@DisplayName("allowed number of identifications as xs:tokens does not throw")
 		void actualVotingOptionHappyPath() {
 			assertDoesNotThrow(() -> new ActualVotingOption("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572"));
+			assertDoesNotThrow(() -> new ActualVotingOption("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572|0"));
 			assertDoesNotThrow(() -> new ActualVotingOption("ch_test|3aa38c9e-6e93-3159-91e1-c3da90681572|1"));
 		}
 
@@ -103,9 +109,12 @@ class ActualVotingOptionTest {
 			return Stream.of(
 					Arguments.of("8KU8zJ0OR0ZDgLTDopHrVRAg4c55w8gqdjHPYWx6kh8CIkRQNbF|0"),
 					Arguments.of("ap|éosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ"),
-					Arguments.of("ch_test|abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY"),
-					Arguments.of("|")
+					Arguments.of("ch_test|abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXY")
 			);
+		}
+
+		private static Stream<Arguments> provideMalformedStructure() {
+			return Stream.of(Arguments.of("|"), Arguments.of("|a|b"), Arguments.of("a|"), Arguments.of("a||b"), Arguments.of("a|b|"));
 		}
 	}
 
@@ -167,7 +176,7 @@ class ActualVotingOptionTest {
 		}
 
 		@Test
-		@DisplayName("a negative candidate accumulation throws a IllegalArgumentException")
+		@DisplayName("a negative candidate accumulation throws an IllegalArgumentException")
 		void negativeCandidateAccumulationThrows() {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> getCandidateActualVotingOption(electionIdentifier, candidateIdentifier, -2));

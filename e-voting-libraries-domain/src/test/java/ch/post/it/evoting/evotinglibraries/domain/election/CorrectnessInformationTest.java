@@ -83,10 +83,10 @@ class CorrectnessInformationTest {
 			assertThrows(FailedValidationException.class, () -> new CorrectnessInformation(nonTokenCorrectnessInformation));
 		}
 
-		@Test
+		@ParameterizedTest
+		@MethodSource("provideBlankIdentification")
 		@DisplayName("a blank identification throws a FailedValidationException")
-		void correctnessInformationWithBlankIdentificationThrows() {
-			final String blankIdentification = CORRECTNESS_INFORMATION_LIST_PREFIX + "|";
+		void correctnessInformationWithBlankIdentificationThrows(final String blankIdentification) {
 			assertThrows(FailedValidationException.class, () -> new CorrectnessInformation(blankIdentification));
 		}
 
@@ -98,10 +98,18 @@ class CorrectnessInformationTest {
 			assertDoesNotThrow(() -> new CorrectnessInformation(CORRECTNESS_INFORMATION_CANDIDATE_PREFIX + "|3aa38c9e-6e93-3159-91e1-c3da90681572"));
 		}
 
+		private static Stream<Arguments> provideBlankIdentification() {
+			return Stream.of(
+					Arguments.of(CORRECTNESS_INFORMATION_LIST_PREFIX + CORRECTNESS_INFORMATION_DELIMITER),
+					Arguments.of(CORRECTNESS_INFORMATION_CANDIDATE_PREFIX + CORRECTNESS_INFORMATION_DELIMITER),
+					Arguments.of("")
+			);
+		}
+
 		private static Stream<Arguments> provideInvalidNumberOfIdentifications() {
 			return Stream.of(
 					Arguments.of("||"),
-					Arguments.of("C||"),
+					Arguments.of(CORRECTNESS_INFORMATION_CANDIDATE_PREFIX + "||"),
 					Arguments.of(
 							CORRECTNESS_INFORMATION_CANDIDATE_PREFIX + "|3aa38c9e-6e93-3159-91e1-c3da90681572|3aa38c9e-6e93-3159-91e1-c3da90681572")
 			);

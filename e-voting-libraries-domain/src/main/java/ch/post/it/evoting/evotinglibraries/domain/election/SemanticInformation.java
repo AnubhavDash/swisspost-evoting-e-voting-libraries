@@ -49,14 +49,23 @@ public record SemanticInformation(@JsonValue
 								  String value) implements HashableString {
 
 	static final String SEMANTIC_INFORMATION_DELIMITER = "|";
+	static final String EMPTY_CANDIDATE_POSITION = "EMPTY_CANDIDATE_POSITION-";
+	static final String WRITE_IN_POSITION = "WRITE_IN_POSITION-";
 	private static final String SEMANTIC_INFORMATION_SPLIT_REGEX = "\\" + SEMANTIC_INFORMATION_DELIMITER;
-	private static final String EMPTY_CANDIDATE_POSITION = "EMPTY_CANDIDATE_POSITION-";
-	private static final String WRITE_IN_POSITION = "WRITE_IN_POSITION-";
+	private static final String EMPTY_CANDIDATE_POSITION_REGEX = String.format("^%s\\d+$", EMPTY_CANDIDATE_POSITION);
+	private static final String WRITE_IN_POSITION_REGEX = String.format("^%s\\d+$", WRITE_IN_POSITION);
 
 	/**
 	 * @throws NullPointerException      if the semantic information is null.
 	 * @throws FailedValidationException if the semantic information is not a valid non-blank UTF8 string.
-	 * @throws IllegalArgumentException  if the semantic information is not a combination of strings, or it has an invalid prefix.
+	 * @throws IllegalArgumentException  if
+	 *                                   <ul>
+	 *                                       <li>the semantic information does not contain at least two strings concatenated using {@value SEMANTIC_INFORMATION_DELIMITER}.</li>
+	 *                                       <li>the semantic information has an invalid prefix.</li>
+	 *                                       <li>the semantic information does not conform to any of the expected formats.</li>
+	 *                                       <li>the semantic information of a blank candidate position does not contain {@value EMPTY_CANDIDATE_POSITION} followed by a non-negative integer.</li>
+	 *                                       <li>the semantic information of a write-in position does not contain {@value WRITE_IN_POSITION} followed by a non-negative integer.</li>
+	 *                                   </ul>
 	 */
 	public SemanticInformation {
 		validateNonBlankUCS(value);
@@ -69,6 +78,8 @@ public record SemanticInformation(@JsonValue
 				.anyMatch(information[0]::equals);
 		checkArgument(isValidPrefix, "The semantic information prefix is not valid. [semanticInformation: %s]", value);
 		Arrays.stream(information).forEach(Validations::validateNonBlankUCS);
+
+		validateSemanticInformationFormat(value, information);
 	}
 
 	/**
@@ -138,7 +149,7 @@ public record SemanticInformation(@JsonValue
 	/**
 	 * Creates the semantic information of a write-in position.
 	 *
-	 * @param positionNumber the write-in position number. Must be positive.
+	 * @param positionNumber the write-in position number. Must be non-negative.
 	 * @return {@link VotingOptionType#WRITE_IN} {@value SEMANTIC_INFORMATION_DELIMITER} {@value WRITE_IN_POSITION}[position number]
 	 */
 	public static SemanticInformation getWriteInPositionSemanticInformation(final int positionNumber) {
@@ -189,6 +200,39 @@ public record SemanticInformation(@JsonValue
 				.map(getDescription)
 				.map(Validations::validateNonBlankUCS)
 				.collect(Collectors.joining(SEMANTIC_INFORMATION_DELIMITER));
+	}
+
+	private void validateSemanticInformationFormat(final String value, final String[] information) {
+		final VotingOptionType prefix = VotingOptionType.valueOf(information[0]);
+
+		final int listInformationLength = 5; // prefix + list description (de, fr, it, rm)
+		final boolean isNonBlankList = prefix == VotingOptionType.NON_BLANK && information.length == listInformationLength;
+		final boolean isBlankList = prefix == VotingOptionType.BLANK && information.length == listInformationLength;
+
+		final int candidateInformationLength = 4; // prefix + family name + call name + date of birth
+		final boolean isCandidate = prefix == VotingOptionType.NON_BLANK && information.length == candidateInformationLength;
+
+		final int positionInformationLength = 2; // prefix + position number
+		final boolean isBlankPosition = prefix == VotingOptionType.BLANK && information.length == positionInformationLength;
+		final boolean isWriteInPosition = prefix == VotingOptionType.WRITE_IN && information.length == positionInformationLength;
+
+		final int answerInformationLength = 9; // prefix + question (de, fr, it, rm) + answer (de, fr, it, rm)
+		final boolean isNonBlankAnswer = prefix == VotingOptionType.NON_BLANK && information.length == answerInformationLength;
+		final boolean isBlankAnswer = prefix == VotingOptionType.BLANK && information.length == answerInformationLength;
+
+		checkArgument(isNonBlankList || isBlankList || isCandidate || isBlankPosition || isWriteInPosition || isNonBlankAnswer || isBlankAnswer,
+				"The semantic information does not conform to any of the expected formats. [semanticInformation: %s]", value);
+
+		if (isBlankPosition) {
+			checkArgument(information[1].matches(EMPTY_CANDIDATE_POSITION_REGEX),
+					"The semantic information of a blank candidate position should be in the format %s%s%s[position number].",
+					VotingOptionType.BLANK, SEMANTIC_INFORMATION_DELIMITER, EMPTY_CANDIDATE_POSITION);
+		}
+		if (isWriteInPosition) {
+			checkArgument(information[1].matches(WRITE_IN_POSITION_REGEX),
+					"The semantic information of a write-in position should be in the format %s%s%s[position number].",
+					VotingOptionType.WRITE_IN, SEMANTIC_INFORMATION_DELIMITER, WRITE_IN_POSITION);
+		}
 	}
 
 	@Override

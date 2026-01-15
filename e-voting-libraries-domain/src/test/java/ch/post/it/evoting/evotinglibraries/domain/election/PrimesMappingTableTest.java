@@ -125,7 +125,7 @@ class PrimesMappingTableTest {
 				.mapToObj(i -> new PrimesMappingTableEntry(
 						primesMappingTableEntries.get(i).actualVotingOption(),
 						encodedVotingOptions.get(i),
-						new SemanticInformation(String.format("NON_BLANK|Candidate %d", i)),
+						SemanticInformation.getWriteInPositionSemanticInformation(i),
 						primesMappingTableEntries.get(i).correctnessInformation()
 				))
 				.collect(ImmutableList.toImmutableList());
