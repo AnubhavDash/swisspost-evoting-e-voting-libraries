@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -17,9 +17,16 @@
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns="http://www.evoting.ch/xmlns/ech0045VoterExtension/1" xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb" targetNamespace="http://www.evoting.ch/xmlns/ech0045VoterExtension/1" elementFormDefault="qualified" version="1.0" jaxb:version="3.0">
 	<xs:complexType name="voterExtensionType">
 		<xs:sequence>
+			<xs:element name="eGovToken" type="eGovTokenType" minOccurs="0"/>
 			<xs:element name="unstructuredPhysicalAddress" type="unstructuredPhysicalAddressType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
+	<xs:simpleType name="eGovTokenType">
+		<xs:restriction base="xs:token">
+			<xs:length value="32"/>
+			<xs:pattern value="[0-9a-zA-Z]{32}"/>
+		</xs:restriction>
+	</xs:simpleType>
 	<xs:complexType name="unstructuredPhysicalAddressType">
 		<xs:sequence>
 			<xs:element name="addressLine1">
