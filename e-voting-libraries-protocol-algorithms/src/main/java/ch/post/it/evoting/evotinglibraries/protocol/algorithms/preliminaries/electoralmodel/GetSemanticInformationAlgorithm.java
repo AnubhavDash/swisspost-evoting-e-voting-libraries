@@ -23,7 +23,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 
 /**
  * Implements the GetSemanticInformation algorithm.
@@ -36,7 +35,7 @@ final class GetSemanticInformationAlgorithm {
 	 * @return &#40;&#963;<sub>0</sub>, ..., &#963;<sub>n-1</sub>&#41;, the list of semantic information.
 	 * @throws NullPointerException if the input is null.
 	 */
-	ImmutableList<SemanticInformation> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
+	ImmutableList<String> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
 		checkNotNull(primesMappingTable);
 
 		// Context.

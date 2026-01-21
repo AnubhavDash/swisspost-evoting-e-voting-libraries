@@ -19,11 +19,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-@JsonPropertyOrder({"electionGroupIdentification", "domainOfInfluence", "electionGroupPosition", "electionsInformation"})
 public record ElectionTexts(String electionGroupIdentification, String domainOfInfluence, int electionGroupPosition,
 							ImmutableList<ElectionInformation> electionsInformation) {
 

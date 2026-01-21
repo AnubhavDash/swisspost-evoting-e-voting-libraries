@@ -33,7 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 
 public final class Validations {
@@ -94,8 +94,7 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is a valid Base64 encoded string following <a
-	 * href="https://www.rfc-editor.org/rfc/inline-errata/rfc4648.html">RFC-4648</a>.
+	 * Validates that the input string is a valid Base64 encoded string following <a href="https://www.rfc-editor.org/rfc/inline-errata/rfc4648.html">RFC-4648</a>.
 	 * <ul>
 	 * <li>The Base64 alphabet includes A-Z, a-z, 0-9, +, and /.</li>
 	 * <li>The input must be padded with = characters if necessary to make the total length of the Base64 encoded string a multiple of 4.</li>
@@ -112,7 +111,7 @@ public final class Validations {
 
 		try {
 			BaseEncodingFactory.createBase64().base64Decode(toValidate);
-		} catch (final IllegalArgumentException _) {
+		} catch (final IllegalArgumentException e) {
 			throw new FailedValidationException(
 					String.format("The given string is not a valid Base64 encoded string. [string: %s].", toValidate));
 		}
@@ -120,7 +119,7 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is a valid non-blank UTF8 string.
+	 * Validates that the input string is a valid non blank UTF8 string.
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
 	 * @return the validated input string.
@@ -142,7 +141,7 @@ public final class Validations {
 			buffer.get(result);
 
 			return toValidate;
-		} catch (final CharacterCodingException _) {
+		} catch (final CharacterCodingException e) {
 			throw new FailedValidationException("The string does not correspond to a valid sequence of UTF-8 encoding.");
 		}
 	}
@@ -166,8 +165,7 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the input string is a xml <a href="https://www.w3.org/TR/xmlschema-2/#token">xs:token</a> of at most
-	 * {@value Constants#MAXIMUM_XS_TOKEN_LENGTH} characters.
+	 * Validates that the input string is a xml <a href="https://www.w3.org/TR/xmlschema-2/#token">xs:token</a> of at most {@value VotingOptionsConstants#MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH} characters.
 	 * <p>
 	 * If whitespace normalization is needed, it must be done before the validation.
 	 * </p>
@@ -179,7 +177,7 @@ public final class Validations {
 	public static String validateXsToken(final String toValidate) {
 		checkNotNull(toValidate);
 		final Pattern validXmlTokenPattern = Pattern.compile(
-				String.format("^[\\w-]{1,%s}$", Constants.MAXIMUM_XS_TOKEN_LENGTH));
+				String.format("^[\\w-]{1,%s}$", VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH));
 
 		return validateInAlphabet(toValidate, validXmlTokenPattern);
 	}
