@@ -378,7 +378,7 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 			}
 		}
 
-		private static Stream<Arguments> genStreamCiphertextJsonFileArgumentProvider() throws IOException {
+		private static Stream<Arguments> genStreamCiphertextJsonFileArgumentProvider() {
 			final InputStream inputStream = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResourceAsStream(
 					"/genStreamCiphertext/gen-stream-ciphertext.json");
 			final ImmutableList<TestParameters> parametersList = ImmutableList.of(
@@ -401,7 +401,7 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 			});
 		}
 
-		private static Stream<Arguments> getStreamPlaintextJsonFileArgumentProvider() throws IOException {
+		private static Stream<Arguments> getStreamPlaintextJsonFileArgumentProvider() {
 			final InputStream inputStream = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResourceAsStream(
 					"/getStreamPlaintext/get-stream-plaintext.json");
 			final ImmutableList<TestParameters> parametersList = ImmutableList.of(

@@ -97,12 +97,32 @@
 					</xs:sequence>
 				</xs:sequence>
 			</xs:sequence>
-			<xs:element name="countryIso2">
+			<xs:element name="country" type="countryType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="countryType">
+		<xs:sequence>
+			<xs:element name="countryId" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:integer">
+						<xs:minInclusive value="1000"/>
+						<xs:maxInclusive value="9999"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="countryIdISO2">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:minLength value="2"/>
 						<xs:maxLength value="2"/>
 						<xs:pattern value="[A-Z]{2}"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="countryNameShort">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:maxLength value="50"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>

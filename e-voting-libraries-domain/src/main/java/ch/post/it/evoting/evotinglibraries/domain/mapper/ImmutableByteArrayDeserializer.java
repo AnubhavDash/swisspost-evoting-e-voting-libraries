@@ -15,23 +15,23 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 
-public class ImmutableByteArrayDeserializer extends JsonDeserializer<ImmutableByteArray> {
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
+public class ImmutableByteArrayDeserializer extends ValueDeserializer<ImmutableByteArray> {
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 
 	@Override
-	public ImmutableByteArray deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
-		final JsonNode node = jsonParser.getCodec().readTree(jsonParser);
-		return base64.base64Decode(node.asText());
+	public ImmutableByteArray deserialize(final JsonParser parser, final DeserializationContext ctxt)
+			throws JacksonException {
+		final JsonNode node = parser.objectReadContext().readTree(parser);
+		return base64.base64Decode(node.asString());
 	}
 }

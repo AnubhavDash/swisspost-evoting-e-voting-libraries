@@ -17,15 +17,9 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.IOException;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -34,6 +28,9 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A VerifiablePlaintextDecryption")
 class VerifiablePlaintextDecryptionTest extends MapperSetUp {
@@ -64,7 +61,7 @@ class VerifiablePlaintextDecryptionTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializeVerifiablePlaintextDecryption() throws JsonProcessingException {
+	void serializeVerifiablePlaintextDecryption() {
 		final String serializedVerifiablePlaintextDecryption = mapper.writeValueAsString(verifiablePlaintextDecryption);
 
 		assertEquals(rootNode.toString(), serializedVerifiablePlaintextDecryption);
@@ -72,18 +69,20 @@ class VerifiablePlaintextDecryptionTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected verifiablePlaintextDecryption")
-	void deserializeVerificationPlaintextDecryption() throws IOException {
-		final VerifiablePlaintextDecryption deserializedVerifiablePlaintextDecryption = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(rootNode.toString(), VerifiablePlaintextDecryption.class);
+	void deserializeVerificationPlaintextDecryption() {
+		final VerifiablePlaintextDecryption deserializedVerifiablePlaintextDecryption = mapper.readerFor(VerifiablePlaintextDecryption.class)
+				.withAttribute("group", gqGroup)
+				.readValue(rootNode.toString());
 
 		assertEquals(verifiablePlaintextDecryption, deserializedVerifiablePlaintextDecryption);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original verifiablePlaintextDecryption")
-	void cycle() throws IOException {
-		final VerifiablePlaintextDecryption result = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(mapper.writeValueAsString(verifiablePlaintextDecryption), VerifiablePlaintextDecryption.class);
+	void cycle() {
+		final VerifiablePlaintextDecryption result = mapper.readerFor(VerifiablePlaintextDecryption.class)
+				.withAttribute("group", gqGroup)
+				.readValue(mapper.writeValueAsString(verifiablePlaintextDecryption));
 
 		assertEquals(verifiablePlaintextDecryption, result);
 	}

@@ -15,12 +15,14 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
-import com.fasterxml.jackson.core.StreamReadConstraints;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.dataformat.cbor.databind.CBORMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+
+import tools.jackson.core.StreamReadConstraints;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.dataformat.cbor.CBORFactory;
+import tools.jackson.dataformat.cbor.CBORMapper;
 
 public class CBORObjectMapper {
 
@@ -29,20 +31,23 @@ public class CBORObjectMapper {
 	}
 
 	public static CBORMapper getNewInstance() {
-		final SimpleModule module = DomainObjectMapper.newImmutableByteArray();
+		final JacksonModule module = DomainObjectMapper.newImmutableByteArray();
 
-		final CBORMapper cborMapper = CBORMapper.builder()
+		final StreamReadConstraints streamReadConstraints = StreamReadConstraints
+				.builder()
+				.maxStringLength(Integer.MAX_VALUE)
+				.build();
+
+		final CBORFactory cborFactory = CBORFactory.builder()
+				.streamReadConstraints(streamReadConstraints)
+				.build();
+
+		return CBORMapper.builder(cborFactory)
 				.addMixIn(ImmutableList.class, ImmutableListMixIn.class)
 				.addMixIn(ImmutableByteArray.class, ImmutableByteArrayMixIn.class)
 				.addModule(module)
+				.disable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
 				.build();
-
-		cborMapper.tokenStreamFactory().setStreamReadConstraints(StreamReadConstraints
-				.builder()
-				.maxStringLength(Integer.MAX_VALUE)
-				.build());
-
-		return cborMapper;
 	}
 
 }
