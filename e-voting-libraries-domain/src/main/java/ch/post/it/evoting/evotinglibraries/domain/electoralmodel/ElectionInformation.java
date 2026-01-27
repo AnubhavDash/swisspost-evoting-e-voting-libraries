@@ -18,11 +18,8 @@ package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-@JsonPropertyOrder({"election", "candidates", "lists", "emptyList", "writeInPositions"})
 public record ElectionInformation(Election election,
 								  ImmutableList<Candidate> candidates,
 								  ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> lists,

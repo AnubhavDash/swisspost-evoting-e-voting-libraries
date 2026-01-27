@@ -20,11 +20,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
-@JsonPropertyOrder({"answerIdentification", "answerPosition", "answerType", "answerInformation"})
 public record StandardAnswer(String answerIdentification, int answerPosition, AnswerType answerType,
 							 ImmutableMap<Language, String> answerInformation) {
 

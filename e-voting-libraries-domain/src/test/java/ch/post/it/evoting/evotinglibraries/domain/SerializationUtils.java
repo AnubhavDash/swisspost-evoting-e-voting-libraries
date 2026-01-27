@@ -19,9 +19,16 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
 
+import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.util.Collections;
 import java.util.stream.Stream;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -41,24 +48,18 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
-
 public class SerializationUtils {
 	private static final BigInteger FIVE = BigInteger.valueOf(5);
 	private static final GqGroup gqGroup = getGqGroup();
 	private static final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 	private static final GqElement gFive = GqElementFactory.fromValue(FIVE, gqGroup);
-	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 	private SerializationUtils() {
 		// Intentionally left blank.
@@ -140,7 +141,14 @@ public class SerializationUtils {
 	// ===============================================================================================================================================
 
 	public static JsonNode createEncryptionGroupNode(final GqGroup gqGroup) {
-		return mapper.readTree(mapper.writeValueAsString(gqGroup));
+		final JsonNode encryptionGroupNode;
+		try {
+			encryptionGroupNode = mapper.readTree(mapper.writeValueAsString(gqGroup));
+		} catch (final JsonProcessingException e) {
+			throw new RuntimeException("Failed to create encryptionGroup node.");
+		}
+
+		return encryptionGroupNode;
 	}
 
 	static ObjectNode createMessageNode(final ElGamalMultiRecipientMessage elGamalMultiRecipientMessage) {
@@ -179,8 +187,13 @@ public class SerializationUtils {
 	static ArrayNode createDecryptionProofsNode(final GroupVector<DecryptionProof, ZqGroup> decryptionProofs) {
 		final ArrayNode decryptionProofsArrayNode = mapper.createArrayNode();
 
-		final ImmutableList<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> mapper.readTree(mapper.writeValueAsString(proof)))
-				.collect(toImmutableList());
+		final ImmutableList<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> {
+			try {
+				return mapper.readTree(mapper.writeValueAsString(proof));
+			} catch (final JsonProcessingException e) {
+				throw new RuntimeException("Failed to serialize proofs.");
+			}
+		}).collect(toImmutableList());
 
 		proofsNodes.forEach(decryptionProofsArrayNode::add);
 
@@ -237,7 +250,11 @@ public class SerializationUtils {
 	}
 
 	public static JsonNode createLVCCNode(final GqElement longVoteCastCode) {
-		return mapper.readTree(mapper.writeValueAsString(longVoteCastCode));
+		try {
+			return mapper.readTree(mapper.writeValueAsString(longVoteCastCode));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to construct long vote cast code node.", e);
+		}
 	}
 
 	public static ObjectNode createExponentiationProofNode(final ExponentiationProof exponentiationProof) {
@@ -268,18 +285,30 @@ public class SerializationUtils {
 	}
 
 	public static JsonNode createVotesNode(final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes) {
-		return mapper.readTree(mapper.writeValueAsString(votes));
+		try {
+			return mapper.readTree(mapper.writeValueAsString(votes));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to construct votes node.", e);
+		}
 	}
 
-	public static JsonNode createActualSelectedVotingOptionsNode(final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions) {
-		return mapper.readTree(mapper.writeValueAsString(actualSelectedVotingOptions));
+	public static JsonNode createActualSelectedVotingOptionsNode(final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions) {
+		try {
+			return mapper.readTree(mapper.writeValueAsString(actualSelectedVotingOptions));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to construct actual selected voting options node.", e);
+		}
 	}
 
 	public static JsonNode createDecodedWriteInVotesNode(final ImmutableList<ImmutableList<String>> decodedWriteInVotes) {
-		return mapper.readTree(mapper.writeValueAsString(decodedWriteInVotes));
+		try {
+			return mapper.readTree(mapper.writeValueAsString(decodedWriteInVotes));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to construct decoded write-in votes node.", e);
+		}
 	}
 
-	public static ObjectNode createRequestPayloadNode(final SetupComponentVerificationDataPayload requestPayload) {
+	public static ObjectNode createRequestPayloadNode(final SetupComponentVerificationDataPayload requestPayload) throws JsonProcessingException {
 		final ObjectNode rootNode = mapper.createObjectNode();
 		rootNode.put("electionEventId", requestPayload.getElectionEventId());
 		rootNode.put("verificationCardSetId", requestPayload.getVerificationCardSetId());
@@ -298,7 +327,7 @@ public class SerializationUtils {
 		return rootNode;
 	}
 
-	public static ObjectNode createResponsePayloadNode(final ControlComponentCodeSharesPayload responsePayload) {
+	public static ObjectNode createResponsePayloadNode(final ControlComponentCodeSharesPayload responsePayload) throws JsonProcessingException {
 		final ObjectNode rootNode = mapper.createObjectNode();
 		rootNode.put("electionEventId", responsePayload.getElectionEventId());
 		rootNode.put("verificationCardSetId", responsePayload.getVerificationCardSetId());
@@ -335,7 +364,14 @@ public class SerializationUtils {
 	}
 
 	static JsonNode createShuffleArgumentNode() {
-		return mapper.readTree(getShuffleArgumentJson());
+		final JsonNode jsonNode;
+		try {
+			jsonNode = mapper.readTree(getShuffleArgumentJson());
+		} catch (final JsonProcessingException e) {
+			throw new RuntimeException("Failed to read ShuffleArgument json.");
+		}
+
+		return jsonNode;
 	}
 
 	static String getShuffleArgumentJson() {
@@ -344,7 +380,11 @@ public class SerializationUtils {
 	}
 
 	public static JsonNode createSignatureNode(final CryptoPrimitivesSignature signature) {
-		return mapper.readTree(mapper.writeValueAsString(signature));
+		try {
+			return mapper.readTree(mapper.writeValueAsString(signature));
+		} catch (final JsonProcessingException e) {
+			throw new RuntimeException("Failed to serialize signature.");
+		}
 	}
 
 }
