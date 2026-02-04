@@ -193,7 +193,7 @@ class ExtractedVerificationCardSetTest {
 	}
 
 	@Test
-	@DisplayName("with partialChoiceReturnCodesAllowList size smaller than longVoteCastReturnCodesAllowList size throws a IllegalArgumentException")
+	@DisplayName("with partialChoiceReturnCodesAllowList size smaller than longVoteCastReturnCodesAllowList size throws an IllegalArgumentException")
 	void constructWithPCCAllowListSizeSmallerThanLVCCAllowListSizeThrows() {
 		final ImmutableList<String> tooSmallPartialChoiceReturnCodesAllowList = partialChoiceReturnCodesAllowList.subList(0, 1);
 
@@ -208,7 +208,7 @@ class ExtractedVerificationCardSetTest {
 	}
 
 	@Test
-	@DisplayName("with partialChoiceReturnCodesAllowList size not multiple of longVoteCastReturnCodesAllowList size throws a IllegalArgumentException")
+	@DisplayName("with partialChoiceReturnCodesAllowList size not multiple of longVoteCastReturnCodesAllowList size throws an IllegalArgumentException")
 	void constructWithPCCAllowListSizeNotMultipleOfLVCCAllowListSizeThrows() {
 		final ImmutableList<String> wrongPartialChoiceReturnCodesAllowListSize = partialChoiceReturnCodesAllowList.subList(0,
 				partialChoiceReturnCodesAllowList.size() - 1);

@@ -18,38 +18,31 @@ package ch.post.it.evoting.evotinglibraries.domain.configuration;
 import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-public class ControlComponentPublicKeysPayloadDeserializer extends JsonDeserializer<ControlComponentPublicKeysPayload> {
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
+public class ControlComponentPublicKeysPayloadDeserializer extends ValueDeserializer<ControlComponentPublicKeysPayload> {
 
 	@Override
-	public ControlComponentPublicKeysPayload deserialize(final JsonParser parser, final DeserializationContext context)
-			throws IOException {
+	public ControlComponentPublicKeysPayload deserialize(final JsonParser parser, final DeserializationContext context) {
 
-		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-
-		final JsonNode node = validate(mapper.readTree(parser), CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA);
+		final JsonNode node = validate(parser.readValueAsTree(), CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
-		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
+		final String electionEventId = node.get("electionEventId").asString();
 
-		final ControlComponentPublicKeys controlComponentPublicKeys = mapper.reader()
-				.withAttribute("group", encryptionGroup)
-				.readValue(node.get("controlComponentPublicKeys"), ControlComponentPublicKeys.class);
+		final ControlComponentPublicKeys controlComponentPublicKeys = context
+				.setAttribute("group", encryptionGroup)
+				.readTreeAsValue(node.get("controlComponentPublicKeys"), ControlComponentPublicKeys.class);
 
-		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
+		final CryptoPrimitivesSignature signature = context.readTreeAsValue(node.get("signature"), CryptoPrimitivesSignature.class);
 
 		return new ControlComponentPublicKeysPayload(encryptionGroup, electionEventId, controlComponentPublicKeys, signature);
 	}

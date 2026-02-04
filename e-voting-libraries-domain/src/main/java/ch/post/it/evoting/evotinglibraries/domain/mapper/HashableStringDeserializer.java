@@ -15,20 +15,18 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
-public class HashableStringDeserializer extends JsonDeserializer<HashableString> {
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
+public class HashableStringDeserializer extends ValueDeserializer<HashableString> {
 
 	@Override
-	public HashableString deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
-		final JsonNode node = jsonParser.getCodec().readTree(jsonParser);
-		return HashableString.from(node.asText());
+	public HashableString deserialize(final JsonParser parser, final DeserializationContext context) {
+		final JsonNode node = parser.objectReadContext().readTree(parser);
+		return HashableString.from(node.asString());
 	}
 }

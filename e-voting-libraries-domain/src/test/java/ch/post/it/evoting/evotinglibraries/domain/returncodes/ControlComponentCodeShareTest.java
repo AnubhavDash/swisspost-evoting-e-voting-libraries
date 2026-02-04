@@ -20,17 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
-import java.io.IOException;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -41,6 +36,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A ControlComponentCodeShare")
 class ControlComponentCodeShareTest extends MapperSetUp {
@@ -57,7 +55,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 
 		final ElGamalMultiRecipientPublicKey voterChoiceReturnCodeGenerationPublicKey = SerializationTestData.getSingleElementPublicKey();
 		final ElGamalMultiRecipientPublicKey voterVoteCastReturnCodeGenerationPublicKey = SerializationTestData.getSingleElementPublicKey();
-		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes = SerializationTestData.getCiphertexts(1).get(0);
+		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes = SerializationTestData.getCiphertexts(1).getFirst();
 		final ExponentiationProof encryptedPartialChoiceReturnCodeExponentiationProof = SerializationTestData.createExponentiationProof();
 		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedConfirmationKey = SerializationTestData.getSinglePhiCiphertext();
 		final ExponentiationProof encryptedConfirmationKeyExponentiationProof = SerializationTestData.createExponentiationProof();
@@ -94,7 +92,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializeReturnCodeGenerationOutput() throws JsonProcessingException {
+	void serializeReturnCodeGenerationOutput() {
 		final String serializedOutput = mapper.writeValueAsString(controlComponentCodeShare);
 
 		assertEquals(rootNode.toString(), serializedOutput);
@@ -102,19 +100,20 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected output")
-	void deserializeReturnCodeGenerationOutput() throws IOException {
-		final ControlComponentCodeShare deserializedOutput = mapper.reader()
+	void deserializeReturnCodeGenerationOutput() {
+		final ControlComponentCodeShare deserializedOutput = mapper.readerFor(ControlComponentCodeShare.class)
 				.withAttribute("group", gqGroup)
-				.readValue(rootNode.toString(), ControlComponentCodeShare.class);
+				.readValue(rootNode.toString());
 
 		assertEquals(controlComponentCodeShare, deserializedOutput);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original output")
-	void cycle() throws IOException {
-		final ControlComponentCodeShare deserializedOutput = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(mapper.writeValueAsString(controlComponentCodeShare), ControlComponentCodeShare.class);
+	void cycle() {
+		final ControlComponentCodeShare deserializedOutput = mapper.readerFor(ControlComponentCodeShare.class)
+				.withAttribute("group", gqGroup)
+				.readValue(mapper.writeValueAsString(controlComponentCodeShare));
 
 		assertEquals(controlComponentCodeShare, deserializedOutput);
 	}
@@ -134,7 +133,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 		void setup() {
 			voterChoiceReturnCodeGenerationPublicKey = SerializationTestData.getSingleElementPublicKey();
 			voterVoteCastReturnCodeGenerationPublicKey = SerializationTestData.getSingleElementPublicKey();
-			exponentiatedEncryptedPartialChoiceReturnCodes = SerializationTestData.getCiphertexts(1).get(0);
+			exponentiatedEncryptedPartialChoiceReturnCodes = SerializationTestData.getCiphertexts(1).getFirst();
 			encryptedPartialChoiceReturnCodeExponentiationProof = SerializationTestData.createExponentiationProof();
 			exponentiatedEncryptedConfirmationKey = SerializationTestData.getSinglePhiCiphertext();
 			encryptedConfirmationKeyExponentiationProof = SerializationTestData.createExponentiationProof();
@@ -237,7 +236,7 @@ class ControlComponentCodeShareTest extends MapperSetUp {
 		@Test
 		@DisplayName("exponentiated Encrypted Confirmation Key size greater 1 throws IllegalArgumentException")
 		void constructWithTooLargeExponentiatedEncryptedConfirmationKey() {
-			final ElGamalMultiRecipientCiphertext tooLargeExponentiatedEncryptedConfirmationKey = SerializationTestData.getCiphertexts(1).get(0);
+			final ElGamalMultiRecipientCiphertext tooLargeExponentiatedEncryptedConfirmationKey = SerializationTestData.getCiphertexts(1).getFirst();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new ControlComponentCodeShare(VERIFICATION_CARD_ID, voterChoiceReturnCodeGenerationPublicKey,
 							voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
