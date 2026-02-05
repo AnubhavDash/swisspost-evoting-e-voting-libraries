@@ -17,9 +17,9 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import java.math.BigInteger;
 
-import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
+import com.fasterxml.jackson.databind.util.StdConverter;
 
-import tools.jackson.databind.util.StdConverter;
+import ch.post.it.evoting.evotinglibraries.domain.ConversionUtils;
 
 /**
  * Converts a {@link BigInteger} into its base64 string representation.

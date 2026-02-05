@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.domain.configuration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -25,6 +26,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -39,18 +44,15 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ObjectNode;
-
 class SetupComponentTallyDataPayloadTest {
 
-	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Hash hash = HashFactory.createHash();
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
-	static void setupAll() {
+	static void setupAll() throws JsonProcessingException {
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		// Create payload.
 		final String electionEventId = uuidGenerator.generate();
@@ -90,14 +92,14 @@ class SetupComponentTallyDataPayloadTest {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() {
+	void serializePayload() throws JsonProcessingException {
 		final String serializedPayload = mapper.writeValueAsString(setupComponentTallyDataPayload);
 		assertEquals(rootNode.toString(), serializedPayload);
 	}
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializePayload() {
+	void deserializePayload() throws IOException {
 		final SetupComponentTallyDataPayload deserializedPayload = mapper.readValue(rootNode.toString(), SetupComponentTallyDataPayload.class);
 		assertEquals(setupComponentTallyDataPayload, deserializedPayload);
 	}
@@ -128,7 +130,7 @@ class SetupComponentTallyDataPayloadTest {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws IOException {
 		final SetupComponentTallyDataPayload deserializedPayload = mapper
 				.readValue(mapper.writeValueAsString(setupComponentTallyDataPayload), SetupComponentTallyDataPayload.class);
 
