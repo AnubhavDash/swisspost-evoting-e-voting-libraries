@@ -63,7 +63,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -247,7 +247,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final InputStream inputStream = GetMixnetInitialCiphertextsAlgorithm.class.getResourceAsStream(
 				"/getMixnetInitialCiphertexts/get-mixnet-initial-ciphertexts.json");
 
-		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+		final JsonMapper mapper = DomainObjectMapper.getNewInstance();
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				mapper.readValue(inputStream, TestParameters[].class));
 

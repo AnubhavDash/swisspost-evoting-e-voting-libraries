@@ -35,7 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
@@ -44,7 +44,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 class SetupComponentTallyDataPayloadTest {
 
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Hash hash = HashFactory.createHash();
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
 	private static ObjectNode rootNode;

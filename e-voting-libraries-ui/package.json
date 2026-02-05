@@ -1,6 +1,6 @@
 {
 	"name": "e-voting-libraries-ui",
-	"version": "1.6.0-0-b17",
+	"version": "1.6.0-0-b18",
 	"scripts": {
 		"ng": "ng",
 		"start": "npm-run-all --parallel --print-label start:**",
@@ -44,8 +44,8 @@
 		"@angular/build": "20.3.14",
 		"@angular/cli": "20.3.14",
 		"@angular/compiler-cli": "20.3.16",
-		"@types/jasmine": "5.1.13",
-		"@typescript-eslint/eslint-plugin": "8.51.0",
+		"@types/jasmine": "5.1.15",
+		"@typescript-eslint/eslint-plugin": "8.53.1",
 		"jasmine-core": "5.13.0",
 		"karma": "6.4.4",
 		"karma-chrome-launcher": "3.2.0",

@@ -31,7 +31,7 @@ public class CBORObjectMapper {
 	}
 
 	public static CBORMapper getNewInstance() {
-		final JacksonModule module = DomainJsonMapper.newImmutableByteArray();
+		final JacksonModule module = DomainObjectMapper.newImmutableByteArray();
 
 		final StreamReadConstraints streamReadConstraints = StreamReadConstraints
 				.builder()

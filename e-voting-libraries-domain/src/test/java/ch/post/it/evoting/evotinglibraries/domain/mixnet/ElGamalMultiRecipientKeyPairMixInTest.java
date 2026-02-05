@@ -29,7 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
@@ -38,7 +38,7 @@ import tools.jackson.databind.node.ObjectNode;
 @DisplayName("An ElGamalMultiRecipientKeyPair")
 class ElGamalMultiRecipientKeyPairMixInTest {
 
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final Random randomService = RandomFactory.createRandom();
 	private static final SecureRandom secureRandom = new SecureRandom();
 

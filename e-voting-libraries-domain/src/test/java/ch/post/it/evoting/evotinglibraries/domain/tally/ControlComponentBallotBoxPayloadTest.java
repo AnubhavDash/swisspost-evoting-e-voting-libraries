@@ -37,7 +37,7 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 import tools.jackson.databind.JsonNode;
@@ -48,7 +48,7 @@ import tools.jackson.databind.node.ObjectNode;
 class ControlComponentBallotBoxPayloadTest {
 
 	private static final Hash hash = HashFactory.createHash();
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final int NODE_ID = 2;
 
 	private static ObjectNode rootNode;

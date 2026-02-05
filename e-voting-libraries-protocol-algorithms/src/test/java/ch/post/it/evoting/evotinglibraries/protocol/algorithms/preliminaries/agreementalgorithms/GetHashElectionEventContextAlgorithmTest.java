@@ -50,7 +50,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParamete
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -159,14 +159,14 @@ class GetHashElectionEventContextAlgorithmTest {
 		final InputStream inputStream = GetHashElectionEventContextAlgorithm.class.getResourceAsStream(
 				"/getHashElectionEventContext/get-hash-election-event-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
+				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
 				mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(testParameters.getSecurityLevel());
 
 				// Context.
-				final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+				final JsonMapper mapper = DomainObjectMapper.getNewInstance();
 				final JsonData context = testParameters.getContext();
 				final GqGroup encryptionGroup = getEncryptionGroup(mapper._deserializationContext(), context.getJsonData("encryptionGroup").jsonNode());
 				final ElectionEventContext electionEventContext = mapper.readerFor(ElectionEventContext.class)
