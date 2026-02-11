@@ -51,8 +51,10 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 /**
  * Tests of QuadraticResidueToWriteInAlgorithm.
  */
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@SuppressWarnings("java:S117")
+// To facilitate reading with the specifications, we deliberately use the same names for the local variables on which we perform checks.
 @DisplayName("quadraticResidueToWriteIn with")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 
 	private QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm;

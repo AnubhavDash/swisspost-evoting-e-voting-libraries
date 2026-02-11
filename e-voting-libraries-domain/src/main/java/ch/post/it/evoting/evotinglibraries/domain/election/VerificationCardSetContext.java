@@ -28,8 +28,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -38,6 +38,11 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonPOJOBuilder;
+
+@JsonPropertyOrder({ "verificationCardSetId", "verificationCardSetAlias", "verificationCardSetDescription", "ballotBoxId", "ballotBoxStartTime",
+		"ballotBoxFinishTime", "testBallotBox", "numberOfEligibleVoters", "gracePeriod", "primesMappingTable", "domainsOfInfluence" })
 @JsonDeserialize(builder = VerificationCardSetContext.Builder.class)
 public final class VerificationCardSetContext implements HashableList {
 
@@ -53,6 +58,7 @@ public final class VerificationCardSetContext implements HashableList {
 	private final PrimesMappingTable primesMappingTable;
 	private final ImmutableList<String> domainsOfInfluence;
 
+	@SuppressWarnings("java:S107")
 	private VerificationCardSetContext(
 			final String verificationCardSetId,
 			final String verificationCardSetAlias,
@@ -185,56 +191,67 @@ public final class VerificationCardSetContext implements HashableList {
 		private PrimesMappingTable primesMappingTable;
 		private ImmutableList<String> domainsOfInfluence;
 
+		@JsonProperty("verificationCardSetId")
 		public Builder setVerificationCardSetId(final String verificationCardSetId) {
 			this.verificationCardSetId = verificationCardSetId;
 			return this;
 		}
 
+		@JsonProperty("verificationCardSetAlias")
 		public Builder setVerificationCardSetAlias(final String verificationCardSetAlias) {
 			this.verificationCardSetAlias = verificationCardSetAlias;
 			return this;
 		}
 
+		@JsonProperty("verificationCardSetDescription")
 		public Builder setVerificationCardSetDescription(final String verificationCardSetDescription) {
 			this.verificationCardSetDescription = verificationCardSetDescription;
 			return this;
 		}
 
+		@JsonProperty("ballotBoxId")
 		public Builder setBallotBoxId(final String ballotBoxId) {
 			this.ballotBoxId = ballotBoxId;
 			return this;
 		}
 
+		@JsonProperty("ballotBoxStartTime")
 		public Builder setBallotBoxStartTime(final LocalDateTime ballotBoxStartTime) {
 			this.ballotBoxStartTime = ballotBoxStartTime;
 			return this;
 		}
 
+		@JsonProperty("ballotBoxFinishTime")
 		public Builder setBallotBoxFinishTime(final LocalDateTime ballotBoxFinishTime) {
 			this.ballotBoxFinishTime = ballotBoxFinishTime;
 			return this;
 		}
 
+		@JsonProperty("testBallotBox")
 		public Builder setTestBallotBox(final boolean testBallotBox) {
 			this.testBallotBox = testBallotBox;
 			return this;
 		}
 
+		@JsonProperty("numberOfEligibleVoters")
 		public Builder setNumberOfEligibleVoters(final int numberOfEligibleVoters) {
 			this.numberOfEligibleVoters = numberOfEligibleVoters;
 			return this;
 		}
 
+		@JsonProperty("gracePeriod")
 		public Builder setGracePeriod(final int gracePeriod) {
 			this.gracePeriod = gracePeriod;
 			return this;
 		}
 
+		@JsonProperty("primesMappingTable")
 		public Builder setPrimesMappingTable(final PrimesMappingTable primesMappingTable) {
 			this.primesMappingTable = primesMappingTable;
 			return this;
 		}
 
+		@JsonProperty("domainsOfInfluence")
 		public Builder setDomainsOfInfluence(final ImmutableList<String> domainsOfInfluence) {
 			this.domainsOfInfluence = domainsOfInfluence;
 			return this;

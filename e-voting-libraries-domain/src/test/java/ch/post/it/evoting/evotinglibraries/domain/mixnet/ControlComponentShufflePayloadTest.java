@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
-import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.stream.Stream;
 
@@ -33,9 +32,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -52,6 +48,9 @@ import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+
 class ControlComponentShufflePayloadTest extends MapperSetUp {
 
 	private static final String ELECTION_EVENT_ID = "4B7A8F063B564DBF8E24420D3F52F54F";
@@ -64,7 +63,7 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 	private static ControlComponentShufflePayload controlComponentShufflePayload;
 
 	@BeforeAll
-	static void setUpAll() throws JsonProcessingException {
+	static void setUpAll() {
 		final String electionEventId = ELECTION_EVENT_ID;
 		final String ballotBoxId = BALLOT_BOX_ID;
 
@@ -110,7 +109,7 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialize ShufflePayload gives expected json")
-	void serializeShufflePayload() throws JsonProcessingException {
+	void serializeShufflePayload() {
 		final String serializedShufflePayload = mapper.writeValueAsString(controlComponentShufflePayload);
 
 		assertEquals(rootNode.toString(), serializedShufflePayload);
@@ -118,7 +117,7 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialize ShufflePayload gives expected ShufflePayload")
-	void deserializeShufflePayload() throws IOException {
+	void deserializeShufflePayload() {
 		final ControlComponentShufflePayload deserializedPayload = mapper.readValue(rootNode.toString(), ControlComponentShufflePayload.class);
 
 		assertEquals(controlComponentShufflePayload, deserializedPayload);
@@ -155,7 +154,7 @@ class ControlComponentShufflePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialize then deserialized gives original ShufflePayload")
-	void cycle() throws IOException {
+	void cycle() {
 		final String serializedShufflePayload = mapper.writeValueAsString(controlComponentShufflePayload);
 
 		final ControlComponentShufflePayload deserializedPayload = mapper.readValue(serializedShufflePayload, ControlComponentShufflePayload.class);

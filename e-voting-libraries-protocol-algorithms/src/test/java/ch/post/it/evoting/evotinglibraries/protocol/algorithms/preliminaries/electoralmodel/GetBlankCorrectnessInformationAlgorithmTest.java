@@ -24,6 +24,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
@@ -52,7 +53,7 @@ class GetBlankCorrectnessInformationAlgorithmTest {
 	@DisplayName("with valid inputs behaves as expected.")
 	@Test
 	void happyPath() {
-		final ImmutableList<String> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(
+		final ImmutableList<CorrectnessInformation> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(
 				primesMappingTable);
 		assertEquals(7, blankCorrectnessInformation.size());
 	}

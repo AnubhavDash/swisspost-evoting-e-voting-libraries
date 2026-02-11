@@ -15,40 +15,36 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation.validate;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVectorElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.validations.CorrectnessInformationValidation;
-import ch.post.it.evoting.evotinglibraries.domain.validations.SemanticInformationValidation;
 
 /**
  * Represents an entry, say the i-th entry, of the primes mapping table - pTable.
  *
- * @param actualVotingOption     v<sub>i</sub>, the actual voting option. Must be non-null. It must not be blank and its length must be at most
- *                               {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}.
+ * @param actualVotingOption     v<sub>i</sub>, the actual voting option. Must be non-null.
  * @param encodedVotingOption    p&#771;<sub>i</sub>, the encoded voting option. Must be non-null.
- * @param semanticInformation    &#963;<sub>i</sub>, the semantic information related to the voting option. Must be non-null. It must not be blank.
- * @param correctnessInformation &#964;<sub>i</sub>, the correctness information related to the voting option. Must be non-null and a valid
- *                               combination of xml xs:token.
+ * @param semanticInformation    &#963;<sub>i</sub>, the semantic information related to the voting option. Must be non-null.
+ * @param correctnessInformation &#964;<sub>i</sub>, the correctness information related to the voting option. Must be non-null.
  */
-public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement encodedVotingOption, String semanticInformation,
-									  String correctnessInformation) implements GroupVectorElement<GqGroup>, HashableList {
+@JsonPropertyOrder({"actualVotingOption", "encodedVotingOption", "semanticInformation", "correctnessInformation"})
+public record PrimesMappingTableEntry(ActualVotingOption actualVotingOption, PrimeGqElement encodedVotingOption,
+									  SemanticInformation semanticInformation, CorrectnessInformation correctnessInformation)
+		implements GroupVectorElement<GqGroup>, HashableList {
 
 	public PrimesMappingTableEntry {
-		validate(actualVotingOption);
+		checkNotNull(actualVotingOption);
 		checkNotNull(encodedVotingOption);
-		SemanticInformationValidation.validate(semanticInformation);
-		CorrectnessInformationValidation.validate(correctnessInformation);
+		checkNotNull(semanticInformation);
+		checkNotNull(correctnessInformation);
 	}
 
 	@JsonIgnore
@@ -65,9 +61,10 @@ public record PrimesMappingTableEntry(String actualVotingOption, PrimeGqElement 
 	@Override
 	public ImmutableList<Hashable> toHashableForm() {
 		return ImmutableList.of(
-				HashableString.from(actualVotingOption),
-				HashableBigInteger.from(encodedVotingOption.getValue()),
-				HashableString.from(semanticInformation),
-				HashableString.from(correctnessInformation));
+				actualVotingOption,
+				encodedVotingOption,
+				semanticInformation,
+				correctnessInformation
+		);
 	}
 }

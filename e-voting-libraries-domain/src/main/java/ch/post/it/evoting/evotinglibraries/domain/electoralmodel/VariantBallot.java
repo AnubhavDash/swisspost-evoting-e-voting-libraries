@@ -22,9 +22,11 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
+@JsonPropertyOrder({"ballotIdentification", "ballotPosition", "standardQuestions", "tieBreakQuestions"})
 public final class VariantBallot extends Ballot {
 
 	private final ImmutableList<StandardQuestion> standardQuestions;
