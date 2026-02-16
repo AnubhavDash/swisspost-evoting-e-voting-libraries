@@ -42,7 +42,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
@@ -58,7 +58,7 @@ public class SerializationUtils {
 	private static final GqGroup gqGroup = getGqGroup();
 	private static final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 	private static final GqElement gFive = GqElementFactory.fromValue(FIVE, gqGroup);
-	private static final JsonMapper mapper = DomainObjectMapper.getNewInstance();
+	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 
 	private SerializationUtils() {
 		// Intentionally left blank.

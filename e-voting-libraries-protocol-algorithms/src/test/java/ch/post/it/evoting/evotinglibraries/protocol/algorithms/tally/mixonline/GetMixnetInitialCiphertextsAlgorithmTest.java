@@ -63,15 +63,15 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Tests of GetMixnetInitialCiphertextsAlgorithm.
  */
-@SuppressWarnings("java:S117")
 @DisplayName("A GetMixnetInitialCiphertextsAlgorithm calling")
+@SuppressWarnings("java:S117")
 class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
@@ -247,7 +247,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		final InputStream inputStream = GetMixnetInitialCiphertextsAlgorithm.class.getResourceAsStream(
 				"/getMixnetInitialCiphertexts/get-mixnet-initial-ciphertexts.json");
 
-		final JsonMapper mapper = DomainObjectMapper.getNewInstance();
+		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				mapper.readValue(inputStream, TestParameters[].class));
 

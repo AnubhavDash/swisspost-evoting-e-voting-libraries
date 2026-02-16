@@ -17,7 +17,7 @@ package ch.post.it.evoting.evotinglibraries.domain;
 
 import org.junit.jupiter.api.BeforeAll;
 
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,6 +27,6 @@ public class MapperSetUp {
 
 	@BeforeAll
 	static void setUpMapper() {
-		mapper = DomainObjectMapper.getNewInstance();
+		mapper = DomainJsonMapper.getNewInstance();
 	}
 }

@@ -65,7 +65,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformatio
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins.DecodeWriteInsAlgorithm;
@@ -101,8 +101,8 @@ import tools.jackson.databind.json.JsonMapper;
  *     </li>
  * </ul>
  */
-@SuppressWarnings("java:S117")
 @DisplayName("ProcessPlaintexts with")
+@SuppressWarnings("java:S117")
 class ProcessPlaintextsAlgorithmTest {
 
 	private static final SecureRandom secureRandom = new SecureRandom();
@@ -525,7 +525,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final InputStream inputStream = ProcessPlaintextsAlgorithm.class.getResourceAsStream(
 				"/processPlaintexts/process-plaintexts.json");
 
-		final JsonMapper mapper = DomainObjectMapper.getNewInstance();
+		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				mapper.readValue(inputStream, TestParameters[].class));
 

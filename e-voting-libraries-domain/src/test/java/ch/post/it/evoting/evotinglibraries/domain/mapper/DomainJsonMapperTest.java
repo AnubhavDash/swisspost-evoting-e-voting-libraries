@@ -33,8 +33,8 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 
 import tools.jackson.databind.json.JsonMapper;
 
-class DomainObjectMapperTest {
-	private final JsonMapper mapper = DomainObjectMapper.getNewInstance();
+class DomainJsonMapperTest {
+	private final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 
 	@Nested
 	class ImmutableByteArrayTest {
