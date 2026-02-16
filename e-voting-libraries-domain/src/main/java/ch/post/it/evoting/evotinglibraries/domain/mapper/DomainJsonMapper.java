@@ -75,9 +75,9 @@ import tools.jackson.databind.module.SimpleModule;
  * Global configuration of the {@link JsonMapper} needed to serialize/deserialize the mixnet domain objects. This configuration adds all necessary
  * mixIns and serializers.
  */
-public class DomainObjectMapper {
+public class DomainJsonMapper {
 
-	private DomainObjectMapper() {
+	private DomainJsonMapper() {
 		// Intentionally left blank.
 	}
 
