@@ -53,6 +53,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 
+@SuppressWarnings("java:S117")
+// To facilitate reading with the specifications, we deliberately use the same names for the local variables on which we perform checks.
 class DecodeWriteInsAlgorithmTest {
 
 	private static DecodeWriteInsContext context;

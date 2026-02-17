@@ -55,6 +55,8 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEven
 
 import tools.jackson.databind.json.JsonMapper;
 
+@SuppressWarnings("java:S117")
+// To facilitate reading with the specifications, we deliberately use the same names for the local variables on which we perform checks.
 @DisplayName("GetHashElectionEventContextAlgorithm with")
 class GetHashElectionEventContextAlgorithmTest {
 

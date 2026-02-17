@@ -101,8 +101,8 @@ import tools.jackson.databind.json.JsonMapper;
  *     </li>
  * </ul>
  */
-@DisplayName("ProcessPlaintexts with")
 @SuppressWarnings("java:S117")
+@DisplayName("ProcessPlaintexts with")
 class ProcessPlaintextsAlgorithmTest {
 
 	private static final SecureRandom secureRandom = new SecureRandom();

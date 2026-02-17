@@ -70,8 +70,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Tests of GetMixnetInitialCiphertextsAlgorithm.
  */
-@DisplayName("A GetMixnetInitialCiphertextsAlgorithm calling")
 @SuppressWarnings("java:S117")
+@DisplayName("A GetMixnetInitialCiphertextsAlgorithm calling")
 class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
