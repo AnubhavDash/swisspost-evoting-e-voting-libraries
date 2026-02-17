@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.5.3.0-b4</version>
+	<version>1.5.3.0-b5</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -45,7 +45,7 @@
 		<maven.compiler.release>21</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-02-17T14:58:22+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-02-17T15:40:54+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>12.2.0</dependency-check-maven.version>
