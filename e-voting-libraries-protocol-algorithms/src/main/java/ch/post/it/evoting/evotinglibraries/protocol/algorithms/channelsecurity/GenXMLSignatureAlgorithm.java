@@ -40,7 +40,6 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 @SuppressWarnings("java:S117")
-// To facilitate reading with the specifications, we deliberately use the same names for the local variables on which we perform checks.
 class GenXMLSignatureAlgorithm {
 
 	private final String defaultNamespacePrefix;

@@ -52,7 +52,6 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
  * Tests of IntegerToWriteInAlgorithm.
  */
 @SuppressWarnings("java:S117")
-// To facilitate reading with the specifications, we deliberately use the same names for the local variables on which we perform checks.
 @DisplayName("integerToWriteIn with")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class IntegerToWriteInAlgorithmTest extends TestGroupSetup {

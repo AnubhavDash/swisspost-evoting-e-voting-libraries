@@ -36,7 +36,6 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 @SuppressWarnings("java:S116")
-// To facilitate reading with the specifications, we deliberately use the same names for the local variables on which we perform checks.
 class VerifyVotingClientProofsContextTest {
 
 	private final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
