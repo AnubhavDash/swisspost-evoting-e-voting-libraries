@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,8 +14,6 @@
  * limitations under the License.
  */
 package ch.post.it.evoting.evotinglibraries.domain.common;
-
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 public final class Constants {
 
@@ -40,18 +38,6 @@ public final class Constants {
 	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS = 150;
 	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS = 30;
 	public static final int MAXIMUM_WRITE_IN_OPTION_LENGTH = 400;
-
-	// Extended authentication factors.
-	public static final String BIRTH_DATE = "birthDate";
-	public static final String BIRTH_YEAR = "birthYear";
-	private static final int BIRTH_DATE_LENGTH = 8;
-	private static final int BIRTH_YEAR_LENGTH = 4;
-	private static final String BIRTH_DATE_REGEX = "^\\d{4}-\\d{2}-\\d{2}$";
-	private static final String BIRTH_YEAR_REGEX = "^\\d{4}$";
-	public static final ImmutableMap<String, ExtendedAuthenticationFactor> EXTENDED_AUTHENTICATION_FACTORS = ImmutableMap.of(
-			BIRTH_DATE, new ExtendedAuthenticationFactor(BIRTH_DATE, BIRTH_DATE_LENGTH, BIRTH_DATE_REGEX),
-			BIRTH_YEAR, new ExtendedAuthenticationFactor(BIRTH_YEAR, BIRTH_YEAR_LENGTH, BIRTH_YEAR_REGEX)
-	);
 
 	private Constants() {
 		// static usage only.

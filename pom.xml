@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -80,7 +80,7 @@
 		<reactor.version>3.8.2</reactor.version>
 		<slf4j.version>2.0.17</slf4j.version>
 		<spring-jdbc.version>7.0.3</spring-jdbc.version>
-		<testdata.version>1.6.0.0-b10</testdata.version>
+		<testdata.version>1.6.0.0-b12</testdata.version>
 
 	</properties>
 
