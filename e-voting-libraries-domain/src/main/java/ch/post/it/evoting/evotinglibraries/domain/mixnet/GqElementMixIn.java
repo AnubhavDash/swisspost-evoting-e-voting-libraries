@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 @JsonSerialize(using = GroupElementSerializer.class)
 @JsonDeserialize(using = GqElementDeserializer.class)

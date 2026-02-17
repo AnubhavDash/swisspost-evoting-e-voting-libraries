@@ -275,7 +275,7 @@ class ValidationsTest {
 		@DisplayName("invalid xml xs:token throws a FailedValidationException.")
 		@ValueSource(strings = { " leadingWhitespace", "trailingWhitespace  ", "double  whitespace", "carriage\return", "li\nefeed", "with\tab",
 				"apéosidvnbq13458zœ¶@¼←“þ“ ¢@]œ“→”@µ€ĸ@{þ", "<ycx", "pk23]", "asdacà!32", "<xyz>" })
-		void invalidXMLXsTokenThrows(final String invalidXsToken) {
+		void invalidXMLTokenForActualVotingOptions(final String invalidXsToken) {
 			final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class,
 					() -> validateXsToken(invalidXsToken));
 
@@ -288,7 +288,7 @@ class ValidationsTest {
 		@ParameterizedTest
 		@DisplayName("valid xml xs:token does not throw")
 		@ValueSource(strings = { "aposidvnbq13458z", "ab", "vaner82", "xyz", "a_token", "another-token" })
-		void validXMLXsTokenDoesNotThrow(final String validXsToken) {
+		void validXMLTokenForActualVotingOptions(final String validXsToken) {
 			assertDoesNotThrow(() -> validateXsToken(validXsToken));
 		}
 	}
@@ -388,7 +388,7 @@ class ValidationsTest {
 		}
 
 		@Test
-		@DisplayName("blank string throws an IllegalArgumentException.")
+		@DisplayName("blank string throws a IllegalArgumentException.")
 		void blankStringThrows() {
 			final ImmutableMap<Language, String> blank = Arrays.stream(Language.values())
 					.map(language -> ImmutableMap.entry(language, ""))

@@ -18,7 +18,6 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.el
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -45,7 +44,7 @@ final class GetPsiAlgorithm {
 		final PrimesMappingTable pTable = checkNotNull(primesMappingTable);
 
 		// Operation.
-		final ImmutableList<CorrectnessInformation> tau_hat_vector = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(pTable);
+		final ImmutableList<String> tau_hat_vector = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(pTable);
 
 		return tau_hat_vector.size();
 	}

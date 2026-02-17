@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -49,8 +49,14 @@ public class ExtendedAuthenticationFactorValidation {
 						.anyMatch(length -> length.equals(extendedAuthenticationFactorLength)),
 				"Unsupported extended authentication factor length provided. [length: %s]", extendedAuthenticationFactorLength);
 
-		if (!extendedAuthenticationFactor.matches(String.format("^\\d{%s}$", extendedAuthenticationFactorLength))) {
-			throw new FailedValidationException("The extended authentication factor must be a digit of correct size.");
+		if (extendedAuthenticationFactorLength == EXTENDED_AUTHENTICATION_FACTORS.get("eGovToken").length()) {
+			if (!extendedAuthenticationFactor.matches(EXTENDED_AUTHENTICATION_FACTORS.get("eGovToken").regex())) {
+				throw new FailedValidationException("The extended authentication factor must be an alphanumeric string of correct size.");
+			}
+		} else {
+			if (!extendedAuthenticationFactor.matches(String.format("^\\d{%s}$", extendedAuthenticationFactorLength))) {
+				throw new FailedValidationException("The extended authentication factor must be a digit of correct size.");
+			}
 		}
 
 		return extendedAuthenticationFactor;

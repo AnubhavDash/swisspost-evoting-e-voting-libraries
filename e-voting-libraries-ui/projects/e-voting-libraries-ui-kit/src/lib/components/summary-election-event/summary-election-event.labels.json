@@ -12,7 +12,8 @@
 		"total-number-of-voters": "Gesamtzahl Stimmberechtigte",
 		"extended-authentication-factor": "Erweitertes Authentifizierungsmerkmal",
 		"date-of-birth": "Geburtsdatum",
-		"year-of-birth": "Geburtsjahr"
+		"year-of-birth": "Geburtsjahr",
+		"e-gov-token": "eGovToken"
 	},
 	"fr": {
 		"election-event": "Scrutin",
@@ -27,7 +28,8 @@
 		"total-number-of-voters": "Nombre total d'électeurs",
 		"extended-authentication-factor": "Caractéristique d'authentification étendue",
 		"date-of-birth": "Date de naissance",
-		"year-of-birth": "Année de naissance"
+		"year-of-birth": "Année de naissance",
+		"e-gov-token": "eGovToken"
 	},
 	"it": {
 		"election-event": "Scheda elettorale",
@@ -42,7 +44,8 @@
 		"total-number-of-voters": "Numero totale di votanti",
 		"extended-authentication-factor": "Fattore di autorizzazione esteso",
 		"date-of-birth": "Data di nascita",
-		"year-of-birth": "Anno di nascita"
+		"year-of-birth": "Anno di nascita",
+		"e-gov-token": "eGovToken"
 	},
 	"rm": {
 		"election-event": "Scheda electorala",
@@ -57,7 +60,8 @@
 		"total-number-of-voters": "Dumber total da votants",
 		"extended-authentication-factor": "Factur d'autorisaziun extendì",
 		"date-of-birth": "Data da naschientscha",
-		"year-of-birth": "Onn da naschientscha"
+		"year-of-birth": "Onn da naschientscha",
+		"e-gov-token": "eGovToken"
 	},
 	"en": {
 		"election-event": "Election Event",
@@ -72,6 +76,7 @@
 		"total-number-of-voters": "Total Number of Voters",
 		"extended-authentication-factor": "Extended Authentication Factor",
 		"date-of-birth": "Date of Birth",
-		"year-of-birth": "Year of Birth"
+		"year-of-birth": "Year of Birth",
+		"e-gov-token": "eGovToken"
 	}
 }
