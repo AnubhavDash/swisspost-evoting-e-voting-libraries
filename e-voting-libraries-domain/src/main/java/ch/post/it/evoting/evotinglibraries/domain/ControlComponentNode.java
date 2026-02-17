@@ -46,6 +46,13 @@ public enum ControlComponentNode {
 	}
 
 	/**
+	 * @return the number of control component nodes.
+	 */
+	public static int numberOfIds() {
+		return ControlComponentNode.values().length;
+	}
+
+	/**
 	 * @return the first control component node.
 	 */
 	public static ControlComponentNode first() {

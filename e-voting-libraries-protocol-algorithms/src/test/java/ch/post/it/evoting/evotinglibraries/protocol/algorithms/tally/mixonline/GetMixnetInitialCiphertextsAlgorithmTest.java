@@ -22,9 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -37,8 +37,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -65,12 +63,15 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.common.ContextIds;
 import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Tests of GetMixnetInitialCiphertextsAlgorithm.
  */
 @DisplayName("A GetMixnetInitialCiphertextsAlgorithm calling")
+@SuppressWarnings("java:S117")
 class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 
 	private static final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
@@ -242,24 +243,24 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 		assertEquals(expected, output, String.format("assertion failed for: %s", description));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = GetMixnetInitialCiphertextsAlgorithm.class.getResourceAsStream(
 				"/getMixnetInitialCiphertexts/get-mixnet-initial-ciphertexts.json");
 
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				objectMapper.readValue(inputStream, TestParameters[].class));
+				mapper.readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try {
 				// Context.
 				final JsonData context = testParameters.getContext();
-				final GqGroup encryptionGroup = objectMapper.readValue(context.getJsonData("encryptionGroup").jsonNode().toString(), GqGroup.class);
+				final GqGroup encryptionGroup = mapper.readValue(context.getJsonData("encryptionGroup").jsonNode().toString(), GqGroup.class);
 				final int numberOfEligibleVoters = context.get("numberOfEligibleVoters", Integer.class);
 				final int numberOfWriteInsPlusOne = context.get("numberOfWriteInsPlusOne", Integer.class);
-				final ElGamalMultiRecipientPublicKey electionPublicKey = objectMapper.reader()
+				final ElGamalMultiRecipientPublicKey electionPublicKey = mapper.readerFor(ElGamalMultiRecipientPublicKey.class)
 						.withAttribute("group", encryptionGroup)
-						.readValue(context.getJsonData("electionPublicKey").jsonNode().toString(), ElGamalMultiRecipientPublicKey.class);
+						.readValue(context.getJsonData("electionPublicKey").jsonNode().toString());
 
 				final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
 						numberOfEligibleVoters, numberOfWriteInsPlusOne, electionPublicKey);
@@ -267,10 +268,9 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 				// Input.
 				final JsonData input = testParameters.getInput();
 
-				final ImmutableMap<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes = objectMapper.reader()
+				final ImmutableMap<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes = ImmutableMap.from(mapper.readerForMapOf(ElGamalMultiRecipientCiphertext.class)
 						.withAttribute("group", encryptionGroup)
-						.readValue(input.getJsonData("encryptedConfirmedVotes").jsonNode().traverse(), new TypeReference<>() {
-						});
+						.readValue(input.getJsonData("encryptedConfirmedVotes").jsonNode()));
 
 				final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(
 						encryptedConfirmedVotes);
@@ -278,10 +278,9 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 				// Output.
 				final JsonData output = testParameters.getOutput();
 				final String encryptedConfirmedVotesHash = output.get("encryptedConfirmedVotesHash", String.class);
-				final List<ElGamalMultiRecipientCiphertext> elements = objectMapper.reader()
+				final List<ElGamalMultiRecipientCiphertext> elements = Arrays.asList(mapper.readerForArrayOf(ElGamalMultiRecipientCiphertext.class)
 						.withAttribute("group", encryptionGroup)
-						.readValue(output.getJsonData("mixnetInitialCiphertexts").jsonNode().traverse(), new TypeReference<>() {
-						});
+						.readValue(output.getJsonData("mixnetInitialCiphertexts").jsonNode()));
 				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> mixnetInitialCiphertexts = GroupVector.from(elements);
 
 				final GetMixnetInitialCiphertextsOutput getMixnetInitialCiphertextsOutput = new GetMixnetInitialCiphertextsOutput(

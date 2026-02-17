@@ -17,7 +17,6 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.IOException;
 import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,10 +26,6 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -42,6 +37,10 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("An object with a GroupVector of exponentiation proofs")
 class ExponentiationProofGroupVectorDeserializerTest extends MapperSetUp {
@@ -71,7 +70,7 @@ class ExponentiationProofGroupVectorDeserializerTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializePayload() throws JsonProcessingException {
+	void serializePayload() {
 		final String serializedPayload = mapper.writeValueAsString(objectWithExponentiationProofs);
 
 		assertEquals(rootNode.toString(), serializedPayload);
@@ -79,20 +78,20 @@ class ExponentiationProofGroupVectorDeserializerTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected object")
-	void deserializePayload() throws IOException {
-		final ObjectWithExponentiationProofs deserializedPayload = mapper.reader()
+	void deserializePayload() {
+		final ObjectWithExponentiationProofs deserializedPayload = mapper.readerFor(ObjectWithExponentiationProofs.class)
 				.withAttribute("group", gqGroup)
-				.readValue(rootNode.toString(), ObjectWithExponentiationProofs.class);
+				.readValue(rootNode.toString());
 
 		assertEquals(objectWithExponentiationProofs, deserializedPayload);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original object")
-	void cycle() throws IOException {
-		final ObjectWithExponentiationProofs deserializedObject = mapper.reader()
+	void cycle() {
+		final ObjectWithExponentiationProofs deserializedObject = mapper.readerFor(ObjectWithExponentiationProofs.class)
 				.withAttribute("group", gqGroup)
-				.readValue(mapper.writeValueAsString(objectWithExponentiationProofs), ObjectWithExponentiationProofs.class);
+				.readValue(mapper.writeValueAsString(objectWithExponentiationProofs));
 
 		assertEquals(objectWithExponentiationProofs, deserializedObject);
 	}

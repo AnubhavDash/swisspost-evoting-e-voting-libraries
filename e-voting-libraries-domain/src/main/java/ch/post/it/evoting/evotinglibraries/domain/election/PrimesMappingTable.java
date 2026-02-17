@@ -16,7 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation.validate;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -25,7 +25,6 @@ import java.util.NoSuchElementException;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -34,7 +33,9 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
+import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
+
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
  * Represents the primes mapping table - pTable = ((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
@@ -54,9 +55,8 @@ public record PrimesMappingTable(GroupVector<PrimesMappingTableEntry, GqGroup> p
 	public PrimesMappingTable {
 		checkNotNull(pTable);
 		checkArgument(!pTable.isEmpty(), "The primes mapping table cannot be empty.");
-		checkArgument(pTable.size() <= VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
-				"The primes mapping table cannot have more than n_sup elements. [n_sup: %s]",
-				VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
+		checkArgument(pTable.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+				"The primes mapping table cannot have more than n_sup elements. [n_sup: %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 	}
 
 	/**
@@ -67,7 +67,7 @@ public record PrimesMappingTable(GroupVector<PrimesMappingTableEntry, GqGroup> p
 	 * @throws NullPointerException     if the primes mapping table entries is null.
 	 * @throws IllegalArgumentException if the encoded or actual voting options of the primes mapping table entries contain duplicates, or if the
 	 *                                  given list of primes mapping table entries is empty or has more than
-	 *                                  {@value VotingOptionsConstants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} elements.
+	 *                                  {@value Constants#MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS} elements.
 	 */
 	public static PrimesMappingTable from(final ImmutableList<PrimesMappingTableEntry> primesMappingTableEntries) {
 		checkNotNull(primesMappingTableEntries);
@@ -87,7 +87,7 @@ public record PrimesMappingTable(GroupVector<PrimesMappingTableEntry, GqGroup> p
 
 		checkArgument(primesMappingTableEntriesVector.stream()
 						.map(PrimesMappingTableEntry::semanticInformation)
-						.anyMatch(semanticInformation -> semanticInformation.startsWith(VotingOptionType.BLANK.name())),
+						.anyMatch(semanticInformation -> semanticInformation.startsWith(VotingOptionType.BLANK)),
 				"The primes mapping table entries must contain at least one blank voting option.");
 
 		return new PrimesMappingTable(primesMappingTableEntriesVector);
@@ -130,13 +130,12 @@ public record PrimesMappingTable(GroupVector<PrimesMappingTableEntry, GqGroup> p
 	 *
 	 * @param actualVotingOption v<sub>i</sub>, the actual voting option. Must be non-null.
 	 * @return the i-th entry of the primes mapping table, (v<sub>i</sub>, p&#771;<sub>i</sub>, &#963;<sub>i</sub>, &#964;<sub>i</sub>).
-	 * @throws NullPointerException     if the actual voting option is null.
-	 * @throws IllegalArgumentException if the actual voting option is not in the right format.
-	 * @throws NoSuchElementException   if no primes mapping table entry corresponds to the given actual voting option.
+	 * @throws NullPointerException   if the actual voting option is null.
+	 * @throws NoSuchElementException if no primes mapping table entry corresponds to the given actual voting option.
 	 */
 	@JsonIgnore
-	public PrimesMappingTableEntry getPrimesMappingTableEntry(final String actualVotingOption) {
-		validate(actualVotingOption);
+	public PrimesMappingTableEntry getPrimesMappingTableEntry(final ActualVotingOption actualVotingOption) {
+		checkNotNull(actualVotingOption);
 
 		return pTable.stream()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.actualVotingOption().equals(actualVotingOption))
