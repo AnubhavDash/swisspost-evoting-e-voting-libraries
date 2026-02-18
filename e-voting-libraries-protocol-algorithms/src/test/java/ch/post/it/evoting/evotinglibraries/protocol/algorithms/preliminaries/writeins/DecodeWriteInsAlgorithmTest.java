@@ -53,6 +53,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 
+@SuppressWarnings("java:S117")
 class DecodeWriteInsAlgorithmTest {
 
 	private static DecodeWriteInsContext context;

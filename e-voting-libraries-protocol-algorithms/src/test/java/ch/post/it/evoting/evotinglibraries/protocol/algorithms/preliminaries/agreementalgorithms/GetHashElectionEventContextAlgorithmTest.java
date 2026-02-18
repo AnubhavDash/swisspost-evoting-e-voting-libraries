@@ -55,6 +55,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEven
 
 import tools.jackson.databind.json.JsonMapper;
 
+@SuppressWarnings("java:S117")
 @DisplayName("GetHashElectionEventContextAlgorithm with")
 class GetHashElectionEventContextAlgorithmTest {
 

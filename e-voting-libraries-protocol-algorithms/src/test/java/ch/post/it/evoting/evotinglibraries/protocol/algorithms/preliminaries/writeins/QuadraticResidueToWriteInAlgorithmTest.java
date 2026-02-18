@@ -51,8 +51,9 @@ import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 /**
  * Tests of QuadraticResidueToWriteInAlgorithm.
  */
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@SuppressWarnings("java:S117")
 @DisplayName("quadraticResidueToWriteIn with")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 
 	private QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm;
