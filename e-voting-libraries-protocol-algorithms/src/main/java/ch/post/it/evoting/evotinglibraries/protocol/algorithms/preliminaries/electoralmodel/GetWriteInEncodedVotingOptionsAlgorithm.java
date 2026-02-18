@@ -45,7 +45,7 @@ final class GetWriteInEncodedVotingOptionsAlgorithm {
 		// Operation.
 		return pTable.stream()
 				.parallel()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN))
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
 	}

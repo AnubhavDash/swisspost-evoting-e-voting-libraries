@@ -17,6 +17,7 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -103,12 +104,19 @@ public class StreamableSymmetricEncryptionDecryptionService {
 			final ImmutableByteArray salt = argon2Hash.salt();
 			final ImmutableByteArray nonce = random.randomBytes(NONCE_BYTE_LENGTH);
 
-			// This is equivalent to the for loop in the specification
+			// This is equivalent to the for loop in the specification.
 			try (final CipherOutputStream cipherOutputStream = encryptionStream(derivedKey, nonce, associated, salt_nonce_C)) {
 				salt_nonce_C.write(salt.elements());
 				salt_nonce_C.write(nonce.elements());
 				P.transferTo(cipherOutputStream);
+
+				// If we are writing to a file, then ensure the file to be fully written to the disk.
+				// This ensures eventual exceptions to be caught in the java process.
+				if (outputStream instanceof final FileOutputStream fos) {
+					fos.getFD().sync();
+				}
 			}
+
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}

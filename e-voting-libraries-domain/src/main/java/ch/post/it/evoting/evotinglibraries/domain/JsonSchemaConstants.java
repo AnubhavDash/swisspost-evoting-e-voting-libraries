@@ -15,36 +15,38 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain;
 
-import com.networknt.schema.Schema;
+import com.networknt.schema.JsonSchema;
+import com.networknt.schema.JsonSchemaFactory;
 import com.networknt.schema.SchemaLocation;
-import com.networknt.schema.SchemaRegistry;
-import com.networknt.schema.dialect.Dialects;
+import com.networknt.schema.SchemaValidatorsConfig;
+import com.networknt.schema.SpecVersion;
 
 public final class JsonSchemaConstants {
 
-	private static final SchemaRegistry registry = SchemaRegistry.withDialect(Dialects.getDraft202012(), builder ->
-			builder.schemaIdResolvers(schemaIdResolvers -> schemaIdResolvers.mapPrefix("https://evoting.ch/evotinglibraries/",
+	private static final JsonSchemaFactory factory = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012, builder ->
+			builder.schemaMappers(schemaMappers -> schemaMappers.mapPrefix("https://evoting.ch/evotinglibraries/",
 					"classpath:json-schema/ch/post/it/evoting/evotinglibraries/domain/"))
 	);
+	private static final SchemaValidatorsConfig config = SchemaValidatorsConfig.builder().build();
 
-	public static final Schema CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_SCHEMA = registry.getSchema(
-			SchemaLocation.of("https://evoting.ch/evotinglibraries/tally/ControlComponentBallotBoxPayload.schema.json"));
-	public static final Schema CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA = registry.getSchema(
-			SchemaLocation.of("https://evoting.ch/evotinglibraries/returncodes/ControlComponentCodeSharesPayload.schema.json"));
-	public static final Schema CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA = registry.getSchema(
-			SchemaLocation.of("https://evoting.ch/evotinglibraries/configuration/ControlComponentPublicKeysPayload.schema.json"));
-	public static final Schema CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA = registry.getSchema(
-			SchemaLocation.of("https://evoting.ch/evotinglibraries/mixnet/ControlComponentShufflePayload.schema.json"));
-	public static final Schema ELECTION_EVENT_CONTEXT_PAYLOAD_SCHEMA = registry.getSchema(
-			SchemaLocation.of("https://evoting.ch/evotinglibraries/mixnet/ElectionEventContextPayload.schema.json"));
-	public static final Schema SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA = registry.getSchema(
-			SchemaLocation.of("https://evoting.ch/evotinglibraries/mixnet/SetupComponentPublicKeysPayload.schema.json"));
-	public static final Schema SETUP_COMPONENT_TALLY_DATA_PAYLOAD_SCHEMA = registry.getSchema(
-			SchemaLocation.of("https://evoting.ch/evotinglibraries/configuration/SetupComponentTallyDataPayload.schema.json"));
-	public static final Schema SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD_SCHEMA = registry.getSchema(
-			SchemaLocation.of("https://evoting.ch/evotinglibraries/returncodes/SetupComponentVerificationDataPayload.schema.json"));
-	public static final Schema TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA = registry.getSchema(
-			SchemaLocation.of("https://evoting.ch/evotinglibraries/mixnet/TallyComponentShufflePayload.schema.json"));
+	public static final JsonSchema CONTROL_COMPONENT_BALLOT_BOX_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/tally/ControlComponentBallotBoxPayload.schema.json"), config);
+	public static final JsonSchema CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/returncodes/ControlComponentCodeSharesPayload.schema.json"), config);
+	public static final JsonSchema CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/configuration/ControlComponentPublicKeysPayload.schema.json"), config);
+	public static final JsonSchema CONTROL_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/mixnet/ControlComponentShufflePayload.schema.json"), config);
+	public static final JsonSchema ELECTION_EVENT_CONTEXT_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/mixnet/ElectionEventContextPayload.schema.json"), config);
+	public static final JsonSchema SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/mixnet/SetupComponentPublicKeysPayload.schema.json"), config);
+	public static final JsonSchema SETUP_COMPONENT_TALLY_DATA_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/configuration/SetupComponentTallyDataPayload.schema.json"), config);
+	public static final JsonSchema SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/returncodes/SetupComponentVerificationDataPayload.schema.json"), config);
+	public static final JsonSchema TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA = factory.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/mixnet/TallyComponentShufflePayload.schema.json"), config);
 
 	private JsonSchemaConstants() {
 		// Intentionally left blank.
