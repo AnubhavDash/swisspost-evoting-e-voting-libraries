@@ -120,7 +120,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("duplicated verification card set id throws a IllegalArgumentException")
+	@DisplayName("duplicated verification card set id throws an IllegalArgumentException")
 	void constructWithDuplicatedVerificationCardSetIdThrows() {
 		final ImmutableList<ExtractedVerificationCardSet> duplicatedVerificationCardSetId = extractedVerificationCardSets.append(
 				extractedVerificationCardSets.getFirst());

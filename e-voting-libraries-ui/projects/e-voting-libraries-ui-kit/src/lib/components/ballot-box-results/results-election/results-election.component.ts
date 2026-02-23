@@ -53,12 +53,13 @@ export class ResultsElectionComponent extends LabelledComponent {
 		const writeInValues: string[] = [];
 		this.electionInformation.writeInPositions.forEach(writeInPosition => {
 			const writeInIdentification = this.electionInformation.election.electionIdentification + '|' + writeInPosition.writeInPositionIdentification;
-			if (this.writeInResults && this.writeInResults[writeInIdentification]) {
-				writeInResult += this.writeInResults[writeInIdentification].length;
-				writeInValues.push(...this.writeInResults[writeInIdentification]);
+			const writeInData = this.writeInResults?.[writeInIdentification];
+			if (writeInData) {
+				writeInResult += writeInData.length;
+				writeInValues.push(...writeInData);
 			}
 		})
-		return {result: writeInResult, values: writeInValues.sort((a, b) => a.localeCompare(b))};
+		return {result: writeInResult, values: writeInValues.toSorted((a, b) => a.localeCompare(b))};
 	}
 
 	toggleWriteInsValues() {

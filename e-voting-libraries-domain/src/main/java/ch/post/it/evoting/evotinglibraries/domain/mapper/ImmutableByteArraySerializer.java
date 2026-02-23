@@ -15,23 +15,21 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 
-public class ImmutableByteArraySerializer extends JsonSerializer<ImmutableByteArray> {
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+
+public class ImmutableByteArraySerializer extends ValueSerializer<ImmutableByteArray> {
 	private static final Base64 base64 = BaseEncodingFactory.createBase64();
 
 	@Override
-	public void serialize(final ImmutableByteArray byteArray, final JsonGenerator jsonGenerator, final SerializerProvider serializerProvider) throws
-			IOException {
+	public void serialize(final ImmutableByteArray byteArray, final JsonGenerator jsonGenerator, final SerializationContext ctxt)
+			throws JacksonException {
 		jsonGenerator.writeString(base64.base64Encode(byteArray));
 	}
-
 }

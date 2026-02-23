@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,12 +29,12 @@ export class LabelService {
 	) {
 		this.languageChanges$ = this.translate.onLangChange.pipe(
 			map(languageChange => languageChange.lang),
-			startWith(this.translate.currentLang || this.translate.defaultLang),
+			startWith(this.translate.getCurrentLang() || this.translate.getFallbackLang() || this.translate.getLangs()[0]),
 			takeUntilDestroyed(),
 		);
 	}
 
-	register(labels: Record<string, object>): void {
+	register(labels: Record<string, any>): void {
 		// save the component selector to use it in the label pipe
 		this.componentSelector = this.el.nativeElement.localName;
 
@@ -49,7 +49,7 @@ export class LabelService {
 
 	getLabelFrom<T>(data: Record<string, T>): Observable<T> {
 		return this.languageChanges$.pipe(
-			map(currentLanguage => data[currentLanguage] ?? data[this.translate.defaultLang])
+			map(currentLanguage => data[currentLanguage] ?? data[this.translate.getFallbackLang() || this.translate.getLangs()[0]])
 		);
 	}
 }

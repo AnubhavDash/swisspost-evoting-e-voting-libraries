@@ -21,10 +21,13 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
+@JsonPropertyOrder({ "candidateIdentification", "position", "eligibility", "displayCandidateLine1", "displayCandidateLine2", "displayCandidateLine3",
+		"displayCandidateLine4", "displayCandidateLine5" })
 public record Candidate(String candidateIdentification, Integer position, Eligibility eligibility,
 						ImmutableMap<Language, String> displayCandidateLine1,
 						ImmutableMap<Language, String> displayCandidateLine2, ImmutableMap<Language, String> displayCandidateLine3,
