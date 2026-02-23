@@ -52,7 +52,7 @@ export class SummaryComponent implements OnChanges {
 			...this.summary.electionGroups,
 		];
 
-		this.contests = allContests.toSorted((a, b) => this.getPosition(a) - this.getPosition(b));
+		this.contests = allContests.sort((a, b) => this.getPosition(a) - this.getPosition(b));
 	}
 
 	isVote(contest: VoteSummary | ElectionGroupSummary): contest is VoteSummary {

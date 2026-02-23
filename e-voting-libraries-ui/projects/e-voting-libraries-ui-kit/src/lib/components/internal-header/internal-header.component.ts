@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {Component, Input, SimpleChanges} from '@angular/core';
 
 import {NgbDropdownModule} from '@ng-bootstrap/ng-bootstrap';
 import {LabelService} from "../../utilities/labels/label.service";
@@ -27,7 +27,7 @@ import {LanguageSelectorComponent} from '../language-selector/language-selector.
 	imports: [NgbDropdownModule, LanguageSelectorComponent],
 	providers: [LabelService]
 })
-export class InternalHeaderComponent extends LabelledHostlessComponent implements OnChanges{
+export class InternalHeaderComponent extends LabelledHostlessComponent {
 	/**
 	 * The `color` property should be a string representing a color in hexadecimal format.
 	 *

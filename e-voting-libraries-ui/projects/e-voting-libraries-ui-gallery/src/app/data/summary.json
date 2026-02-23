@@ -12,7 +12,9 @@
 	"evotingToDate": 1827180000000,
 	"gracePeriod": 900,
 	"voterTotal": 43,
-	"extendedAuthenticationFactorType": "birthDate",
+	"extendedAuthenticationType": [
+		"birthDate"
+	],
 	"electoralBoard": {
 		"electoralBoardId": "Post_E2E_DEV",
 		"electoralBoardName": "Post_E2E_DEV",
