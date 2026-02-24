@@ -80,7 +80,7 @@
 		<reactor.version>3.8.2</reactor.version>
 		<slf4j.version>2.0.17</slf4j.version>
 		<spring-jdbc.version>7.0.3</spring-jdbc.version>
-		<testdata.version>1.6.0.0-b12</testdata.version>
+		<testdata.version>1.6.0.0-b13</testdata.version>
 
 	</properties>
 
