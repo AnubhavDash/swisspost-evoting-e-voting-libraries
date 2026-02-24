@@ -25,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.stream.Stream;
 
@@ -39,8 +38,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -53,9 +50,12 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParamete
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 
+import tools.jackson.databind.json.JsonMapper;
+
+@SuppressWarnings("java:S117")
 @DisplayName("GetHashElectionEventContextAlgorithm with")
 class GetHashElectionEventContextAlgorithmTest {
 
@@ -105,16 +105,17 @@ class GetHashElectionEventContextAlgorithmTest {
 		assertEquals(expected, getHashElectionEventContextSpec(electionEventContext));
 	}
 
+	@SuppressWarnings("java:S117")
 	private String getHashElectionEventContextSpec(final ElectionEventContext electionEventContext) {
 		final ImmutableList<HashableList> h_vcs = electionEventContext.verificationCardSetContexts().stream()
 				.map(v -> {
 					final PrimesMappingTable p = v.getPrimesMappingTable();
 					final ImmutableList<HashableList> v_p_tau_sigma = p.pTable().stream()
 							.map(pTable -> HashableList.of(
-									HashableString.from(pTable.actualVotingOption()),
+									HashableString.from(pTable.actualVotingOption().value()),
 									HashableBigInteger.from(pTable.encodedVotingOption().getValue()),
-									HashableString.from(pTable.semanticInformation()),
-									HashableString.from(pTable.correctnessInformation())))
+									HashableString.from(pTable.semanticInformation().value()),
+									HashableString.from(pTable.correctnessInformation().value())))
 							.collect(toImmutableList());
 					final HashableList h_pTable_j = HashableList.of(HashableList.from(v_p_tau_sigma));
 
@@ -155,31 +156,29 @@ class GetHashElectionEventContextAlgorithmTest {
 		return createBase64().base64Encode(createHash().recursiveHash(h));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+	static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = GetHashElectionEventContextAlgorithm.class.getResourceAsStream(
 				"/getHashElectionEventContext/get-hash-election-event-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
+				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
 				mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(testParameters.getSecurityLevel());
 
 				// Context.
-				final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+				final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 				final JsonData context = testParameters.getContext();
-				final GqGroup encryptionGroup = getEncryptionGroup(mapper, context.getJsonData("encryptionGroup").jsonNode());
-				final ElectionEventContext electionEventContext = mapper.reader()
+				final GqGroup encryptionGroup = getEncryptionGroup(mapper._deserializationContext(), context.getJsonData("encryptionGroup").jsonNode());
+				final ElectionEventContext electionEventContext = mapper.readerFor(ElectionEventContext.class)
 						.withAttribute("group", encryptionGroup)
-						.readValue(context.getJsonData("electionEventContext").jsonNode(), ElectionEventContext.class);
+						.readValue(context.getJsonData("electionEventContext").jsonNode());
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
 				final String hash = output.get("d", String.class);
 
 				return Arguments.of(electionEventContext, hash, testParameters.getDescription());
-			} catch (final IOException e) {
-				throw new RuntimeException(e);
 			}
 		});
 	}

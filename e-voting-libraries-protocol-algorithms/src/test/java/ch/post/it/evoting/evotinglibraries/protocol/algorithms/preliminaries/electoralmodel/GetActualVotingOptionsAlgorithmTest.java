@@ -33,6 +33,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -42,7 +43,7 @@ class GetActualVotingOptionsAlgorithmTest {
 
 	private static int desiredNumberOfPrimes;
 	private static PrimesMappingTable primesMappingTable;
-	private static ImmutableList<String> actualVotingOptions;
+	private static ImmutableList<ActualVotingOption> actualVotingOptions;
 	private static GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
 	private static GroupVector<PrimeGqElement, GqGroup> biggerEncodedVotingOptions;
 	private static GetActualVotingOptionsAlgorithm getActualVotingOptionsAlgorithm;
@@ -132,7 +133,7 @@ class GetActualVotingOptionsAlgorithmTest {
 	@DisplayName("with empty encoded voting options returns all actual voting options.")
 	@Test
 	void emptyEncodedVotingOptions() {
-		final ImmutableList<String> getActualVotingOptions =
+		final ImmutableList<ActualVotingOption> getActualVotingOptions =
 				getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, GroupVector.of());
 
 		assertEquals(actualVotingOptions, getActualVotingOptions);
@@ -142,7 +143,7 @@ class GetActualVotingOptionsAlgorithmTest {
 	@Test
 	void happyPath() {
 		final int upperBound = desiredNumberOfPrimes - 1;
-		final ImmutableList<String> getActualVotingOptions =
+		final ImmutableList<ActualVotingOption> getActualVotingOptions =
 				getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, encodedVotingOptions.subVector(0, upperBound));
 
 		assertEquals(actualVotingOptions.subList(0, upperBound), getActualVotingOptions);

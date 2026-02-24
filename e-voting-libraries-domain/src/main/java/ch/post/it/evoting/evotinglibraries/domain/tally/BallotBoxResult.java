@@ -20,6 +20,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
@@ -27,6 +28,8 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
 @JsonInclude(JsonInclude.Include.NON_EMPTY)
+@JsonPropertyOrder({ "ballotBoxId", "description", "numberOfEligibleVoters", "numberOfVotes", "voteTexts", "votesResults", "electionTexts",
+		"electionsResults", "writeInsResults" })
 public record BallotBoxResult(String ballotBoxId, String description, int numberOfEligibleVoters, int numberOfVotes,
 							  ImmutableList<VoteTexts> voteTexts, ImmutableMap<String, Integer> votesResults,
 							  ImmutableList<ElectionTexts> electionTexts, ImmutableMap<String, Integer> electionsResults,

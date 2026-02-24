@@ -27,12 +27,6 @@ import java.util.Collections;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -56,7 +50,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeShare;
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.ControlComponentCodeSharesPayload;
@@ -64,9 +58,14 @@ import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVeri
 import ch.post.it.evoting.evotinglibraries.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+
 public class SerializationTestData {
 
-	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 
 	private static final GqGroup gqGroup = getGqGroup();
 	private static final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
@@ -196,11 +195,8 @@ public class SerializationTestData {
 
 	public static JsonNode createEncryptionGroupNode(final GqGroup gqGroup) {
 		final JsonNode encryptionGroupNode;
-		try {
-			encryptionGroupNode = mapper.readTree(mapper.writeValueAsString(gqGroup));
-		} catch (final JsonProcessingException e) {
-			throw new RuntimeException("Failed to create encryptionGroup node.");
-		}
+
+		encryptionGroupNode = mapper.readTree(mapper.writeValueAsString(gqGroup));
 
 		return encryptionGroupNode;
 	}
@@ -244,13 +240,8 @@ public class SerializationTestData {
 	public static ArrayNode createDecryptionProofsNode(final GroupVector<DecryptionProof, ZqGroup> decryptionProofs) {
 		final ArrayNode decryptionProofsArrayNode = mapper.createArrayNode();
 
-		final ImmutableList<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> {
-			try {
-				return mapper.readTree(mapper.writeValueAsString(proof));
-			} catch (final JsonProcessingException e) {
-				throw new RuntimeException("Failed to serialize proofs.");
-			}
-		}).collect(toImmutableList());
+		final ImmutableList<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> mapper.readTree(mapper.writeValueAsString(proof)))
+				.collect(toImmutableList());
 
 		proofsNodes.forEach(decryptionProofsArrayNode::add);
 
@@ -260,13 +251,8 @@ public class SerializationTestData {
 	public static ArrayNode createExponentiationProofsNode(final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs) {
 		final ArrayNode exponentiationProofsArrayNode = mapper.createArrayNode();
 
-		final ImmutableList<JsonNode> proofsNodes = exponentiationProofs.stream().map(proof -> {
-			try {
-				return mapper.readTree(mapper.writeValueAsString(proof));
-			} catch (final JsonProcessingException e) {
-				throw new RuntimeException("Failed to serialize proofs.");
-			}
-		}).collect(toImmutableList());
+		final ImmutableList<JsonNode> proofsNodes = exponentiationProofs.stream().map(proof -> mapper.readTree(mapper.writeValueAsString(proof)))
+				.collect(toImmutableList());
 
 		proofsNodes.forEach(exponentiationProofsArrayNode::add);
 
@@ -378,22 +364,11 @@ public class SerializationTestData {
 
 	static JsonNode createShuffleArgumentNode(final ShuffleArgument shuffleArgument) {
 
-		final JsonNode jsonNode;
-		try {
-			jsonNode = mapper.readTree(mapper.writeValueAsString(shuffleArgument));
-		} catch (final JsonProcessingException e) {
-			throw new RuntimeException("Failed to read ShuffleArgument json.");
-		}
-
-		return jsonNode;
+		return mapper.readTree(mapper.writeValueAsString(shuffleArgument));
 	}
 
 	public static JsonNode createSignatureNode(final CryptoPrimitivesSignature signature) {
-		try {
-			return mapper.readTree(mapper.writeValueAsString(signature));
-		} catch (final JsonProcessingException e) {
-			throw new RuntimeException("Failed to serialize signature.");
-		}
+		return mapper.readTree(mapper.writeValueAsString(signature));
 	}
 
 	public static ControlComponentCodeSharesPayload getResponsePayload(final String electionEventId, final String verificationCardSetId,
@@ -415,7 +390,7 @@ public class SerializationTestData {
 		return responsePayload;
 	}
 
-	public static ObjectNode createResponsePayloadNode(final ControlComponentCodeSharesPayload responsePayload) throws JsonProcessingException {
+	public static ObjectNode createResponsePayloadNode(final ControlComponentCodeSharesPayload responsePayload) {
 		final ObjectNode rootNode = mapper.createObjectNode();
 		final JsonNode encryptionGroupNode = SerializationTestData.createEncryptionGroupNode(gqGroup);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
@@ -484,7 +459,7 @@ public class SerializationTestData {
 		return requestPayload;
 	}
 
-	public static ObjectNode createRequestPayloadNode(final SetupComponentVerificationDataPayload requestPayload) throws JsonProcessingException {
+	public static ObjectNode createRequestPayloadNode(final SetupComponentVerificationDataPayload requestPayload) {
 		final ObjectNode rootNode = mapper.createObjectNode();
 
 		final JsonNode encryptionGroupNode = SerializationTestData.createEncryptionGroupNode(gqGroup);

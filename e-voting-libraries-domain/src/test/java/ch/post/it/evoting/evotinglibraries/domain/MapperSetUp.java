@@ -17,16 +17,16 @@ package ch.post.it.evoting.evotinglibraries.domain;
 
 import org.junit.jupiter.api.BeforeAll;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 public class MapperSetUp {
 
-	protected static ObjectMapper mapper;
+	protected static JsonMapper mapper;
 
 	@BeforeAll
 	static void setUpMapper() {
-		mapper = DomainObjectMapper.getNewInstance();
+		mapper = DomainJsonMapper.getNewInstance();
 	}
 }

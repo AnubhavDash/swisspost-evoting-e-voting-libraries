@@ -67,7 +67,7 @@ public class EncryptionParametersSeedValidation {
 		try {
 			LocalDate.parse(date, dateTimeFormatter);
 			isValidDate = true;
-		} catch (final DateTimeParseException e) {
+		} catch (final DateTimeParseException _) {
 			isValidDate = false;
 		}
 
