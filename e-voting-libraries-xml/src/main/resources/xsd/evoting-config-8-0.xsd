@@ -952,7 +952,6 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="ballot" type="config:ballotType" maxOccurs="unbounded"/>
-			<xs:element name="abstentionAllowed" type="xs:boolean"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="voteInformationType">
@@ -972,6 +971,7 @@
 			<xs:element name="extendedAuthenticationKeys" type="config:extendedAuthenticationKeysDefinitionType" minOccurs="0"/>
 			<xs:element name="electionGroupBallot" type="config:electionGroupBallotType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="voteInformation" type="config:voteInformationType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="abstentionGroups" type="config:abstentionGroupsType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="electionGroupBallotType">
@@ -987,7 +987,6 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="abstentionAllowed" type="xs:boolean"/>
 			<xs:element name="electionInformation" type="config:electionInformationType" maxOccurs="2"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -1592,4 +1591,45 @@
 			<xs:field xpath="config:writeInPositionIdentification"/>
 		</xs:unique>
 	</xs:element>
+	<xs:complexType name="abstentionGroupsType">
+		<xs:sequence>
+			<xs:element name="abstentionGroup" type="config:abstentionGroupType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupType">
+		<xs:sequence>
+			<xs:element name="abstentionGroupIdentification" type="config:identifierType"/>
+			<xs:element name="abstentionGroupDescriptions" type="config:abstentionGroupDescriptionsType" minOccurs="0"/>
+			<xs:element name="elections" type="config:abstentionGroupElectionsType" minOccurs="0"/>
+			<xs:element name="votes" type="config:abstentionGroupVotesType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupDescriptionsType">
+		<xs:sequence>
+			<xs:element name="abstentionGroupDescription" type="config:abstentionGroupDescriptionType" minOccurs="4" maxOccurs="4"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupDescriptionType">
+		<xs:sequence>
+			<xs:element name="language" type="config:languageType"/>
+			<xs:element name="description">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="100"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupElectionsType">
+		<xs:sequence>
+			<xs:element name="electionIdentification" type="config:identifierType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupVotesType">
+		<xs:sequence>
+			<xs:element name="voteIdentification" type="config:identifierType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
 </xs:schema>
