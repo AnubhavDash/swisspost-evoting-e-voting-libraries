@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,32 +18,21 @@ package ch.post.it.evoting.evotinglibraries.domain.common;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-
 /**
- * Encapsulates an extended authentication factor. The value must match one of the patterns defined in {@link ExtendedAuthenticationFactorType}.
+ * Encapsulates the properties of an extended authentication factor.
  *
- * @param value the value of the extended authentication factor.
+ * @param name   the extended authentication factor. Must be non-null.
+ * @param length the extended authentication factor length. Must be non-null and strictly positive.
+ * @param regex  the extended authentication factor name regular expression pattern. Must be non-null
  */
-public record ExtendedAuthenticationFactor(String value, ExtendedAuthenticationFactorType type) implements HashableString {
+public record ExtendedAuthenticationFactor(String name, Integer length, String regex) {
 
-	/**
-	 * Creates a {@link ExtendedAuthenticationFactor} instance with the given value.
-	 *
-	 * @param value the value of the extended authentication factor. Must match the type defined in {@link ExtendedAuthenticationFactorType}.
-	 * @param type  the type of the extended authentication factor. Must be non-null.
-	 * @throws NullPointerException     if any of the parameters is null.
-	 * @throws IllegalArgumentException if {@code value} does not match the given {@code type}.
-	 */
 	public ExtendedAuthenticationFactor {
-		checkNotNull(value);
-		checkNotNull(type);
-		checkArgument(type.matches(value), "Invalid extended authentication factor format.");
-	}
+		checkNotNull(name);
 
-	@Override
-	public String toHashableForm() {
-		return value;
-	}
+		checkNotNull(length);
+		checkArgument(length > 0, "The extended authentication factor length must be strictly positive. [length: %s]", length);
 
+		checkNotNull(regex);
+	}
 }

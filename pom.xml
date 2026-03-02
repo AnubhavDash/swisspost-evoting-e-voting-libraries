@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.6.0.0-b26</version>
+	<version>1.5.3.0-b8</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -34,6 +34,7 @@
 		<module>e-voting-libraries-ui</module>
 		<module>e-voting-libraries-multitenancy</module>
 		<module>e-voting-libraries-toolbox</module>
+		<module>reproducible-build</module>
 	</modules>
 
 	<properties>
@@ -44,14 +45,14 @@
 		<maven.compiler.release>${java.version}</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-02-26T10:52:05+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-03-02T10:52:21+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>12.2.0</dependency-check-maven.version>
-		<maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
+		<maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
 		<maven-dependency-plugin.version>3.9.0</maven-dependency-plugin.version>
 		<maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
-		<maven-enforcer-plugin.requiredJavaVersion>[25.0.1]</maven-enforcer-plugin.requiredJavaVersion>
+		<maven-enforcer-plugin.requiredJavaVersion>[25.0.2]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.11]</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-enforcer-plugin.version>3.6.2</maven-enforcer-plugin.version>
 		<maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
@@ -70,17 +71,17 @@
 		<sonar-maven-plugin.version>5.5.0.6356</sonar-maven-plugin.version>
 
 		<archunit.version>1.4.1</archunit.version>
-		<crypto-primitives.version>1.6.0.0-b7</crypto-primitives.version>
+		<crypto-primitives.version>1.5.3.0-b4</crypto-primitives.version>
 		<exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
 		<guava.version>33.5.0-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
-		<junit-jupiter.version>6.0.2</junit-jupiter.version>
+		<junit-jupiter.version>5.14.2</junit-jupiter.version>
 		<micrometer-tracing.version>1.6.2</micrometer-tracing.version>
 		<mockito.version>5.21.0</mockito.version>
 		<reactor.version>3.8.2</reactor.version>
 		<slf4j.version>2.0.17</slf4j.version>
-		<spring-jdbc.version>7.0.3</spring-jdbc.version>
-		<testdata.version>1.6.0.0-b14</testdata.version>
+		<spring-jdbc.version>6.2.15</spring-jdbc.version>
+		<testdata.version>1.5.3.0-b2</testdata.version>
 
 	</properties>
 
@@ -350,21 +351,6 @@
 								</artifactItem>
 							</artifactItems>
 						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>ch.post.it.evoting.hashgenerator</groupId>
-				<artifactId>hash-generator-maven-plugin</artifactId>
-				<version>1.0.0.0-b0</version>
-				<configuration>
-					<excludeClassifiers>javadoc,tests,sources</excludeClassifiers>
-				</configuration>
-				<executions>
-					<execution>
-						<goals>
-							<goal>hash-generator</goal>
-						</goals>
 					</execution>
 				</executions>
 			</plugin>
