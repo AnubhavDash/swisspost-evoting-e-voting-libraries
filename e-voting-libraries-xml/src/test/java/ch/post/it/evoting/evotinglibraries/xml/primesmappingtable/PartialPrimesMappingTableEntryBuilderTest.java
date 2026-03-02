@@ -25,18 +25,18 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 
-import tools.jackson.databind.json.JsonMapper;
-
 class PartialPrimesMappingTableEntryBuilderTest {
 
-	private static final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	@Test
 	void testDoesNotThrow() throws URISyntaxException {
@@ -45,7 +45,7 @@ class PartialPrimesMappingTableEntryBuilderTest {
 		final Path configurationPath = Path.of(uri);
 
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
-		final Configuration configuration = repository.read(configurationPath, "/xsd/evoting-config-8-0.xsd", Configuration.class);
+		final Configuration configuration = repository.read(configurationPath, "/xsd/evoting-config-7-0.xsd", Configuration.class);
 		final ImmutableList<String> domainsOfInfluence = Stream.concat(
 						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
 						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
@@ -54,7 +54,7 @@ class PartialPrimesMappingTableEntryBuilderTest {
 				configuration,
 				domainsOfInfluence);
 
-		assertDoesNotThrow(() -> mapper.writeValueAsString(partialPrimesMappingTableEntries));
+		assertDoesNotThrow(() -> objectMapper.writeValueAsString(partialPrimesMappingTableEntries));
 	}
 
 }

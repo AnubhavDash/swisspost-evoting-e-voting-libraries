@@ -17,9 +17,9 @@ package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -31,7 +31,6 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -43,8 +42,6 @@ import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
-@JsonPropertyOrder({ "electionEventId", "electionEventAlias", "electionEventDescription", "verificationCardSetContexts", "startTime", "finishTime",
-		"maximumNumberOfVotingOptions", "maximumNumberOfSelections", "maximumNumberOfWriteInsPlusOne", "votesTexts", "electionsTexts" })
 public record ElectionEventContext(String electionEventId,
 								   String electionEventAlias,
 								   String electionEventDescription,
@@ -127,7 +124,7 @@ public record ElectionEventContext(String electionEventId,
 				.parallel()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
 				.map(primesMappingTable -> primesMappingTable.pTable().stream()
-						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK))
+						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
 						.count())
 				.max(Long::compareTo)
 				.orElse(0L), "The maximum number of selections is not correct.");
@@ -135,7 +132,7 @@ public record ElectionEventContext(String electionEventId,
 				.parallel()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
 				.map(primesMappingTable -> primesMappingTable.pTable().stream()
-						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN))
+						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 						.count() + 1)
 				.max(Long::compareTo)
 				.orElse(0L), "The maximum number of write-ins + 1 is not correct.");

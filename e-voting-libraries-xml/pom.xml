@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.6.0.0-b27</version>
+		<version>1.5.3.0-b9</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-xml</artifactId>
@@ -38,7 +38,7 @@
 		<slf4j-api.version>2.0.17</slf4j-api.version>
 		<jaxb-target-package>${project.groupId}.xml.xmlns</jaxb-target-package>
 		<jaxb-target-directory>${basedir}/target/generated-sources/java</jaxb-target-directory>
-		<xsd-postfix>-b27</xsd-postfix>
+		<xsd-postfix/>
 	</properties>
 
 	<dependencyManagement>
@@ -110,6 +110,11 @@
 		<dependency>
 			<groupId>org.mapstruct</groupId>
 			<artifactId>mapstruct</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.mapstruct</groupId>
+			<artifactId>mapstruct-processor</artifactId>
+			<scope>provided</scope>
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>

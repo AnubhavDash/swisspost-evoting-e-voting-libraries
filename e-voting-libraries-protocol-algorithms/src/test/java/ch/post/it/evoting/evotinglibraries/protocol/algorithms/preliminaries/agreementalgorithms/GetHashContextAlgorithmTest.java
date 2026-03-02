@@ -16,13 +16,14 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
 import java.security.SecureRandom;
@@ -40,6 +41,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -57,17 +59,12 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
-
-import tools.jackson.databind.node.ArrayNode;
 
 @DisplayName("GetHashContextAlgorithm calling")
 class GetHashContextAlgorithmTest {
@@ -205,11 +202,11 @@ class GetHashContextAlgorithmTest {
 						choiceReturnCodesEncryptionPublicKey), String.format("assertion failed for: %s", description));
 	}
 
-	static Stream<Arguments> jsonFileArgumentProvider() {
+	static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
 		final InputStream inputStream = GetHashContextAlgorithmTest.class.getResourceAsStream(
 				"/getHashContext/get-hash-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
+				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
@@ -233,11 +230,11 @@ class GetHashContextAlgorithmTest {
 				final ImmutableList<PrimesMappingTableEntry> primesMappingTableEntries = StreamSupport.stream(nodes.spliterator(), false)
 						.map(JsonData::new)
 						.map(nodeData -> {
-									final ActualVotingOption v = new ActualVotingOption(nodeData.get("v", String.class));
+									final String v = nodeData.get("v", String.class);
 									final PrimeGqElement pTilde = PrimeGqElement.PrimeGqElementFactory.fromValue(nodeData.get("pTilde", Integer.class),
 											gqGroup);
-									final SemanticInformation sigma = new SemanticInformation(nodeData.get("sigma", String.class));
-									final CorrectnessInformation tau = new CorrectnessInformation(nodeData.get("tau", String.class));
+									final String sigma = nodeData.get("sigma", String.class);
+									final String tau = nodeData.get("tau", String.class);
 									return new PrimesMappingTableEntry(v, pTilde, sigma, tau);
 								}
 						).collect(toImmutableList());
@@ -258,7 +255,7 @@ class GetHashContextAlgorithmTest {
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
-				final String hash = output.jsonNode().asString();
+				final String hash = output.jsonNode().asText();
 
 				return Arguments.of(gqGroup, electionEventId, verificationCardSetId, pTable, electionPublicKey, ccrEncryptionPublicKey, hash,
 						testParameters.getDescription());

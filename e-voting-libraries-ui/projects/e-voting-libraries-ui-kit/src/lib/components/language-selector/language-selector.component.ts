@@ -86,7 +86,7 @@ export class LanguageSelectorComponent extends LabelledHostlessComponent impleme
     if (navigatorLocale) return navigatorLocale;
 
     const defaultLocale = this.appLocales.find(
-        (locale) => locale.id === this.translateService.getFallbackLang(),
+        (locale) => locale.id === this.translateService.defaultLang,
     );
 
     return defaultLocale as Locale;

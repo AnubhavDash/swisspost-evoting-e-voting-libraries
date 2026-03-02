@@ -15,8 +15,15 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -24,16 +31,12 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
-import tools.jackson.core.JsonParser;
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ValueDeserializer;
-
-public class HashableListDeserializer extends ValueDeserializer<HashableList> {
+public class HashableListDeserializer extends JsonDeserializer<HashableList> {
 
 	@Override
-	public HashableList deserialize(final JsonParser parser, final DeserializationContext context) {
-		final JsonNode rootNode = parser.readValueAsTree();
+	public HashableList deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
+		final ObjectMapper mapper = (ObjectMapper) jsonParser.getCodec();
+		final JsonNode rootNode = mapper.readTree(jsonParser);
 
 		// Recursively parse the JSON array and create the HashableList
 		final List<Hashable> elements = parseHashableElements(rootNode);
@@ -61,8 +64,8 @@ public class HashableListDeserializer extends ValueDeserializer<HashableList> {
 		if (node.isNumber()) {
 			return HashableBigInteger.from(node.bigIntegerValue());
 		}
-		if (node.isString()) {
-			return HashableString.from(node.asString());
+		if (node.isTextual()) {
+			return HashableString.from(node.textValue());
 		}
 
 		throw new IllegalArgumentException("Unsupported Hashable type");
