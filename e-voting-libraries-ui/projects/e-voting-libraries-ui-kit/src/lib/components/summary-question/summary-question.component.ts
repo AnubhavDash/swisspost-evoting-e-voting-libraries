@@ -40,7 +40,7 @@ export class SummaryQuestionComponent implements OnChanges {
 				this.questionByLanguage.set(questionInfo.language, questionInfo.longDescription);
 			});
 
-			this.answers = this.question.answers.sort((answerA, answerB) => {
+			this.answers = this.question.answers.toSorted((answerA, answerB) => {
 				return answerA.answerPosition - answerB.answerPosition;
 			});
 		}

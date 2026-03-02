@@ -61,7 +61,8 @@ class StartVotingKeyValidationTest {
 	@DisplayName("a valid input string does not throw.")
 	@Test
 	void validStringDoesNotThrow() {
-		final String validString = RandomFactory.createRandom().genRandomString(Constants.SVK_LENGTH, UsabilityBase32Alphabet.getInstance());
+		final String validString = RandomFactory.createRandom()
+				.genRandomString(Constants.START_VOTING_KEY_LENGTH, UsabilityBase32Alphabet.getInstance());
 		assertDoesNotThrow(() -> validate(validString));
 	}
 

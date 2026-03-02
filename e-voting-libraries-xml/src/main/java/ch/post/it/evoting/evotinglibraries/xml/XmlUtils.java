@@ -15,10 +15,9 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
-
-import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 public class XmlUtils {
 
@@ -34,9 +33,9 @@ public class XmlUtils {
 	 */
 	public static String xsTokenNormalize(final String toNormalize) {
 		checkNotNull(toNormalize);
-		checkState(toNormalize.length() <= VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH,
+		checkState(toNormalize.length() <= MAXIMUM_WRITE_IN_OPTION_LENGTH,
 				"The length of the xsToken to normalize cannot exceed the maximum write-in option length [toNormalizeLength: %s, max: %s].",
-				toNormalize.length(), VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH);
+				toNormalize.length(), MAXIMUM_WRITE_IN_OPTION_LENGTH);
 		return toNormalize.strip()
 				.replaceAll("\\s+", " ");
 	}

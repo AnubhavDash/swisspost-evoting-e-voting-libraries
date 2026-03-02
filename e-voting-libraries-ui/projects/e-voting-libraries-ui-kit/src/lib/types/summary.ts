@@ -29,17 +29,17 @@ export interface Summary {
 	evotingToDate: number;
 	gracePeriod: number;
 	voterTotal: number;
-	extendedAuthenticationType: ExtendedAuthenticationFactorSummary[];
+	extendedAuthenticationFactorType: ExtendedAuthenticationFactorTypeSummary;
 	electoralBoard: ElectoralBoardSummary;
 	electionGroups: ElectionGroupSummary[];
 	votes: VoteSummary[];
 	authorizations: AuthorizationSummary[];
 }
 
-export enum ExtendedAuthenticationFactorSummary {
+export enum ExtendedAuthenticationFactorTypeSummary {
 	BirthDate = 'birthDate',
 	BirthYear = 'birthYear',
-	EGovToken = 'eGovToken'
+	EGovToken = 'eGovToken',
 }
 
 export interface ElectoralBoardSummary {

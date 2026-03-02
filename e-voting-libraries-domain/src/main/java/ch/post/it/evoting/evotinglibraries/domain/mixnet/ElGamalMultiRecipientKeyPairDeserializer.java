@@ -15,38 +15,32 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
-public class ElGamalMultiRecipientKeyPairDeserializer extends JsonDeserializer<ElGamalMultiRecipientKeyPair> {
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
+public class ElGamalMultiRecipientKeyPairDeserializer extends ValueDeserializer<ElGamalMultiRecipientKeyPair> {
 
 	private static final String GROUP_ATTRIBUTE = "group";
 
 	@Override
-	public ElGamalMultiRecipientKeyPair deserialize(final JsonParser parser, final DeserializationContext context)
-			throws IOException {
+	public ElGamalMultiRecipientKeyPair deserialize(final JsonParser parser, final DeserializationContext context) {
 
-		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final GqGroup gqGroup = (GqGroup) context.getAttribute(GROUP_ATTRIBUTE);
-		final JsonNode rootNode = mapper.readTree(parser);
+		final JsonNode rootNode = parser.readValueAsTree();
 
-		final ElGamalMultiRecipientPrivateKey privateKey = mapper.reader()
-				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
-				.readValue(rootNode.get("privateKey"), ElGamalMultiRecipientPrivateKey.class);
-		final ElGamalMultiRecipientPublicKey publicKey = mapper.reader()
-				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
-				.readValue(rootNode.get("publicKey"), ElGamalMultiRecipientPublicKey.class);
+		final ElGamalMultiRecipientPrivateKey privateKey = context
+				.setAttribute(GROUP_ATTRIBUTE, gqGroup)
+				.readTreeAsValue(rootNode.get("privateKey"), ElGamalMultiRecipientPrivateKey.class);
+		final ElGamalMultiRecipientPublicKey publicKey = context
+				.setAttribute(GROUP_ATTRIBUTE, gqGroup)
+				.readTreeAsValue(rootNode.get("publicKey"), ElGamalMultiRecipientPublicKey.class);
 
 		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.from(privateKey, publicKey.getGroup().getGenerator());
 
