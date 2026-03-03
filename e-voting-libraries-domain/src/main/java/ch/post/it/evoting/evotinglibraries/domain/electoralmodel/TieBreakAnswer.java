@@ -20,11 +20,9 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
-@JsonPropertyOrder({"answerIdentification", "answerPosition", "hiddenAnswer", "answerInformation"})
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record TieBreakAnswer(String answerIdentification, int answerPosition, boolean hiddenAnswer,
 							 ImmutableMap<Language, String> answerInformation) {

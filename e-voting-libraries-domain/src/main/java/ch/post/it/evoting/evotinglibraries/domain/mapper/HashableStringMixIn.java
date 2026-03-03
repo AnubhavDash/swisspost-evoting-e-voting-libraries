@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
-import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.annotation.JsonSerialize;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 
 @JsonSerialize(using = HashableStringSerializer.class)
 @JsonDeserialize(using = HashableStringDeserializer.class)

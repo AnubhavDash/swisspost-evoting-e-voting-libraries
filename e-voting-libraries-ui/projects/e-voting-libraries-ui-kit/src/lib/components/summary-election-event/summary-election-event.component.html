@@ -72,20 +72,26 @@
 				{{ summary.voterTotal }}
 			</dd>
 
-			@if (summary.extendedAuthenticationFactorType) {
+			@if (summary.extendedAuthenticationType.length) {
 				<dt class="col-md-4">
-					{{ 'extended-authentication-factor-type' | label }}
+					{{ 'extended-authentication-factor' | label }}
 				</dt>
 				<dd class="col-md-8">
-					@if (summary.extendedAuthenticationFactorType === ExtendedAuthenticationFactorType.BirthDate) {
-						<span>{{ 'date-of-birth' | label }}</span>
-					}
-					@if (summary.extendedAuthenticationFactorType === ExtendedAuthenticationFactorType.BirthYear) {
-						<span>{{ 'year-of-birth' | label }}</span>
-					}
-					@if (summary.extendedAuthenticationFactorType === ExtendedAuthenticationFactorType.EGovToken) {
-						<span>{{ 'e-gov-token' | label }}</span>
-					}
+					<ul class="list-unstyled mb-0">
+						@for (extendedFactor of summary.extendedAuthenticationType; track extendedFactor) {
+							<li>
+								@if (extendedFactor === ExtendedAuthenticationFactor.BirthDate) {
+									<span>{{ 'date-of-birth' | label }}</span>
+								}
+								@if (extendedFactor === ExtendedAuthenticationFactor.BirthYear) {
+									<span>{{ 'year-of-birth' | label }}</span>
+								}
+								@if (extendedFactor === ExtendedAuthenticationFactor.EGovToken) {
+									<span>{{ 'e-gov-token' | label }}</span>
+								}
+							</li>
+						}
+					</ul>
 				</dd>
 			}
 		</dl>

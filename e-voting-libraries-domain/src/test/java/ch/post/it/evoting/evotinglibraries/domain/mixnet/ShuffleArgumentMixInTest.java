@@ -17,6 +17,8 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.io.IOException;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -41,12 +43,11 @@ class ShuffleArgumentMixInTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original ShuffleArgument")
-	void cycle() {
+	void cycle() throws IOException {
 		final String serializedShuffleArgument = mapper.writeValueAsString(shuffleArgument);
 
-		final ShuffleArgument deserializedShuffleArgument = mapper.readerFor(ShuffleArgument.class)
-				.withAttribute("group", gqGroup)
-				.readValue(serializedShuffleArgument);
+		final ShuffleArgument deserializedShuffleArgument = mapper.reader().withAttribute("group", gqGroup)
+				.readValue(serializedShuffleArgument, ShuffleArgument.class);
 
 		assertEquals(shuffleArgument, deserializedShuffleArgument);
 	}
@@ -57,14 +58,13 @@ class ShuffleArgumentMixInTest extends MapperSetUp {
 
 		@Test
 		@DisplayName("serialized then deserialized gives original ShuffleArgument")
-		void cycle() {
+		void cycle() throws IOException {
 			final ShuffleArgument simpleShuffleArgument = SerializationTestData.createSimplestShuffleArgument();
 
 			final String serializedShuffleArgument = mapper.writeValueAsString(simpleShuffleArgument);
 
-			final ShuffleArgument deserializedShuffleArgument = mapper.readerFor(ShuffleArgument.class)
-					.withAttribute("group", gqGroup)
-					.readValue(serializedShuffleArgument);
+			final ShuffleArgument deserializedShuffleArgument = mapper.reader().withAttribute("group", gqGroup)
+					.readValue(serializedShuffleArgument, ShuffleArgument.class);
 
 			assertEquals(simpleShuffleArgument, deserializedShuffleArgument);
 		}

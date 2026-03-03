@@ -25,7 +25,6 @@
     "useDefineForClassFields": false,
     "resolveJsonModule": true,
     "lib": [
-      "ES2023.Array",
       "ES2022",
       "dom"
     ]

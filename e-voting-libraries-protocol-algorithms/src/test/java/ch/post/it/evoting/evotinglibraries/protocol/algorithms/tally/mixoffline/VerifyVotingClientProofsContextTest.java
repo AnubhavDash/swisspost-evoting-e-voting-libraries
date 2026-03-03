@@ -35,7 +35,7 @@ import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-@SuppressWarnings("java:S116")
+
 class VerifyVotingClientProofsContextTest {
 
 	private final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
