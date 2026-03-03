@@ -244,8 +244,7 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
-		final InputStream inputStream = GetMixnetInitialCiphertextsAlgorithm.class.getResourceAsStream(
-				"/getMixnetInitialCiphertexts/get-mixnet-initial-ciphertexts.json");
+		final InputStream inputStream = GetMixnetInitialCiphertextsAlgorithm.class.getResourceAsStream("/get-mixnet-initial-ciphertexts.json");
 
 		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
@@ -268,9 +267,10 @@ class GetMixnetInitialCiphertextsAlgorithmTest extends TestGroupSetup {
 				// Input.
 				final JsonData input = testParameters.getInput();
 
-				final ImmutableMap<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes = ImmutableMap.from(mapper.readerForMapOf(ElGamalMultiRecipientCiphertext.class)
-						.withAttribute("group", encryptionGroup)
-						.readValue(input.getJsonData("encryptedConfirmedVotes").jsonNode()));
+				final ImmutableMap<String, ElGamalMultiRecipientCiphertext> encryptedConfirmedVotes = ImmutableMap.from(
+						mapper.readerForMapOf(ElGamalMultiRecipientCiphertext.class)
+								.withAttribute("group", encryptionGroup)
+								.readValue(input.getJsonData("encryptedConfirmedVotes").jsonNode()));
 
 				final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(
 						encryptedConfirmedVotes);

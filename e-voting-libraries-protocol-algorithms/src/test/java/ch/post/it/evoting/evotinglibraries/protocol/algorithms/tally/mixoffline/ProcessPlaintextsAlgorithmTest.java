@@ -522,8 +522,7 @@ class ProcessPlaintextsAlgorithmTest {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
-		final InputStream inputStream = ProcessPlaintextsAlgorithm.class.getResourceAsStream(
-				"/processPlaintexts/process-plaintexts.json");
+		final InputStream inputStream = ProcessPlaintextsAlgorithm.class.getResourceAsStream("/process-plaintexts.json");
 
 		final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
@@ -551,7 +550,8 @@ class ProcessPlaintextsAlgorithmTest {
 				final JsonData output = testParameters.getOutput();
 
 				final JsonNode selectedEncodedVotingOptionsNodes = output.getJsonData("selectedEncodedVotingOptions").jsonNode();
-				final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = selectedEncodedVotingOptionsNodes.values().stream()
+				final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = selectedEncodedVotingOptionsNodes.values()
+						.stream()
 						.map(selectedEncodeVotingOptionsNode -> (PrimeGqElement[]) mapper.readerForArrayOf(PrimeGqElement.class)
 								.withAttribute("group", encryptionGroup)
 								.readValue(selectedEncodeVotingOptionsNode))
@@ -559,12 +559,14 @@ class ProcessPlaintextsAlgorithmTest {
 						.map(GroupVector::from)
 						.collect(GroupVector.toGroupVector());
 				final JsonNode selectedDecodedVotingOptionsNodes = output.getJsonData("selectedDecodedVotingOptions").jsonNode();
-				final ImmutableList<ImmutableList<ActualVotingOption>> selectedDecodedVotingOptions = selectedDecodedVotingOptionsNodes.values().stream()
+				final ImmutableList<ImmutableList<ActualVotingOption>> selectedDecodedVotingOptions = selectedDecodedVotingOptionsNodes.values()
+						.stream()
 						.map(selectedDecodeVotingOptionsNode -> (String[]) mapper.readerForArrayOf(String.class)
 								.readValue(selectedDecodeVotingOptionsNode))
 						.map(Arrays::asList)
 						.map(ImmutableList::from)
-						.map(actualVotingOptions -> actualVotingOptions.stream().map(ActualVotingOption::new).collect(ImmutableList.toImmutableList()))
+						.map(actualVotingOptions -> actualVotingOptions.stream().map(ActualVotingOption::new)
+								.collect(ImmutableList.toImmutableList()))
 						.collect(ImmutableList.toImmutableList());
 				final JsonNode selectedDecodedWriteInVotesNodes = output.getJsonData("selectedDecodedWriteInVotes").jsonNode();
 				final ImmutableList<ImmutableList<String>> selectedDecodedWriteInVotes = selectedDecodedWriteInVotesNodes.values().stream()

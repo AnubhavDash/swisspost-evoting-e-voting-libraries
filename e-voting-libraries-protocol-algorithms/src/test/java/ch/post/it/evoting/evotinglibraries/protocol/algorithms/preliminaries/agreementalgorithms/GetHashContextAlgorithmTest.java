@@ -206,8 +206,7 @@ class GetHashContextAlgorithmTest {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
-		final InputStream inputStream = GetHashContextAlgorithmTest.class.getResourceAsStream(
-				"/getHashContext/get-hash-context.json");
+		final InputStream inputStream = GetHashContextAlgorithmTest.class.getResourceAsStream("/get-hash-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 

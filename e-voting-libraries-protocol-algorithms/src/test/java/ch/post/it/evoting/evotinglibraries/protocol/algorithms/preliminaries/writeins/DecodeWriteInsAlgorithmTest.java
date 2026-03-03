@@ -198,8 +198,7 @@ class DecodeWriteInsAlgorithmTest {
 	}
 
 	private static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final InputStream inputStream = DecodeWriteInsAlgorithmTest.class.getResourceAsStream(
-				"/decodeWriteIns/decode-write-ins.json");
+		final InputStream inputStream = DecodeWriteInsAlgorithmTest.class.getResourceAsStream("/decode-write-ins.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 

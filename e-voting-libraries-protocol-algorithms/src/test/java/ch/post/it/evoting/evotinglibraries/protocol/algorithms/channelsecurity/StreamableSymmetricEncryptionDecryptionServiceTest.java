@@ -380,7 +380,7 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 
 		private static Stream<Arguments> genStreamCiphertextJsonFileArgumentProvider() {
 			final InputStream inputStream = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResourceAsStream(
-					"/genStreamCiphertext/gen-stream-ciphertext.json");
+					"/gen-stream-ciphertext.json");
 			final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 					DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
@@ -403,7 +403,7 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 
 		private static Stream<Arguments> getStreamPlaintextJsonFileArgumentProvider() {
 			final InputStream inputStream = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResourceAsStream(
-					"/getStreamPlaintext/get-stream-plaintext.json");
+					"/get-stream-plaintext.json");
 			final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 					DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 

@@ -108,8 +108,7 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 	}
 
 	private Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final InputStream inputStream = IntegerToWriteInAlgorithmTest.class.getResourceAsStream(
-				"/integerToWriteIn/integer-to-write-in.json");
+		final InputStream inputStream = IntegerToWriteInAlgorithmTest.class.getResourceAsStream("/integer-to-write-in.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 

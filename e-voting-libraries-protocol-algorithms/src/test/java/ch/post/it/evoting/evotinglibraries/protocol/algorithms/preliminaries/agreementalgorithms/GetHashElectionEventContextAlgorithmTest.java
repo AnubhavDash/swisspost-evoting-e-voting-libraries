@@ -157,8 +157,7 @@ class GetHashElectionEventContextAlgorithmTest {
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
-		final InputStream inputStream = GetHashElectionEventContextAlgorithm.class.getResourceAsStream(
-				"/getHashElectionEventContext/get-hash-election-event-context.json");
+		final InputStream inputStream = GetHashElectionEventContextAlgorithm.class.getResourceAsStream("/get-hash-election-event-context.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
@@ -169,7 +168,8 @@ class GetHashElectionEventContextAlgorithmTest {
 				// Context.
 				final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 				final JsonData context = testParameters.getContext();
-				final GqGroup encryptionGroup = getEncryptionGroup(mapper._deserializationContext(), context.getJsonData("encryptionGroup").jsonNode());
+				final GqGroup encryptionGroup = getEncryptionGroup(mapper._deserializationContext(),
+						context.getJsonData("encryptionGroup").jsonNode());
 				final ElectionEventContext electionEventContext = mapper.readerFor(ElectionEventContext.class)
 						.withAttribute("group", encryptionGroup)
 						.readValue(context.getJsonData("electionEventContext").jsonNode());

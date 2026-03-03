@@ -82,8 +82,7 @@ class IsWriteInOptionAlgorithmTest {
 	}
 
 	private static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final InputStream inputStream = IsWriteInOptionAlgorithmTest.class.getResourceAsStream(
-				"/isWriteInOption/is-write-in-option.json");
+		final InputStream inputStream = IsWriteInOptionAlgorithmTest.class.getResourceAsStream("/is-write-in-option.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
