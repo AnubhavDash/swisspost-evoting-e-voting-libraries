@@ -17,21 +17,18 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
 
 /**
  * Deserializes a json to a {@link PrimeGqElement}.
  */
-class PrimeGqElementDeserializer extends JsonDeserializer<PrimeGqElement> {
+class PrimeGqElementDeserializer extends ValueDeserializer<PrimeGqElement> {
 
 	/**
 	 * The {@code context} must provide the {@link GqGroup} that will be used to reconstruct the various {@link PrimeGqElement}s.
@@ -39,9 +36,9 @@ class PrimeGqElementDeserializer extends JsonDeserializer<PrimeGqElement> {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public PrimeGqElement deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
+	public PrimeGqElement deserialize(final JsonParser parser, final DeserializationContext context) {
 		final GqGroup gqGroup = (GqGroup) context.getAttribute("group");
-		final JsonNode node = new ObjectMapper().readTree(parser);
+		final JsonNode node = parser.readValueAsTree();
 		checkArgument(node.isInt(), "The serialized primeGqElement is not an int");
 		final int value = node.asInt();
 

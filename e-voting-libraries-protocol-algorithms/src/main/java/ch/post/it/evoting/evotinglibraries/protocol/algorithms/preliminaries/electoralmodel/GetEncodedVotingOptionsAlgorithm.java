@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -26,9 +25,9 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -54,7 +53,7 @@ final class GetEncodedVotingOptionsAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions(final PrimesMappingTable primesMappingTable,
-			final ImmutableList<String> actualVotingOptions) {
+			final ImmutableList<ActualVotingOption> actualVotingOptions) {
 		checkNotNull(primesMappingTable);
 		checkNotNull(actualVotingOptions);
 
@@ -62,9 +61,7 @@ final class GetEncodedVotingOptionsAlgorithm {
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
 
 		// Input.
-		final ImmutableList<String> v_prime_vector = actualVotingOptions.stream()
-				.map(ActualVotingOptionsValidation::validate)
-				.collect(toImmutableList());
+		final ImmutableList<ActualVotingOption> v_prime_vector = actualVotingOptions;
 
 		// Require.
 		final int m_prime = v_prime_vector.size();

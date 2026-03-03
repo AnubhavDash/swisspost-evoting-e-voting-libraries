@@ -27,7 +27,6 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -38,6 +37,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
+
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 @JsonDeserialize(using = SetupComponentTallyDataPayloadDeserializer.class)
 @JsonPropertyOrder({ "encryptionGroup", "electionEventId", "verificationCardSetId", "verificationCardIds", "ballotBoxDefaultTitle",

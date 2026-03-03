@@ -39,6 +39,7 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
+@SuppressWarnings("java:S117")
 class GenXMLSignatureAlgorithm {
 
 	private final String defaultNamespacePrefix;
@@ -66,7 +67,7 @@ class GenXMLSignatureAlgorithm {
 	 * @param signatureLocation the parent element of the signature. If null, the signature will be added to the end of the xml document.
 	 * @return the signed xml document.
 	 */
-	@SuppressWarnings("java:S117")
+	@SuppressWarnings("java:S1488")
 	public Document genXMLSignature(final Document document, final PrivateKey privateKey, final String... signatureLocation) {
 
 		// Input.
@@ -132,9 +133,9 @@ class GenXMLSignatureAlgorithm {
 			 */
 			xmlSignatureFactory.newXMLSignature(SI, null).sign(domSignContext);
 		} catch (final MarshalException e) {
-			throw new RuntimeException(e);
+			throw new IllegalStateException("Exception occurred while marshalling", e);
 		} catch (final XMLSignatureException e) {
-			throw new IllegalStateException(e);
+			throw new IllegalStateException("Exception occurred while generating the signature", e);
 		}
 		return D;
 	}
