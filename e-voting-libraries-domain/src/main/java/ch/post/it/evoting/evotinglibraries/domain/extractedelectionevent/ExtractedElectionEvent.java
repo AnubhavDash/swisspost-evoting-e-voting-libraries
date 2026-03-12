@@ -25,13 +25,13 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Comparator;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
  * Represents an extracted election event.

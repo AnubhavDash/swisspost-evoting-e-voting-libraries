@@ -20,7 +20,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -33,6 +33,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.SchnorrProofDeserializer;
 
+import tools.jackson.databind.annotation.JsonDeserialize;
+
+@JsonPropertyOrder({"nodeId", "ccrjChoiceReturnCodesEncryptionPublicKey", "ccrjSchnorrProofs", "ccmjElectionPublicKey", "ccmjSchnorrProofs"})
 public record ControlComponentPublicKeys(int nodeId,
 										 ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesEncryptionPublicKey,
 										 @JsonDeserialize(using = SchnorrProofDeserializer.class)
