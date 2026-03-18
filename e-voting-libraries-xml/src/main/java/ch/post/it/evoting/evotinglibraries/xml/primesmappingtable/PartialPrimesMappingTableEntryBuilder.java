@@ -125,7 +125,8 @@ public class PartialPrimesMappingTableEntryBuilder {
 								createEmptyListEntries(electionInformation),
 								// For election with list, position is null so do not sort.
 								createCandidatesEntries(electionInformation, false),
-								createEmptyPositionsEntries(electionInformation)
+								createEmptyPositionsEntries(electionInformation),
+								createWriteInPositionsEntries(electionInformation)
 						);
 					}
 				});
