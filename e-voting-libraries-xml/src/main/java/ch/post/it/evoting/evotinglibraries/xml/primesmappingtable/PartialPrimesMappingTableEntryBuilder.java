@@ -197,7 +197,7 @@ public class PartialPrimesMappingTableEntryBuilder {
 
 					final SemanticInformation semanticInformation = getCandidateSemanticInformation(candidate.getFamilyName(),
 							candidate.getCallName(),
-							candidate.getDateOfBirth().toXMLFormat());
+							candidate.getDateOfBirth() != null ? candidate.getDateOfBirth().toXMLFormat() : candidate.getYearOfBirth().toXMLFormat());
 
 					final CorrectnessInformation correctnessInformation = getCandidateCorrectnessInformation(electionIdentifier);
 

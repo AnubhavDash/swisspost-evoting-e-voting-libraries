@@ -117,16 +117,19 @@ export enum PrimarySecondaryTypeSummary {
  * Shared
  */
 
-export interface CandidateSummary {
+type CandidateSummaryBase = {
 	candidateId: string;
 	familyName: string;
 	firstName: string;
 	callName: string;
-	dateOfBirth: number;
 	incumbent: boolean;
 	referenceOnPosition: string;
 	eligibility: string;
-}
+};
+
+export type CandidateSummary =
+	| (CandidateSummaryBase & { dateOfBirth: number; yearOfBirth?: never })
+	| (CandidateSummaryBase & { yearOfBirth: number; dateOfBirth?: never });
 
 export interface ListSummary {
 	listIdentification: string;

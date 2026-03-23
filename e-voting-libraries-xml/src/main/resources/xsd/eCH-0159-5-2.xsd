@@ -7,14 +7,15 @@
 	xmlns:eCH-0058="http://www.ech.ch/xmlns/eCH-0058/5"
 	xmlns:eCH-0155="http://www.ech.ch/xmlns/eCH-0155/5"
 	targetNamespace="http://www.ech.ch/xmlns/eCH-0159/5" elementFormDefault="qualified"
-	attributeFormDefault="unqualified" version="5.0">
+	attributeFormDefault="unqualified" version="5.2">
 	<xs:annotation>
-		<xs:documentation>Ausgabedatum: 05.07.2023</xs:documentation>
+		<xs:documentation>Ausgabedatum: 02.06.2025</xs:documentation>
+		<xs:documentation>Version des Standards: 4.3.0</xs:documentation>
 	</xs:annotation>
 	<xs:import namespace="http://www.ech.ch/xmlns/eCH-0058/5"
 		schemaLocation="eCH-0058-5-0.xsd"/>
 	<xs:import namespace="http://www.ech.ch/xmlns/eCH-0155/5"
-		schemaLocation="eCH-0155-5-1.xsd"/>
+		schemaLocation="eCH-0155-5-2.xsd"/>
 	<xs:attribute name="minorVersion" type="xs:integer">
 		<xs:annotation>
 			<xs:documentation>This attribute is used for indicating the minor version of an XML Schema instance in a standardized way. It SHOULD only appear on the document element of XML Schema instances.</xs:documentation>
