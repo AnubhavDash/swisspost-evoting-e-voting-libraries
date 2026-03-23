@@ -467,6 +467,22 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<xs:element name="politicalFamilyName" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="100"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="politicalFirstName" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="100"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
 			<xs:element name="callName">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
@@ -476,8 +492,11 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="candidateText" type="config:candidateTextInformationType"/>
-			<xs:element name="dateOfBirth" type="xs:date"/>
-			<xs:element name="sex">
+			<xs:choice minOccurs="0">
+				<xs:element name="dateOfBirth" type="xs:date"/>
+				<xs:element name="yearOfBirth" type="xs:gYear"/>
+			</xs:choice>
+			<xs:element name="sex" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="1"/>
