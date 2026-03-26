@@ -245,7 +245,7 @@
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="partyAffiliationformationType">
+	<xs:complexType name="partyAffiliationInformationType">
 		<xs:sequence>
 			<xs:element name="partyAffiliationInfo" minOccurs="4" maxOccurs="4">
 				<xs:complexType>
@@ -571,7 +571,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="role" type="config:roleInformationType" minOccurs="0"/>
-			<xs:element name="partyAffiliation" type="config:partyAffiliationformationType" minOccurs="0"/>
+			<xs:element name="partyAffiliation" type="config:partyAffiliationInformationType" minOccurs="0"/>
 			<xs:element name="eligibility" type="config:eligibilityType"/>
 			<xs:element name="candidateGroupIdentification" type="config:identifierType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="displayCandidateLine1" type="config:displayLineInformationType"/>
