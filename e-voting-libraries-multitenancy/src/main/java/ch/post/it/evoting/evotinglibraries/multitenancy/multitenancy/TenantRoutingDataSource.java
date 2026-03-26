@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.util.stream.Collectors;
@@ -48,7 +49,7 @@ public class TenantRoutingDataSource extends AbstractRoutingDataSource {
 
 	@Override
 	protected Object determineCurrentLookupKey() {
-		final String tenantId = contextHolder.getTenantId();
+		final String tenantId = contextHolder.getValue(TENANT_ID);
 		if (applicationStarted) {
 			checkState(tenantId != null, "No tenant defined");
 		}

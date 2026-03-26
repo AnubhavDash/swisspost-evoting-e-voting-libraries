@@ -30,6 +30,7 @@ public final class Constants {
 	public static final int SHORT_CHOICE_RETURN_CODE_LENGTH = 4;
 	public static final int SHORT_VOTE_CAST_RETURN_CODE_LENGTH = 8;
 	public static final int SIGNING_KEY_LENGTH = 1024;
+	public static final String TENANT_ID = "tenantId";
 	public static final int START_VOTING_KEY_LENGTH = 24;
 	public static final int MAXIMUM_XS_TOKEN_LENGTH = 50;
 
