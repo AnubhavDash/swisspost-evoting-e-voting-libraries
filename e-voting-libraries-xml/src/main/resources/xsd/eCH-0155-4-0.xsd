@@ -140,7 +140,7 @@
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="partyAffiliationInformationType">
+	<xs:complexType name="partyAffiliationformationType">
 		<xs:sequence>
 			<xs:element name="partyAffiliationInfo" maxOccurs="unbounded">
 				<xs:complexType>
@@ -265,7 +265,7 @@
 			<xs:element name="incumbentYesNo" type="xs:boolean" minOccurs="0"/>
 			<xs:element name="candidateReference" type="eCH-0155:candidateReferenceType" minOccurs="0"/>
 			<xs:element name="role" type="eCH-0155:roleInformationType" minOccurs="0"/>
-			<xs:element name="partyAffiliation" type="eCH-0155:partyAffiliationInformationType" minOccurs="0"/>
+			<xs:element name="partyAffiliation" type="eCH-0155:partyAffiliationformationType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:simpleType name="writeInType">

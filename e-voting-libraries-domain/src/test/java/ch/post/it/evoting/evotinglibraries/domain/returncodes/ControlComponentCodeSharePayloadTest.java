@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import java.security.SecureRandom;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -27,6 +28,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -34,8 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
-
-import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A ControlComponentCodeSharesPayload")
 class ControlComponentCodeSharePayloadTest extends MapperSetUp {
@@ -50,7 +51,7 @@ class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 	private static ObjectNode rootNode;
 
 	@BeforeAll
-	static void setUpAll() {
+	static void setUpAll() throws JsonProcessingException {
 		responsePayload = SerializationTestData.getResponsePayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, CHUNK_ID);
 
 		// Create expected json.
@@ -59,7 +60,7 @@ class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializeReturnCodeGenerationResponsePayload() {
+	void serializeReturnCodeGenerationResponsePayload() throws JsonProcessingException {
 		final String serializedResponsePayload = mapper.writeValueAsString(responsePayload);
 
 		assertEquals(rootNode.toString(), serializedResponsePayload);
@@ -67,7 +68,7 @@ class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected payload")
-	void deserializeReturnCodeGenerationResponsePayload() {
+	void deserializeReturnCodeGenerationResponsePayload() throws IOException {
 		final ControlComponentCodeSharesPayload deserializedResponsePayload = mapper
 				.readValue(rootNode.toString(), ControlComponentCodeSharesPayload.class);
 
@@ -76,7 +77,7 @@ class ControlComponentCodeSharePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original payload")
-	void cycle() {
+	void cycle() throws IOException {
 		final ControlComponentCodeSharesPayload deserializedResponsePayload = mapper
 				.readValue(mapper.writeValueAsString(responsePayload), ControlComponentCodeSharesPayload.class);
 

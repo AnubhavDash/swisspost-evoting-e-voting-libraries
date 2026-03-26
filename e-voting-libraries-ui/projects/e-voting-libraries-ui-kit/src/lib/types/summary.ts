@@ -29,17 +29,17 @@ export interface Summary {
 	evotingToDate: number;
 	gracePeriod: number;
 	voterTotal: number;
-	extendedAuthenticationFactorType: ExtendedAuthenticationFactorTypeSummary;
+	extendedAuthenticationType: ExtendedAuthenticationFactorSummary[];
 	electoralBoard: ElectoralBoardSummary;
 	electionGroups: ElectionGroupSummary[];
 	votes: VoteSummary[];
 	authorizations: AuthorizationSummary[];
 }
 
-export enum ExtendedAuthenticationFactorTypeSummary {
+export enum ExtendedAuthenticationFactorSummary {
 	BirthDate = 'birthDate',
 	BirthYear = 'birthYear',
-	EGovToken = 'eGovToken',
+	EGovToken = 'eGovToken'
 }
 
 export interface ElectoralBoardSummary {
@@ -117,19 +117,16 @@ export enum PrimarySecondaryTypeSummary {
  * Shared
  */
 
-type CandidateSummaryBase = {
+export interface CandidateSummary {
 	candidateId: string;
 	familyName: string;
 	firstName: string;
 	callName: string;
+	dateOfBirth: number;
 	incumbent: boolean;
 	referenceOnPosition: string;
 	eligibility: string;
-};
-
-export type CandidateSummary =
-	| (CandidateSummaryBase & { dateOfBirth: number; yearOfBirth?: never })
-	| (CandidateSummaryBase & { yearOfBirth: number; dateOfBirth?: never });
+}
 
 export interface ListSummary {
 	listIdentification: string;

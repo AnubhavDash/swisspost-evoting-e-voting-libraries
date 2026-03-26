@@ -46,14 +46,13 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 /**
  * Tests of QuadraticResidueToWriteInAlgorithm.
  */
-@SuppressWarnings("java:S117")
-@DisplayName("quadraticResidueToWriteIn with")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@DisplayName("quadraticResidueToWriteIn with")
 class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 
 	private QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm;
@@ -90,9 +89,10 @@ class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 	}
 
 	private Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final InputStream inputStream = QuadraticResidueToWriteInAlgorithmTest.class.getResourceAsStream("/quadratic-residue-to-write-in.json");
+		final InputStream inputStream = QuadraticResidueToWriteInAlgorithmTest.class.getResourceAsStream(
+				"/quadraticResidueToWriteIn/quadratic-residue-to-write-in.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
+				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
