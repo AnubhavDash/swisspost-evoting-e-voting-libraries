@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.multitenancy.multitenancy;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.TENANT_ID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
@@ -50,7 +49,7 @@ public class TenantRoutingSignatureKeystore implements SignatureKeystore<Alias> 
 	}
 
 	private String determineCurrentLookupKey() {
-		return contextHolder.getValue(TENANT_ID);
+		return contextHolder.getTenantId();
 	}
 
 	@Override

@@ -15,13 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import java.io.IOException;
 import java.util.Arrays;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -29,10 +23,14 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+
 /**
  * Deserializes a json into a {@link GroupVector} of {@link SchnorrProof}s.
  */
-public class SchnorrProofDeserializer extends JsonDeserializer<GroupVector<SchnorrProof, ZqGroup>> {
+public class SchnorrProofDeserializer extends ValueDeserializer<GroupVector<SchnorrProof, ZqGroup>> {
 
 	/**
 	 * The {@code context} must provide the {@link GqGroup} that will be used to reconstruct the underlying {@link ZqElement}s.
@@ -40,15 +38,9 @@ public class SchnorrProofDeserializer extends JsonDeserializer<GroupVector<Schno
 	 * {@inheritDoc}
 	 */
 	@Override
-	public GroupVector<SchnorrProof, ZqGroup> deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
-		final ObjectMapper mapper = new ObjectMapper();
-		final GqGroup gqGroup = (GqGroup) context.getAttribute("group");
-
-		final SchnorrProof[] proofsArray = mapper
-				.addMixIn(SchnorrProof.class, SchnorrProofMixIn.class)
-				.addMixIn(ZqElement.class, ZqElementMixIn.class)
-				.reader().withAttribute("group", gqGroup)
-				.readValue(parser, SchnorrProof[].class);
+	public GroupVector<SchnorrProof, ZqGroup> deserialize(final JsonParser parser, final DeserializationContext context) {
+		final SchnorrProof[] proofsArray = context
+				.readTreeAsValue(parser.readValueAsTree(), SchnorrProof[].class);
 
 		return GroupVector.from(Arrays.asList(proofsArray));
 	}

@@ -16,21 +16,21 @@
 package ch.post.it.evoting.evotinglibraries.xml.primesmappingtable;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getAnswerActualVotingOption;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getCandidateActualVotingOption;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getEmptyPositionActualVotingOption;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getListActualVotingOption;
-import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.getWriteInPositionActualVotingOption;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.getAnswerCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.getCandidateCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.getEmptyPositionCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.getListCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformationUtils.getWriteInPositionCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getAnswerSemanticInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getCandidateSemanticInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getEmptyPositionSemanticInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getListSemanticInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformationUtils.getWriteInPositionSemanticInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getAnswerActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getBlankCandidatePositionActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getCandidateActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getListActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getWriteInPositionActualVotingOption;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getAnswerCorrectnessInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getBlankCandidatePositionCorrectnessInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getCandidateCorrectnessInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getListCorrectnessInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getWriteInPositionCorrectnessInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getAnswerSemanticInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getBlankCandidatePositionSemanticInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getCandidateSemanticInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getListSemanticInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getWriteInPositionSemanticInformation;
 
 import java.util.Comparator;
 import java.util.stream.IntStream;
@@ -39,7 +39,10 @@ import java.util.stream.Stream;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType.BallotQuestionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
@@ -136,12 +139,12 @@ public class PartialPrimesMappingTableEntryBuilder {
 
 		return standardBallot.getAnswer().stream()
 				.map(answer -> {
-					final String semanticInformation = getAnswerSemanticInformation(answer.isBlankAnswer(), ballotQuestionInfo,
+					final SemanticInformation semanticInformation = getAnswerSemanticInformation(answer.isBlankAnswer(), ballotQuestionInfo,
 							BallotQuestionInfo::getBallotQuestion, answer.getAnswerInfo(), AnswerInformationType::getAnswer);
 
-					final String actualVotingOption = getAnswerActualVotingOption(questionIdentifier, answer.getAnswerIdentification());
+					final ActualVotingOption actualVotingOption = getAnswerActualVotingOption(questionIdentifier, answer.getAnswerIdentification());
 
-					final String correctnessInformation = getAnswerCorrectnessInformation(questionIdentifier);
+					final CorrectnessInformation correctnessInformation = getAnswerCorrectnessInformation(questionIdentifier);
 
 					return new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation);
 				});
@@ -159,12 +162,14 @@ public class PartialPrimesMappingTableEntryBuilder {
 
 					return question.getAnswer().stream()
 							.map(answer -> {
-								final String actualVotingOption = getAnswerActualVotingOption(questionIdentifier, answer.getAnswerIdentification());
+								final ActualVotingOption actualVotingOption = getAnswerActualVotingOption(questionIdentifier,
+										answer.getAnswerIdentification());
 
-								final String semanticInformation = getAnswerSemanticInformation(answer.isBlankAnswer(), ballotQuestionInfo,
+								final SemanticInformation semanticInformation = getAnswerSemanticInformation(answer.isBlankAnswer(),
+										ballotQuestionInfo,
 										BallotQuestionInfo::getBallotQuestion, answer.getAnswerInfo(), AnswerInformationType::getAnswer);
 
-								final String correctnessInformation = getAnswerCorrectnessInformation(questionIdentifier);
+								final CorrectnessInformation correctnessInformation = getAnswerCorrectnessInformation(questionIdentifier);
 
 								return new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation);
 							});
@@ -190,14 +195,16 @@ public class PartialPrimesMappingTableEntryBuilder {
 				.flatMap(candidate -> {
 					final String candidateIdentifier = candidate.getCandidateIdentification();
 
-					final String semanticInformation = getCandidateSemanticInformation(candidate.getFamilyName(), candidate.getCallName(),
-							candidate.getDateOfBirth().toXMLFormat());
+					final SemanticInformation semanticInformation = getCandidateSemanticInformation(candidate.getFamilyName(),
+							candidate.getCallName(),
+							candidate.getDateOfBirth() != null ? candidate.getDateOfBirth().toXMLFormat() : candidate.getYearOfBirth().toXMLFormat());
 
-					final String correctnessInformation = getCandidateCorrectnessInformation(electionIdentifier);
+					final CorrectnessInformation correctnessInformation = getCandidateCorrectnessInformation(electionIdentifier);
 
 					return IntStream.range(0, candidateAccumulation)
 							.mapToObj(i -> {
-								final String actualVotingOption = getCandidateActualVotingOption(electionIdentifier, candidateIdentifier, i);
+								final ActualVotingOption actualVotingOption = getCandidateActualVotingOption(electionIdentifier, candidateIdentifier,
+										i);
 
 								return new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation);
 							});
@@ -211,15 +218,15 @@ public class PartialPrimesMappingTableEntryBuilder {
 		return electionInformation.getList().stream()
 				.sorted(Comparator.comparingInt(ListType::getListOrderOfPrecedence))
 				.map(list -> {
-					final String actualVotingOption = getListActualVotingOption(electionIdentifier, list.getListIdentification());
+					final ActualVotingOption actualVotingOption = getListActualVotingOption(electionIdentifier, list.getListIdentification());
 
 					final ImmutableList<ListDescriptionInfo> listDescriptionInfo = list.getListDescription().getListDescriptionInfo().stream()
 							.sorted(Comparator.comparing(ListDescriptionInfo::getLanguage))
 							.collect(toImmutableList());
-					final String semanticInformation = getListSemanticInformation(false, listDescriptionInfo,
+					final SemanticInformation semanticInformation = getListSemanticInformation(false, listDescriptionInfo,
 							ListDescriptionInfo::getListDescription);
 
-					final String correctnessInformation = getListCorrectnessInformation(electionIdentifier);
+					final CorrectnessInformation correctnessInformation = getListCorrectnessInformation(electionIdentifier);
 
 					return new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation);
 				});
@@ -230,14 +237,15 @@ public class PartialPrimesMappingTableEntryBuilder {
 		final String electionIdentifier = election.getElectionIdentification();
 		final EmptyListType emptyList = electionInformation.getEmptyList();
 
-		final String actualVotingOption = getListActualVotingOption(electionIdentifier, emptyList.getListIdentification());
+		final ActualVotingOption actualVotingOption = getListActualVotingOption(electionIdentifier, emptyList.getListIdentification());
 
 		final ImmutableList<ListDescriptionInfo> listDescriptionInfo = emptyList.getListDescription().getListDescriptionInfo().stream()
 				.sorted(Comparator.comparing(ListDescriptionInfo::getLanguage))
 				.collect(toImmutableList());
-		final String semanticInformation = getListSemanticInformation(true, listDescriptionInfo, ListDescriptionInfo::getListDescription);
+		final SemanticInformation semanticInformation = getListSemanticInformation(true, listDescriptionInfo,
+				ListDescriptionInfo::getListDescription);
 
-		final String correctnessInformation = getListCorrectnessInformation(electionIdentifier);
+		final CorrectnessInformation correctnessInformation = getListCorrectnessInformation(electionIdentifier);
 
 		return Stream.of(new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation));
 	}
@@ -249,12 +257,12 @@ public class PartialPrimesMappingTableEntryBuilder {
 
 		return emptyList.getEmptyPosition().stream()
 				.map(emptyPosition -> {
-					final String actualVotingOption = getEmptyPositionActualVotingOption(electionIdentifier,
+					final ActualVotingOption actualVotingOption = getBlankCandidatePositionActualVotingOption(electionIdentifier,
 							emptyPosition.getEmptyPositionIdentification());
 
-					final String semanticInformation = getEmptyPositionSemanticInformation(emptyPosition.getPositionOnList());
+					final SemanticInformation semanticInformation = getBlankCandidatePositionSemanticInformation(emptyPosition.getPositionOnList());
 
-					final String correctnessInformation = getEmptyPositionCorrectnessInformation(electionIdentifier);
+					final CorrectnessInformation correctnessInformation = getBlankCandidatePositionCorrectnessInformation(electionIdentifier);
 
 					return new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation);
 				});
@@ -266,12 +274,12 @@ public class PartialPrimesMappingTableEntryBuilder {
 
 		return electionInformation.getWriteInPosition().stream()
 				.map(writeInPosition -> {
-					final String actualVotingOption = getWriteInPositionActualVotingOption(electionIdentifier,
+					final ActualVotingOption actualVotingOption = getWriteInPositionActualVotingOption(electionIdentifier,
 							writeInPosition.getWriteInPositionIdentification());
 
-					final String semanticInformation = getWriteInPositionSemanticInformation(writeInPosition.getPosition());
+					final SemanticInformation semanticInformation = getWriteInPositionSemanticInformation(writeInPosition.getPosition());
 
-					final String correctnessInformation = getWriteInPositionCorrectnessInformation(electionIdentifier);
+					final CorrectnessInformation correctnessInformation = getWriteInPositionCorrectnessInformation(electionIdentifier);
 
 					return new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation);
 				});

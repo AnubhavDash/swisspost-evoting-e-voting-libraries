@@ -18,7 +18,7 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet.generators;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 
 import java.time.LocalDateTime;
 import java.util.stream.IntStream;
@@ -107,10 +107,10 @@ public class ElectionEventContextPayloadGenerator {
 				.collect(toImmutableList());
 
 		final int maximumNumberOfSelections = (int) primesMappingTable.pTable().stream()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK))
 				.count();
 		final int maximumNumberOfWriteInsPlusOne = (int) primesMappingTable.pTable().stream()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN))
 				.count() + 1;
 
 		return generate(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
@@ -124,7 +124,7 @@ public class ElectionEventContextPayloadGenerator {
 				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes,
-				generateElectionEventContext(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne), "net");
+				generateElectionEventContext(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne), "ne");
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(electionEventContextPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);

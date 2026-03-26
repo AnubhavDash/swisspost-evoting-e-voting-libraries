@@ -34,7 +34,7 @@ export class TranslateTextPipe implements PipeTransform {
 		this.translate.onLangChange
 			.pipe(
 				map(langChange => langChange.lang),
-				startWith(this.translate.currentLang),
+				startWith(this.translate.getCurrentLang()),
 				takeUntilDestroyed()
 			)
 			.subscribe(currentLang => {

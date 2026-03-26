@@ -15,33 +15,23 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
-public class PrimesMappingTableDeserializer extends JsonDeserializer<PrimesMappingTable> {
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
+public class PrimesMappingTableDeserializer extends ValueDeserializer<PrimesMappingTable> {
 
 	@Override
-	public PrimesMappingTable deserialize(final JsonParser parser, final DeserializationContext context)
-			throws IOException {
+	public PrimesMappingTable deserialize(final JsonParser parser, final DeserializationContext context) {
 
-		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-		final JsonNode node = mapper.readTree(parser);
-
-		final GqGroup group = (GqGroup) context.getAttribute("group");
+		final JsonNode node = parser.readValueAsTree();
 
 		final JsonNode pTableNode = node.get("pTable");
-		final PrimesMappingTableEntry[] primesMappingTableEntries = mapper.reader()
-				.withAttribute("group", group)
-				.readValue(pTableNode, PrimesMappingTableEntry[].class);
+		final PrimesMappingTableEntry[] primesMappingTableEntries = context
+				.readTreeAsValue(pTableNode, PrimesMappingTableEntry[].class);
 
 		return PrimesMappingTable.from(ImmutableList.of(primesMappingTableEntries));
 	}

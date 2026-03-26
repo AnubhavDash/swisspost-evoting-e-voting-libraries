@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.EncryptionParametersSeedValidation.validateSeed;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.TenantIdValidation.validateTenantId;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -26,7 +27,6 @@ import java.util.stream.IntStream;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -34,10 +34,11 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
+
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
  * This payload represents the ElectionEventContextPayload message
@@ -98,9 +99,9 @@ public class ElectionEventContextPayload implements SignedPayload {
 		this.tenantId = validateTenantId(tenantId);
 
 		checkArgument(!smallPrimes.isEmpty(), "The smallPrimes must not be empty.");
-		checkArgument(VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS == smallPrimes.size(),
-				"There must be the correct number of smallPrimes. [expected: %s, actual: %s]",
-				VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS, smallPrimes.size());
+		checkArgument(MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS == smallPrimes.size(),
+				"There must be the correct number of smallPrimes. [expected: %s, actual: %s]", MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS,
+				smallPrimes.size());
 		checkArgument(encryptionGroup.equals(smallPrimes.getGroup()),
 				"The groups of the smallPrimes and the encryptionGroup must be equal.");
 

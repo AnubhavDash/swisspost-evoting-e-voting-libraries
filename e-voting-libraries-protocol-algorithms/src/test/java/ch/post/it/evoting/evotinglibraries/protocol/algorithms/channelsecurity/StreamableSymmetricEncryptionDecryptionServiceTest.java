@@ -54,7 +54,7 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 
 @SuppressWarnings({ "java:S117", "java:S116" })
 @DisplayName("genStreamCiphertext and getStreamPlaintext with")
@@ -378,11 +378,11 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 			}
 		}
 
-		private static Stream<Arguments> genStreamCiphertextJsonFileArgumentProvider() throws IOException {
+		private static Stream<Arguments> genStreamCiphertextJsonFileArgumentProvider() {
 			final InputStream inputStream = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResourceAsStream(
-					"/genStreamCiphertext/gen-stream-ciphertext.json");
+					"/gen-stream-ciphertext.json");
 			final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-					DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
+					DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 			return parametersList.stream().parallel().map(testParameters -> {
 				// Input.
@@ -401,11 +401,11 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 			});
 		}
 
-		private static Stream<Arguments> getStreamPlaintextJsonFileArgumentProvider() throws IOException {
+		private static Stream<Arguments> getStreamPlaintextJsonFileArgumentProvider() {
 			final InputStream inputStream = StreamableSymmetricEncryptionDecryptionServiceTest.class.getResourceAsStream(
-					"/getStreamPlaintext/get-stream-plaintext.json");
+					"/get-stream-plaintext.json");
 			final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-					DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
+					DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 			return parametersList.stream().parallel().map(testParameters -> {
 				// Input.

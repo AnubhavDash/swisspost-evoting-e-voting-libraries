@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:config="http://www.evoting.ch/xmlns/config/7" targetNamespace="http://www.evoting.ch/xmlns/config/7" elementFormDefault="qualified" version="7.0${xsd-postfix}">
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:config="http://www.evoting.ch/xmlns/config/8" targetNamespace="http://www.evoting.ch/xmlns/config/8" elementFormDefault="qualified" version="8.0${xsd-postfix}">
 	<xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmldsig-core-schema.xsd"/>
 	<xs:simpleType name="languageType">
 		<xs:restriction base="xs:string">
@@ -245,7 +245,7 @@
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="partyAffiliationformationType">
+	<xs:complexType name="partyAffiliationInformationType">
 		<xs:sequence>
 			<xs:element name="partyAffiliationInfo" minOccurs="4" maxOccurs="4">
 				<xs:complexType>
@@ -467,6 +467,22 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<xs:element name="politicalFamilyName" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="100"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="politicalFirstName" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="100"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
 			<xs:element name="callName">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
@@ -476,8 +492,11 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="candidateText" type="config:candidateTextInformationType"/>
-			<xs:element name="dateOfBirth" type="xs:date"/>
-			<xs:element name="sex">
+			<xs:choice minOccurs="0">
+				<xs:element name="dateOfBirth" type="xs:date"/>
+				<xs:element name="yearOfBirth" type="xs:gYear"/>
+			</xs:choice>
+			<xs:element name="sex" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="1"/>
@@ -488,20 +507,52 @@
 			</xs:element>
 			<xs:element name="incumbent" type="config:incumbentType"/>
 			<xs:element name="dwellingAddress" type="config:dwellingAddressType" minOccurs="0"/>
-			<xs:element name="swiss">
-				<xs:complexType>
-					<xs:sequence>
-						<xs:element name="origin" minOccurs="0" maxOccurs="unbounded">
-							<xs:simpleType>
-								<xs:restriction base="xs:token">
-									<xs:minLength value="1"/>
-									<xs:maxLength value="80"/>
-								</xs:restriction>
-							</xs:simpleType>
-						</xs:element>
-					</xs:sequence>
-				</xs:complexType>
-			</xs:element>
+			<xs:choice>
+				<xs:element name="swiss">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="origin" minOccurs="0" maxOccurs="unbounded">
+								<xs:simpleType>
+									<xs:restriction base="xs:token">
+										<xs:minLength value="1"/>
+										<xs:maxLength value="80"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="foreigner">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="residencePermit" type="xs:string" nillable="true"/>
+							<xs:element name="dwellingAddress">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="addressLine1" type="xs:token" minOccurs="0"/>
+										<xs:element name="addressLine2" type="xs:token" minOccurs="0"/>
+										<xs:sequence minOccurs="0">
+											<xs:element name="street" type="xs:token"/>
+											<xs:element name="houseNumber" type="xs:token" minOccurs="0"/>
+											<xs:element name="dwellingNumber" type="xs:token" minOccurs="0"/>
+										</xs:sequence>
+										<xs:element name="locality" type="xs:token" minOccurs="0"/>
+										<xs:element name="town" type="xs:token"/>
+										<xs:sequence>
+											<xs:element name="swissZipCode" type="xs:unsignedInt"/>
+											<xs:element name="swissZipCodeAddOn" type="xs:string" minOccurs="0"/>
+											<xs:element name="swissZipCodeId" type="xs:int" minOccurs="0"/>
+										</xs:sequence>
+										<xs:element name="country" type="config:countryType"/>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="inCantonSince" type="xs:date"/>
+							<xs:element name="nationality" type="config:countryType"/>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+			</xs:choice>
 			<xs:element name="occupationalTitle" type="config:occupationalTitleInformationType" minOccurs="0"/>
 			<xs:element name="position">
 				<xs:simpleType>
@@ -520,7 +571,7 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="role" type="config:roleInformationType" minOccurs="0"/>
-			<xs:element name="partyAffiliation" type="config:partyAffiliationformationType" minOccurs="0"/>
+			<xs:element name="partyAffiliation" type="config:partyAffiliationInformationType" minOccurs="0"/>
 			<xs:element name="eligibility" type="config:eligibilityType"/>
 			<xs:element name="candidateGroupIdentification" type="config:identifierType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="displayCandidateLine1" type="config:displayLineInformationType"/>
@@ -920,7 +971,6 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="ballot" type="config:ballotType" maxOccurs="unbounded"/>
-			<xs:element name="abstentionAllowed" type="xs:boolean"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="voteInformationType">
@@ -940,6 +990,7 @@
 			<xs:element name="extendedAuthenticationKeys" type="config:extendedAuthenticationKeysDefinitionType" minOccurs="0"/>
 			<xs:element name="electionGroupBallot" type="config:electionGroupBallotType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="voteInformation" type="config:voteInformationType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="abstentionGroups" type="config:abstentionGroupsType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="electionGroupBallotType">
@@ -955,7 +1006,6 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="abstentionAllowed" type="xs:boolean"/>
 			<xs:element name="electionInformation" type="config:electionInformationType" maxOccurs="2"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -1055,7 +1105,14 @@
 					</xs:sequence>
 				</xs:complexType>
 			</xs:element>
-			<xs:element name="physicalAddress" type="config:physicalAddressType" minOccurs="0"/>
+			<xs:element name="physicalAddress" minOccurs="0">
+				<xs:complexType>
+					<xs:choice>
+						<xs:element name="structuredPhysicalAddress" type="config:structuredPhysicalAddressType"/>
+						<xs:element name="unstructuredPhysicalAddress" type="config:unstructuredPhysicalAddressType"/>
+					</xs:choice>
+				</xs:complexType>
+			</xs:element>
 			<xs:element name="electronicAddress" type="config:electronicAddressType" minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
@@ -1069,7 +1126,81 @@
 			<xs:element name="person" type="config:personType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="physicalAddressType">
+	<xs:complexType name="unstructuredPhysicalAddressType">
+		<xs:sequence>
+			<xs:element name="addressLine1">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="50"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:sequence>
+				<xs:element name="addressLine2">
+					<xs:simpleType>
+						<xs:restriction base="xs:token">
+							<xs:minLength value="1"/>
+							<xs:maxLength value="50"/>
+						</xs:restriction>
+					</xs:simpleType>
+				</xs:element>
+				<xs:sequence minOccurs="0">
+					<xs:element name="addressLine3">
+						<xs:simpleType>
+							<xs:restriction base="xs:token">
+								<xs:minLength value="1"/>
+								<xs:maxLength value="50"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:sequence minOccurs="0">
+						<xs:element name="addressLine4">
+							<xs:simpleType>
+								<xs:restriction base="xs:token">
+									<xs:minLength value="1"/>
+									<xs:maxLength value="50"/>
+								</xs:restriction>
+							</xs:simpleType>
+						</xs:element>
+						<xs:sequence minOccurs="0">
+							<xs:element name="addressLine5">
+								<xs:simpleType>
+									<xs:restriction base="xs:token">
+										<xs:minLength value="1"/>
+										<xs:maxLength value="50"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:sequence minOccurs="0">
+								<xs:element name="addressLine6">
+									<xs:simpleType>
+										<xs:restriction base="xs:token">
+											<xs:minLength value="1"/>
+											<xs:maxLength value="50"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:sequence minOccurs="0">
+									<xs:element name="addressLine7">
+										<xs:simpleType>
+											<xs:restriction base="xs:token">
+												<xs:minLength value="1"/>
+												<xs:maxLength value="50"/>
+											</xs:restriction>
+										</xs:simpleType>
+									</xs:element>
+								</xs:sequence>
+							</xs:sequence>
+						</xs:sequence>
+					</xs:sequence>
+				</xs:sequence>
+			</xs:sequence>
+			<xs:element name="country" type="config:countryType"/>
+			<xs:element name="frankingArea" type="config:frankingAreaType"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="structuredPhysicalAddressType">
 		<xs:sequence>
 			<xs:element name="mrMrs" type="config:mrMrsType" minOccurs="0"/>
 			<xs:element name="title" minOccurs="0">
@@ -1086,13 +1217,15 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="lastName" minOccurs="0">
+			<xs:element name="lastName">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:maxLength value="30"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
+			<xs:element name="addressLine1" type="xs:token" minOccurs="0"/>
+			<xs:element name="addressLine2" type="xs:token" minOccurs="0"/>
 			<xs:element name="street" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
@@ -1136,35 +1269,22 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="town" minOccurs="0">
+			<xs:element name="locality" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
 						<xs:maxLength value="40"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="country" minOccurs="0">
+			<xs:element name="town">
 				<xs:simpleType>
 					<xs:restriction base="xs:token">
-						<xs:minLength value="2"/>
-						<xs:maxLength value="2"/>
+						<xs:maxLength value="40"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
-			<xs:element name="countryNameShort">
-				<xs:simpleType>
-					<xs:restriction base="xs:token">
-						<xs:maxLength value="50"/>
-					</xs:restriction>
-				</xs:simpleType>
-			</xs:element>
-			<xs:element name="belowTitleLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowNameLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowStreetLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowPostOfficeBoxLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowTownLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="belowCountryLine" type="xs:token" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="frankingArea" type="config:frankingAreaType" minOccurs="0"/>
+			<xs:element name="country" type="config:countryType"/>
+			<xs:element name="frankingArea" type="config:frankingAreaType"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:simpleType name="frankingAreaType">
@@ -1196,6 +1316,33 @@
 				</xs:simpleType>
 			</xs:element>
 			<xs:element name="electronicAddressValue" type="xs:token"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="countryType">
+		<xs:sequence>
+			<xs:element name="countryId">
+				<xs:simpleType>
+					<xs:restriction base="xs:integer">
+						<xs:minInclusive value="1000"/>
+						<xs:maxInclusive value="9999"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="countryIdISO2">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="2"/>
+						<xs:maxLength value="2"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="countryNameShort">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:maxLength value="50"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="registerType">
@@ -1463,4 +1610,45 @@
 			<xs:field xpath="config:writeInPositionIdentification"/>
 		</xs:unique>
 	</xs:element>
+	<xs:complexType name="abstentionGroupsType">
+		<xs:sequence>
+			<xs:element name="abstentionGroup" type="config:abstentionGroupType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupType">
+		<xs:sequence>
+			<xs:element name="abstentionGroupIdentification" type="config:identifierType"/>
+			<xs:element name="abstentionGroupDescriptions" type="config:abstentionGroupDescriptionsType"/>
+			<xs:element name="elections" type="config:abstentionGroupElectionsType" minOccurs="0"/>
+			<xs:element name="votes" type="config:abstentionGroupVotesType" minOccurs="0"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupDescriptionsType">
+		<xs:sequence>
+			<xs:element name="abstentionGroupDescription" type="config:abstentionGroupDescriptionType" minOccurs="4" maxOccurs="4"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupDescriptionType">
+		<xs:sequence>
+			<xs:element name="language" type="config:languageType"/>
+			<xs:element name="description">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="100"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupElectionsType">
+		<xs:sequence>
+			<xs:element name="electionIdentification" type="config:identifierType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupVotesType">
+		<xs:sequence>
+			<xs:element name="voteIdentification" type="config:identifierType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
 </xs:schema>

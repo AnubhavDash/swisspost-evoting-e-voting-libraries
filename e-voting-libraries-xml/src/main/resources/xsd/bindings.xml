@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -53,7 +53,7 @@
 			<xjc:javaType name="java.lang.String" adapter="ch.post.it.evoting.evotinglibraries.xml.adapters.IdentifierAdapter"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0045-6-0.xsd">
+	<jaxb:bindings schemaLocation="eCH-0045-6-1.xsd">
 		<namespace:prefix name="eCH-0045"/>
 		<jaxb:bindings node="//xs:simpleType[@name='identifierType']">
 			<xjc:javaType name="java.lang.String" adapter="ch.post.it.evoting.evotinglibraries.xml.adapters.IdentifierAdapter"/>
@@ -70,13 +70,13 @@
 			<xjc:javaType name="java.lang.String" adapter="ch.post.it.evoting.evotinglibraries.xml.adapters.IdentifierAdapter"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0155-5-1.xsd">
+	<jaxb:bindings schemaLocation="eCH-0155-5-2.xsd">
 		<namespace:prefix name="eCH-0155"/>
 		<jaxb:bindings node="//xs:simpleType[@name='identifierType']">
 			<xjc:javaType name="java.lang.String" adapter="ch.post.it.evoting.evotinglibraries.xml.adapters.IdentifierAdapter"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="eCH-0222-3-0.xsd">
+	<jaxb:bindings schemaLocation="eCH-0222-3-1.xsd">
 		<jaxb:bindings>
 			<namespace:prefix name="eCH-0222"/>
 		</jaxb:bindings>
@@ -91,7 +91,7 @@
 			<namespace:prefix name="ds"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="evoting-config-7-0.xsd">
+	<jaxb:bindings schemaLocation="evoting-config-8-0.xsd">
 		<jaxb:schemaBindings>
 			<jaxb:package name="ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig"/>
 		</jaxb:schemaBindings>
@@ -99,7 +99,7 @@
 			<namespace:prefix name="config"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="evoting-print-2-0.xsd">
+	<jaxb:bindings schemaLocation="evoting-print-3-0.xsd">
 		<jaxb:schemaBindings>
 			<jaxb:package name="ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingprint"/>
 		</jaxb:schemaBindings>

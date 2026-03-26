@@ -15,24 +15,21 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import java.io.IOException;
 import java.util.Arrays;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
 
 /**
  * Deserializes a json into a {@link GroupVector} of {@link ElGamalMultiRecipientMessage}s.
  */
-class MessageGroupVectorDeserializer extends JsonDeserializer<GroupVector<ElGamalMultiRecipientMessage, GqGroup>> {
+class MessageGroupVectorDeserializer extends ValueDeserializer<GroupVector<ElGamalMultiRecipientMessage, GqGroup>> {
 
 	/**
 	 * The {@code context} must provide the {@link GqGroup} that will be used to reconstruct the various {@link GqElement}s.
@@ -40,13 +37,12 @@ class MessageGroupVectorDeserializer extends JsonDeserializer<GroupVector<ElGama
 	 * {@inheritDoc}
 	 */
 	@Override
-	public GroupVector<ElGamalMultiRecipientMessage, GqGroup> deserialize(final JsonParser parser, final DeserializationContext context)
-			throws IOException {
+	public GroupVector<ElGamalMultiRecipientMessage, GqGroup> deserialize(final JsonParser parser, final DeserializationContext context) {
 
-		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final GqGroup gqGroup = (GqGroup) context.getAttribute("group");
 
-		final ElGamalMultiRecipientMessage[] elementsArray = mapper.reader().withAttribute("group", gqGroup)
+		final ElGamalMultiRecipientMessage[] elementsArray = context
+				.setAttribute("group", gqGroup)
 				.readValue(parser, ElGamalMultiRecipientMessage[].class);
 
 		return GroupVector.from(Arrays.asList(elementsArray));

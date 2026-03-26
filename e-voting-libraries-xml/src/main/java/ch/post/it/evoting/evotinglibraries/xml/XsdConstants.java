@@ -18,9 +18,9 @@ package ch.post.it.evoting.evotinglibraries.xml;
 public final class XsdConstants {
 
 	// Versions
-	public static final String CANTON_CONFIG_XSD_VERSION = "7-0";
-	public static final String SETUP_COMPONENT_EVOTING_PRINT_XSD_VERSION = "2-0";
-	public static final String TALLY_COMPONENT_ECH_0222_VERSION = "3-0";
+	public static final String CANTON_CONFIG_XSD_VERSION = "8-0";
+	public static final String SETUP_COMPONENT_EVOTING_PRINT_XSD_VERSION = "3-0";
+	public static final String TALLY_COMPONENT_ECH_0222_VERSION = "3-1";
 
 	// XSDs
 	public static final String CANTON_CONFIG_XSD = "/xsd/evoting-config-" + CANTON_CONFIG_XSD_VERSION + ".xsd";
