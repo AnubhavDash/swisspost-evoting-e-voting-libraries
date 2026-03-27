@@ -63,7 +63,7 @@ public class KeystoreOrganisationValidation {
 		final String content = keystoreOrganisation.substring(3);
 		try {
 			validateSeed(content);
-		} catch (final FailedValidationException _) {
+		} catch (final FailedValidationException e) {
 			throw new FailedValidationException(
 					String.format("The keystore organisation doesn't comply with the required format. [keystoreOrganisation: %s]",
 							keystoreOrganisation));

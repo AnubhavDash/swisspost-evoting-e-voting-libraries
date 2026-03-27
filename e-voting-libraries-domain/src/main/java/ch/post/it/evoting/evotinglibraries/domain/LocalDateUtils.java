@@ -67,7 +67,7 @@ public class LocalDateUtils {
 
 		try {
 			return parse(xmlGregorianCalendar.toXMLFormat());
-		} catch (final DateTimeParseException _) {
+		} catch (final DateTimeParseException e) {
 			throw new IllegalArgumentException(String.format("Invalid date format. [accepted format: %s]", DATE_PATTERN));
 		}
 	}

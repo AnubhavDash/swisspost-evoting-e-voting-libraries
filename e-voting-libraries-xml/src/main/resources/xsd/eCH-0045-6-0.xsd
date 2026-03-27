@@ -11,10 +11,9 @@
 	xmlns:eCH-0021="http://www.ech.ch/xmlns/eCH-0021/8"
 	xmlns:eCH-0155="http://www.ech.ch/xmlns/eCH-0155/5"
 	targetNamespace="http://www.ech.ch/xmlns/eCH-0045/6" elementFormDefault="qualified"
-	attributeFormDefault="unqualified" version="6.1">
+	attributeFormDefault="unqualified" version="4.0">
 	<xs:annotation>
-		<xs:documentation>Ausgabedatum: 02.06.2025</xs:documentation>
-		<xs:documentation>Version des Standards: 4.3.0</xs:documentation>
+		<xs:documentation>Ausgabedatum: 19.06.2023</xs:documentation>
 	</xs:annotation>
 	<xs:import namespace="http://www.ech.ch/xmlns/eCH-0044/4"
 						 schemaLocation="eCH-0044-4-1.xsd"/>
@@ -31,7 +30,7 @@
 	<xs:import namespace="http://www.ech.ch/xmlns/eCH-0021/8"
 						 schemaLocation="eCH-0021-8-0.xsd"/>
 	<xs:import namespace="http://www.ech.ch/xmlns/eCH-0155/5"
-						 schemaLocation="eCH-0155-5-2.xsd"/>
+						 schemaLocation="eCH-0155-5-1.xsd"/>
 	<xs:import namespace="http://www.evoting.ch/xmlns/ech0045VoterExtension/1" schemaLocation="eCH-0045-voter-extension-1-0.xsd"/>
 	<xs:simpleType name="identifierType">
 		<xs:restriction base="xs:token">
