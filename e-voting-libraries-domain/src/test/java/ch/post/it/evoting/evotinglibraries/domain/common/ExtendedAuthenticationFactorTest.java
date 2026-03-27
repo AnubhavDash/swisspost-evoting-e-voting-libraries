@@ -112,14 +112,14 @@ class ExtendedAuthenticationFactorTest {
 		class EGovTokenFormat {
 
 			@Test
-			@DisplayName("valid alphanumeric 32-char token does not throw.")
+			@DisplayName("valid base16 32-char token does not throw.")
 			void validEGovToken() {
 				final ExtendedAuthenticationFactor factor = assertDoesNotThrow(
-						() -> new ExtendedAuthenticationFactor("abcdefghij1234567890ABCDEFGHIJ12",
+						() -> new ExtendedAuthenticationFactor("ABCDEF1234567890ABCDEF1234567890",
 								ExtendedAuthenticationFactorType.E_GOV_TOKEN));
 
 				assertNotNull(factor);
-				assertEquals("abcdefghij1234567890ABCDEFGHIJ12", factor.value());
+				assertEquals("ABCDEF1234567890ABCDEF1234567890", factor.value());
 				assertEquals(ExtendedAuthenticationFactorType.E_GOV_TOKEN, factor.type());
 			}
 
@@ -128,15 +128,15 @@ class ExtendedAuthenticationFactorTest {
 			void invalidEGovTokenFormat() {
 				// Too short.
 				assertThrows(IllegalArgumentException.class,
-						() -> new ExtendedAuthenticationFactor("abcdef1234567890ABCDEF12345678",
+						() -> new ExtendedAuthenticationFactor("ABCDEF1234567890ABCDEF123456789",
 								ExtendedAuthenticationFactorType.E_GOV_TOKEN));
 				// Too long.
 				assertThrows(IllegalArgumentException.class,
-						() -> new ExtendedAuthenticationFactor("abcdefghij1234567890ABCDEFGHIJ1234",
+						() -> new ExtendedAuthenticationFactor("ABCDEF1234567890ABCDEF1234567890A",
 								ExtendedAuthenticationFactorType.E_GOV_TOKEN));
 				// Contains special characters.
 				assertThrows(IllegalArgumentException.class,
-						() -> new ExtendedAuthenticationFactor("abcdefghij1234567890ABCDEFGH!@#$",
+						() -> new ExtendedAuthenticationFactor("ABCDEF1234567890ABCDEF12345O!@#$",
 								ExtendedAuthenticationFactorType.E_GOV_TOKEN));
 			}
 		}
@@ -169,7 +169,7 @@ class ExtendedAuthenticationFactorTest {
 		@Test
 		@DisplayName("returns the value for e-gov token.")
 		void returnsValueForEGovToken() {
-			final String eGovToken = "abcdefghij1234567890ABCDEFGHIJ12";
+			final String eGovToken = "ABCDEF1234567890ABCDEF1234567890";
 			final ExtendedAuthenticationFactor factor =
 					new ExtendedAuthenticationFactor(eGovToken, ExtendedAuthenticationFactorType.E_GOV_TOKEN);
 

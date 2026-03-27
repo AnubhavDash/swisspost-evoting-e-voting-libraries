@@ -123,14 +123,14 @@ class ExtendedAuthenticationFactorTypeTest {
 					Arguments.of(ExtendedAuthenticationFactorType.BIRTH_YEAR, "", false),
 
 					// E_GOV_TOKEN valid cases.
-					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "abcdefghij1234567890ABCDEFGHIJ12", true),
+					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "ABCDEF1234567890ABCDEF1234567890", true),
 					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "12345678901234567890123456789012", true),
-					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "abcdefghijklmnopqrstuvwxyzABCDEF", true),
-					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "abcdefghijklmnopqrstuvwxyzabcdef", true),
+					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "ABCDEFABCDEFABCDEFABCDEFABCDEFAB", true),
+					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "00000000000000000000000000000000", true),
 					// E_GOV_TOKEN invalid cases.
-					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "abcdefghij1234567890ABCDEFGHIJ1", false),
-					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "abcdefghij1234567890ABCDEFGHIJ123", false),
-					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "abcdefghij1234567890ABCDEFGHI-12", false),
+					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "ABCDEF1234567890ABCDEF123456789", false),
+					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "ABCDEF1234567890ABCDEF1234567890A", false),
+					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "aABCDEF1234567890ABCDEF123456789", false),
 					Arguments.of(ExtendedAuthenticationFactorType.E_GOV_TOKEN, "", false)
 			);
 		}

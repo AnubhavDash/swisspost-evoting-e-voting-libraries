@@ -44,7 +44,7 @@ public enum ExtendedAuthenticationFactorType {
 	/**
 	 * Type for eGovernment token. The expected format is an alphanumeric string of length 32.
 	 */
-	E_GOV_TOKEN("eGovToken", Pattern.compile("^[0-9a-zA-Z]{32}$"));
+	E_GOV_TOKEN("eGovToken", Pattern.compile("^[0-9A-F]{32}$"));
 
 	private static final Map<String, ExtendedAuthenticationFactorType> byName =
 			Arrays.stream(values()).collect(Collectors.toMap(t -> t.name, Function.identity()));
