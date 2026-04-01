@@ -71,10 +71,11 @@
 		<sonar-maven-plugin.version>5.5.0.6356</sonar-maven-plugin.version>
 
 		<archunit.version>1.4.1</archunit.version>
-		<crypto-primitives.version>1.6.0.0-b8</crypto-primitives.version>
+		<crypto-primitives.version>1.6.0.0-b9</crypto-primitives.version>
 		<exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
 		<guava.version>33.5.0-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
+		<jna.version>5.18.1</jna.version>
 		<junit-jupiter.version>6.0.3</junit-jupiter.version>
 		<micrometer-tracing.version>1.6.3</micrometer-tracing.version>
 		<mockito.version>5.21.0</mockito.version>
@@ -163,6 +164,16 @@
 				<groupId>org.springframework</groupId>
 				<artifactId>spring-jdbc</artifactId>
 				<version>${spring-jdbc.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>net.java.dev.jna</groupId>
+				<artifactId>jna</artifactId>
+				<version>${jna.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>net.java.dev.jna</groupId>
+				<artifactId>jna-platform</artifactId>
+				<version>${jna.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
