@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ export const mockSummary = {
 	evotingToDate: 1827180000000,
 	gracePeriod: 1,
 	voterTotal: 100,
-	extendedAuthenticationType: [],
+	extendedAuthenticationFactorType: "birthDate",
 	authorizations: [
 		{
 			isTest: false,
@@ -64,6 +64,9 @@ export const mockSummary = {
 					numberOfMandates: 6,
 					candidateAccumulation: 1,
 					writeInsAllowed: false,
+					candidates: [],
+					lists: [],
+					listUnions: [],
 					electionDescription: [
 						{
 							language: 'de',

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -92,7 +92,7 @@ public final class KeystoreValidator {
 					.map(alias -> Verifiable.create(() -> {
 						try {
 							return keyStore.getCertificate(alias.get()) != null;
-						} catch (final KeyStoreException e) {
+						} catch (final KeyStoreException _) {
 							return false;
 						}
 					}, String.format("The signer certificate for the given alias is not present. [alias: %s]", alias)))
@@ -102,7 +102,7 @@ public final class KeystoreValidator {
 			final Verifiable signingKeyPresent = Verifiable.create(() -> {
 				try {
 					return signingAlias != null && keyStore.getKey(signingAlias.get(), password) != null;
-				} catch (final KeyStoreException | NoSuchAlgorithmException | UnrecoverableKeyException e) {
+				} catch (final KeyStoreException | NoSuchAlgorithmException | UnrecoverableKeyException _) {
 					return false;
 				}
 			}, String.format("The signing key for the given alias is not present. [signingAlias: %s]",
@@ -112,7 +112,7 @@ public final class KeystoreValidator {
 					.map(alias -> {
 						try {
 							return keyStore.getCertificate(alias.get());
-						} catch (final KeyStoreException e) {
+						} catch (final KeyStoreException _) {
 							return null;
 						}
 					})
@@ -192,7 +192,7 @@ public final class KeystoreValidator {
 							}
 						});
 				return true;
-			} catch (final NullPointerException | IllegalStateException e) {
+			} catch (final NullPointerException | IllegalStateException _) {
 				return false;
 			}
 		};
@@ -219,7 +219,7 @@ public final class KeystoreValidator {
 						.map(KeystoreOrganisationValidation::validate)
 						.distinct()
 						.count() <= 1;
-			} catch (final NullPointerException | FailedValidationException | IllegalStateException e) {
+			} catch (final NullPointerException | FailedValidationException | IllegalStateException _) {
 				return false;
 			}
 		};

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,24 +15,23 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
-import ch.post.it.evoting.evotinglibraries.domain.validations.CorrectnessInformationValidation;
-import ch.post.it.evoting.evotinglibraries.domain.validations.SemanticInformationValidation;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 /**
  * Represents a {@link PrimesMappingTableEntry} without the encoding voting option.
  *
- * @param actualVotingOption     v<sub>i</sub>, the actual voting option. Must be non-null. It must not be blank and its length must be at most
- *                               {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH}.
- * @param semanticInformation    &#963;<sub>i</sub>, the semantic information related to the voting option. Must be non-null. It must not be blank.
- * @param correctnessInformation &#964;<sub>i</sub>, the correctness information related to the voting option. Must be non-null and a valid
- *                               combination of xml xs:token.
+ * @param actualVotingOption     v<sub>i</sub>, the actual voting option. Must be non-null.
+ * @param semanticInformation    &#963;<sub>i</sub>, the semantic information related to the voting option. Must be non-null, not blank and a valid
+ *                               semantic information.
+ * @param correctnessInformation &#964;<sub>i</sub>, the correctness information related to the voting option. Must be non-null, not blank and a valid
+ *                               correctness information.
  */
-public record PartialPrimesMappingTableEntry(String actualVotingOption, String semanticInformation, String correctnessInformation) {
+public record PartialPrimesMappingTableEntry(ActualVotingOption actualVotingOption, SemanticInformation semanticInformation,
+											 CorrectnessInformation correctnessInformation) {
 
 	public PartialPrimesMappingTableEntry {
-		ActualVotingOptionsValidation.validate(actualVotingOption);
-		SemanticInformationValidation.validate(semanticInformation);
-		CorrectnessInformationValidation.validate(correctnessInformation);
+		checkNotNull(actualVotingOption);
+		checkNotNull(semanticInformation);
+		checkNotNull(correctnessInformation);
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -120,7 +120,7 @@ class ExtractedElectionEventTest {
 	}
 
 	@Test
-	@DisplayName("duplicated verification card set id throws a IllegalArgumentException")
+	@DisplayName("duplicated verification card set id throws an IllegalArgumentException")
 	void constructWithDuplicatedVerificationCardSetIdThrows() {
 		final ImmutableList<ExtractedVerificationCardSet> duplicatedVerificationCardSetId = extractedVerificationCardSets.append(
 				extractedVerificationCardSets.getFirst());

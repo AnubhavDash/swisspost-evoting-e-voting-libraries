@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,6 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -27,6 +25,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MultiExponentiationArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ProductArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
+
+import tools.jackson.databind.annotation.JsonDeserialize;
+import tools.jackson.databind.annotation.JsonPOJOBuilder;
 
 @SuppressWarnings({ "java:S100", "java:S116", "java:S117", "unused" })
 @JsonPropertyOrder({ "c_A", "c_B", "productArgument", "multiExponentiationArgument" })
@@ -49,13 +50,22 @@ public abstract class ShuffleArgumentMixIn {
 	@JsonPOJOBuilder(withPrefix = "with_")
 	public interface ShuffleArgumentBuilderMixin {
 
-		@JsonProperty
+		@JsonProperty("c_A")
 		@JsonDeserialize(using = GqGroupVectorDeserializer.class)
 		ShuffleArgument.Builder with_c_A(final GroupVector<GqElement, GqGroup> c_A);
 
-		@JsonProperty
+		@JsonProperty("c_B")
 		@JsonDeserialize(using = GqGroupVectorDeserializer.class)
 		ShuffleArgument.Builder with_c_B(final GroupVector<GqElement, GqGroup> c_B);
+
+		@JsonProperty("productArgument")
+		@JsonDeserialize(using = ProductArgumentMixIn.ProductArgumentDeserializer.class)
+		ShuffleArgument.Builder with_productArgument(final ProductArgument productArgument);
+
+		@JsonProperty("multiExponentiationArgument")
+		ShuffleArgument.Builder with_multiExponentiationArgument(final MultiExponentiationArgument multiExponentiationArgument);
+
+		ShuffleArgument build();
 
 	}
 

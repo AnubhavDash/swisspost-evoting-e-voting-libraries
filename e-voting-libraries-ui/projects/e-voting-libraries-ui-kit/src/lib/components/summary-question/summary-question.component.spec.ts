@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@ import {MockPipe, MockProvider} from 'ng-mocks';
 import {LabelService} from '../../utilities/labels/label.service';
 
 import {SummaryQuestionComponent} from './summary-question.component';
-import {MarkdownPipe} from "ngx-markdown";
+import {MarkdownPipe} from "../../pipes/markdown/markdown.pipe";
 import {QuestionSummary} from "../../types/summary";
 
 describe('SummaryQuestionComponent', () => {

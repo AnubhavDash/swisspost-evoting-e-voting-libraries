@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -135,7 +135,7 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnInit
     if (navigatorLocale) return navigatorLocale;
 
     const defaultLocale = this.appLocales.find(
-        (locale) => locale.id === this.translateService.defaultLang,
+        (locale) => locale.id === this.translateService.getFallbackLang(),
     );
 
     return defaultLocale as Locale;

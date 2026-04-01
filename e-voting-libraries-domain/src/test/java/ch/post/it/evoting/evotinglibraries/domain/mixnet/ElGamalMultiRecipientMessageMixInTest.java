@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,19 +17,16 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.IOException;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+
+import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("An ElGamalMultiRecipientMessage")
 class ElGamalMultiRecipientMessageMixInTest extends MapperSetUp {
@@ -50,7 +47,7 @@ class ElGamalMultiRecipientMessageMixInTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializeElGamalMultiRecipientMessage() throws JsonProcessingException {
+	void serializeElGamalMultiRecipientMessage() {
 		final String serializedMessage = mapper.writeValueAsString(elGamalMultiRecipientMessage);
 
 		assertEquals(rootNode.toString(), serializedMessage);
@@ -58,18 +55,20 @@ class ElGamalMultiRecipientMessageMixInTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected message")
-	void deserializeElGamalMultiRecipientMessage() throws IOException {
-		final ElGamalMultiRecipientMessage deserializedMessage = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(rootNode.toString(), ElGamalMultiRecipientMessage.class);
+	void deserializeElGamalMultiRecipientMessage() {
+		final ElGamalMultiRecipientMessage deserializedMessage = mapper.readerFor(ElGamalMultiRecipientMessage.class)
+				.withAttribute("group", gqGroup)
+				.readValue(rootNode.toString());
 
 		assertEquals(elGamalMultiRecipientMessage, deserializedMessage);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original message")
-	void cycle() throws IOException {
-		final ElGamalMultiRecipientMessage result = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(mapper.writeValueAsString(elGamalMultiRecipientMessage), ElGamalMultiRecipientMessage.class);
+	void cycle() {
+		final ElGamalMultiRecipientMessage result = mapper.readerFor(ElGamalMultiRecipientMessage.class)
+				.withAttribute("group", gqGroup)
+				.readValue(mapper.writeValueAsString(elGamalMultiRecipientMessage));
 
 		assertEquals(elGamalMultiRecipientMessage, result);
 	}
