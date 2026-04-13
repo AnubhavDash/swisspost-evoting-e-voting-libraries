@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
+import java.io.IOException;
 import java.security.SecureRandom;
 import java.util.stream.Stream;
 
@@ -30,6 +31,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
@@ -46,9 +50,6 @@ import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.node.ObjectNode;
-
 @DisplayName("A TallyComponentShufflePayload")
 class TallyComponentShufflePayloadTest extends MapperSetUp {
 	private static final String ELECTION_EVENT_ID = "4B7A8F063B564DBF8E24420D3F52F54F";
@@ -61,7 +62,7 @@ class TallyComponentShufflePayloadTest extends MapperSetUp {
 	private static TallyComponentShufflePayload tallyComponentShufflePayload;
 
 	@BeforeAll
-	static void setUpAll() {
+	static void setUpAll() throws JsonProcessingException {
 		final String electionEventId = ELECTION_EVENT_ID;
 		final String ballotBoxId = BALLOT_BOX_ID;
 
@@ -103,7 +104,7 @@ class TallyComponentShufflePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializeTallyComponentShufflePayload() {
+	void serializeTallyComponentShufflePayload() throws JsonProcessingException {
 		final String serializedTallyComponentShufflePayload = mapper.writeValueAsString(tallyComponentShufflePayload);
 
 		assertEquals(rootNode.toString(), serializedTallyComponentShufflePayload);
@@ -111,7 +112,7 @@ class TallyComponentShufflePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected TallyComponentShufflePayload")
-	void deserializeTallyComponentShufflePayload() {
+	void deserializeTallyComponentShufflePayload() throws IOException {
 		final TallyComponentShufflePayload deserializedTallyComponentShufflePayload = mapper.readValue(rootNode.toString(),
 				TallyComponentShufflePayload.class);
 
@@ -120,7 +121,7 @@ class TallyComponentShufflePayloadTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized then deserialized gives original TallyComponentShufflePayload")
-	void cycle() {
+	void cycle() throws IOException {
 		final TallyComponentShufflePayload result = mapper.readValue(mapper.writeValueAsString(tallyComponentShufflePayload),
 				TallyComponentShufflePayload.class);
 

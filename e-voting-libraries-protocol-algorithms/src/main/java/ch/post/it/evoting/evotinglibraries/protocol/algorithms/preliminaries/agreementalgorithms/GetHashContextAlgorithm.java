@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -99,13 +100,13 @@ public class GetHashContextAlgorithm {
 				Stream.of(from("EncryptionParameters"), HashableBigInteger.from(p), HashableBigInteger.from(q), g),
 				Stream.of(from("ElectionEventContext"), from(ee), from(vcs)),
 				Stream.of(from("ActualVotingOptions")),
-				primesMappingTableAlgorithms.getActualVotingOptions(pTable, GroupVector.of()).stream(),
+				primesMappingTableAlgorithms.getActualVotingOptions(pTable, GroupVector.of()).stream().map(HashableString::from),
 				Stream.of(from("EncodedVotingOptions")),
 				primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, ImmutableList.emptyList()).toHashableForm().stream(),
 				Stream.of(from("SemanticInformation")),
-				primesMappingTableAlgorithms.getSemanticInformation(pTable).stream(),
+				primesMappingTableAlgorithms.getSemanticInformation(pTable).stream().map(HashableString::from),
 				Stream.of(from("CorrectnessInformation")),
-				primesMappingTableAlgorithms.getCorrectnessInformation(pTable, ImmutableList.emptyList()).stream(),
+				primesMappingTableAlgorithms.getCorrectnessInformation(pTable, ImmutableList.emptyList()).stream().map(HashableString::from),
 				Stream.of(from("ELpk")), EL_pk.toHashableForm().stream(),
 				Stream.of(from("pkCCR")), pk_CCR.toHashableForm().stream()
 		).collect(HashableList.toHashableList());

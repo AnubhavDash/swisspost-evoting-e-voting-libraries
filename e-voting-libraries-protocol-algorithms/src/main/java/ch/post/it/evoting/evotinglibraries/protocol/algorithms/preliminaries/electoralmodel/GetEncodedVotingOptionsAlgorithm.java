@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel;
 
+import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -25,9 +26,9 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -53,7 +54,7 @@ final class GetEncodedVotingOptionsAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions(final PrimesMappingTable primesMappingTable,
-			final ImmutableList<ActualVotingOption> actualVotingOptions) {
+			final ImmutableList<String> actualVotingOptions) {
 		checkNotNull(primesMappingTable);
 		checkNotNull(actualVotingOptions);
 
@@ -61,7 +62,9 @@ final class GetEncodedVotingOptionsAlgorithm {
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
 
 		// Input.
-		final ImmutableList<ActualVotingOption> v_prime_vector = actualVotingOptions;
+		final ImmutableList<String> v_prime_vector = actualVotingOptions.stream()
+				.map(ActualVotingOptionsValidation::validate)
+				.collect(toImmutableList());
 
 		// Require.
 		final int m_prime = v_prime_vector.size();

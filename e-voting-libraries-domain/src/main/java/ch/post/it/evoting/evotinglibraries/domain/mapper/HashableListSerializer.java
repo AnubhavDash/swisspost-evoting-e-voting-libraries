@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,24 +15,37 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializerProvider;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.core.JsonGenerator;
-import tools.jackson.databind.SerializationContext;
-import tools.jackson.databind.ValueSerializer;
-
-public class HashableListSerializer extends ValueSerializer<HashableList> {
+public class HashableListSerializer extends JsonSerializer<HashableList> {
 
 	@Override
-	public void serialize(final HashableList hashableList, final JsonGenerator jsonGenerator, final SerializationContext ctxt) throws JacksonException {
+	public void serialize(final HashableList hashableList, final JsonGenerator jsonGenerator, final SerializerProvider serializerProvider) throws
+			IOException {
+		final ObjectMapper mapper = (ObjectMapper) jsonGenerator.getCodec();
+
 		jsonGenerator.writeStartArray();
 
 		final ImmutableList<? extends Hashable> hashableForm = hashableList.toHashableForm();
-		hashableForm.forEach(e -> ctxt.writeValue(jsonGenerator, e.toHashableForm()));
+		hashableForm.forEach(e -> {
+			try {
+				mapper.writeValue(jsonGenerator, e.toHashableForm());
+			} catch (final IOException ex) {
+				throw new UncheckedIOException(ex);
+			}
+		});
 
 		jsonGenerator.writeEndArray();
 	}
+
 }

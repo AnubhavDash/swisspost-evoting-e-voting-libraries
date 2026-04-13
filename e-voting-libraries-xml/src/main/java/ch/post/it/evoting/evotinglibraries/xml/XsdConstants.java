@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,9 +18,9 @@ package ch.post.it.evoting.evotinglibraries.xml;
 public final class XsdConstants {
 
 	// Versions
-	public static final String CANTON_CONFIG_XSD_VERSION = "8-0";
-	public static final String SETUP_COMPONENT_EVOTING_PRINT_XSD_VERSION = "3-0";
-	public static final String TALLY_COMPONENT_ECH_0222_VERSION = "3-1";
+	public static final String CANTON_CONFIG_XSD_VERSION = "7-0";
+	public static final String SETUP_COMPONENT_EVOTING_PRINT_XSD_VERSION = "2-0";
+	public static final String TALLY_COMPONENT_ECH_0222_VERSION = "3-0";
 
 	// XSDs
 	public static final String CANTON_CONFIG_XSD = "/xsd/evoting-config-" + CANTON_CONFIG_XSD_VERSION + ".xsd";

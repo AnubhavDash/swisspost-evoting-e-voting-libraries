@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,14 +20,11 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({ "electionIdentification", "electionDescription", "electionRulesExplanation", "electionPosition", "numberOfMandates",
-		"writeInsAllowed", "candidateAccumulation", "minimalCandidateSelectionInList", "referencedElectionsInformation" })
 public record Election(String electionIdentification,
 					   ImmutableMap<Language, String> electionDescription,
 					   ImmutableMap<Language, String> electionRulesExplanation,

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -52,7 +52,7 @@ export class SummaryComponent implements OnChanges {
 			...this.summary.electionGroups,
 		];
 
-		this.contests = allContests.toSorted((a, b) => this.getPosition(a) - this.getPosition(b));
+		this.contests = allContests.sort((a, b) => this.getPosition(a) - this.getPosition(b));
 	}
 
 	isVote(contest: VoteSummary | ElectionGroupSummary): contest is VoteSummary {

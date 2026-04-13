@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -53,13 +53,12 @@ export class ResultsElectionComponent extends LabelledComponent {
 		const writeInValues: string[] = [];
 		this.electionInformation.writeInPositions.forEach(writeInPosition => {
 			const writeInIdentification = this.electionInformation.election.electionIdentification + '|' + writeInPosition.writeInPositionIdentification;
-			const writeInData = this.writeInResults?.[writeInIdentification];
-			if (writeInData) {
-				writeInResult += writeInData.length;
-				writeInValues.push(...writeInData);
+			if (this.writeInResults && this.writeInResults[writeInIdentification]) {
+				writeInResult += this.writeInResults[writeInIdentification].length;
+				writeInValues.push(...this.writeInResults[writeInIdentification]);
 			}
 		})
-		return {result: writeInResult, values: writeInValues.toSorted((a, b) => a.localeCompare(b))};
+		return {result: writeInResult, values: writeInValues.sort((a, b) => a.localeCompare(b))};
 	}
 
 	toggleWriteInsValues() {

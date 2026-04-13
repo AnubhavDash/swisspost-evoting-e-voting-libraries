@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,16 +15,19 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
+import java.io.IOException;
+
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.SerializerProvider;
+
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 
-import tools.jackson.core.JsonGenerator;
-import tools.jackson.databind.SerializationContext;
-import tools.jackson.databind.ValueSerializer;
-
-public class HashableBigIntegerSerializer extends ValueSerializer<HashableBigInteger> {
+public class HashableBigIntegerSerializer extends JsonSerializer<HashableBigInteger> {
 
 	@Override
-	public void serialize(final HashableBigInteger hashableBigInteger, final JsonGenerator jsonGenerator, final SerializationContext serializerProvider) {
+	public void serialize(final HashableBigInteger hashableBigInteger, final JsonGenerator jsonGenerator, final SerializerProvider serializerProvider)
+			throws IOException {
 		jsonGenerator.writeNumber(hashableBigInteger.toHashableForm());
 	}
 

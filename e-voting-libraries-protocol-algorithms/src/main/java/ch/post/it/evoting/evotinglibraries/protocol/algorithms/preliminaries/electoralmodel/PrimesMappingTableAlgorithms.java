@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,10 +19,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 
 /**
  * This final class holds the Primes Mapping Table algorithms. This class exists solely as an implementation simplification.
@@ -58,7 +55,7 @@ public final class PrimesMappingTableAlgorithms {
 	 * @see GetEncodedVotingOptionsAlgorithm#getEncodedVotingOptions(PrimesMappingTable, ImmutableList)
 	 */
 	public GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions(final PrimesMappingTable primesMappingTable,
-			final ImmutableList<ActualVotingOption> actualVotingOptions) {
+			final ImmutableList<String> actualVotingOptions) {
 		return getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, actualVotingOptions);
 	}
 
@@ -67,7 +64,7 @@ public final class PrimesMappingTableAlgorithms {
 	 *
 	 * @see GetActualVotingOptionsAlgorithm#getActualVotingOptions(PrimesMappingTable, GroupVector)
 	 */
-	public ImmutableList<ActualVotingOption> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
+	public ImmutableList<String> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		return getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, encodedVotingOptions);
 	}
@@ -77,7 +74,7 @@ public final class PrimesMappingTableAlgorithms {
 	 *
 	 * @see GetSemanticInformationAlgorithm#getSemanticInformation(PrimesMappingTable)
 	 */
-	public ImmutableList<SemanticInformation> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
+	public ImmutableList<String> getSemanticInformation(final PrimesMappingTable primesMappingTable) {
 		return getSemanticInformationAlgorithm.getSemanticInformation(primesMappingTable);
 	}
 
@@ -86,8 +83,8 @@ public final class PrimesMappingTableAlgorithms {
 	 *
 	 * @see GetCorrectnessInformationAlgorithm#getCorrectnessInformation(PrimesMappingTable, ImmutableList)
 	 */
-	public ImmutableList<CorrectnessInformation> getCorrectnessInformation(final PrimesMappingTable primesMappingTable,
-			final ImmutableList<ActualVotingOption> actualVotingOptions) {
+	public ImmutableList<String> getCorrectnessInformation(final PrimesMappingTable primesMappingTable,
+			final ImmutableList<String> actualVotingOptions) {
 		return getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, actualVotingOptions);
 	}
 
@@ -96,7 +93,7 @@ public final class PrimesMappingTableAlgorithms {
 	 *
 	 * @see GetBlankCorrectnessInformationAlgorithm#getBlankCorrectnessInformation(PrimesMappingTable)
 	 */
-	public ImmutableList<CorrectnessInformation> getBlankCorrectnessInformation(final PrimesMappingTable primesMappingTable) {
+	public ImmutableList<String> getBlankCorrectnessInformation(final PrimesMappingTable primesMappingTable) {
 		return getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(primesMappingTable);
 	}
 

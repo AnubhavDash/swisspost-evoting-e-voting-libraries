@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,17 +15,18 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
 
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 
-import tools.jackson.core.JsonParser;
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.ValueDeserializer;
-
-public class LocalDateTimeDeserializer extends ValueDeserializer<LocalDateTime> {
+public class LocalDateTimeDeserializer extends JsonDeserializer<LocalDateTime> {
 	@Override
-	public LocalDateTime deserialize(final JsonParser parser, final DeserializationContext context) {
-		return LocalDateTimeUtils.parse(parser.getString());
+	public LocalDateTime deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext) throws IOException {
+		return LocalDateTimeUtils.parse(jsonParser.getText());
 	}
 }
