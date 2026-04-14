@@ -24,7 +24,7 @@
 	<xs:simpleType name="eGovTokenType">
 		<xs:restriction base="xs:token">
 			<xs:length value="32"/>
-			<xs:pattern value="[0-9a-zA-Z]{32}"/>
+			<xs:pattern value="[0-9A-F]{32}"/>
 		</xs:restriction>
 	</xs:simpleType>
 	<xs:complexType name="unstructuredPhysicalAddressType">

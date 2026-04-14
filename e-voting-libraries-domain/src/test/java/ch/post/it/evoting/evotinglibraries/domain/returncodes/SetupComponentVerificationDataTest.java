@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,17 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 
-import java.io.IOException;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -39,6 +34,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A SetupComponentVerificationData")
 class SetupComponentVerificationDataTest extends MapperSetUp {
@@ -77,7 +75,7 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializeReturnCodeGenerationInput() throws JsonProcessingException {
+	void serializeReturnCodeGenerationInput() {
 		final String serializedInput = mapper.writeValueAsString(setupComponentVerificationData);
 
 		assertEquals(rootNode.toString(), serializedInput);
@@ -85,19 +83,20 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected input")
-	void deserializeReturnCodeGenerationInput() throws IOException {
-		final SetupComponentVerificationData deserializedInput = mapper.reader()
+	void deserializeReturnCodeGenerationInput() {
+		final SetupComponentVerificationData deserializedInput = mapper.readerFor(SetupComponentVerificationData.class)
 				.withAttribute("group", gqGroup)
-				.readValue(rootNode.toString(), SetupComponentVerificationData.class);
+				.readValue(rootNode.toString());
 
 		assertEquals(setupComponentVerificationData, deserializedInput);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original input")
-	void cycle() throws IOException {
-		final SetupComponentVerificationData deserializedInput = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(mapper.writeValueAsString(setupComponentVerificationData), SetupComponentVerificationData.class);
+	void cycle() {
+		final SetupComponentVerificationData deserializedInput = mapper.readerFor(SetupComponentVerificationData.class)
+				.withAttribute("group", gqGroup)
+				.readValue(mapper.writeValueAsString(setupComponentVerificationData));
 
 		assertEquals(setupComponentVerificationData, deserializedInput);
 	}
@@ -113,7 +112,7 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 		@BeforeEach
 		void setup() {
 			encryptedHashedSquaredConfirmationKey = SerializationTestData.getSinglePhiCiphertext();
-			encryptedHashedSquaredPartialChoiceReturnCodes = SerializationTestData.getCiphertexts(1).get(0);
+			encryptedHashedSquaredPartialChoiceReturnCodes = SerializationTestData.getCiphertexts(1).getFirst();
 			verificationCardPublicKey = SerializationTestData.getSingleElementPublicKey();
 		}
 
@@ -170,7 +169,7 @@ class SetupComponentVerificationDataTest extends MapperSetUp {
 		@Test
 		@DisplayName("encrypted hashed squared confirmation key with more than 1 element throws IllegalArgumentException")
 		void constructWithTooLargeEncryptedHashedSquaredConfirmationKey() {
-			final ElGamalMultiRecipientCiphertext tooLargeEncryptedHashedSquaredConfirmationKey = SerializationTestData.getCiphertexts(1).get(0);
+			final ElGamalMultiRecipientCiphertext tooLargeEncryptedHashedSquaredConfirmationKey = SerializationTestData.getCiphertexts(1).getFirst();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new SetupComponentVerificationData(VERIFICATION_CARD_ID, verificationCardPublicKey,
 							encryptedHashedSquaredPartialChoiceReturnCodes, tooLargeEncryptedHashedSquaredConfirmationKey

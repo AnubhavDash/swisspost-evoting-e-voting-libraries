@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,9 +25,10 @@ import java.util.stream.IntStream;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 /**
@@ -51,7 +52,8 @@ final class GetCorrectnessInformationAlgorithm {
 	 * @throws FailedValidationException if any actual voting option is not a valid xs:token.
 	 */
 	@SuppressWarnings("java:S117")
-	ImmutableList<String> getCorrectnessInformation(final PrimesMappingTable primesMappingTable, final ImmutableList<String> actualVotingOptions) {
+	ImmutableList<CorrectnessInformation> getCorrectnessInformation(final PrimesMappingTable primesMappingTable,
+			final ImmutableList<ActualVotingOption> actualVotingOptions) {
 		checkNotNull(primesMappingTable);
 		checkNotNull(actualVotingOptions);
 
@@ -59,9 +61,7 @@ final class GetCorrectnessInformationAlgorithm {
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
 
 		// Input.
-		final ImmutableList<String> v_prime_vector = actualVotingOptions.stream().parallel()
-				.map(ActualVotingOptionsValidation::validate)
-				.collect(toImmutableList());
+		final ImmutableList<ActualVotingOption> v_prime_vector = actualVotingOptions;
 
 		// Require.
 		final int m_prime = v_prime_vector.size();

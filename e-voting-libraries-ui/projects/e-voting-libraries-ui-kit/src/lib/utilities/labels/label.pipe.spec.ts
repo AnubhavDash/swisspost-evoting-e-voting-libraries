@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,7 +16,8 @@
 import {Component} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockProvider} from 'ng-mocks';
-import {TranslateTestingModule} from 'ngx-translate-testing';
+import {TranslateService} from '@ngx-translate/core';
+import {of} from 'rxjs';
 import {LabelPipe} from './label.pipe';
 import {LabelService} from './label.service';
 
@@ -40,15 +41,13 @@ describe('LabelPipe', () => {
 		await TestBed.configureTestingModule({
 			declarations: [HostComponent],
 			imports: [
-				LabelPipe,
-				TranslateTestingModule.withTranslations({
-					'en': {
-						[`${componentSelector}.${labelKey}`]: expectedLabel,
-					},
-				})
+				LabelPipe
 			],
 			providers: [
-				MockProvider(LabelService)
+				MockProvider(LabelService),
+				MockProvider(TranslateService, {
+					get: (key: string) => of(key === `${componentSelector}.${labelKey}` ? expectedLabel : key)
+				})
 			]
 		})
 			.compileComponents();

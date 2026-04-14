@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,17 +15,17 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
-public class PrimeGroupElementSerializer extends JsonSerializer<PrimeGqElement> {
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
+
+public class PrimeGroupElementSerializer extends ValueSerializer<PrimeGqElement> {
+
 	@Override
-	public void serialize(final PrimeGqElement value, final JsonGenerator gen, final SerializerProvider serializers) throws IOException {
+	public void serialize(final PrimeGqElement value, final JsonGenerator gen, final SerializationContext ctxt) throws JacksonException {
 		gen.writeNumber(value.getValueAsInt());
 	}
 }

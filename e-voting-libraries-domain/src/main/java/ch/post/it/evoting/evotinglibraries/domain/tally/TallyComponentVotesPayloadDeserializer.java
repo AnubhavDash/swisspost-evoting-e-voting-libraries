@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,55 +18,51 @@ package ch.post.it.evoting.evotinglibraries.domain.tally;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 
-import java.io.IOException;
 import java.util.Arrays;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-public class TallyComponentVotesPayloadDeserializer extends JsonDeserializer<TallyComponentVotesPayload> {
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
+public class TallyComponentVotesPayloadDeserializer extends ValueDeserializer<TallyComponentVotesPayload> {
 
 	@Override
-	public TallyComponentVotesPayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
-		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-
-		final JsonNode node = mapper.readTree(parser);
+	public TallyComponentVotesPayload deserialize(final JsonParser parser, final DeserializationContext context) {
+		final JsonNode node = parser.readValueAsTree();
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
-		
-		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
-		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
 
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes = Arrays.stream(mapper.reader()
-						.withAttribute("group", encryptionGroup)
-						.readValue(node.get("decryptedVotes"), PrimeGqElement[][].class))
+		final String electionEventId = context.readTreeAsValue(node.get("electionEventId"), String.class);
+		final String ballotBoxId = context.readTreeAsValue(node.get("ballotBoxId"), String.class);
+
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes = Arrays.stream(context
+						.setAttribute("group", encryptionGroup)
+						.readTreeAsValue(node.get("decryptedVotes"), PrimeGqElement[][].class))
 				.map(GroupVector::of)
 				.collect(toGroupVector());
 
-		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = Arrays.stream(mapper.reader()
-						.readValue(node.get("decodedVotes"), String[][].class))
+		final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions = Arrays.stream(context
+						.readTreeAsValue(node.get("decodedVotes"), ActualVotingOption[][].class))
 				.map(Arrays::stream)
 				.map(stream -> stream.collect(toImmutableList()))
 				.collect(toImmutableList());
 
-		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = Arrays.stream(mapper.reader()
-						.readValue(node.get("decodedWriteIns"), String[][].class))
+		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = Arrays.stream(context
+						.readTreeAsValue(node.get("decodedWriteIns"),  String[][].class))
 				.map(Arrays::stream)
 				.map(stream -> stream.collect(toImmutableList()))
 				.collect(toImmutableList());
 
-		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
+		final CryptoPrimitivesSignature signature = context.readTreeAsValue(node.get("signature"), CryptoPrimitivesSignature.class);
 
 		return new TallyComponentVotesPayload(encryptionGroup, electionEventId, ballotBoxId, votes, actualSelectedVotingOptions, decodedWriteInVotes,
 				signature);

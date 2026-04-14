@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -45,7 +45,7 @@ describe('LanguageSelectorComponent', () => {
       ],
       providers: [
         MockProvider(TranslateService, {
-          defaultLang: defaultLocale.id,
+          getFallbackLang: () => defaultLocale.id,
         }),
         {
           provide: APP_NAME,
@@ -56,6 +56,7 @@ describe('LanguageSelectorComponent', () => {
 
     fixture = TestBed.createComponent(LanguageSelectorComponent);
     component = fixture.componentInstance;
+    translateService = TestBed.inject(TranslateService);
 
     fixture.detectChanges();
   });
@@ -81,12 +82,12 @@ describe('LanguageSelectorComponent', () => {
   });
 
   describe('initial language', () => {
-    let storageGetItemSpy: jest.SpyInstance;
-    let navigatorLanguageSpy: jest.SpyInstance;
+    let storageGetItemSpy: jasmine.Spy;
+    let navigatorLanguageSpy: jasmine.Spy;
 
     beforeEach(() => {
-      storageGetItemSpy = jest.spyOn(localStorage['__proto__'], 'getItem');
-      navigatorLanguageSpy = jest.spyOn(navigator, 'language', 'get');
+      storageGetItemSpy = spyOn(localStorage['__proto__'], 'getItem');
+      navigatorLanguageSpy = spyOnProperty(navigator, 'language', 'get');
     });
 
     it('should use the stored language if there is one', () => {
@@ -94,7 +95,7 @@ describe('LanguageSelectorComponent', () => {
           (locale) => locale !== defaultLocale,
       ) as Locale;
 
-      storageGetItemSpy.mockReturnValue(expectedLocale.id);
+      storageGetItemSpy.and.returnValue(expectedLocale.id);
       component.ngOnInit();
 
       expect(component.currentLocale).toBe(expectedLocale);
@@ -105,16 +106,16 @@ describe('LanguageSelectorComponent', () => {
           (locale) => locale !== defaultLocale,
       ) as Locale;
 
-      storageGetItemSpy.mockReturnValue(null);
-      navigatorLanguageSpy.mockReturnValue(expectedLocale.id);
+      storageGetItemSpy.and.returnValue(null);
+      navigatorLanguageSpy.and.returnValue(expectedLocale.id);
       component.ngOnInit();
 
       expect(component.currentLocale).toBe(expectedLocale);
     });
 
     it('should use the default language if there is no stored language and no locale matching the navigator language', () => {
-      storageGetItemSpy.mockReturnValue(null);
-      navigatorLanguageSpy.mockReturnValue('sw');
+      storageGetItemSpy.and.returnValue(null);
+      navigatorLanguageSpy.and.returnValue('sw');
       component.ngOnInit();
 
       expect(component.currentLocale.id).toBe(defaultLocale.id);
