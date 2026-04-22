@@ -40,7 +40,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingT
 import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
@@ -176,15 +176,15 @@ class PartialPrimesMappingTableEntryBuilderTest {
 		return configurations.stream()
 				.flatMap(configuration -> {
 					final ImmutableList<String> domainsOfInfluence = Stream.concat(
-									configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
+									configuration.getContest().getElectionGroup().stream().map(ElectionGroupType::getDomainOfInfluence),
 									configuration.getContest().getVoteInformation().stream()
 											.map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
 							.collect(toImmutableList());
 					final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries = PartialPrimesMappingTableEntryBuilder.create(
 							configuration, domainsOfInfluence);
 
-					return configuration.getContest().getElectionGroupBallot().stream()
-							.map(ElectionGroupBallotType::getElectionInformation)
+					return configuration.getContest().getElectionGroup().stream()
+							.map(ElectionGroupType::getElectionInformation)
 							.flatMap(List::stream)
 							.map(electionInformationType -> Arguments.of(partialPrimesMappingTableEntries, electionInformationType));
 				});
@@ -194,7 +194,7 @@ class PartialPrimesMappingTableEntryBuilderTest {
 		return configurations.stream()
 				.flatMap(configuration -> {
 					final ImmutableList<String> domainsOfInfluence = Stream.concat(
-									configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
+									configuration.getContest().getElectionGroup().stream().map(ElectionGroupType::getDomainOfInfluence),
 									configuration.getContest().getVoteInformation().stream()
 											.map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
 							.collect(toImmutableList());
