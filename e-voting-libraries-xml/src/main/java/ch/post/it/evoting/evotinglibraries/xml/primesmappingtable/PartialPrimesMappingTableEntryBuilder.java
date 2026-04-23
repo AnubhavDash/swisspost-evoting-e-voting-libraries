@@ -48,7 +48,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestio
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
@@ -76,10 +76,10 @@ public class PartialPrimesMappingTableEntryBuilder {
 								.filter(voteInformation -> domainsOfInfluence.contains(voteInformation.getVote().getDomainOfInfluence()))
 								.map(voteInformation -> new VoteElectionGroup(voteInformation,
 										voteInformation.getVote().getVotePosition())),
-						configuration.getContest().getElectionGroupBallot().stream()
-								.filter(electionGroupBallot -> domainsOfInfluence.contains(electionGroupBallot.getDomainOfInfluence()))
-								.map(electionGroupBallot -> new VoteElectionGroup(electionGroupBallot,
-										electionGroupBallot.getElectionGroupPosition()))
+						configuration.getContest().getElectionGroup().stream()
+								.filter(electionGroup -> domainsOfInfluence.contains(electionGroup.getDomainOfInfluence()))
+								.map(electionGroup -> new VoteElectionGroup(electionGroup,
+										electionGroup.getElectionGroupPosition()))
 				)
 				.sorted(Comparator.comparingInt(VoteElectionGroup::position))
 				// Map each vote or election group to entries.
@@ -87,7 +87,7 @@ public class PartialPrimesMappingTableEntryBuilder {
 					if (voteElectionGroup.voteOrElectionGroup() instanceof final VoteInformationType voteInformationType) {
 						return createVoteEntries(voteInformationType.getVote());
 					} else {
-						return createElectionGroupEntries((ElectionGroupBallotType) voteElectionGroup.voteOrElectionGroup());
+						return createElectionGroupEntries((ElectionGroupType) voteElectionGroup.voteOrElectionGroup());
 					}
 				})
 				.collect(toImmutableList());
@@ -107,8 +107,8 @@ public class PartialPrimesMappingTableEntryBuilder {
 				});
 	}
 
-	private static Stream<PartialPrimesMappingTableEntry> createElectionGroupEntries(final ElectionGroupBallotType electionGroupBallotType) {
-		return electionGroupBallotType.getElectionInformation().stream()
+	private static Stream<PartialPrimesMappingTableEntry> createElectionGroupEntries(final ElectionGroupType electionGroupType) {
+		return electionGroupType.getElectionInformation().stream()
 				.sorted(Comparator.comparingInt(e -> e.getElection().getElectionPosition()))
 				.flatMap(electionInformation -> {
 					// For election, first lists, then candidates, then empty positions and then write-in candidates.

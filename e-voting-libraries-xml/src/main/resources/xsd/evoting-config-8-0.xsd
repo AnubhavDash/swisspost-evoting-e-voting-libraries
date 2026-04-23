@@ -988,12 +988,12 @@
 			<xs:element name="evotingToDate" type="xs:dateTime"/>
 			<xs:element name="electoralBoard" type="config:electoralBoardType"/>
 			<xs:element name="extendedAuthenticationKeys" type="config:extendedAuthenticationKeysDefinitionType" minOccurs="0"/>
-			<xs:element name="electionGroupBallot" type="config:electionGroupBallotType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="electionGroup" type="config:electionGroupType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="voteInformation" type="config:voteInformationType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="abstentionGroups" type="config:abstentionGroupsType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="electionGroupBallotType">
+	<xs:complexType name="electionGroupType">
 		<xs:sequence>
 			<xs:element name="electionGroupIdentification" type="config:identifierType"/>
 			<xs:element name="domainOfInfluence" type="config:identifierType"/>
