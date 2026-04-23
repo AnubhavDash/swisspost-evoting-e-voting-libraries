@@ -831,8 +831,46 @@
 	</xs:complexType>
 	<xs:complexType name="variantBallotType">
 		<xs:sequence>
+			<xs:element name="standardQuestionExplanationInfo" type="config:standardQuestionExplanationInfoType" minOccurs="0"/>
+			<xs:element name="tieBreakQuestionExplanationInfo" type="config:tieBreakQuestionExplanationInfoType" minOccurs="0"/>
 			<xs:element name="standardQuestion" type="config:standardQuestionType" minOccurs="2" maxOccurs="unbounded"/>
 			<xs:element name="tieBreakQuestion" type="config:tieBreakQuestionType" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="standardQuestionExplanationInfoType">
+		<xs:sequence>
+			<xs:element name="standardQuestionExplanation" type="config:standardQuestionExplanationType" minOccurs="4" maxOccurs="4"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="standardQuestionExplanationType">
+		<xs:sequence>
+			<xs:element name="language" type="config:languageType"/>
+			<xs:element name="standardQuestionExplanation">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="700"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="tieBreakQuestionExplanationInfoType">
+		<xs:sequence>
+			<xs:element name="tieBreakQuestionExplanation" type="config:tieBreakQuestionExplanationType" minOccurs="4" maxOccurs="4"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="tieBreakQuestionExplanationType">
+		<xs:sequence>
+			<xs:element name="language" type="config:languageType"/>
+			<xs:element name="tieBreakQuestionExplanation">
+				<xs:simpleType>
+					<xs:restriction base="xs:token">
+						<xs:minLength value="1"/>
+						<xs:maxLength value="700"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="standardQuestionType">
