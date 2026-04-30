@@ -1647,6 +1647,21 @@
 			<xs:selector xpath="config:contest/config:electionGroupBallot/config:electionInformation/config:writeInPosition"/>
 			<xs:field xpath="config:writeInPositionIdentification"/>
 		</xs:unique>
+		<!-- Prevent abstention group identification duplicates -->
+		<xs:unique name="abstentionGroupIdentificationUniquenessConstraint">
+			<xs:selector xpath="config:contest/config:abstentionGroups/config:abstentionGroup"/>
+			<xs:field xpath="config:abstentionGroupIdentification"/>
+		</xs:unique>
+		<!-- Prevent an election from being referenced by more than one abstention group -->
+		<xs:unique name="abstentionGroupElectionIdentificationGlobalUniquenessConstraint">
+			<xs:selector xpath="config:contest/config:abstentionGroups/config:abstentionGroup/config:elections/config:electionIdentification"/>
+			<xs:field xpath="."/>
+		</xs:unique>
+		<!-- Prevent a vote from being referenced by more than one abstention group -->
+		<xs:unique name="abstentionGroupVoteIdentificationGlobalUniquenessConstraint">
+			<xs:selector xpath="config:contest/config:abstentionGroups/config:abstentionGroup/config:votes/config:voteIdentification"/>
+			<xs:field xpath="."/>
+		</xs:unique>
 	</xs:element>
 	<xs:complexType name="abstentionGroupsType">
 		<xs:sequence>
