@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,11 +18,8 @@ package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-@JsonPropertyOrder({"election", "candidates", "lists", "emptyList", "writeInPositions"})
 public record ElectionInformation(Election election,
 								  ImmutableList<Candidate> candidates,
 								  ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> lists,

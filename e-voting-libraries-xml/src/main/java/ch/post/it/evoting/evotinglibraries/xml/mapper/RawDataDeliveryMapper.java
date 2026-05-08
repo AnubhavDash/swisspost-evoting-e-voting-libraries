@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,6 +17,7 @@ package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.Entry.comparingByKey;
 import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.toXMLGregorianCalendar;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOptionUtils.ACTUAL_VOTING_OPTION_SPLIT_REGEX;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
@@ -55,8 +56,8 @@ import ch.ech.xmlns.ech_0222._3.VoteRawDataType;
 import ch.ech.xmlns.ech_0222._3.VotingCardsInformationType;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
@@ -66,7 +67,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CountingCircleType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
@@ -197,12 +198,12 @@ public class RawDataDeliveryMapper {
 							.toList();
 					final List<VoteRawDataType> voteRawData = createVoteRawData(voteTypes, tallyComponentVotesPayloads);
 
-					final List<ElectionGroupType> electionGroupTypes = contest.getElectionGroup().stream()
-							.filter(electionGroupType -> doiIds.contains(
-									electionGroupType.getDomainOfInfluence()))
+					final List<ElectionGroupBallotType> electionGroupBallotTypes = contest.getElectionGroupBallot().stream()
+							.filter(electionGroupBallotType -> doiIds.contains(
+									electionGroupBallotType.getDomainOfInfluence()))
 							.toList();
 					final ElectionGroupBallotRawDataAndInvalidVotes electionGroupBallotRawDataAndInvalidVotes = createElectionGroupBallotRawData(
-							electionGroupTypes, tallyComponentVotesPayloads);
+							electionGroupBallotTypes, tallyComponentVotesPayloads);
 
 					final int numberOfVotes = (int) tallyComponentVotesPayloads.stream()
 							.mapToLong(payload -> payload.getDecryptedVotes().size()).sum();
@@ -262,11 +263,12 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static List<VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData> createQuestionRawData(final BallotType ballotType,
-			final ImmutableList<ActualVotingOption> actualSelectedVotingOptions) {
+			final ImmutableList<String> actualSelectedVotingOptions) {
 		final boolean isStandardBallot = ballotType.getStandardBallot() != null;
 		return actualSelectedVotingOptions.stream()
 				.filter(actualSelectedVotingOption -> {
-					final String questionId = actualSelectedVotingOption.getFirstIdentifier();
+					final String[] identifications = actualSelectedVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
+					final String questionId = identifications[0];
 					if (isStandardBallot && ballotType.getStandardBallot().getQuestionIdentification().equals(questionId)) {
 						return true;
 					} else if (!isStandardBallot) {
@@ -280,8 +282,10 @@ public class RawDataDeliveryMapper {
 					return false;
 				})
 				.map(actualSelectedVotingOption -> {
-					final String questionId = actualSelectedVotingOption.getFirstIdentifier();
-					final String answerId = actualSelectedVotingOption.getSecondIdentifier();
+					ActualVotingOptionsValidation.validate(actualSelectedVotingOption);
+					final String[] identifications = actualSelectedVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
+					final String questionId = identifications[0];
+					final String answerId = identifications[1];
 
 					final AnswerOptionIdentificationType answerOptionIdentificationType = new AnswerOptionIdentificationType()
 							.withAnswerIdentification(answerId)
@@ -387,10 +391,10 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static ElectionGroupBallotRawDataAndInvalidVotes createElectionGroupBallotRawData(
-			final List<ElectionGroupType> electionGroupTypes, final List<TallyComponentVotesPayload> tallyComponentVotesPayloads) {
+			final List<ElectionGroupBallotType> electionGroupBallotTypes, final List<TallyComponentVotesPayload> tallyComponentVotesPayloads) {
 		final int numberOfVotes = (int) tallyComponentVotesPayloads.stream()
 				.mapToLong(payload -> payload.getDecryptedVotes().size()).sum();
-		final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions = tallyComponentVotesPayloads.stream()
+		final ImmutableList<ImmutableList<String>> actualSelectedVotingOptions = tallyComponentVotesPayloads.stream()
 				.flatMap(payload -> payload.getDecodedVotes().stream())
 				.collect(ImmutableList.toImmutableList());
 		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = tallyComponentVotesPayloads.stream()
@@ -404,15 +408,15 @@ public class RawDataDeliveryMapper {
 			isInvalidVote[i] = new AtomicBoolean(false);
 		}
 
-		final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = electionGroupTypes.stream()
-				.flatMap(electionGroupType -> IntStream.range(0, numberOfVotes)
+		final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = electionGroupBallotTypes.stream()
+				.flatMap(electionGroupBallotType -> IntStream.range(0, numberOfVotes)
 						.mapToObj(i -> {
-							final ImmutableList<ActualVotingOption> actualSelectedVotingOptionsPerVoter = actualSelectedVotingOptions.get(i);
+							final ImmutableList<String> actualSelectedVotingOptionsPerVoter = actualSelectedVotingOptions.get(i);
 							final ImmutableList<String> decodedWriteInVotesPerVoter = decodedWriteInVotes.get(i);
 
-							final List<ElectionRawDataType> electionRawData = electionGroupType.getElectionInformation().stream()
+							final List<ElectionRawDataType> electionRawData = electionGroupBallotType.getElectionInformation().stream()
 									.filter(electionInformationType -> actualSelectedVotingOptionsPerVoter.stream()
-											.anyMatch(actualVotingOption -> actualVotingOption.getFirstIdentifier().equals(electionInformationType.getElection().getElectionIdentification())))
+											.anyMatch(actualVotingOption -> actualVotingOption.split("\\|")[0].equals(electionInformationType.getElection().getElectionIdentification())))
 									.map(electionInformationType -> {
 										final ElectionRawDataOrInvalid electionRawDataOrInvalid = createElectionRawData(electionInformationType,
 												actualSelectedVotingOptionsPerVoter,
@@ -423,7 +427,7 @@ public class RawDataDeliveryMapper {
 											isInvalidVote[i].set(true);
 											log.warn("The raw data (eCH-0222) filtered out an invalid vote. [election: {}, election group: {}].",
 													electionInformationType.getElection().getElectionIdentification(),
-													electionGroupType.getElectionGroupIdentification());
+													electionGroupBallotType.getElectionGroupIdentification());
 										}
 
 										return electionRawDataOrInvalid;
@@ -433,7 +437,7 @@ public class RawDataDeliveryMapper {
 									.toList();
 
 							return new RawDataType.CountingCircleRawData.ElectionGroupBallotRawData()
-									.withElectionGroupIdentification(electionGroupType.getElectionGroupIdentification())
+									.withElectionGroupIdentification(electionGroupBallotType.getElectionGroupIdentification())
 									.withElectionRawData(electionRawData);
 						}))
 				.filter(electionGroupBallot -> !electionGroupBallot.getElectionRawData().isEmpty())
@@ -444,7 +448,7 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static ElectionRawDataOrInvalid createElectionRawData(final ElectionInformationType electionInformationType,
-			final ImmutableList<ActualVotingOption> actualSelectedVotingOptionsPerVoter, final ImmutableList<String> decodedWriteInVotesPerVoter,
+			final ImmutableList<String> actualSelectedVotingOptionsPerVoter, final ImmutableList<String> decodedWriteInVotesPerVoter,
 			final AtomicInteger writeInIndex) {
 
 		final ElectionRawDataType.ListRawData listRawData = new ElectionRawDataType.ListRawData();
@@ -452,11 +456,13 @@ public class RawDataDeliveryMapper {
 
 		actualSelectedVotingOptionsPerVoter.stream()
 				.filter(actualSelectedVotingOption -> {
-					final String electionId = actualSelectedVotingOption.getFirstIdentifier();
+					final String[] identifications = actualSelectedVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
+					final String electionId = identifications[0];
 					return electionInformationType.getElection().getElectionIdentification().equals(electionId);
 				})
 				.forEach(actualSelectedVotingOption -> {
-					final String answerId = actualSelectedVotingOption.getSecondIdentifier();
+					final String[] identifications = actualSelectedVotingOption.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX);
+					final String answerId = identifications[1];
 
 					final EmptyListType emptyList = electionInformationType.getEmptyList();
 					if (emptyList.getListIdentification().equals(answerId)) {

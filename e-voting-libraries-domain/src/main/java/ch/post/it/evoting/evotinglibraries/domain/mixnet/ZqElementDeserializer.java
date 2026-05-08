@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,20 +17,23 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.base64ToBigInteger;
 
+import java.io.IOException;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 
-import tools.jackson.core.JsonParser;
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ValueDeserializer;
-
 /**
  * Deserializes a json to a {@link ZqElement}.
  */
-class ZqElementDeserializer extends ValueDeserializer<ZqElement> {
+class ZqElementDeserializer extends JsonDeserializer<ZqElement> {
 
 	/**
 	 * The {@code context} must provide the {@link GqGroup} that will be used to reconstruct the various {@link GqElement}s.
@@ -38,11 +41,11 @@ class ZqElementDeserializer extends ValueDeserializer<ZqElement> {
 	 * {@inheritDoc}
 	 */
 	@Override
-	public ZqElement deserialize(final JsonParser parser, final DeserializationContext context) {
+	public ZqElement deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final GqGroup gqGroup = (GqGroup) context.getAttribute("group");
 
-		final JsonNode node = parser.readValueAsTree();
-		final String value = node.asString();
+		final JsonNode node = new ObjectMapper().readTree(parser);
+		final String value = node.asText();
 
 		return ZqElement.create(base64ToBigInteger(value), ZqGroup.sameOrderAs(gqGroup));
 	}

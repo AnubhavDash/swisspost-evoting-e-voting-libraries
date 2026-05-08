@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,8 +18,11 @@ import {LangChangeEvent, TranslateService} from "@ngx-translate/core";
 import {EventEmitter} from "@angular/core";
 import {TestBed} from "@angular/core/testing";
 import {MockProvider} from "ng-mocks";
-import {TranslatableText} from "../../types/electoral-model";
-import {TranslateTextPipe} from "./translate-text.pipe";
+import {TranslatableText} from "@sdm/shared-util-types";
+import {TranslateTextPipe} from "@sdm/shared-ui-pipes";
+import {environment} from "@sdm/shared-ui-config";
+
+5
 
 const translatableText: TranslatableText = {
 	DE: 'DE: text',
@@ -40,7 +43,7 @@ describe('TranslateTextPipe', () => {
 				TranslateTextPipe,
 				MockProvider(TranslateService, {
 					onLangChange: langChangeEmitter,
-					getCurrentLang: () => 'fr'
+					currentLang: 'fr'
 				})
 			]
 		});
@@ -62,15 +65,17 @@ describe('TranslateTextPipe', () => {
 	});
 
 	it('should return the translation for the default language if current language is not available', () => {
+		environment.defaultLang = 'it';
 		langChangeEmitter.emit({lang: 'es', translations: {}});
 
-		expect(pipe.transform(translatableText, 'it')).toBe('IT: text');
+		expect(pipe.transform(translatableText)).toBe('IT: text');
 	});
 
 	it('should return an empty string if the translation is not available in any language', () => {
+		environment.defaultLang = 'pl' as any;
 		langChangeEmitter.emit({lang: 'nl', translations: {}});
 
-		expect(pipe.transform(translatableText, 'pl')).toBe('');
+		expect(pipe.transform(translatableText)).toBe('');
 	});
 });
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -65,28 +65,27 @@ public class OutputToInputStreamConverter implements Closeable {
 
 			@Override
 			public synchronized int read() throws IOException {
-				// Ensure the output stream starts the conversion
-				awaitLatch(outputProcessBeginLatch);
+				try {
+					// Ensure the output stream starts the conversion
+					outputProcessBeginLatch.await();
+				} catch (final InterruptedException e) {
+					throw new IOException(e);
+				}
 				return wrapCall(super::read);
 			}
 
 			@Override
 			public void close() throws IOException {
-				// Ensure the output stream finishes the conversion
-				awaitLatch(outputProcessFinishLatch);
+				try {
+					// Ensure the output stream finishes the conversion
+					outputProcessFinishLatch.await();
+				} catch (final InterruptedException e) {
+					throw new IOException(e);
+				}
 				wrapCall(() -> {
 					super.close();
 					return 0;
 				});
-			}
-
-			private void awaitLatch(final CountDownLatch latch) throws IOException {
-				try {
-					latch.await();
-				} catch (final InterruptedException e) {
-					Thread.currentThread().interrupt();
-					throw new IOException(e);
-				}
 			}
 
 			private <T> T wrapCall(final Callable<T> callable) throws IOException {
@@ -95,29 +94,20 @@ public class OutputToInputStreamConverter implements Closeable {
 				try {
 					result = callable.call();
 				} catch (final Exception e) {
-					inputStreamException = (e instanceof final IOException ioException) ? ioException : new IOException(e);
+					inputStreamException = (e instanceof IOException) ? (IOException) e : new IOException(e);
 				}
 
-				handleExceptions(inputStreamException);
-				return result;
-			}
-
-			private void handleExceptions(final IOException inputStreamException) throws IOException {
 				if (outputStreamException != null && !outputStreamExceptionProcessed) {
-					throwOutputStreamException(inputStreamException);
-				}
-
-				if (inputStreamException != null) {
+					outputStreamExceptionProcessed = true;
+					if (inputStreamException != null) {
+						outputStreamException.addSuppressed(inputStreamException);
+					}
+					throw new IOException(outputStreamException.getMessage(), outputStreamException);
+				} else if (inputStreamException != null) {
 					throw inputStreamException;
+				} else {
+					return result;
 				}
-			}
-
-			private void throwOutputStreamException(final IOException inputStreamException) throws IOException {
-				outputStreamExceptionProcessed = true;
-				if (inputStreamException != null) {
-					outputStreamException.addSuppressed(inputStreamException);
-				}
-				throw new IOException(outputStreamException.getMessage(), outputStreamException);
 			}
 		};
 

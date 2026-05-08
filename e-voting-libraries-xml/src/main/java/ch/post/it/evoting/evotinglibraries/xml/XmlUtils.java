@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,9 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
+
+import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 public class XmlUtils {
 
@@ -33,9 +34,9 @@ public class XmlUtils {
 	 */
 	public static String xsTokenNormalize(final String toNormalize) {
 		checkNotNull(toNormalize);
-		checkState(toNormalize.length() <= MAXIMUM_WRITE_IN_OPTION_LENGTH,
+		checkState(toNormalize.length() <= VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH,
 				"The length of the xsToken to normalize cannot exceed the maximum write-in option length [toNormalizeLength: %s, max: %s].",
-				toNormalize.length(), MAXIMUM_WRITE_IN_OPTION_LENGTH);
+				toNormalize.length(), VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH);
 		return toNormalize.strip()
 				.replaceAll("\\s+", " ");
 	}

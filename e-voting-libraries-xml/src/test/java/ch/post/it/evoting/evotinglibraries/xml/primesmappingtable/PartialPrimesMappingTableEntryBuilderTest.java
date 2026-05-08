@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,213 +16,45 @@
 package ch.post.it.evoting.evotinglibraries.xml.primesmappingtable;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getAnswerCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getBlankCandidatePositionCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getCandidateCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getListCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getWriteInPositionCorrectnessInformation;
-import static ch.post.it.evoting.evotinglibraries.xml.XsdConstants.CANTON_CONFIG_XSD;
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.Objects;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.api.Test;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 
 class PartialPrimesMappingTableEntryBuilderTest {
 
-	private static ImmutableList<Configuration> configurations;
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
-	@BeforeAll
-	static void setUpAll() {
+	@Test
+	void testDoesNotThrow() throws URISyntaxException {
+		final URI uri = PartialPrimesMappingTableEntryBuilderTest.class.getClassLoader()
+				.getResource("testdata/election-events/Post_E2E_DEV/D1/data-integration-service/configuration-anonymized.xml").toURI();
+		final Path configurationPath = Path.of(uri);
+
 		final XmlFileRepository<Configuration> repository = new XmlFileRepository<>();
-		configurations = Stream.of("Post_E2E_DEV", "Post_E2E_DEV_lists_and_write_ins", "Post_E2E_DEV_primary_secondary")
-				.map(electionEvent -> String.format("testdata/election-events/%s/D1/data-integration-service/configuration-anonymized.xml",
-						electionEvent))
-				.map(resource -> {
-					try {
-						return Objects.requireNonNull(PartialPrimesMappingTableEntryBuilderTest.class.getClassLoader().getResource(resource)).toURI();
-					} catch (final URISyntaxException e) {
-						throw new RuntimeException(e);
-					}
-				}).map(Path::of)
-				.map(configurationPath -> repository.read(configurationPath, CANTON_CONFIG_XSD, Configuration.class))
+		final Configuration configuration = repository.read(configurationPath, "/xsd/evoting-config-7-0.xsd", Configuration.class);
+		final ImmutableList<String> domainsOfInfluence = Stream.concat(
+						configuration.getContest().getElectionGroupBallot().stream().map(ElectionGroupBallotType::getDomainOfInfluence),
+						configuration.getContest().getVoteInformation().stream().map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
 				.collect(toImmutableList());
+		final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries = PartialPrimesMappingTableEntryBuilder.create(
+				configuration,
+				domainsOfInfluence);
+
+		assertDoesNotThrow(() -> objectMapper.writeValueAsString(partialPrimesMappingTableEntries));
 	}
 
-	@ParameterizedTest
-	@MethodSource("electionInformationTypeProvider")
-	void testNumberOfNonBlankListEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
-			final ElectionInformationType electionInformationType) {
-		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
-
-		final long numberOfNonBlankListEntries = partialPrimesMappingTableEntries.stream().parallel()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.NON_BLANK))
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
-						.equals(getListCorrectnessInformation(electionIdentification)))
-				.count();
-
-		assertEquals(electionInformationType.getList().size(), numberOfNonBlankListEntries);
-	}
-
-	@ParameterizedTest
-	@MethodSource("electionInformationTypeProvider")
-	void testNumberOfBlankListEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
-			final ElectionInformationType electionInformationType) {
-		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
-
-		final long numberOfBlankListEntries = partialPrimesMappingTableEntries.stream().parallel()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK))
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
-						.equals(getListCorrectnessInformation(electionIdentification)))
-				.count();
-
-		assertEquals(electionInformationType.getList().isEmpty() ? 0 : 1, numberOfBlankListEntries);
-	}
-
-	@ParameterizedTest
-	@MethodSource("electionInformationTypeProvider")
-	void testNumberOfCandidateEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
-			final ElectionInformationType electionInformationType) {
-		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
-
-		final long numberOfCandidateEntries = partialPrimesMappingTableEntries.stream().parallel()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.NON_BLANK))
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
-						.equals(getCandidateCorrectnessInformation(electionIdentification)))
-				.count();
-
-		assertEquals(electionInformationType.getCandidate().size() * electionInformationType.getElection().getCandidateAccumulation().longValue(),
-				numberOfCandidateEntries);
-	}
-
-	@ParameterizedTest
-	@MethodSource("electionInformationTypeProvider")
-	void testNumberOfBlankCandidatePositionEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
-			final ElectionInformationType electionInformationType) {
-		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
-
-		final long numberOfBlankCandidatePositionEntries = partialPrimesMappingTableEntries.stream().parallel()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK))
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
-						.equals(getBlankCandidatePositionCorrectnessInformation(electionIdentification)))
-				.count();
-
-		assertEquals(electionInformationType.getEmptyList().getEmptyPosition().size(), numberOfBlankCandidatePositionEntries);
-	}
-
-	@ParameterizedTest
-	@MethodSource("electionInformationTypeProvider")
-	void testNumberOfWriteInPositionEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
-			final ElectionInformationType electionInformationType) {
-		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
-
-		final long numberOfWriteInPositionEntries = partialPrimesMappingTableEntries.stream().parallel()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN))
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
-						.equals(getWriteInPositionCorrectnessInformation(electionIdentification)))
-				.count();
-
-		assertEquals(electionInformationType.getWriteInPosition().size(), numberOfWriteInPositionEntries);
-	}
-
-	@ParameterizedTest
-	@MethodSource("voteInformationTypeProvider")
-	void testNumberOfNonBlankAnswerEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
-			final String questionIdentification,
-			final int numberOfAnswers) {
-		final long numberOfNonBlankAnswerEntries = partialPrimesMappingTableEntries.stream().parallel()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.NON_BLANK))
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
-						.equals(getAnswerCorrectnessInformation(questionIdentification)))
-				.count();
-
-		assertEquals(numberOfAnswers - 1, numberOfNonBlankAnswerEntries);
-	}
-
-	@ParameterizedTest
-	@MethodSource("voteInformationTypeProvider")
-	void testNumberOfBlankAnswerEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
-			final String questionIdentification,
-			final int numberOfAnswers) {
-		final long numberOfBlankAnswerEntries = partialPrimesMappingTableEntries.stream().parallel()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK))
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
-						.equals(getAnswerCorrectnessInformation(questionIdentification)))
-				.count();
-
-		assertEquals(1, numberOfBlankAnswerEntries);
-	}
-
-	static Stream<Arguments> electionInformationTypeProvider() {
-		return configurations.stream()
-				.flatMap(configuration -> {
-					final ImmutableList<String> domainsOfInfluence = Stream.concat(
-									configuration.getContest().getElectionGroup().stream().map(ElectionGroupType::getDomainOfInfluence),
-									configuration.getContest().getVoteInformation().stream()
-											.map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
-							.collect(toImmutableList());
-					final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries = PartialPrimesMappingTableEntryBuilder.create(
-							configuration, domainsOfInfluence);
-
-					return configuration.getContest().getElectionGroup().stream()
-							.map(ElectionGroupType::getElectionInformation)
-							.flatMap(List::stream)
-							.map(electionInformationType -> Arguments.of(partialPrimesMappingTableEntries, electionInformationType));
-				});
-	}
-
-	static Stream<Arguments> voteInformationTypeProvider() {
-		return configurations.stream()
-				.flatMap(configuration -> {
-					final ImmutableList<String> domainsOfInfluence = Stream.concat(
-									configuration.getContest().getElectionGroup().stream().map(ElectionGroupType::getDomainOfInfluence),
-									configuration.getContest().getVoteInformation().stream()
-											.map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
-							.collect(toImmutableList());
-					final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries = PartialPrimesMappingTableEntryBuilder.create(
-							configuration, domainsOfInfluence);
-
-					return configuration.getContest().getVoteInformation().stream()
-							.map(VoteInformationType::getVote)
-							.map(VoteType::getBallot)
-							.flatMap(List::stream)
-							.flatMap(ballotType -> {
-								if (ballotType.getStandardBallot() != null) {
-									final StandardBallotType standardBallot = ballotType.getStandardBallot();
-									return Stream.of(Arguments.of(partialPrimesMappingTableEntries, standardBallot.getQuestionIdentification(),
-											standardBallot.getAnswer().size()));
-								} else {
-									final VariantBallotType variantBallot = ballotType.getVariantBallot();
-									return Stream.concat(
-											variantBallot.getStandardQuestion().stream()
-													.map(standardQuestionType -> Arguments.of(partialPrimesMappingTableEntries,
-															standardQuestionType.getQuestionIdentification(),
-															standardQuestionType.getAnswer().size())),
-											variantBallot.getTieBreakQuestion().stream()
-													.map(tieBreakQuestionType -> Arguments.of(partialPrimesMappingTableEntries,
-															tieBreakQuestionType.getQuestionIdentification(),
-															tieBreakQuestionType.getAnswer().size())));
-								}
-							});
-				});
-	}
 }

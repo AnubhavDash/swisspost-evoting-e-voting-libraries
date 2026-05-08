@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -98,11 +98,10 @@ public class VerifyCCSchnorrProofsAlgorithm {
 							.mapToObj(i -> {
 								final SchnorrProof pi_pkCC_j_i = pi_pkCC.get(j).get(i);
 								final GqElement pk_CC_j_i = pk_CC.get(j).get(i);
-								final AuxiliaryInformation i_aux_j_prime = i_aux_j.append(integerToString(i));
-								final boolean verifSchnorrCC_j_i = zeroKnowledgeProof.verifySchnorrProof(pi_pkCC_j_i, pk_CC_j_i, i_aux_j_prime);
+								final boolean verifSchnorrCC_j_i = zeroKnowledgeProof.verifySchnorrProof(pi_pkCC_j_i, pk_CC_j_i, i_aux_j);
 								if (!verifSchnorrCC_j_i) {
-									LOGGER.error("The CC Schnorr proofs of knowledge are invalid. [j: {}, i: {}, i_aux_j_prime: {}]", j + 1, i,
-											i_aux_j_prime); // Due to zero indexing
+									LOGGER.error("The CC Schnorr proofs of knowledge are invalid. [j: {}, i: {}, i_aux_j: {}]", j + 1, i,
+											i_aux_j); // Due to zero indexing
 								}
 								return verifSchnorrCC_j_i;
 							});

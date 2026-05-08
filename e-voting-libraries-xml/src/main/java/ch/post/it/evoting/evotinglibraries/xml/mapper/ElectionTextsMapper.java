@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ import org.mapstruct.factory.Mappers;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionInformation;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 
 @Mapper(uses = ElectionInformationMapper.class)
@@ -35,7 +35,7 @@ public interface ElectionTextsMapper {
 	ElectionTextsMapper INSTANCE = Mappers.getMapper(ElectionTextsMapper.class);
 
 	@Mapping(target = "electionsInformation", source = "electionInformation")
-	ElectionTexts electionTypeToElectionTexts(final ElectionGroupType electionGroupType);
+	ElectionTexts electionTypeToElectionTexts(final ElectionGroupBallotType electionGroupBallotType);
 
 	default ImmutableList<ElectionInformation> map(final List<ElectionInformationType> values) {
 		return values.stream()

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,21 +26,22 @@ import java.util.Set;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableSet;
 
-import tools.jackson.databind.json.JsonMapper;
-
-class DomainJsonMapperTest {
-	private final JsonMapper mapper = DomainJsonMapper.getNewInstance();
+class DomainObjectMapperTest {
+	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 	@Nested
 	class ImmutableByteArrayTest {
 		private final ImmutableByteArray byteArray = ImmutableByteArray.of((byte) 0x01, (byte) 0x02, (byte) 0x03);
 		private final String serializedByteArray = """
-				"AQID"
+				[1,2,3]
 				""";
 
 		@Test
@@ -54,7 +55,7 @@ class DomainJsonMapperTest {
 		}
 
 		@Test
-		void testCycle() {
+		void testCycle() throws JsonProcessingException {
 			final String serialized = mapper.writeValueAsString(byteArray);
 			assertEquals(byteArray, mapper.readValue(serialized, ImmutableByteArray.class));
 			assertArrayEquals(byteArray.elements(), mapper.readValue(serialized, byte[].class));
@@ -79,7 +80,7 @@ class DomainJsonMapperTest {
 		}
 
 		@Test
-		void testCycle() {
+		void testCycle() throws JsonProcessingException {
 			final String serialized = mapper.writeValueAsString(list);
 			assertEquals(list, mapper.readValue(serialized, ImmutableList.class));
 			assertEquals(list.asList(), mapper.readValue(serialized, List.class));
@@ -104,7 +105,7 @@ class DomainJsonMapperTest {
 		}
 
 		@Test
-		void testCycle() {
+		void testCycle() throws JsonProcessingException {
 			final String serialized = mapper.writeValueAsString(map);
 			assertEquals(map, mapper.readValue(serialized, ImmutableMap.class));
 			assertEquals(map.asMap(), mapper.readValue(serialized, Map.class));
@@ -129,7 +130,7 @@ class DomainJsonMapperTest {
 		}
 
 		@Test
-		void testCycle() {
+		void testCycle() throws JsonProcessingException {
 			final String serialized = mapper.writeValueAsString(set);
 			assertEquals(set, mapper.readValue(serialized, ImmutableSet.class));
 			assertEquals(set.asSet(), mapper.readValue(serialized, Set.class));

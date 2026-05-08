@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -30,7 +29,6 @@ import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
@@ -42,6 +40,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPay
 public class ElectionEventResultUtils {
 
 	private static final String IDENTIFICATION_DELIMITER = "|";
+	private static final String IDENTIFICATION_SPLIT_REGEX = "\\|";
 
 	private ElectionEventResultUtils() {
 		// Intentionally left blank.
@@ -85,13 +84,13 @@ public class ElectionEventResultUtils {
 		// Vote results.
 		final ImmutableList<VoteTexts> relatedVoteTextsList = electionEventContext.votesTexts().stream()
 				.filter(voteTexts -> verificationCardSetContext.getDomainsOfInfluence().contains(voteTexts.domainOfInfluence()))
-				.collect(toImmutableList());
+				.collect(ImmutableList.toImmutableList());
 		final Map<String, Integer> votesResults = computeVotesResults(relatedVoteTextsList, votingOptionOccurrence);
 
 		// Election candidates results.
 		final ImmutableList<ElectionTexts> relatedElectionTextsList = electionEventContext.electionsTexts().stream()
 				.filter(electionTexts -> verificationCardSetContext.getDomainsOfInfluence().contains(electionTexts.domainOfInfluence()))
-				.collect(toImmutableList());
+				.collect(ImmutableList.toImmutableList());
 		final Map<String, Integer> electionCandidatesResults = computeElectionCandidatesResults(relatedElectionTextsList, votingOptionOccurrence);
 
 		// Election supplementary votes results.
@@ -120,12 +119,14 @@ public class ElectionEventResultUtils {
 	 * The result is a map with the voting option identification as key and the number of occurrences of this key as value. The key is built using the
 	 * two first elements of the actual voting option.
 	 */
-	private static Map<String, Integer> computeVotingOptionOccurrence(final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes) {
+	private static Map<String, Integer> computeVotingOptionOccurrence(final ImmutableList<ImmutableList<String>> decodedVotes) {
 		return decodedVotes.stream()
 				.flatMap(ImmutableList::stream)
 				.collect(Collectors.toMap(
-						actualVotingOption ->
-								actualVotingOption.getFirstIdentifier() + IDENTIFICATION_DELIMITER + actualVotingOption.getSecondIdentifier(),
+						actualVotingOption -> {
+							final String[] identifications = actualVotingOption.split(IDENTIFICATION_SPLIT_REGEX);
+							return identifications[0] + IDENTIFICATION_DELIMITER + identifications[1];
+						},
 						v -> 1,
 						Integer::sum));
 	}
@@ -200,7 +201,7 @@ public class ElectionEventResultUtils {
 	 * the election identification and the list identification.
 	 */
 	private static Map<String, Integer> computeElectionSupplementaryVotesResults(final ElectionEventContext electionEventContext,
-			final ImmutableList<String> domainsOfInfluence, final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes) {
+			final ImmutableList<String> domainsOfInfluence, final ImmutableList<ImmutableList<String>> decodedVotes) {
 		return electionEventContext.electionsTexts().stream()
 				.filter(electionTexts -> domainsOfInfluence.contains(electionTexts.domainOfInfluence()))
 				.flatMap(electionTexts -> electionTexts.electionsInformation().stream()) // Election information
@@ -210,7 +211,7 @@ public class ElectionEventResultUtils {
 					// Empty positions list.
 					final ImmutableList<String> emptyPositionIds = electionInformation.emptyList().emptyPositions().stream()
 							.map(emptyPosition -> buildIdentification(electionIdentification, emptyPosition.emptyPositionIdentification()))
-							.collect(toImmutableList());
+							.collect(ImmutableList.toImmutableList());
 
 					return electionInformation.lists().stream()
 							.map(list -> {
@@ -228,12 +229,9 @@ public class ElectionEventResultUtils {
 	}
 
 	private static int countSupplementaryVotesForVoter(final String listId, final ImmutableList<String> emptyPositionIds,
-			final ImmutableList<ActualVotingOption> selectedActualVotingOptions) {
-		final ImmutableList<String> selectedActualVotingOptionsValues = selectedActualVotingOptions.stream()
-				.map(ActualVotingOption::value)
-				.collect(toImmutableList());
-		if (selectedActualVotingOptionsValues.contains(listId)) {
-			return (int) selectedActualVotingOptionsValues.stream().filter(emptyPositionIds::contains).count();
+			final ImmutableList<String> selectedActualVotingOptions) {
+		if (selectedActualVotingOptions.contains(listId)) {
+			return (int) selectedActualVotingOptions.stream().filter(emptyPositionIds::contains).count();
 		} else {
 			return 0;
 		}
@@ -246,7 +244,7 @@ public class ElectionEventResultUtils {
 	 * The key is built using the election identification and the write-ins identification.
 	 */
 	private static Map<String, ImmutableList<String>> computeWriteInsResults(final ElectionEventContext electionEventContext,
-			final ImmutableList<String> domainsOfInfluence, final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes,
+			final ImmutableList<String> domainsOfInfluence, final ImmutableList<ImmutableList<String>> decodedVotes,
 			final ImmutableList<ImmutableList<String>> decodedWriteIns) {
 
 		final ImmutableList<String> writeInsIds = electionEventContext.electionsTexts().stream()
@@ -261,7 +259,7 @@ public class ElectionEventResultUtils {
 							.map(writeInCandidate -> buildIdentification(electionIdentification, writeInCandidate.writeInPositionIdentification()));
 
 				})
-				.collect(toImmutableList());
+				.collect(ImmutableList.toImmutableList());
 
 		return extractWriteIns(writeInsIds, decodedVotes, decodedWriteIns);
 	}
@@ -270,7 +268,7 @@ public class ElectionEventResultUtils {
 	 * Collect in a map the write-ins values for each write-in id.
 	 */
 	private static Map<String, ImmutableList<String>> extractWriteIns(final ImmutableList<String> writeInsIds,
-			final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes,
+			final ImmutableList<ImmutableList<String>> decodedVotes,
 			final ImmutableList<ImmutableList<String>> decodedWriteIns) {
 
 		return IntStream.range(0, decodedVotes.size())
@@ -280,7 +278,7 @@ public class ElectionEventResultUtils {
 					// As decodedWriteIns contains only the actual filled write-ins values by the voter, we use separate counter to retrieve these values.
 					final AtomicInteger writeInCounter = new AtomicInteger(0);
 					writeInsIds.stream().forEach(writeInsId -> {
-						if (decodedVotes.get(voterIndex).stream().map(ActualVotingOption::value).collect(toImmutableList()).contains(writeInsId)) {
+						if (decodedVotes.get(voterIndex).contains(writeInsId)) {
 							writeInsValues.put(writeInsId, decodedWriteIns.get(voterIndex).get(writeInCounter.getAndIncrement()));
 						}
 					});
@@ -290,7 +288,7 @@ public class ElectionEventResultUtils {
 				// Collect in a map the write-ins values for each write-in id.
 				.collect(Collectors.groupingBy(
 						Map.Entry::getKey,
-						Collectors.mapping(Map.Entry::getValue, toImmutableList())
+						Collectors.mapping(Map.Entry::getValue, ImmutableList.toImmutableList())
 				));
 
 	}

@@ -1,5 +1,20 @@
 # Changelog
 
+## Release 1.5.3
+
+The following functionalities and improvements are included in release 1.5.3:
+
+* Adapted the GetVoterAuthenticationData algorithm to accept a wider range of extended authentication factors, including eGovernment tokens.
+* Restricted the eGovernment token to the Base16 alphabet in the extension and evoting-config schemas.
+* Merged counting circle raw data across authorizations to avoid duplicate countingCircleId entries.
+* Integrated unstructured addresses and aligned address handling to the eCH standard without changing evoting-config v7.0.
+* Improved export resilience and consistency for USB delivery.
+* Created write-in entries for elections with lists.
+* Fixed the JavaDoc for the GetHashElectionEventContext algorithm by including the domains of influence.
+* Refactored ContextHolder to prevent HTTP 412 Precondition Failed on the voting server.
+* Isolated improvements to build reproducibility.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.2.1
 
 Release 1.5.2.1 is a minor maintenance patch containing the following changes:
