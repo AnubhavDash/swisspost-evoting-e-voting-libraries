@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.5.3.0-RC1</version>
+	<version>1.5.3.0</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -44,7 +44,7 @@
 		<maven.compiler.release>${java.version}</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-05-08T15:28:13+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-05-12T15:01:32+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>12.2.1</dependency-check-maven.version>
@@ -71,7 +71,7 @@
 		<sonar-maven-plugin.version>5.6.0.6792</sonar-maven-plugin.version>
 
 		<archunit.version>1.4.2</archunit.version>
-		<crypto-primitives.version>1.5.3.0-RC1</crypto-primitives.version>
+		<crypto-primitives.version>1.5.3.0</crypto-primitives.version>
 		<exec-maven-plugin.version>3.6.3</exec-maven-plugin.version>
 		<guava.version>33.6.0-jre</guava.version>
 		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
@@ -81,7 +81,7 @@
 		<reactor.version>3.8.4</reactor.version>
 		<slf4j.version>2.0.17</slf4j.version>
 		<spring-jdbc.version>6.2.18</spring-jdbc.version>
-		<testdata.version>1.5.3.0-RC2</testdata.version>
+		<testdata.version>1.5.3.0</testdata.version>
 
 	</properties>
 
@@ -354,25 +354,37 @@
 					</execution>
 				</executions>
 			</plugin>
-			<plugin>
-				<groupId>ch.post.it.evoting.hashgenerator</groupId>
-				<artifactId>hash-generator-maven-plugin</artifactId>
-				<version>${hash-generator-maven-plugin.version}</version>
-				<configuration>
-					<excludeClassifiers>javadoc,tests,sources</excludeClassifiers>
-				</configuration>
-				<executions>
-					<execution>
-						<goals>
-							<goal>hash-generator</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
 		</plugins>
 	</build>
 
 	<profiles>
+		<profile>
+			<id>hash-generation</id>
+			<activation>
+				<property>
+					<name>!skipHashGeneration</name>
+				</property>
+			</activation>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>ch.post.it.evoting.hashgenerator</groupId>
+						<artifactId>hash-generator-maven-plugin</artifactId>
+						<version>${hash-generator-maven-plugin.version}</version>
+						<configuration>
+							<excludeClassifiers>javadoc,tests,sources</excludeClassifiers>
+						</configuration>
+						<executions>
+							<execution>
+								<goals>
+									<goal>hash-generator</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
 		<profile>
 			<id>dependency-check</id>
 			<build>

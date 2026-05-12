@@ -1,6 +1,6 @@
 {
 	"name": "e-voting-libraries-ui-kit",
-	"version": "1.5.3-0-RC1",
+	"version": "1.5.3-0",
 	"peerDependencies": {
 		"@angular/common": "^20.3.17",
 		"@angular/core": "^20.3.18",
