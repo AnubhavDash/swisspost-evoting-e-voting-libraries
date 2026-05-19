@@ -14,6 +14,11 @@
  * limitations under the License.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {MockProvider} from 'ng-mocks';
+import {TranslateService} from '@ngx-translate/core';
+import {ActivatedRoute, Router} from '@angular/router';
+import {of} from 'rxjs';
+import {LabelService} from '../../utilities/labels/label.service';
 
 import {ExternalHeaderComponent} from './external-header.component';
 
@@ -23,8 +28,14 @@ describe('ExternalHeaderComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ExternalHeaderComponent]
+      imports: [ExternalHeaderComponent],
+      providers: [
+        MockProvider(TranslateService),
+        MockProvider(ActivatedRoute, {queryParams: of({}), fragment: of(null)}),
+        MockProvider(Router),
+      ],
     })
+    .overrideProvider(LabelService, MockProvider(LabelService))
     .compileComponents();
 
     fixture = TestBed.createComponent(ExternalHeaderComponent);

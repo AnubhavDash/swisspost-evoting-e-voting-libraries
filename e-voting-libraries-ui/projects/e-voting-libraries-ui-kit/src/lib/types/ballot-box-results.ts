@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {ElectionTexts, VoteTexts} from "./electoral-model";
+import {ElectionTexts, VoteTexts} from './electoral-model';
 
 export interface BallotBoxResults {
 	ballotBoxId: string;

@@ -15,9 +15,11 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockPipe, MockProvider} from 'ng-mocks';
+import {TranslateService} from '@ngx-translate/core';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {mockSummary} from '../../utilities/testing/mock-summary';
+import {Summary} from '../../types/summary';
 
 import {SummaryElectoralBoardComponent} from './summary-electoral-board.component';
 
@@ -27,7 +29,8 @@ describe('SummaryElectoralBoardComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [SummaryElectoralBoardComponent, MockPipe(LabelPipe)]
+			imports: [SummaryElectoralBoardComponent, MockPipe(LabelPipe)],
+			providers: [MockProvider(TranslateService)],
 		})
 			.overrideProvider(LabelService, MockProvider(LabelService))
 			.compileComponents();
@@ -35,7 +38,7 @@ describe('SummaryElectoralBoardComponent', () => {
 		fixture = TestBed.createComponent(SummaryElectoralBoardComponent);
 		component = fixture.componentInstance;
 
-		component.summary = mockSummary;
+		component.summary = mockSummary as Summary;
 		component.headingLevel = 2;
 
 		fixture.detectChanges();

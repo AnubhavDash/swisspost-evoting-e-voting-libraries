@@ -16,16 +16,16 @@
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 
 
-import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
+import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
 import {AnswerSummary, DescriptionSummary, QuestionSummary} from '../../types/summary';
-import {MarkdownPipe} from "../../pipes/markdown/markdown.pipe";
+import {RichTextPipe} from '../../pipes/rich-text/rich-text.pipe';
 
 
 @Component({
 	selector: 'ev-summary-question',
 	standalone: true,
 	templateUrl: './summary-question.component.html',
-	imports: [MarkdownPipe]
+	imports: [RichTextPipe]
 })
 export class SummaryQuestionComponent implements OnChanges {
 	@Input({required: true}) question!: QuestionSummary;

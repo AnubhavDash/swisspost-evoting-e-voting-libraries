@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 import {Component, Input} from '@angular/core';
-import {TranslatableText} from "../../../types/electoral-model";
-import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
-import {MarkdownPipe} from "../../../pipes/markdown/markdown.pipe";
+import {TranslatableText} from '../../../types/electoral-model';
+import {TranslateTextPipe} from '../../../pipes/translate-text/translate-text.pipe';
+import {RichTextPipe} from '../../../pipes/rich-text/rich-text.pipe';
 
 @Component({
 	selector: 'ev-results-vote-question',
 	templateUrl: './results-vote-question.component.html',
 	imports: [
 		TranslateTextPipe,
-		MarkdownPipe
+		RichTextPipe
 	],
 	standalone: true
 })

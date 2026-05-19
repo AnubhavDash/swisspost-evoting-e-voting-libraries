@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 import {inject, Pipe, PipeTransform} from '@angular/core';
-import {TranslateService} from "@ngx-translate/core";
-import {map, startWith} from "rxjs";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {TranslatableText} from "../../types/electoral-model";
+import {TranslateService} from '@ngx-translate/core';
+import {map, startWith} from 'rxjs';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {TranslatableText} from '../../types/electoral-model';
 
 
 @Pipe({

@@ -16,7 +16,7 @@
 import {Component, Input} from '@angular/core';
 
 import {TranslateModule} from '@ngx-translate/core';
-import {Status} from "../../types/status";
+import {Status} from '../../types/status';
 
 @Component({
   selector: 'ev-page-actions',

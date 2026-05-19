@@ -16,8 +16,8 @@
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 
 import {NgbDropdownModule} from '@ng-bootstrap/ng-bootstrap';
-import {LabelService} from "../../utilities/labels/label.service";
-import {LabelledHostlessComponent} from "../../utilities/labels/labelled.directive";
+import {LabelService} from '../../utilities/labels/label.service';
+import {LabelledHostlessComponent} from '../../utilities/labels/labelled.directive';
 import {LanguageSelectorComponent} from '../language-selector/language-selector.component';
 
 @Component({

@@ -15,7 +15,7 @@
  */
 
 
-import {StandardBallot, VariantBallot} from "./texts";
+import {StandardBallot, VariantBallot} from './texts';
 
 export function isStandardBallot(ballot: StandardBallot | VariantBallot): ballot is StandardBallot {
 	return 'ballotQuestion' in ballot;

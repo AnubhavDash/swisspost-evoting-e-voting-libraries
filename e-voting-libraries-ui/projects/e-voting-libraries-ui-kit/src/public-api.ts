@@ -29,7 +29,7 @@ export * from './lib/components/scrollbar/scrollbar.component';
 export * from './lib/components/summary/summary.component';
 
 export * from './lib/pipes/concat/concat.pipe';
-export * from './lib/pipes/markdown/markdown.pipe';
+export * from './lib/pipes/rich-text/rich-text.pipe';
 export * from './lib/pipes/sort-by/sort-by.pipe';
 export * from './lib/pipes/translate-text/translate-text.pipe';
 

@@ -14,7 +14,11 @@
  * limitations under the License.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {MockProvider} from 'ng-mocks';
+import {TranslateService} from '@ngx-translate/core';
+import {LabelService} from '../../utilities/labels/label.service';
 import {SummaryElectionComponent} from './summary-election.component';
+import {mockSummary} from '../../utilities/testing/mock-summary';
 
 describe('SummaryElectionComponent', () => {
 	let component: SummaryElectionComponent;
@@ -22,12 +26,17 @@ describe('SummaryElectionComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [SummaryElectionComponent]
+			imports: [SummaryElectionComponent],
+			providers: [MockProvider(TranslateService)],
 		})
+			.overrideProvider(LabelService, MockProvider(LabelService))
 			.compileComponents();
 
 		fixture = TestBed.createComponent(SummaryElectionComponent);
 		component = fixture.componentInstance;
+		component.electionGroup = mockSummary.electionGroups[0] as any;
+		component.election = mockSummary.electionGroups[0].elections[0] as any;
+		component.headingLevel = 2 as any;
 		fixture.detectChanges();
 	});
 

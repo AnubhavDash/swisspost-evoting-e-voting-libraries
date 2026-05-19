@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import {Component, Input, OnInit} from '@angular/core';
-import {ElectionInformation} from "../../../types/electoral-model";
+import {ElectionInformation} from '../../../types/electoral-model';
 import {
 	getCandidateResult,
 	getCandidateText,
@@ -22,14 +22,14 @@ import {
 	getListCandidateVotesResult,
 	getListPartyVotesResult,
 	getUniqueCandidateIdentifications
-} from "../results-helpers";
-import {ResultsNumberComponent} from "../results-number/results-number.component";
-import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
-import {CommonModule} from "@angular/common";
-import {NgbCollapseModule} from "@ng-bootstrap/ng-bootstrap";
-import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
-import {LabelService} from "../../../utilities/labels/label.service";
-import {LabelPipe} from "../../../utilities/labels/label.pipe";
+} from '../results-helpers';
+import {ResultsNumberComponent} from '../results-number/results-number.component';
+import {TranslateTextPipe} from '../../../pipes/translate-text/translate-text.pipe';
+import {CommonModule} from '@angular/common';
+import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
+import {LabelledComponent} from '../../../utilities/labels/labelled.directive';
+import {LabelService} from '../../../utilities/labels/label.service';
+import {LabelPipe} from '../../../utilities/labels/label.pipe';
 
 import labels from './results-election-lists.labels.json';
 

@@ -14,13 +14,17 @@
  * limitations under the License.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MockComponent} from 'ng-mocks';
+import {MockComponent, MockProvider} from 'ng-mocks';
+import {TranslateService} from '@ngx-translate/core';
+import {LabelService} from '../../utilities/labels/label.service';
+import {SummaryAuthorizationsComponent} from '../summary-authorizations/summary-authorizations.component';
 import {SummaryElectionEventComponent} from '../summary-election-event/summary-election-event.component';
 import {SummaryElectionComponent} from '../summary-election/summary-election.component';
-import {SummaryAuthorizationsComponent} from "../summary-authorizations/summary-authorizations.component";
 import {SummaryElectoralBoardComponent} from '../summary-electoral-board/summary-electoral-board.component';
 import {SummaryVoteComponent} from '../summary-vote/summary-vote.component';
 import {SummaryComponent} from './summary.component';
+import {Summary} from '../../types/summary';
+import {mockSummary} from '../../utilities/testing/mock-summary';
 
 describe('SummaryComponent', () => {
 	let component: SummaryComponent;
@@ -28,19 +32,36 @@ describe('SummaryComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [
-				SummaryComponent,
-				MockComponent(SummaryElectionEventComponent),
-				MockComponent(SummaryElectoralBoardComponent),
-				MockComponent(SummaryAuthorizationsComponent),
-				MockComponent(SummaryVoteComponent),
-				MockComponent(SummaryElectionComponent),
-			]
+			imports: [SummaryComponent],
+			providers: [MockProvider(TranslateService)],
 		})
+			.overrideProvider(LabelService, MockProvider(LabelService))
+			.overrideComponent(SummaryComponent, {
+				remove: {
+					imports: [
+						SummaryElectionEventComponent,
+						SummaryElectoralBoardComponent,
+						SummaryVoteComponent,
+						SummaryElectionComponent,
+						SummaryAuthorizationsComponent,
+					],
+				},
+				add: {
+					imports: [
+						MockComponent(SummaryElectionEventComponent),
+						MockComponent(SummaryElectoralBoardComponent),
+						MockComponent(SummaryVoteComponent),
+						MockComponent(SummaryElectionComponent),
+						MockComponent(SummaryAuthorizationsComponent),
+					],
+				},
+			})
 			.compileComponents();
 
 		fixture = TestBed.createComponent(SummaryComponent);
 		component = fixture.componentInstance;
+		component.summary = mockSummary as Summary;
+		component.headingLevel = 2 as any;
 		fixture.detectChanges();
 	});
 

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {RandomInt} from "./random-int";
+import {RandomInt} from './random-int';
 
 export function RandomItem<T>(
   iterable: T[] | Record<string, T>,

@@ -16,7 +16,7 @@
 import {Component} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockProvider} from 'ng-mocks';
-import {TranslateService} from '@ngx-translate/core';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {of} from 'rxjs';
 import {LabelPipe} from './label.pipe';
 import {LabelService} from './label.service';
@@ -26,7 +26,8 @@ const labelKey = 'label-key';
 const expectedLabel = 'Expected Label';
 
 @Component({
-	template: '{{ labelKey | label }}'
+	template: '{{ labelKey | label }}',
+	imports: [LabelPipe],
 })
 class HostComponent {
 	readonly labelKey = labelKey;
@@ -39,18 +40,17 @@ describe('LabelPipe', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			declarations: [HostComponent],
-			imports: [
-				LabelPipe
-			],
+			imports: [HostComponent, LabelPipe, TranslateModule.forRoot()],
 			providers: [
 				MockProvider(LabelService),
-				MockProvider(TranslateService, {
-					get: (key: string) => of(key === `${componentSelector}.${labelKey}` ? expectedLabel : key)
-				})
 			]
 		})
 			.compileComponents();
+
+		const translateService = TestBed.inject(TranslateService);
+		vi.spyOn(translateService, 'get').mockImplementation((key: string) =>
+			of(key === `${componentSelector}.${labelKey}` ? expectedLabel : key)
+		);
 
 		fixture = TestBed.createComponent(HostComponent);
 		label = fixture.debugElement.nativeElement;

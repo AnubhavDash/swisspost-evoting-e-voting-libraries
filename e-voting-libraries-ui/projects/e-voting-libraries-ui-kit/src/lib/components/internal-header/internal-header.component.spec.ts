@@ -14,7 +14,10 @@
  * limitations under the License.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {InternalHeaderComponent} from "./internal-header.component";
+import {MockProvider} from 'ng-mocks';
+import {TranslateService} from '@ngx-translate/core';
+import {InternalHeaderComponent} from './internal-header.component';
+import {LabelService} from '../../utilities/labels/label.service';
 
 describe('InternalHeaderComponent', () => {
   let component: InternalHeaderComponent;
@@ -23,10 +26,17 @@ describe('InternalHeaderComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [InternalHeaderComponent],
-    }).compileComponents();
+      providers: [MockProvider(TranslateService)],
+    })
+        .overrideProvider(LabelService, MockProvider(LabelService))
+        .compileComponents();
 
     fixture = TestBed.createComponent(InternalHeaderComponent);
     component = fixture.componentInstance;
+
+    // Prevent hostless base class lifecycle hooks from running in isolation
+    component.ngAfterViewInit = () => {};
+    component.ngAfterViewChecked = () => {};
     fixture.detectChanges();
   });
 

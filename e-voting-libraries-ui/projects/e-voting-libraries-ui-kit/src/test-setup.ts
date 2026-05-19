@@ -13,30 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {TestBed} from '@angular/core/testing';
-import {DomSanitizer} from '@angular/platform-browser';
-import {MarkdownPipe} from './markdown.pipe';
 
-describe('MarkdownPipe', () => {
-	let pipe: MarkdownPipe;
+/*
+ * Public API Surface of e-voting-libraries-ui-kit
+ */
 
-	beforeEach(() => {
-		TestBed.configureTestingModule({
-			declarations: [MarkdownPipe],
-			providers: [
-				MarkdownPipe,
-				{
-					provide: DomSanitizer,
-					useValue: {
-						sanitize: (val: string) => val,
-					},
-				},
-			],
-		});
-		pipe = TestBed.inject(MarkdownPipe);
-	});
+import '@angular/compiler';
+import '@analogjs/vitest-angular/setup-zone';
 
-	it('create an instance', () => {
-		expect(pipe).toBeTruthy();
-	});
+import { setupTestBed } from '@analogjs/vitest-angular/setup-testbed';
+
+setupTestBed({
+  zoneless: false,
 });
+

@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 import {Component, Input} from '@angular/core';
-import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
-import {LabelPipe} from "../../../utilities/labels/label.pipe";
-import {LabelService} from "../../../utilities/labels/label.service";
+import {LabelledComponent} from '../../../utilities/labels/labelled.directive';
+import {LabelPipe} from '../../../utilities/labels/label.pipe';
+import {LabelService} from '../../../utilities/labels/label.service';
 
 import labels from './results-election-write-ins.labels.json';
 

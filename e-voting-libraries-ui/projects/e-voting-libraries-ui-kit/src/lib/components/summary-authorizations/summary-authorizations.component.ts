@@ -20,7 +20,7 @@ import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {LabelledHostlessComponent} from '../../utilities/labels/labelled.directive';
 import labels from './summary-authorizations.labels.json';
-import {HeadingLevel} from "../../types/heading-level";
+import {HeadingLevel} from '../../types/heading-level';
 
 @Component({
 	selector: 'ev-summary-authorizations',

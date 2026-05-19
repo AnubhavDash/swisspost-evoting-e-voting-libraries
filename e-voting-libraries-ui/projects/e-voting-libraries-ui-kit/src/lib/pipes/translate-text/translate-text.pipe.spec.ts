@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-import {LangChangeEvent, TranslateService} from "@ngx-translate/core";
-import {EventEmitter} from "@angular/core";
-import {TestBed} from "@angular/core/testing";
-import {MockProvider} from "ng-mocks";
-import {TranslatableText} from "../../types/electoral-model";
-import {TranslateTextPipe} from "./translate-text.pipe";
+import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
+import {EventEmitter} from '@angular/core';
+import {TestBed} from '@angular/core/testing';
+import {MockProvider} from 'ng-mocks';
+import {TranslatableText} from '../../types/electoral-model';
+import {TranslateTextPipe} from './translate-text.pipe';
 
 const translatableText: TranslatableText = {
 	DE: 'DE: text',

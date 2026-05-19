@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 import {Component, Input} from '@angular/core';
-import {ElectionInformation} from "../../../types/electoral-model";
-import {getCandidateResult, getCandidateText} from "../results-helpers";
-import {SortByPipe} from "../../../pipes/sort-by/sort-by.pipe";
-import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
-import {ResultsElectionWriteInsComponent} from "../results-election-write-ins/results-election-write-ins.component";
-import {LabelPipe} from "../../../utilities/labels/label.pipe";
-import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
-import {LabelService} from "../../../utilities/labels/label.service";
+import {ElectionInformation} from '../../../types/electoral-model';
+import {getCandidateResult, getCandidateText} from '../results-helpers';
+import {SortByPipe} from '../../../pipes/sort-by/sort-by.pipe';
+import {TranslateTextPipe} from '../../../pipes/translate-text/translate-text.pipe';
+import {ResultsElectionWriteInsComponent} from '../results-election-write-ins/results-election-write-ins.component';
+import {LabelPipe} from '../../../utilities/labels/label.pipe';
+import {LabelledComponent} from '../../../utilities/labels/labelled.directive';
+import {LabelService} from '../../../utilities/labels/label.service';
 
 import labels from './results-election.labels.json';
 

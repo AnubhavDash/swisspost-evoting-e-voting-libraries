@@ -18,8 +18,8 @@ import {MockPipe, MockProvider} from 'ng-mocks';
 import {LabelService} from '../../utilities/labels/label.service';
 
 import {SummaryQuestionComponent} from './summary-question.component';
-import {MarkdownPipe} from "../../pipes/markdown/markdown.pipe";
-import {QuestionSummary} from "../../types/summary";
+import {RichTextPipe} from '../../pipes/rich-text/rich-text.pipe';
+import {QuestionSummary} from '../../types/summary';
 
 describe('SummaryQuestionComponent', () => {
 	let component: SummaryQuestionComponent;
@@ -29,7 +29,7 @@ describe('SummaryQuestionComponent', () => {
 		await TestBed.configureTestingModule({
 			imports: [
 				SummaryQuestionComponent,
-				MockPipe(MarkdownPipe),
+				MockPipe(RichTextPipe),
 			]
 		})
 			.overrideProvider(LabelService, MockProvider(LabelService))

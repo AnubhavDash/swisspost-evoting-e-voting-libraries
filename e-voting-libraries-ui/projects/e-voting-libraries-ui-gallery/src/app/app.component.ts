@@ -20,6 +20,7 @@ import {
 	ExternalHeaderConfiguration,
 	InternalHeaderComponent,
 	LanguageSelectorComponent,
+	RichTextPipe,
 	PageActionsComponent,
 	ProgressbarComponent,
 	ScrollbarComponent,
@@ -39,7 +40,8 @@ import summary from "./data/summary.json";
 		PageActionsComponent,
 		LanguageSelectorComponent,
 		ExternalHeaderComponent,
-		InternalHeaderComponent
+		InternalHeaderComponent,
+		RichTextPipe
 	],
 	templateUrl: './app.component.html',
 	styleUrl: './app.component.scss',
@@ -64,7 +66,6 @@ export class AppComponent implements OnInit {
 			}
 		}
 	};
-
 
 	ngOnInit() {
 		const statuses = Object.values(Status) as Status[];

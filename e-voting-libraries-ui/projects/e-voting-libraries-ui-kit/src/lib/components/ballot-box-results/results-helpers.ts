@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {ElectionInformation, List, TranslatableText} from "../../types/electoral-model";
+import {ElectionInformation, List, TranslatableText} from '../../types/electoral-model';
 
 export function getCandidateText(electionInformation: ElectionInformation, candidateIdentification: string): TranslatableText {
 	const candidate = electionInformation.candidates.find((candidate) => candidate.candidateIdentification === candidateIdentification);

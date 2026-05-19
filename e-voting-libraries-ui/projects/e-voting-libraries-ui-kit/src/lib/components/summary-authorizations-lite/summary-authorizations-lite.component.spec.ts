@@ -15,6 +15,7 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockPipe, MockProvider} from 'ng-mocks';
+import {TranslateService} from '@ngx-translate/core';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {SummaryAuthorizationsLiteComponent} from './summary-authorizations-lite.component';
@@ -25,7 +26,8 @@ describe('SummaryAuthorizationsLiteComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [SummaryAuthorizationsLiteComponent, MockPipe(LabelPipe)]
+			imports: [SummaryAuthorizationsLiteComponent, MockPipe(LabelPipe)],
+			providers: [MockProvider(TranslateService)],
 		})
 			.overrideProvider(LabelService, MockProvider(LabelService))
 			.compileComponents();

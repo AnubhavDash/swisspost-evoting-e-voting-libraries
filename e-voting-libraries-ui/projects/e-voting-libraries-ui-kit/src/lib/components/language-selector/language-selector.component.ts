@@ -22,11 +22,11 @@ import {Component, Input, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {NgbDropdownModule} from '@ng-bootstrap/ng-bootstrap';
-import {Locale} from "../../types/locale";
-import {LabelPipe} from "../../utilities/labels/label.pipe";
+import {Locale} from '../../types/locale';
+import {LabelPipe} from '../../utilities/labels/label.pipe';
 import labels from './language-selector-label.json';
-import {LabelledHostlessComponent} from "../../utilities/labels/labelled.directive";
-import {LabelService} from "../../utilities/labels/label.service";
+import {LabelledHostlessComponent} from '../../utilities/labels/labelled.directive';
+import {LabelService} from '../../utilities/labels/label.service';
 
 const LOCALE_ID = 'ev.language';
 

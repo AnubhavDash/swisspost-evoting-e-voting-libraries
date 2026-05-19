@@ -21,7 +21,7 @@ import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {SummaryAuthorizationsLiteComponent} from '../summary-authorizations-lite/summary-authorizations-lite.component';
 import labels from './summary-election.labels.json';
-import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
+import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
 
 @Component({
 	selector: 'ev-summary-election',
