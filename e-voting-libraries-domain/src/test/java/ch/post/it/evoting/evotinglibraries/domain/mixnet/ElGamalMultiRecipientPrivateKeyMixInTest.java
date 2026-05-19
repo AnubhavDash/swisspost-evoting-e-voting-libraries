@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,19 +17,16 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.IOException;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+
+import tools.jackson.databind.node.ArrayNode;
 
 @DisplayName("An ElGamalMultiRecipientPrivateKey")
 class ElGamalMultiRecipientPrivateKeyMixInTest extends MapperSetUp {
@@ -50,7 +47,7 @@ class ElGamalMultiRecipientPrivateKeyMixInTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializeElGamalMultiRecipientPrivateKey() throws JsonProcessingException {
+	void serializeElGamalMultiRecipientPrivateKey() {
 		final String serializedMessage = mapper.writeValueAsString(elGamalMultiRecipientPrivateKey);
 
 		assertEquals(rootNode.toString(), serializedMessage);
@@ -58,18 +55,20 @@ class ElGamalMultiRecipientPrivateKeyMixInTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected private key")
-	void deserializeElGamalMultiRecipientPrivateKey() throws IOException {
-		final ElGamalMultiRecipientPrivateKey deserializedPrivateKey = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(rootNode.toString(), ElGamalMultiRecipientPrivateKey.class);
+	void deserializeElGamalMultiRecipientPrivateKey() {
+		final ElGamalMultiRecipientPrivateKey deserializedPrivateKey = mapper.readerFor(ElGamalMultiRecipientPrivateKey.class)
+				.withAttribute("group", gqGroup)
+				.readValue(rootNode.toString());
 
 		assertEquals(elGamalMultiRecipientPrivateKey, deserializedPrivateKey);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original private key")
-	void cycle() throws IOException {
-		final ElGamalMultiRecipientPrivateKey deserializedPrivateKey = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(mapper.writeValueAsString(elGamalMultiRecipientPrivateKey), ElGamalMultiRecipientPrivateKey.class);
+	void cycle() {
+		final ElGamalMultiRecipientPrivateKey deserializedPrivateKey = mapper.readerFor(ElGamalMultiRecipientPrivateKey.class)
+				.withAttribute("group", gqGroup)
+				.readValue(mapper.writeValueAsString(elGamalMultiRecipientPrivateKey));
 
 		assertEquals(elGamalMultiRecipientPrivateKey, deserializedPrivateKey);
 	}

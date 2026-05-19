@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,47 +18,42 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
 /**
  * Deserializes a json into a {@link TallyComponentShufflePayload}.
  */
-class TallyComponentShufflePayloadDeserializer extends JsonDeserializer<TallyComponentShufflePayload> {
+class TallyComponentShufflePayloadDeserializer extends ValueDeserializer<TallyComponentShufflePayload> {
 
 	@Override
-	public TallyComponentShufflePayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
-		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
+	public TallyComponentShufflePayload deserialize(final JsonParser parser, final DeserializationContext context) {
+		final JsonNode node = validate(parser.readValueAsTree(), TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA);
 
-		final JsonNode node = validate(mapper.readTree(parser), TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA);
-
-		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
-		final String ballotBoxId = mapper.readValue(node.get("ballotBoxId").toString(), String.class);
+		final String electionEventId = node.get("electionEventId").asString();
+		final String ballotBoxId = node.get("ballotBoxId").asString();
 
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
 		final String groupAttribute = "group";
 
-		final VerifiableShuffle verifiableShuffle = mapper.reader()
-				.withAttribute(groupAttribute, encryptionGroup)
-				.readValue(node.get("verifiableShuffle").toString(), VerifiableShuffle.class);
+		final VerifiableShuffle verifiableShuffle = context
+				.setAttribute(groupAttribute, encryptionGroup)
+				.readTreeAsValue(node.get("verifiableShuffle"), VerifiableShuffle.class);
 
-		final VerifiablePlaintextDecryption verifiablePlaintextDecryption = mapper.reader()
-				.withAttribute(groupAttribute, encryptionGroup)
-				.readValue(node.get("verifiablePlaintextDecryption").toString(), VerifiablePlaintextDecryption.class);
+		final VerifiablePlaintextDecryption verifiablePlaintextDecryption = context
+				.setAttribute(groupAttribute, encryptionGroup)
+				.readTreeAsValue(node.get("verifiablePlaintextDecryption"), VerifiablePlaintextDecryption.class);
 
-		final CryptoPrimitivesSignature signature = mapper.reader()
-				.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
+		final CryptoPrimitivesSignature signature = context
+				.readTreeAsValue(node.get("signature"), CryptoPrimitivesSignature.class);
 
 		return new TallyComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId, verifiableShuffle, verifiablePlaintextDecryption,
 				signature);

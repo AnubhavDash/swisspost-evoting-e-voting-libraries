@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,15 +17,9 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.IOException;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -35,6 +29,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("VerifiableDecryptions")
 class VerifiableDecryptionsMixInTest extends MapperSetUp {
@@ -65,7 +62,7 @@ class VerifiableDecryptionsMixInTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized gives expected json")
-	void serializedVerifiableDecryption() throws JsonProcessingException {
+	void serializedVerifiableDecryption() {
 		final String serializedVerifiableDecryption = mapper.writeValueAsString(verifiableDecryptions);
 
 		assertEquals(rootNode.toString(), serializedVerifiableDecryption);
@@ -73,22 +70,22 @@ class VerifiableDecryptionsMixInTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized gives expected VerifiableDecryptions")
-	void deserializedVerifiableDecryption() throws IOException {
-		final VerifiableDecryptions deserializedVerifiableDecryption = mapper.reader()
+	void deserializedVerifiableDecryption() {
+		final VerifiableDecryptions deserializedVerifiableDecryption = mapper.readerFor(VerifiableDecryptions.class)
 				.withAttribute("group", gqGroup)
-				.readValue(rootNode.toString(), VerifiableDecryptions.class);
+				.readValue(rootNode.toString());
 
 		assertEquals(verifiableDecryptions, deserializedVerifiableDecryption);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized gives original VerifiableDecryptions")
-	void cycle() throws IOException {
+	void cycle() {
 		final String serializedVerifiableDecryption = mapper.writeValueAsString(verifiableDecryptions);
 
-		final VerifiableDecryptions deserializedVerifiableDecryption = mapper.reader()
+		final VerifiableDecryptions deserializedVerifiableDecryption = mapper.readerFor(VerifiableDecryptions.class)
 				.withAttribute("group", gqGroup)
-				.readValue(serializedVerifiableDecryption, VerifiableDecryptions.class);
+				.readValue(serializedVerifiableDecryption);
 
 		assertEquals(verifiableDecryptions, deserializedVerifiableDecryption);
 	}

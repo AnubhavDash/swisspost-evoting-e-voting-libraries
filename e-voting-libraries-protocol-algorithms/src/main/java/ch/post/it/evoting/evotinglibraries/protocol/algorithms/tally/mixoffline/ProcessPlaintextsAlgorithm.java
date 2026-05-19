@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,6 +27,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.FactorizeContext;
@@ -105,21 +107,21 @@ public final class ProcessPlaintextsAlgorithm {
 		// Operation.
 		// L_votes <- (), L_decodedVotes <- () and L_writeIns <- ()
 		record VoterSelection(GroupVector<PrimeGqElement, GqGroup> listOfDecryptedVotes,
-							  ImmutableList<String> listOfDecodedVotes,
+							  ImmutableList<ActualVotingOption> listOfDecodedVotes,
 							  ImmutableList<String> listOfDecodedWriteIns) {
 		}
 
 		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(p_q_g, delta);
 
-		final ImmutableList<String> tau_hat = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
+		final ImmutableList<CorrectnessInformation> tau_hat = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
 
 		final ImmutableList<VoterSelection> voterSelections = m.stream().filter(m_i -> !m_i.equals(one_vector)).parallel().map(m_i -> {
 			final GqElement phi_i_0 = m_i.get(0);
 			final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(new FactorizeContext(p_q_g, p_tilde, psi), phi_i_0);
 
-			final ImmutableList<String> v_k_hat = primesMappingTableAlgorithms.getActualVotingOptions(pTable, p_k_hat);
+			final ImmutableList<ActualVotingOption> v_k_hat = primesMappingTableAlgorithms.getActualVotingOptions(pTable, p_k_hat);
 
-			final ImmutableList<String> tau_prime = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, v_k_hat);
+			final ImmutableList<CorrectnessInformation> tau_prime = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, v_k_hat);
 
 			checkState(tau_hat.equals(tau_prime), "A decrypted vote contains an invalid combination of voting options. [tau_hat: %s, tau_prime: %s]",
 					tau_hat, tau_prime);
@@ -136,7 +138,7 @@ public final class ProcessPlaintextsAlgorithm {
 				.map(VoterSelection::listOfDecryptedVotes)
 				.collect(GroupVector.toGroupVector());
 
-		final ImmutableList<ImmutableList<String>> L_decodedVotes = voterSelections.stream()
+		final ImmutableList<ImmutableList<ActualVotingOption>> L_decodedVotes = voterSelections.stream()
 				.map(VoterSelection::listOfDecodedVotes)
 				.collect(toImmutableList());
 
