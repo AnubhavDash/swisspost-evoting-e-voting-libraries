@@ -50,3 +50,5 @@ Thumbs.db
 
 # Logs
 *.log
+
+/projects/e-voting-libraries-ui-kit/coverage/

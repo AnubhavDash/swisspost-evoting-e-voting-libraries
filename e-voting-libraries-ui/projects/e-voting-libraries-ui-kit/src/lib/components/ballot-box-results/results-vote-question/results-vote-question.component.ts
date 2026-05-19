@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 import {Component, Input} from '@angular/core';
-import {TranslatableText} from "../../../types/electoral-model";
-import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
-import {MarkdownPipe} from "../../../pipes/markdown/markdown.pipe";
+import {TranslatableText} from '../../../types/electoral-model';
+import {TranslateTextPipe} from '../../../pipes/translate-text/translate-text.pipe';
+import {RichTextPipe} from '../../../pipes/rich-text/rich-text.pipe';
 
 @Component({
 	selector: 'ev-results-vote-question',
 	templateUrl: './results-vote-question.component.html',
 	imports: [
 		TranslateTextPipe,
-		MarkdownPipe
+		RichTextPipe
 	],
 	standalone: true
 })

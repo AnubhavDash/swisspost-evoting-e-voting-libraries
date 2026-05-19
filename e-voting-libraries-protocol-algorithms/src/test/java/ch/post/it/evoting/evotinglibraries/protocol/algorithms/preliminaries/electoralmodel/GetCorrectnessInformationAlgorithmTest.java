@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,6 +32,8 @@ import com.google.common.base.Throwables;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -42,8 +44,8 @@ class GetCorrectnessInformationAlgorithmTest {
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 	private static PrimesMappingTable primesMappingTable;
-	private static ImmutableList<String> actualVotingOptions;
-	private static ImmutableList<String> correctnessInformation;
+	private static ImmutableList<ActualVotingOption> actualVotingOptions;
+	private static ImmutableList<CorrectnessInformation> correctnessInformation;
 	private static GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm;
 
 	@BeforeAll
@@ -77,7 +79,8 @@ class GetCorrectnessInformationAlgorithmTest {
 	@DisplayName("with any list of invalid actual voting option input throws an IllegalArgumentException.")
 	@Test
 	void invalidInputThrows() {
-		final ImmutableList<String> otherActualVotingOptions = ImmutableList.of("otherActualVotingOption|otherId");
+		final ImmutableList<ActualVotingOption> otherActualVotingOptions = ImmutableList.of(
+				new ActualVotingOption("otherActualVotingOption|otherId"));
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, otherActualVotingOptions));
@@ -88,7 +91,8 @@ class GetCorrectnessInformationAlgorithmTest {
 	@DisplayName("with any list of duplicated actual voting option input throws an IllegalArgumentException.")
 	@Test
 	void invalidDuplicatedActualVotingOptionsInputThrows() {
-		final ImmutableList<String> duplicatedActualVotingOptions = ImmutableList.of(actualVotingOptions.get(0), actualVotingOptions.get(0));
+		final ImmutableList<ActualVotingOption> duplicatedActualVotingOptions = ImmutableList.of(actualVotingOptions.get(0),
+				actualVotingOptions.get(0));
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getCorrectnessInformationAlgorithm.getCorrectnessInformation(primesMappingTable, duplicatedActualVotingOptions));
@@ -105,10 +109,10 @@ class GetCorrectnessInformationAlgorithmTest {
 				.distinct()
 				.collect(toImmutableList());
 
-		final ImmutableList<String> actualVotingOptionsInput = indexes.stream()
+		final ImmutableList<ActualVotingOption> actualVotingOptionsInput = indexes.stream()
 				.map(actualVotingOptions::get)
 				.collect(toImmutableList());
-		final ImmutableList<String> correctnessInformationOutput = indexes.stream()
+		final ImmutableList<CorrectnessInformation> correctnessInformationOutput = indexes.stream()
 				.map(correctnessInformation::get)
 				.collect(toImmutableList());
 

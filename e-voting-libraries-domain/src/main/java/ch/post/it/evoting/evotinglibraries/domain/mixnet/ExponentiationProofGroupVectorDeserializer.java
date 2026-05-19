@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,13 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
-import java.io.IOException;
 import java.util.Arrays;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -29,10 +23,14 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+
 /**
  * Deserializes a json into a {@link GroupVector} of {@link ExponentiationProof}s.
  */
-public class ExponentiationProofGroupVectorDeserializer extends JsonDeserializer<GroupVector<ExponentiationProof, ZqGroup>> {
+public class ExponentiationProofGroupVectorDeserializer extends ValueDeserializer<GroupVector<ExponentiationProof, ZqGroup>> {
 
 	/**
 	 * The {@code context} must provide the {@link GqGroup} that will be used to reconstruct the underlying {@link ZqElement}s.
@@ -40,15 +38,9 @@ public class ExponentiationProofGroupVectorDeserializer extends JsonDeserializer
 	 * {@inheritDoc}
 	 */
 	@Override
-	public GroupVector<ExponentiationProof, ZqGroup> deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
-		final ObjectMapper mapper = new ObjectMapper();
-		final GqGroup gqGroup = (GqGroup) context.getAttribute("group");
-
-		final ExponentiationProof[] proofsArray = mapper
-				.addMixIn(ExponentiationProof.class, ExponentiationProofMixIn.class)
-				.addMixIn(ZqElement.class, ZqElementMixIn.class)
-				.reader().withAttribute("group", gqGroup)
-				.readValue(parser, ExponentiationProof[].class);
+	public GroupVector<ExponentiationProof, ZqGroup> deserialize(final JsonParser parser, final DeserializationContext context) {
+		final ExponentiationProof[] proofsArray = context
+				.readTreeAsValue(parser.readValueAsTree(), ExponentiationProof[].class);
 
 		return GroupVector.from(Arrays.asList(proofsArray));
 	}

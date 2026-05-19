@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,16 +16,16 @@
 import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 
 
-import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
+import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
 import {AnswerSummary, DescriptionSummary, QuestionSummary} from '../../types/summary';
-import {MarkdownPipe} from "../../pipes/markdown/markdown.pipe";
+import {RichTextPipe} from '../../pipes/rich-text/rich-text.pipe';
 
 
 @Component({
 	selector: 'ev-summary-question',
 	standalone: true,
 	templateUrl: './summary-question.component.html',
-	imports: [MarkdownPipe]
+	imports: [RichTextPipe]
 })
 export class SummaryQuestionComponent implements OnChanges {
 	@Input({required: true}) question!: QuestionSummary;
@@ -40,7 +40,7 @@ export class SummaryQuestionComponent implements OnChanges {
 				this.questionByLanguage.set(questionInfo.language, questionInfo.longDescription);
 			});
 
-			this.answers = this.question.answers.sort((answerA, answerB) => {
+			this.answers = this.question.answers.toSorted((answerA, answerB) => {
 				return answerA.answerPosition - answerB.answerPosition;
 			});
 		}
