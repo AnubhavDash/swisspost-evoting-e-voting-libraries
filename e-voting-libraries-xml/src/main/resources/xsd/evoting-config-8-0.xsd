@@ -1028,7 +1028,7 @@
 			<xs:element name="extendedAuthenticationKeys" type="config:extendedAuthenticationKeysDefinitionType" minOccurs="0"/>
 			<xs:element name="electionGroup" type="config:electionGroupType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="voteInformation" type="config:voteInformationType" minOccurs="0" maxOccurs="unbounded"/>
-			<xs:element name="abstentionGroups" type="config:abstentionGroupsType" minOccurs="0"/>
+			<xs:element name="presentationGroups" type="config:presentationGroupsType"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="electionGroupType">
@@ -1594,12 +1594,12 @@
 		</xs:complexType>
 		<!-- Prevent election identification duplicates -->
 		<xs:unique name="electionIdentificationUniquenessConstraint">
-			<xs:selector xpath="config:contest/config:electionGroupBallot/config:electionInformation/config:election"/>
+			<xs:selector xpath="config:contest/config:electionGroup/config:electionInformation/config:election"/>
 			<xs:field xpath="config:electionIdentification"/>
 		</xs:unique>
 		<!-- Prevent list identification duplicates -->
 		<xs:unique name="listIdentificationUniquenessConstraint">
-			<xs:selector xpath="config:contest/config:electionGroupBallot/config:electionInformation/config:list"/>
+			<xs:selector xpath="config:contest/config:electionGroup/config:electionInformation/config:list"/>
 			<xs:field xpath="config:listIdentification"/>
 		</xs:unique>
 		<!-- Prevent ballot identification duplicates -->
@@ -1624,7 +1624,7 @@
 		</xs:unique>
 		<!-- Prevent election group identification duplicates -->
 		<xs:unique name="electionGroupIdentificationUniquenessConstraint">
-			<xs:selector xpath="config:contest/config:electionGroupBallot"/>
+			<xs:selector xpath="config:contest/config:electionGroup"/>
 			<xs:field xpath="config:electionGroupIdentification"/>
 		</xs:unique>
 		<!-- Prevent voter identification duplicates -->
@@ -1639,49 +1639,58 @@
 		</xs:unique>
 		<!-- Prevent list union identification duplicates -->
 		<xs:unique name="listUnionIdentificationUniquenessConstraint">
-			<xs:selector xpath="config:contest/config:electionGroupBallot/config:electionInformation/config:listUnion"/>
+			<xs:selector xpath="config:contest/config:electionGroup/config:electionInformation/config:listUnion"/>
 			<xs:field xpath="config:listUnionIdentification"/>
 		</xs:unique>
 		<!-- Prevent write in position identification duplicates -->
 		<xs:unique name="writeInPositionIdentificationUniquenessConstraint">
-			<xs:selector xpath="config:contest/config:electionGroupBallot/config:electionInformation/config:writeInPosition"/>
+			<xs:selector xpath="config:contest/config:electionGroup/config:electionInformation/config:writeInPosition"/>
 			<xs:field xpath="config:writeInPositionIdentification"/>
 		</xs:unique>
-		<!-- Prevent abstention group identification duplicates -->
-		<xs:unique name="abstentionGroupIdentificationUniquenessConstraint">
-			<xs:selector xpath="config:contest/config:abstentionGroups/config:abstentionGroup"/>
-			<xs:field xpath="config:abstentionGroupIdentification"/>
+		<!-- Prevent presentation group identification duplicates -->
+		<xs:unique name="presentationGroupIdentificationUniquenessConstraint">
+			<xs:selector xpath="config:contest/config:presentationGroups/config:presentationGroup"/>
+			<xs:field xpath="config:presentationGroupIdentification"/>
 		</xs:unique>
-		<!-- Prevent an election from being referenced by more than one abstention group -->
-		<xs:unique name="abstentionGroupElectionIdentificationGlobalUniquenessConstraint">
-			<xs:selector xpath="config:contest/config:abstentionGroups/config:abstentionGroup/config:elections/config:electionIdentification"/>
+		<!-- Prevent an election group from being referenced by more than one presentation group -->
+		<xs:unique name="presentationGroupElectionIdentificationGlobalUniquenessConstraint">
+			<xs:selector xpath="config:contest/config:presentationGroups/config:presentationGroup/config:electionGroups/config:electionGroupIdentification"/>
 			<xs:field xpath="."/>
 		</xs:unique>
-		<!-- Prevent a vote from being referenced by more than one abstention group -->
-		<xs:unique name="abstentionGroupVoteIdentificationGlobalUniquenessConstraint">
-			<xs:selector xpath="config:contest/config:abstentionGroups/config:abstentionGroup/config:votes/config:voteIdentification"/>
+		<!-- Prevent a vote from being referenced by more than one presentation group -->
+		<xs:unique name="presentationGroupVoteIdentificationGlobalUniquenessConstraint">
+			<xs:selector xpath="config:contest/config:presentationGroups/config:presentationGroup/config:votes/config:voteIdentification"/>
 			<xs:field xpath="."/>
 		</xs:unique>
 	</xs:element>
-	<xs:complexType name="abstentionGroupsType">
+	<xs:complexType name="presentationGroupsType">
 		<xs:sequence>
-			<xs:element name="abstentionGroup" type="config:abstentionGroupType" maxOccurs="unbounded"/>
+			<xs:element name="presentationGroup" type="config:presentationGroupType" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="abstentionGroupType">
+	<xs:complexType name="presentationGroupType">
 		<xs:sequence>
-			<xs:element name="abstentionGroupIdentification" type="config:identifierType"/>
-			<xs:element name="abstentionGroupDescriptions" type="config:abstentionGroupDescriptionsType"/>
-			<xs:element name="elections" type="config:abstentionGroupElectionsType" minOccurs="0"/>
-			<xs:element name="votes" type="config:abstentionGroupVotesType" minOccurs="0"/>
+			<xs:element name="presentationGroupIdentification" type="config:identifierType"/>
+			<xs:element name="presentationGroupDescriptions" type="config:presentationGroupDescriptionsType"/>
+			<xs:element name="abstention" type="xs:boolean"/>
+			<xs:element name="position">
+				<xs:simpleType>
+					<xs:restriction base="xs:integer">
+						<xs:minInclusive value="1"/>
+						<xs:maxInclusive value="500"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
+			<xs:element name="votes" type="config:presentationGroupVotesType" minOccurs="0"/>
+			<xs:element name="electionGroups" type="config:presentationGroupElectionGroupsType" minOccurs="0"/>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="abstentionGroupDescriptionsType">
+	<xs:complexType name="presentationGroupDescriptionsType">
 		<xs:sequence>
-			<xs:element name="abstentionGroupDescription" type="config:abstentionGroupDescriptionType" minOccurs="4" maxOccurs="4"/>
+			<xs:element name="presentationGroupDescription" type="config:presentationGroupDescriptionType" minOccurs="4" maxOccurs="4"/>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="abstentionGroupDescriptionType">
+	<xs:complexType name="presentationGroupDescriptionType">
 		<xs:sequence>
 			<xs:element name="language" type="config:languageType"/>
 			<xs:element name="description">
@@ -1694,14 +1703,14 @@
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
-	<xs:complexType name="abstentionGroupElectionsType">
-		<xs:sequence>
-			<xs:element name="electionIdentification" type="config:identifierType" maxOccurs="unbounded"/>
-		</xs:sequence>
-	</xs:complexType>
-	<xs:complexType name="abstentionGroupVotesType">
+	<xs:complexType name="presentationGroupVotesType">
 		<xs:sequence>
 			<xs:element name="voteIdentification" type="config:identifierType" maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="presentationGroupElectionGroupsType">
+		<xs:sequence>
+			<xs:element name="electionGroupIdentification" type="config:identifierType" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 </xs:schema>
