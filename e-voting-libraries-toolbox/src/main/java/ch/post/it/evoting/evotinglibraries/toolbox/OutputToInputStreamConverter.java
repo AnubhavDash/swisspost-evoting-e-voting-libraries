@@ -27,8 +27,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
 
 /**
- * Class that helps to convert an OutputStream to an InputStream without caring of threads.
- * Exception that occurs in the writing thread are caught and rethrown in the main thread.
+ * Class that helps to convert an OutputStream to an InputStream without caring of threads. Exception that occurs in the writing thread are caught and
+ * rethrown in the main thread.
  *
  * <pre>
  * [ Writing Thread ]                       [ Main Thread ]
@@ -56,6 +56,7 @@ public class OutputToInputStreamConverter implements Closeable {
 
 	/**
 	 * Creates a new converter. Cannot be reused.
+	 *
 	 * @throws IOException When the initialization of the streams fails.
 	 */
 	public OutputToInputStreamConverter() throws IOException {
@@ -126,22 +127,39 @@ public class OutputToInputStreamConverter implements Closeable {
 	}
 
 	/**
-	 * Converts an OutputStream to an InputStream
+	 * Converts an OutputStream to an InputStream by writing data in a background thread.
+	 * <p>
+	 * The exception is stored before closing the pipe so that the reader always sees it when it detects end-of-stream. This eliminates a race between
+	 * the writer thread dying and the reader checking for errors.
+	 *
 	 * @param outputStreamWriteCode a consumer giving the OutputStream where data should be written.
 	 * @return the resulting InputStream
 	 */
+	@SuppressWarnings("java:S1181")
 	public InputStream convert(final Consumer<OutputStream> outputStreamWriteCode) {
 		final Thread thread = new Thread(() -> {
-			try (pipedOutputStream) {
+			try {
 				outputProcessBeginLatch.countDown();
 				outputStreamWriteCode.accept(pipedOutputStream);
-			} catch (final IOException e) {
-				throw new UncheckedIOException(e);
+			} catch (final Throwable t) {
+				// Record the exception BEFORE closing the pipe so the reader always sees it.
+				outputStreamException = t;
 			} finally {
+				// Manual close (instead of try-with-resources) so we can record the exception before signalling EOF.
+				// Also, safely handles close() failures if the stream is ever wrapped with a decorator (e.g. BufferedOutputStream).
+				try {
+					pipedOutputStream.close();
+				} catch (final IOException e) {
+					if (outputStreamException != null) {
+						outputStreamException.addSuppressed(e);
+					} else {
+						outputStreamException = new UncheckedIOException(e);
+					}
+				}
 				outputProcessFinishLatch.countDown();
 			}
-		});
-		thread.setUncaughtExceptionHandler((t, e) -> outputStreamException = e);
+		}, "piped-stream-writer");
+		thread.setDaemon(true);
 		thread.start();
 
 		return pipedInputStream;
