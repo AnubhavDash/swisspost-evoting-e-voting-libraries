@@ -19,7 +19,7 @@
 
 	<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 	<artifactId>e-voting-libraries</artifactId>
-	<version>1.6.0.0-b45</version>
+	<version>1.6.0.0-b46</version>
 	<packaging>pom</packaging>
 
 	<name>E-voting libraries</name>
@@ -44,7 +44,7 @@
 		<maven.compiler.release>${java.version}</maven.compiler.release>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2026-06-05T11:50:27+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-06-15T11:23:28+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<dependency-check-maven.version>12.2.2</dependency-check-maven.version>
@@ -52,7 +52,7 @@
 		<maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
 		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
 		<maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
-		<maven-enforcer-plugin.requiredJavaVersion>[25.0.2]</maven-enforcer-plugin.requiredJavaVersion>
+		<maven-enforcer-plugin.requiredJavaVersion>[25.0.3]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>[3.9.11]</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-enforcer-plugin.version>3.6.3</maven-enforcer-plugin.version>
 		<maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
@@ -82,7 +82,7 @@
 		<reactor.version>3.8.5</reactor.version>
 		<slf4j.version>2.0.18</slf4j.version>
 		<spring-jdbc.version>7.0.7</spring-jdbc.version>
-		<testdata.version>1.6.0.0-b28</testdata.version>
+		<testdata.version>1.6.0.0-b30</testdata.version>
 
 	</properties>
 

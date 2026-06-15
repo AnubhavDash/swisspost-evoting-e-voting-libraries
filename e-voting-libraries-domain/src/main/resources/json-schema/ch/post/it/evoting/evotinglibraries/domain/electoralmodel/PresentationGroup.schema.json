@@ -1,0 +1,50 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/PresentationGroup.schema.json",
+	"title": "Presentation Group",
+	"description": "A presentation group wrapping votes texts and/or elections texts for display purposes.",
+	"type": "object",
+	"properties": {
+		"presentationGroupIdentification": {
+			"type": "string",
+			"description": "An identifier of the presentation group"
+		},
+		"presentationGroupDescriptions": {
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
+			"description": "The descriptions of the presentation group in all national languages"
+		},
+		"position": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 500,
+			"description": "The position of the presentation group when displaying the election event"
+		},
+		"abstentionAllowed": {
+			"type": "boolean",
+			"description": "True if abstention is allowed in the presentation group"
+		},
+		"votesTexts": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/VoteTexts.schema.json"
+			},
+			"description": "The list of votes texts in this presentation group"
+		},
+		"electionsTexts": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/ElectionTexts.schema.json"
+			},
+			"description": "The list of elections texts in this presentation group"
+		}
+	},
+	"required": [
+		"presentationGroupIdentification",
+		"presentationGroupDescriptions",
+		"position",
+		"abstentionAllowed",
+		"votesTexts",
+		"electionsTexts"
+	],
+	"additionalProperties": false
+}

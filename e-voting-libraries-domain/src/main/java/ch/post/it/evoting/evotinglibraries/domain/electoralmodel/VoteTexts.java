@@ -25,9 +25,9 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
-@JsonPropertyOrder({"voteIdentification", "domainOfInfluence", "votePosition", "voteDescription", "ballots"})
+@JsonPropertyOrder({ "voteIdentification", "domainOfInfluence", "votePosition", "voteDescription", "ballots", "abstentionPositions" })
 public record VoteTexts(String voteIdentification, String domainOfInfluence, int votePosition, ImmutableMap<Language, String> voteDescription,
-						ImmutableList<Ballot> ballots) {
+                        ImmutableList<Ballot> ballots, ImmutableList<AbstentionPosition> abstentionPositions) {
 
 	public VoteTexts {
 		validateXsToken(voteIdentification);
@@ -36,5 +36,7 @@ public record VoteTexts(String voteIdentification, String domainOfInfluence, int
 		validateLanguageMap(voteDescription);
 		checkNotNull(ballots);
 		checkArgument(!ballots.isEmpty(), "There must be at least one ballot.");
+		checkNotNull(abstentionPositions);
 	}
+
 }

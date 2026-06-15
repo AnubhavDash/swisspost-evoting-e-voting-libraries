@@ -9,7 +9,6 @@ build/
 **/target/
 
 # Node
-/node_modules
 npm-debug.log
 yarn-error.log
 vendor/

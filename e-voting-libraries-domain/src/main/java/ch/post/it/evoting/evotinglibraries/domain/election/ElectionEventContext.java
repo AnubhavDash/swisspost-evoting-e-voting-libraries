@@ -41,21 +41,21 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
 @JsonPropertyOrder({ "electionEventId", "electionEventAlias", "electionEventDescription", "verificationCardSetContexts", "startTime", "finishTime",
-		"maximumNumberOfVotingOptions", "maximumNumberOfSelections", "maximumNumberOfWriteInsPlusOne", "votesTexts", "electionsTexts" })
+		"maximumNumberOfVotingOptions", "maximumNumberOfSelections", "maximumNumberOfWriteInsPlusOne", "presentationGroups" })
 public record ElectionEventContext(String electionEventId,
-								   String electionEventAlias,
-								   String electionEventDescription,
-								   ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
-								   LocalDateTime startTime,
-								   LocalDateTime finishTime,
-								   int maximumNumberOfVotingOptions,
-								   int maximumNumberOfSelections,
-								   int maximumNumberOfWriteInsPlusOne,
-								   ImmutableList<VoteTexts> votesTexts,
-								   ImmutableList<ElectionTexts> electionsTexts) implements HashableList {
+                                   String electionEventAlias,
+                                   String electionEventDescription,
+                                   ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
+                                   LocalDateTime startTime,
+                                   LocalDateTime finishTime,
+                                   int maximumNumberOfVotingOptions,
+                                   int maximumNumberOfSelections,
+                                   int maximumNumberOfWriteInsPlusOne,
+                                   ImmutableList<PresentationGroup> presentationGroups) implements HashableList {
 
 	public ElectionEventContext(
 			final String electionEventId,
@@ -67,8 +67,7 @@ public record ElectionEventContext(String electionEventId,
 			final int maximumNumberOfVotingOptions,
 			final int maximumNumberOfSelections,
 			final int maximumNumberOfWriteInsPlusOne,
-			final ImmutableList<VoteTexts> votesTexts,
-			final ImmutableList<ElectionTexts> electionsTexts) {
+			final ImmutableList<PresentationGroup> presentationGroups) {
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.electionEventAlias = validateXsToken(electionEventAlias);
@@ -81,8 +80,7 @@ public record ElectionEventContext(String electionEventId,
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
 		this.maximumNumberOfSelections = maximumNumberOfSelections;
 		this.maximumNumberOfWriteInsPlusOne = maximumNumberOfWriteInsPlusOne;
-		this.votesTexts = checkNotNull(votesTexts);
-		this.electionsTexts = checkNotNull(electionsTexts);
+		this.presentationGroups = checkNotNull(presentationGroups);
 
 		checkArgument(!this.verificationCardSetContexts.isEmpty(), "VerificationCardSetContexts cannot be empty.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
@@ -139,13 +137,25 @@ public record ElectionEventContext(String electionEventId,
 						.count() + 1)
 				.max(Long::compareTo)
 				.orElse(0L), "The maximum number of write-ins + 1 is not correct.");
-		checkArgument(!this.votesTexts.isEmpty() || !this.electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
+		checkArgument(!this.presentationGroups.isEmpty(), "There must be at least one presentation group.");
 	}
 
 	@JsonIgnore
 	public GqGroup encryptionGroup() {
 		// The primes mapping tables of the election event context all have the same group.
 		return verificationCardSetContexts.get(0).getPrimesMappingTable().getEncryptionGroup();
+	}
+
+	public ImmutableList<VoteTexts> votesTexts() {
+		return presentationGroups.stream()
+				.flatMap(presentationGroup -> presentationGroup.votesTexts().stream())
+				.collect(ImmutableList.toImmutableList());
+	}
+
+	public ImmutableList<ElectionTexts> electionsTexts() {
+		return presentationGroups.stream()
+				.flatMap(presentationGroup -> presentationGroup.electionsTexts().stream())
+				.collect(ImmutableList.toImmutableList());
 	}
 
 	@Override

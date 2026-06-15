@@ -31,11 +31,12 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 /**
  * Represents an actual voting option v<sub>i</sub>, defined as the concatenation of multiple identifiers as follows:
  * <ul>
+ *     <li>Answer: question identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} answer identifier</li>
  *     <li>Lists: election identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} list identifier</li>
  *     <li>Candidates: election identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} candidate identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} candidate accumulation</li>
  *     <li>Blank candidate position: election identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} blank candidate position identifier</li>
  *     <li>Write-in position: election identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} write-in position identifier</li>
- *     <li>Answer: question identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} answer identifier</li>
+ *     <li>Abstention position: presentation group identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} abstention position identifier</li>
  * </ul>
  * All identifiers must be valid xml xs:token strings. The candidate accumulation must be a non-negative integer converted to a string.
  */
@@ -82,6 +83,18 @@ public record ActualVotingOption(@JsonValue
 	 */
 	public String getSecondIdentifier() {
 		return value.split(ACTUAL_VOTING_OPTION_SPLIT_REGEX, -1)[1];
+	}
+
+	/**
+	 * Creates the actual voting option of an answer.
+	 *
+	 * @param questionIdentifier the question identifier. Must be non-null.
+	 * @param answerIdentifier   the answer identifier. Must be non-null.
+	 * @return question identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} answer identifier
+	 * @throws NullPointerException if any parameter is null.
+	 */
+	public static ActualVotingOption getAnswerActualVotingOption(final String questionIdentifier, final String answerIdentifier) {
+		return join(questionIdentifier, answerIdentifier);
 	}
 
 	/**
@@ -139,15 +152,16 @@ public record ActualVotingOption(@JsonValue
 	}
 
 	/**
-	 * Creates the actual voting option of an answer.
+	 * Creates the actual voting option of an abstention position.
 	 *
-	 * @param questionIdentifier the question identifier. Must be non-null.
-	 * @param answerIdentifier   the answer identifier. Must be non-null.
-	 * @return question identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} answer identifier
+	 * @param presentationGroupIdentifier  the presentation group identifier. Must be non-null.
+	 * @param abstentionPositionIdentifier the abstention position identifier. Must be non-null.
+	 * @return presentation group identifier {@value ACTUAL_VOTING_OPTION_DELIMITER} abstention position identifier
 	 * @throws NullPointerException if any parameter is null.
 	 */
-	public static ActualVotingOption getAnswerActualVotingOption(final String questionIdentifier, final String answerIdentifier) {
-		return join(questionIdentifier, answerIdentifier);
+	public static ActualVotingOption getAbstentionPositionActualVotingOption(final String presentationGroupIdentifier,
+			final String abstentionPositionIdentifier) {
+		return join(presentationGroupIdentifier, abstentionPositionIdentifier);
 	}
 
 	private static ActualVotingOption join(final String... elements) {

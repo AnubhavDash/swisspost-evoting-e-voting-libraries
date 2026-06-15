@@ -15,6 +15,6 @@
  */
 
 export * from './ballot-type-checkers';
+export * from './presentation-groups';
 export * from './voter-answers';
-export * from './texts';
 export * from './texts-type-checkers';

@@ -14,7 +14,7 @@
 			"description": "An identure number of the list"
 		},
 		"listDescription": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The description of the empty list in all national languages"
 		},
 		"emptyPositions": {
@@ -32,10 +32,16 @@
 						"description": "The position in the empty list"
 					},
 					"emptyPositionText": {
-						"type": "object",
+						"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 						"description": "The description of the empty position in all national languages"
 					}
-				}
+				},
+				"required": [
+					"emptyPositionIdentification",
+					"positionOnList",
+					"emptyPositionText"
+				],
+				"additionalProperties": false
 			},
 			"minItems": 1,
 			"description": "The empty positions in the empty list"

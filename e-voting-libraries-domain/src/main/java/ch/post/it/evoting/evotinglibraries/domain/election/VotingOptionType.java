@@ -18,5 +18,6 @@ package ch.post.it.evoting.evotinglibraries.domain.election;
 public enum VotingOptionType {
 	NON_BLANK,
 	BLANK,
-	WRITE_IN
+	WRITE_IN,
+	ABSTENTION
 }

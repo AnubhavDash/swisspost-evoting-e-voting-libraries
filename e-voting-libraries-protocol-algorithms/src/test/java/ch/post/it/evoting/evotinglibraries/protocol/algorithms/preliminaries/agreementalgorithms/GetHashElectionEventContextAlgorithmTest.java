@@ -93,8 +93,13 @@ class GetHashElectionEventContextAlgorithmTest {
 	@ParameterizedTest
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("specific values returns expected output")
-	void getHashContextWithSpecificValues(final ElectionEventContext electionEventContext, final String hash, final String description) {
-		assertEquals(hash, getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext),
+	void getHashContextWithSpecificValues(final ElectionEventContext electionEventContext, final String hString, final String d,
+			final String description) {
+
+		final HashContext hashContext = getHashElectionEventContextSpec(electionEventContext);
+		assertEquals(hString, hashContext.hString, "The h value in the json file (from testdata) needs to be updated.");
+
+		assertEquals(d, getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext),
 				String.format("assertion failed for: %s", description));
 	}
 
@@ -102,11 +107,11 @@ class GetHashElectionEventContextAlgorithmTest {
 	@DisplayName("implementation aligned to spec gives same result")
 	void getHashElectionEventContextSpecAlignment() {
 		final String expected = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
-		assertEquals(expected, getHashElectionEventContextSpec(electionEventContext));
+		assertEquals(expected, getHashElectionEventContextSpec(electionEventContext).d);
 	}
 
 	@SuppressWarnings("java:S117")
-	private String getHashElectionEventContextSpec(final ElectionEventContext electionEventContext) {
+	private HashContext getHashElectionEventContextSpec(final ElectionEventContext electionEventContext) {
 		final ImmutableList<HashableList> h_vcs = electionEventContext.verificationCardSetContexts().stream()
 				.map(v -> {
 					final PrimesMappingTable p = v.getPrimesMappingTable();
@@ -152,8 +157,12 @@ class GetHashElectionEventContextAlgorithmTest {
 				HashableBigInteger.from(electionEventContext.maximumNumberOfSelections()),
 				HashableBigInteger.from(electionEventContext.maximumNumberOfWriteInsPlusOne())
 		);
+		final String d = createBase64().base64Encode(createHash().recursiveHash(h));
+		// Specification implementation ends here.
 
-		return createBase64().base64Encode(createHash().recursiveHash(h));
+		final JsonMapper mapper = HashableDomainJsonMapper.getNewInstance();
+
+		return new HashContext(mapper.writeValueAsString(h), d);
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
@@ -176,10 +185,13 @@ class GetHashElectionEventContextAlgorithmTest {
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
-				final String hash = output.get("d", String.class);
+				final String hString = output.getJsonData("h").toString();
+				final String d = output.get("d", String.class);
 
-				return Arguments.of(electionEventContext, hash, testParameters.getDescription());
+				return Arguments.of(electionEventContext, hString, d, testParameters.getDescription());
 			}
 		});
 	}
+
+	private record HashContext(String hString, String d) {}
 }

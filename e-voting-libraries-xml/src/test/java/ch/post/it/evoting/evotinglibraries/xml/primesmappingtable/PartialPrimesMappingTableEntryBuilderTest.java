@@ -27,7 +27,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -45,11 +48,12 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInfor
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 
 class PartialPrimesMappingTableEntryBuilderTest {
 
 	private static ImmutableList<Configuration> configurations;
+
+	private static Map<String, Map<String, PartialPrimesMappingTableEntryBuilder.AbstentionGroup>> abstentionGroups;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -66,6 +70,11 @@ class PartialPrimesMappingTableEntryBuilderTest {
 				}).map(Path::of)
 				.map(configurationPath -> repository.read(configurationPath, CANTON_CONFIG_XSD, Configuration.class))
 				.collect(toImmutableList());
+
+		abstentionGroups = configurations.stream()
+				.collect(Collectors.toMap(
+						configuration -> configuration.getContest().getContestIdentification(),
+						PartialPrimesMappingTableEntryBuilder::buildAbstentionGroups));
 	}
 
 	@ParameterizedTest
@@ -145,10 +154,32 @@ class PartialPrimesMappingTableEntryBuilderTest {
 	}
 
 	@ParameterizedTest
+	@MethodSource("electionInformationTypeProvider")
+	void testNumberOfElectionAbstentionPositionEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
+			final ElectionInformationType electionInformationType, final boolean abstentionAllowed) {
+
+		final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
+		final boolean hasLists = !electionInformationType.getList().isEmpty();
+
+		final long numberOfAbstentionPositionEntries = partialPrimesMappingTableEntries.stream().parallel()
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.ABSTENTION))
+				.filter(primesMappingTableEntry ->
+						primesMappingTableEntry.correctnessInformation().equals(getCandidateCorrectnessInformation(electionIdentification)) ||
+								primesMappingTableEntry.correctnessInformation().equals(getListCorrectnessInformation(electionIdentification)))
+				.count();
+
+		final int expectedNumberOfPositions = abstentionAllowed ?
+				electionInformationType.getElection().getNumberOfMandates() + (hasLists ? 1 : 0) :
+				0;
+
+		assertEquals(expectedNumberOfPositions, numberOfAbstentionPositionEntries);
+	}
+
+	@ParameterizedTest
 	@MethodSource("voteInformationTypeProvider")
 	void testNumberOfNonBlankAnswerEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
-			final String questionIdentification,
-			final int numberOfAnswers) {
+			final String questionIdentification, final int numberOfAnswers) {
+
 		final long numberOfNonBlankAnswerEntries = partialPrimesMappingTableEntries.stream().parallel()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.NON_BLANK))
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
@@ -161,8 +192,7 @@ class PartialPrimesMappingTableEntryBuilderTest {
 	@ParameterizedTest
 	@MethodSource("voteInformationTypeProvider")
 	void testNumberOfBlankAnswerEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
-			final String questionIdentification,
-			final int numberOfAnswers) {
+			final String questionIdentification) {
 		final long numberOfBlankAnswerEntries = partialPrimesMappingTableEntries.stream().parallel()
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK))
 				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
@@ -170,6 +200,20 @@ class PartialPrimesMappingTableEntryBuilderTest {
 				.count();
 
 		assertEquals(1, numberOfBlankAnswerEntries);
+	}
+
+	@ParameterizedTest
+	@MethodSource("voteInformationTypeProvider")
+	void testNumberOfVoteAbstentionPositionEntries(final ImmutableList<PartialPrimesMappingTableEntry> partialPrimesMappingTableEntries,
+			final String questionIdentification, final int numberOfAnswers, final boolean isAbstentionAllowed) {
+
+		final long numberOfAbstentionEntries = partialPrimesMappingTableEntries.stream().parallel()
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.ABSTENTION))
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.correctnessInformation()
+						.equals(getAnswerCorrectnessInformation(questionIdentification)))
+				.count();
+
+		assertEquals(isAbstentionAllowed ? 1 : 0, numberOfAbstentionEntries);
 	}
 
 	static Stream<Arguments> electionInformationTypeProvider() {
@@ -186,7 +230,14 @@ class PartialPrimesMappingTableEntryBuilderTest {
 					return configuration.getContest().getElectionGroup().stream()
 							.map(ElectionGroupType::getElectionInformation)
 							.flatMap(List::stream)
-							.map(electionInformationType -> Arguments.of(partialPrimesMappingTableEntries, electionInformationType));
+							.map(electionInformationType -> {
+								final String contestIdentification = configuration.getContest().getContestIdentification();
+								final String electionIdentification = electionInformationType.getElection().getElectionIdentification();
+								final boolean abstentionAllowed =
+										Optional.ofNullable(abstentionGroups.get(contestIdentification).get(electionIdentification)).isPresent();
+
+								return Arguments.of(partialPrimesMappingTableEntries, electionInformationType, abstentionAllowed);
+							});
 				});
 	}
 
@@ -203,25 +254,35 @@ class PartialPrimesMappingTableEntryBuilderTest {
 
 					return configuration.getContest().getVoteInformation().stream()
 							.map(VoteInformationType::getVote)
-							.map(VoteType::getBallot)
-							.flatMap(List::stream)
-							.flatMap(ballotType -> {
-								if (ballotType.getStandardBallot() != null) {
-									final StandardBallotType standardBallot = ballotType.getStandardBallot();
-									return Stream.of(Arguments.of(partialPrimesMappingTableEntries, standardBallot.getQuestionIdentification(),
-											standardBallot.getAnswer().size()));
-								} else {
-									final VariantBallotType variantBallot = ballotType.getVariantBallot();
-									return Stream.concat(
-											variantBallot.getStandardQuestion().stream()
-													.map(standardQuestionType -> Arguments.of(partialPrimesMappingTableEntries,
-															standardQuestionType.getQuestionIdentification(),
-															standardQuestionType.getAnswer().size())),
-											variantBallot.getTieBreakQuestion().stream()
-													.map(tieBreakQuestionType -> Arguments.of(partialPrimesMappingTableEntries,
-															tieBreakQuestionType.getQuestionIdentification(),
-															tieBreakQuestionType.getAnswer().size())));
-								}
+							.flatMap(voteType -> {
+								final String voteIdentification = voteType.getVoteIdentification();
+								final String contestIdentification = configuration.getContest().getContestIdentification();
+								final boolean abstentionAllowed =
+										Optional.ofNullable(abstentionGroups.get(contestIdentification).get(voteIdentification)).isPresent();
+
+								return voteType.getBallot().stream()
+										.flatMap(ballotType -> {
+											if (ballotType.getStandardBallot() != null) {
+												final StandardBallotType standardBallot = ballotType.getStandardBallot();
+
+												return Stream.of(
+														Arguments.of(partialPrimesMappingTableEntries, standardBallot.getQuestionIdentification(),
+																standardBallot.getAnswer().size(), abstentionAllowed));
+											} else {
+												final VariantBallotType variantBallot = ballotType.getVariantBallot();
+												return Stream.concat(
+														variantBallot.getStandardQuestion().stream()
+																.map(standardQuestionType -> Arguments.of(partialPrimesMappingTableEntries,
+																		standardQuestionType.getQuestionIdentification(),
+																		standardQuestionType.getAnswer().size(),
+																		abstentionAllowed)),
+														variantBallot.getTieBreakQuestion().stream()
+																.map(tieBreakQuestionType -> Arguments.of(partialPrimesMappingTableEntries,
+																		tieBreakQuestionType.getQuestionIdentification(),
+																		tieBreakQuestionType.getAnswer().size(),
+																		abstentionAllowed)));
+											}
+										});
 							});
 				});
 	}

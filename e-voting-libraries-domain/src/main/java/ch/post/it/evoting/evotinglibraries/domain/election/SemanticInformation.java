@@ -35,13 +35,14 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 /**
  * Represents a voting option's semantic information &#963;<sub>i</sub>, defined as follows:
  * <ul>
+ *     <li>Non-blank answer: {@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} question (de, fr, it, rm) {@value SEMANTIC_INFORMATION_DELIMITER} answer (de, fr, it, rm)</li>
+ *     <li>Blank answer: {@link VotingOptionType#BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} question (de, fr, it, rm) {@value SEMANTIC_INFORMATION_DELIMITER} answer (de, fr, it, rm)</li>
  *     <li>Non-blank list: {@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} list description (de, fr, it, rm)</li>
  *     <li>Blank list: {@link VotingOptionType#BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} list description (de, fr, it, rm)</li>
  *     <li>Candidate: <{@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} family name {@value SEMANTIC_INFORMATION_DELIMITER} call name {@value SEMANTIC_INFORMATION_DELIMITER} date of birth></li>
  *     <li>Blank candidate position: {@link VotingOptionType#BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} {@value EMPTY_CANDIDATE_POSITION}[position number]</li>
  *     <li>Write-in position: {@link VotingOptionType#WRITE_IN} {@value SEMANTIC_INFORMATION_DELIMITER} {@value WRITE_IN_POSITION}[position number]</li>
- *     <li>Non-blank answer: {@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} question (de, fr, it, rm) {@value SEMANTIC_INFORMATION_DELIMITER} answer (de, fr, it, rm)</li>
- *     <li>Blank answer: {@link VotingOptionType#BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} question (de, fr, it, rm) {@value SEMANTIC_INFORMATION_DELIMITER} answer (de, fr, it, rm)</li>
+ *     <li>Abstention position: {@link VotingOptionType#ABSTENTION} {@value SEMANTIC_INFORMATION_DELIMITER} {@value PRESENTATION_GROUP_POSITION}[position number] {@value SEMANTIC_INFORMATION_DELIMITER} {@value ABSTENTION_POSITION}[position number]</li>
  * </ul>
  * The result of the concatenation must be a valid non-blank UTF8 string. The position number must be a non-negative integer converted to a string.
  */
@@ -51,9 +52,15 @@ public record SemanticInformation(@JsonValue
 	static final String SEMANTIC_INFORMATION_DELIMITER = "|";
 	static final String EMPTY_CANDIDATE_POSITION = "EMPTY_CANDIDATE_POSITION-";
 	static final String WRITE_IN_POSITION = "WRITE_IN_POSITION-";
+	static final String PRESENTATION_GROUP_POSITION = "PRESENTATION_GROUP_POSITION-";
+	static final String ABSTENTION_POSITION = "ABSTENTION_POSITION-";
+
 	private static final String SEMANTIC_INFORMATION_SPLIT_REGEX = "\\" + SEMANTIC_INFORMATION_DELIMITER;
-	private static final String EMPTY_CANDIDATE_POSITION_REGEX = String.format("^%s\\d+$", EMPTY_CANDIDATE_POSITION);
-	private static final String WRITE_IN_POSITION_REGEX = String.format("^%s\\d+$", WRITE_IN_POSITION);
+	private static final String POSITION_REGEX = "^%s\\d+$";
+	private static final String EMPTY_CANDIDATE_POSITION_REGEX = String.format(POSITION_REGEX, EMPTY_CANDIDATE_POSITION);
+	private static final String WRITE_IN_POSITION_REGEX = String.format(POSITION_REGEX, WRITE_IN_POSITION);
+	private static final String PRESENTATION_GROUP_POSITION_REGEX = String.format(POSITION_REGEX, PRESENTATION_GROUP_POSITION);
+	private static final String ABSTENTION_POSITION_REGEX = String.format(POSITION_REGEX, ABSTENTION_POSITION);
 
 	/**
 	 * @throws NullPointerException      if the semantic information is null.
@@ -92,6 +99,35 @@ public record SemanticInformation(@JsonValue
 	public boolean startsWith(final VotingOptionType votingOptionType) {
 		checkNotNull(votingOptionType);
 		return value.startsWith(votingOptionType.name());
+	}
+
+	/**
+	 * Creates the semantic information of an answer.
+	 *
+	 * @param isBlank            true if the answer is blank, false otherwise.
+	 * @param ballotQuestionInfo the list of {@code BallotQuestionInfo}. Must be non-null.
+	 * @param getBallotQuestion  the function that returns the question description given a {@code BallotQuestionInfo}. Must be non-null.
+	 * @param answerInfo         the list of {@code AnswerInfo}. Must be non-null.
+	 * @param getAnswer          the function that returns the answer description given an {@code AnswerInfo}. Must be non-null.
+	 * @param <S>                the class representing a {@code BallotQuestionInfo}.
+	 * @param <T>                the class representing an {@code AnswerInfo}.
+	 * @return <ul>
+	 * <li>if the answer is blank: {@link VotingOptionType#BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} question (de, fr, it, rm)
+	 * {@value SEMANTIC_INFORMATION_DELIMITER} answer (de, fr, it, rm)</li>
+	 * <li>if the answer is non-blank: {@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} question (de, fr, it, rm)
+	 * {@value SEMANTIC_INFORMATION_DELIMITER} answer (de, fr, it, rm)</li>
+	 * </ul>
+	 */
+	public static <S, T> SemanticInformation getAnswerSemanticInformation(final boolean isBlank, final ImmutableList<S> ballotQuestionInfo,
+			final Function<S, String> getBallotQuestion, final ImmutableList<T> answerInfo, final Function<T, String> getAnswer) {
+		checkNotNull(ballotQuestionInfo);
+		checkNotNull(getBallotQuestion);
+		checkNotNull(answerInfo);
+		checkNotNull(getAnswer);
+
+		final VotingOptionType votingOptionType = isBlank ? VotingOptionType.BLANK : VotingOptionType.NON_BLANK;
+
+		return join(votingOptionType, getDescription(ballotQuestionInfo, getBallotQuestion), getDescription(answerInfo, getAnswer));
 	}
 
 	/**
@@ -159,32 +195,18 @@ public record SemanticInformation(@JsonValue
 	}
 
 	/**
-	 * Creates the semantic information of an answer.
+	 * Creates the semantic information of an abstention position.
 	 *
-	 * @param isBlank            true if the answer is blank, false otherwise.
-	 * @param ballotQuestionInfo the list of {@code BallotQuestionInfo}. Must be non-null.
-	 * @param getBallotQuestion  the function that returns the question description given a {@code BallotQuestionInfo}. Must be non-null.
-	 * @param answerInfo         the list of {@code AnswerInfo}. Must be non-null.
-	 * @param getAnswer          the function that returns the answer description given an {@code AnswerInfo}. Must be non-null.
-	 * @param <S>                the class representing a {@code BallotQuestionInfo}.
-	 * @param <T>                the class representing an {@code AnswerInfo}.
-	 * @return <ul>
-	 * <li>if the answer is blank: {@link VotingOptionType#BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} question (de, fr, it, rm)
-	 * {@value SEMANTIC_INFORMATION_DELIMITER} answer (de, fr, it, rm)</li>
-	 * <li>if the answer is non-blank: {@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} question (de, fr, it, rm)
-	 * {@value SEMANTIC_INFORMATION_DELIMITER} answer (de, fr, it, rm)</li>
-	 * </ul>
+	 * @param presentationGroupPosition the presentation group position number. Must be non-negative.
+	 * @param abstentionPosition        the abstention position number. Must be non-negative.
+	 * @return {@link VotingOptionType#ABSTENTION} {@value SEMANTIC_INFORMATION_DELIMITER} {@value PRESENTATION_GROUP_POSITION}[position number]
+	 * {@value SEMANTIC_INFORMATION_DELIMITER} {@value ABSTENTION_POSITION}[position number]
 	 */
-	public static <S, T> SemanticInformation getAnswerSemanticInformation(final boolean isBlank, final ImmutableList<S> ballotQuestionInfo,
-			final Function<S, String> getBallotQuestion, final ImmutableList<T> answerInfo, final Function<T, String> getAnswer) {
-		checkNotNull(ballotQuestionInfo);
-		checkNotNull(getBallotQuestion);
-		checkNotNull(answerInfo);
-		checkNotNull(getAnswer);
+	public static SemanticInformation getAbstentionPositionSemanticInformation(final int presentationGroupPosition, final int abstentionPosition) {
+		checkArgument(presentationGroupPosition >= 0, "The presentation group position number must be non-negative.");
+		checkArgument(abstentionPosition >= 0, "The abstention position number must be non-negative.");
 
-		final VotingOptionType votingOptionType = isBlank ? VotingOptionType.BLANK : VotingOptionType.NON_BLANK;
-
-		return join(votingOptionType, getDescription(ballotQuestionInfo, getBallotQuestion), getDescription(answerInfo, getAnswer));
+		return join(VotingOptionType.ABSTENTION, PRESENTATION_GROUP_POSITION + presentationGroupPosition, ABSTENTION_POSITION + abstentionPosition);
 	}
 
 	private static SemanticInformation join(final VotingOptionType votingOptionType, final String... additionalInformation) {
@@ -205,6 +227,10 @@ public record SemanticInformation(@JsonValue
 	private void validateSemanticInformationFormat(final String value, final String[] information) {
 		final VotingOptionType prefix = VotingOptionType.valueOf(information[0]);
 
+		final int answerInformationLength = 9; // prefix + question (de, fr, it, rm) + answer (de, fr, it, rm)
+		final boolean isNonBlankAnswer = prefix == VotingOptionType.NON_BLANK && information.length == answerInformationLength;
+		final boolean isBlankAnswer = prefix == VotingOptionType.BLANK && information.length == answerInformationLength;
+
 		final int listInformationLength = 5; // prefix + list description (de, fr, it, rm)
 		final boolean isNonBlankList = prefix == VotingOptionType.NON_BLANK && information.length == listInformationLength;
 		final boolean isBlankList = prefix == VotingOptionType.BLANK && information.length == listInformationLength;
@@ -212,15 +238,15 @@ public record SemanticInformation(@JsonValue
 		final int candidateInformationLength = 4; // prefix + family name + call name + date of birth
 		final boolean isCandidate = prefix == VotingOptionType.NON_BLANK && information.length == candidateInformationLength;
 
-		final int positionInformationLength = 2; // prefix + position number
-		final boolean isBlankPosition = prefix == VotingOptionType.BLANK && information.length == positionInformationLength;
-		final boolean isWriteInPosition = prefix == VotingOptionType.WRITE_IN && information.length == positionInformationLength;
+		final int blankAndWriteInInformationLength = 2; // prefix + blank/write-in position number
+		final boolean isBlankPosition = prefix == VotingOptionType.BLANK && information.length == blankAndWriteInInformationLength;
+		final boolean isWriteInPosition = prefix == VotingOptionType.WRITE_IN && information.length == blankAndWriteInInformationLength;
 
-		final int answerInformationLength = 9; // prefix + question (de, fr, it, rm) + answer (de, fr, it, rm)
-		final boolean isNonBlankAnswer = prefix == VotingOptionType.NON_BLANK && information.length == answerInformationLength;
-		final boolean isBlankAnswer = prefix == VotingOptionType.BLANK && information.length == answerInformationLength;
+		final int abstentionInformationLength = 3; // prefix + presentation group position + abstention position
+		final boolean isAbstention = prefix == VotingOptionType.ABSTENTION && information.length == abstentionInformationLength;
 
-		checkArgument(isNonBlankList || isBlankList || isCandidate || isBlankPosition || isWriteInPosition || isNonBlankAnswer || isBlankAnswer,
+		checkArgument(isNonBlankAnswer || isBlankAnswer || isNonBlankList || isBlankList || isCandidate || isBlankPosition || isWriteInPosition
+						|| isAbstention,
 				"The semantic information does not conform to any of the expected formats. [semanticInformation: %s]", value);
 
 		if (isBlankPosition) {
@@ -232,6 +258,12 @@ public record SemanticInformation(@JsonValue
 			checkArgument(information[1].matches(WRITE_IN_POSITION_REGEX),
 					"The semantic information of a write-in position should be in the format %s%s%s[position number].",
 					VotingOptionType.WRITE_IN, SEMANTIC_INFORMATION_DELIMITER, WRITE_IN_POSITION);
+		}
+		if (isAbstention) {
+			checkArgument(information[1].matches(PRESENTATION_GROUP_POSITION_REGEX) && information[2].matches(ABSTENTION_POSITION_REGEX),
+					"The semantic information of an abstention position should be in the format %s%s%s[position number]%s%s[position number].",
+					VotingOptionType.ABSTENTION, SEMANTIC_INFORMATION_DELIMITER, PRESENTATION_GROUP_POSITION, SEMANTIC_INFORMATION_DELIMITER,
+					ABSTENTION_POSITION);
 		}
 	}
 
