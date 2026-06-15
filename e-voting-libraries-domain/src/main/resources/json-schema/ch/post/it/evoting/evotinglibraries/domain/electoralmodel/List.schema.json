@@ -14,7 +14,7 @@
 			"description": "An indenture number of the list"
 		},
 		"listDescription": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The list's description"
 		},
 		"listOrderOfPrecedence": {
@@ -51,23 +51,23 @@
 			"description": "Each list contains at least 1 candidate position and at most as many candidate positions as there are mandates in the election. If candidateAccumulation equals 1, each candidate must be in exactly 1 candidatePosition. If candidateAccumulation equals 2 or 3, each candidate is at least in 1 candidatePosition in at most candidateAccumlation candidatePositions."
 		},
 		"displayListLine1": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The first line of the list description to be displayed. Usually consists of the combination of list indenture number and list description."
 		},
 		"displayListLine2": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The second line of the list description to be displayed. Usually used for the list union description (if present)."
 		},
 		"displayListLine3": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The third line of the list description to be displayed. Usually used for the sublist union description (if present)."
 		},
 		"displayListLine4": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The fourth line of the list description to be displayed."
 		},
 		"displayListLine5": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The fifth line of the list description to be displayed."
 		}
 	},

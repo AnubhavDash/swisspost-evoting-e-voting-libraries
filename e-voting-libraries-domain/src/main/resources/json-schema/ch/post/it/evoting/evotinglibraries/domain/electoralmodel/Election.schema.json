@@ -10,11 +10,11 @@
 			"description": "An election identifier."
 		},
 		"electionDescription": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The description of the election in all national languages"
 		},
 		"electionRulesExplanation": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The explanation of the election rules in all national languages. This object can be empty."
 		},
 		"electionPosition": {
@@ -58,7 +58,12 @@
 						"maximum": 2,
 						"description": "The type of the referenced election: 1 primary, 2 secondary"
 					}
-				}
+				},
+				"required": [
+					"referencedElection",
+					"electionRelation"
+				],
+				"additionalProperties": false
 			},
 			"description": "Information about referenced elections. Primary elections reference the secondary elections and vice-versa. If the election is neither primary, nor secondary, referencedElectionsInformation remains empty."
 		}

@@ -14,9 +14,18 @@
  * limitations under the License.
  */
 
-export interface Texts {
+export interface PresentationGroup {
+	presentationGroupIdentification: string;
+	presentationGroupDescriptions: TranslatableText;
+	position: number;
 	votesTexts: VoteTexts[];
 	electionsTexts: ElectionTexts[];
+	abstentionAllowed: boolean;
+}
+
+export interface AbstentionPosition {
+	abstentionPositionIdentification: string;
+	position: number;
 }
 
 export interface VoteTexts {
@@ -25,6 +34,7 @@ export interface VoteTexts {
 	votePosition: number;
 	voteDescription: TranslatableText;
 	ballots: Ballot[];
+	abstentionPositions: AbstentionPosition[];
 }
 
 export type Ballot = StandardBallot | VariantBallot;
@@ -88,6 +98,7 @@ export interface ElectionInformation {
 	emptyList: EmptyList;
 	writeInPositions: WriteInPosition[];
 	implicitWriteInCandidates: string[] | null;
+	abstentionPositions: AbstentionPosition[] | null;
 }
 
 export interface Election {

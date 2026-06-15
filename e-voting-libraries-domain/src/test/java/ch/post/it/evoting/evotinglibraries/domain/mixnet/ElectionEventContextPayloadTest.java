@@ -118,8 +118,7 @@ class ElectionEventContextPayloadTest {
 		electionEventContextNode.put("maximumNumberOfVotingOptions", electionEventContext.maximumNumberOfVotingOptions());
 		electionEventContextNode.put("maximumNumberOfSelections", electionEventContext.maximumNumberOfSelections());
 		electionEventContextNode.put("maximumNumberOfWriteInsPlusOne", electionEventContext.maximumNumberOfWriteInsPlusOne());
-		electionEventContextNode.set("votesTexts", mapper.readTree(mapper.writeValueAsString(electionEventContext.votesTexts())));
-		electionEventContextNode.set("electionsTexts", mapper.readTree(mapper.writeValueAsString(electionEventContext.electionsTexts())));
+		electionEventContextNode.set("presentationGroups", mapper.readTree(mapper.writeValueAsString(electionEventContext.presentationGroups())));
 
 		rootNode.set("electionEventContext", electionEventContextNode);
 
