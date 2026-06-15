@@ -31,6 +31,7 @@
 			<xs:element name="voteCastReturnCode" type="xs:string"/>
 			<xs:element name="election" type="print:electionType" minOccurs="0" maxOccurs="unbounded"/>
 			<xs:element name="vote" type="print:voteType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="abstentionGroup" type="print:abstentionGroupType" minOccurs="0" maxOccurs="unbounded"/>
 		</xs:sequence>
 	</xs:complexType>
 	<xs:complexType name="electionType">
@@ -95,6 +96,12 @@
 	<xs:complexType name="answerType">
 		<xs:sequence>
 			<xs:element name="answerIdentification" type="print:identifierType"/>
+			<xs:element name="choiceReturnCode" type="xs:string"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="abstentionGroupType">
+		<xs:sequence>
+			<xs:element name="presentationGroupIdentification" type="print:identifierType"/>
 			<xs:element name="choiceReturnCode" type="xs:string"/>
 		</xs:sequence>
 	</xs:complexType>
