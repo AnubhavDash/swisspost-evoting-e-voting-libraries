@@ -15,9 +15,12 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.ABSTENTION_POSITION;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.EMPTY_CANDIDATE_POSITION;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.PRESENTATION_GROUP_POSITION;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.SEMANTIC_INFORMATION_DELIMITER;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.WRITE_IN_POSITION;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getAbstentionPositionSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getAnswerSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getBlankCandidatePositionSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getCandidateSemanticInformation;
@@ -151,6 +154,8 @@ class SemanticInformationTest {
 					String.format("%s|DE: description|FR: description|IT: description|RM: description", VotingOptionType.BLANK.name())));
 			assertDoesNotThrow(() -> new SemanticInformation(
 					String.format("%s|%s0", VotingOptionType.WRITE_IN.name(), WRITE_IN_POSITION)));
+			assertDoesNotThrow(() -> new SemanticInformation(
+					String.format("%s|%s1|%s1", VotingOptionType.ABSTENTION.name(), PRESENTATION_GROUP_POSITION, ABSTENTION_POSITION)));
 		}
 
 		private static Stream<Arguments> provideInvalidPositionSemanticInformation() {
@@ -174,6 +179,130 @@ class SemanticInformationTest {
 					Arguments.of("write-in", VotingOptionType.WRITE_IN, WRITE_IN_POSITION,
 							String.format("%s%s%s%d", VotingOptionType.WRITE_IN.name(), SEMANTIC_INFORMATION_DELIMITER, EMPTY_CANDIDATE_POSITION, 1))
 			);
+		}
+	}
+
+	@Nested
+	@DisplayName("starts with")
+	class StartsWithTest {
+
+		private static SemanticInformation nonBlankList;
+		private static SemanticInformation blankList;
+		private static SemanticInformation nonBlankCandidate;
+		private static SemanticInformation blankCandidatePosition;
+		private static SemanticInformation writeInPosition;
+		private static SemanticInformation nonBlankAnswer;
+		private static SemanticInformation blankAnswer;
+		private static SemanticInformation abstentionPosition;
+
+		@BeforeAll
+		static void setUpAll() {
+			nonBlankList = getListSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase);
+			blankList = getListSemanticInformation(true, DESCRIPTION_INFO, String::toUpperCase);
+			nonBlankCandidate = getCandidateSemanticInformation("Jane", "Doe", "1967.06.09");
+			blankCandidatePosition = getBlankCandidatePositionSemanticInformation(1);
+			writeInPosition = getWriteInPositionSemanticInformation(2);
+			nonBlankAnswer = getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO, String::toLowerCase);
+			blankAnswer = getAnswerSemanticInformation(true, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO, String::toLowerCase);
+			abstentionPosition = getAbstentionPositionSemanticInformation(1, 1);
+		}
+
+		@ParameterizedTest
+		@MethodSource("provideTrueInput")
+		@DisplayName("with correct prefix returns true")
+		void startsWithCorrectPrefixReturnsTrue(final VotingOptionType prefix, final SemanticInformation semanticInformation) {
+			assertTrue(semanticInformation.startsWith(prefix));
+		}
+
+		@ParameterizedTest
+		@MethodSource("provideFalseInput")
+		@DisplayName("with wrong prefix returns false")
+		void startsWithWringPrefixReturnsFalse(final VotingOptionType prefix, final SemanticInformation semanticInformation) {
+			assertFalse(semanticInformation.startsWith(prefix));
+		}
+
+		private static Stream<Arguments> provideTrueInput() {
+			return Stream.of(
+					Arguments.of(VotingOptionType.NON_BLANK, nonBlankAnswer),
+					Arguments.of(VotingOptionType.NON_BLANK, nonBlankList),
+					Arguments.of(VotingOptionType.NON_BLANK, nonBlankCandidate),
+					Arguments.of(VotingOptionType.BLANK, blankAnswer),
+					Arguments.of(VotingOptionType.BLANK, blankList),
+					Arguments.of(VotingOptionType.BLANK, blankCandidatePosition),
+					Arguments.of(VotingOptionType.WRITE_IN, writeInPosition),
+					Arguments.of(VotingOptionType.ABSTENTION, abstentionPosition)
+			);
+		}
+
+		private static Stream<Arguments> provideFalseInput() {
+			return Stream.of(
+					Arguments.of(VotingOptionType.NON_BLANK, blankAnswer),
+					Arguments.of(VotingOptionType.NON_BLANK, blankList),
+					Arguments.of(VotingOptionType.NON_BLANK, blankCandidatePosition),
+					Arguments.of(VotingOptionType.NON_BLANK, writeInPosition),
+					Arguments.of(VotingOptionType.NON_BLANK, abstentionPosition),
+					Arguments.of(VotingOptionType.BLANK, nonBlankAnswer),
+					Arguments.of(VotingOptionType.BLANK, nonBlankList),
+					Arguments.of(VotingOptionType.BLANK, nonBlankCandidate),
+					Arguments.of(VotingOptionType.BLANK, writeInPosition),
+					Arguments.of(VotingOptionType.BLANK, abstentionPosition),
+					Arguments.of(VotingOptionType.WRITE_IN, nonBlankAnswer),
+					Arguments.of(VotingOptionType.WRITE_IN, blankAnswer),
+					Arguments.of(VotingOptionType.WRITE_IN, nonBlankList),
+					Arguments.of(VotingOptionType.WRITE_IN, blankList),
+					Arguments.of(VotingOptionType.WRITE_IN, nonBlankCandidate),
+					Arguments.of(VotingOptionType.WRITE_IN, blankCandidatePosition),
+					Arguments.of(VotingOptionType.WRITE_IN, abstentionPosition),
+					Arguments.of(VotingOptionType.ABSTENTION, nonBlankAnswer),
+					Arguments.of(VotingOptionType.ABSTENTION, blankAnswer),
+					Arguments.of(VotingOptionType.ABSTENTION, nonBlankList),
+					Arguments.of(VotingOptionType.ABSTENTION, blankList),
+					Arguments.of(VotingOptionType.ABSTENTION, nonBlankCandidate),
+					Arguments.of(VotingOptionType.ABSTENTION, blankCandidatePosition),
+					Arguments.of(VotingOptionType.ABSTENTION, writeInPosition)
+			);
+		}
+	}
+
+	@Nested
+	@DisplayName("for answer with")
+	class GetAnswerInformationTest {
+
+		@Test
+		@DisplayName("null inputs throws a NullPointerException")
+		void getAnswerInformationWithNullInput() {
+			assertThrows(NullPointerException.class,
+					() -> getAnswerSemanticInformation(false, (ImmutableList<String>) null, String::toUpperCase, DESCRIPTION_INFO,
+							String::toLowerCase));
+			assertThrows(NullPointerException.class,
+					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, null, DESCRIPTION_INFO, String::toLowerCase));
+			assertThrows(NullPointerException.class,
+					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, (ImmutableList<String>) null,
+							String::toLowerCase));
+			assertThrows(NullPointerException.class,
+					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO, null));
+		}
+
+		@Test
+		@DisplayName("valid input for non-blank answer does not throw")
+		void getNonBlankAnswerInformationWithValidInput() {
+			final SemanticInformation result = getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO,
+					String::toLowerCase);
+
+			assertEquals(
+					"NON_BLANK|(DE)DESCRIPTION|(FR)DESCRIPTION|(IT)DESCRIPTION|(RM)DESCRIPTION|(de)description|(fr)description|(it)description|(rm)description",
+					result.value());
+		}
+
+		@Test
+		@DisplayName("valid input for blank answer does not throw")
+		void getBlankAnswerInformationWithValidInput() {
+			final SemanticInformation result = getAnswerSemanticInformation(true, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO,
+					String::toLowerCase);
+
+			assertEquals(
+					"BLANK|(DE)DESCRIPTION|(FR)DESCRIPTION|(IT)DESCRIPTION|(RM)DESCRIPTION|(de)description|(fr)description|(it)description|(rm)description",
+					result.value());
 		}
 	}
 
@@ -281,113 +410,42 @@ class SemanticInformationTest {
 	}
 
 	@Nested
-	@DisplayName("for answer with")
-	class GetAnswerInformationTest {
+	@DisplayName("for an abstention position with")
+	class GetAbstentionPositionInformationTest {
 
-		@Test
-		@DisplayName("null inputs throws a NullPointerException")
-		void getAnswerInformationWithNullInput() {
-			assertThrows(NullPointerException.class,
-					() -> getAnswerSemanticInformation(false, (ImmutableList<String>) null, String::toUpperCase, DESCRIPTION_INFO,
-							String::toLowerCase));
-			assertThrows(NullPointerException.class,
-					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, null, DESCRIPTION_INFO, String::toLowerCase));
-			assertThrows(NullPointerException.class,
-					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, (ImmutableList<String>) null,
-							String::toLowerCase));
-			assertThrows(NullPointerException.class,
-					() -> getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO, null));
+		private int presentationGroupPosition;
+		private int abstentionPosition;
+
+		@BeforeEach
+		void setUp() {
+			presentationGroupPosition = 1;
+			abstentionPosition = 1;
 		}
 
 		@Test
-		@DisplayName("valid input for non-blank answer does not throw")
-		void getNonBlankAnswerInformationWithValidInput() {
-			final SemanticInformation result = getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO,
-					String::toLowerCase);
+		@DisplayName("negative presentation group position throws an IllegalArgumentException")
+		void getAbstentionPositionInformationWithNegativePresentationGroupPosition() {
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> getAbstentionPositionSemanticInformation(-1, abstentionPosition));
 
-			assertEquals(
-					"NON_BLANK|(DE)DESCRIPTION|(FR)DESCRIPTION|(IT)DESCRIPTION|(RM)DESCRIPTION|(de)description|(fr)description|(it)description|(rm)description",
-					result.value());
+			assertEquals("The presentation group position number must be non-negative.", Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test
-		@DisplayName("valid input for blank answer does not throw")
-		void getBlankAnswerInformationWithValidInput() {
-			final SemanticInformation result = getAnswerSemanticInformation(true, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO,
-					String::toLowerCase);
+		@DisplayName("negative abstention position throws an IllegalArgumentException")
+		void getAbstentionPositionInformationWithNegativeAbstentionPosition() {
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> getAbstentionPositionSemanticInformation(presentationGroupPosition, -1));
 
-			assertEquals(
-					"BLANK|(DE)DESCRIPTION|(FR)DESCRIPTION|(IT)DESCRIPTION|(RM)DESCRIPTION|(de)description|(fr)description|(it)description|(rm)description",
-					result.value());
-		}
-	}
-
-	@Nested
-	@DisplayName("starts with")
-	class StartsWithTest {
-
-		private static SemanticInformation nonBlankList;
-		private static SemanticInformation blankList;
-		private static SemanticInformation nonBlankCandidate;
-		private static SemanticInformation blankCandidatePosition;
-		private static SemanticInformation writeInPosition;
-		private static SemanticInformation nonBlankAnswer;
-		private static SemanticInformation blankAnswer;
-
-		@BeforeAll
-		static void setUpAll() {
-			nonBlankList = getListSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase);
-			blankList = getListSemanticInformation(true, DESCRIPTION_INFO, String::toUpperCase);
-			nonBlankCandidate = getCandidateSemanticInformation("Jane", "Doe", "1967.06.09");
-			blankCandidatePosition = getBlankCandidatePositionSemanticInformation(1);
-			writeInPosition = getWriteInPositionSemanticInformation(2);
-			nonBlankAnswer = getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO, String::toLowerCase);
-			blankAnswer = getAnswerSemanticInformation(true, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO, String::toLowerCase);
+			assertEquals("The abstention position number must be non-negative.", Throwables.getRootCause(exception).getMessage());
 		}
 
-		@ParameterizedTest
-		@MethodSource("provideTrueInput")
-		@DisplayName("with correct prefix returns true")
-		void startsWithCorrectPrefixReturnsTrue(final VotingOptionType prefix, final SemanticInformation semanticInformation) {
-			assertTrue(semanticInformation.startsWith(prefix));
-		}
+		@Test
+		@DisplayName("valid input does not throw")
+		void getAbstentionPositionInformationWithValidInput() {
+			final SemanticInformation result = getAbstentionPositionSemanticInformation(presentationGroupPosition, abstentionPosition);
 
-		@ParameterizedTest
-		@MethodSource("provideFalseInput")
-		@DisplayName("with wrong prefix returns false")
-		void startsWithWringPrefixReturnsFalse(final VotingOptionType prefix, final SemanticInformation semanticInformation) {
-			assertFalse(semanticInformation.startsWith(prefix));
-		}
-
-		private static Stream<Arguments> provideTrueInput() {
-			return Stream.of(
-					Arguments.of(VotingOptionType.NON_BLANK, nonBlankList),
-					Arguments.of(VotingOptionType.BLANK, blankList),
-					Arguments.of(VotingOptionType.NON_BLANK, nonBlankCandidate),
-					Arguments.of(VotingOptionType.BLANK, blankCandidatePosition),
-					Arguments.of(VotingOptionType.WRITE_IN, writeInPosition),
-					Arguments.of(VotingOptionType.NON_BLANK, nonBlankAnswer),
-					Arguments.of(VotingOptionType.BLANK, blankAnswer)
-			);
-		}
-
-		private static Stream<Arguments> provideFalseInput() {
-			return Stream.of(
-					Arguments.of(VotingOptionType.BLANK, nonBlankList),
-					Arguments.of(VotingOptionType.WRITE_IN, nonBlankList),
-					Arguments.of(VotingOptionType.NON_BLANK, blankList),
-					Arguments.of(VotingOptionType.WRITE_IN, blankList),
-					Arguments.of(VotingOptionType.BLANK, nonBlankCandidate),
-					Arguments.of(VotingOptionType.WRITE_IN, nonBlankCandidate),
-					Arguments.of(VotingOptionType.NON_BLANK, blankCandidatePosition),
-					Arguments.of(VotingOptionType.WRITE_IN, blankCandidatePosition),
-					Arguments.of(VotingOptionType.NON_BLANK, writeInPosition),
-					Arguments.of(VotingOptionType.BLANK, writeInPosition),
-					Arguments.of(VotingOptionType.BLANK, nonBlankAnswer),
-					Arguments.of(VotingOptionType.WRITE_IN, nonBlankAnswer),
-					Arguments.of(VotingOptionType.NON_BLANK, blankAnswer),
-					Arguments.of(VotingOptionType.WRITE_IN, blankAnswer)
-			);
+			assertEquals("ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-1", result.value());
 		}
 	}
 

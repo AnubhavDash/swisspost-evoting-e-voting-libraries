@@ -14,7 +14,16 @@
  * limitations under the License.
  */
 
+import {AbstentionPosition} from './presentation-groups';
+
 export interface VoterAnswers {
+	voteAnswers?: VoteAnswers[];
+	electionAnswers?: ElectionAnswers[];
+}
+
+export interface PresentationGroupAnswers {
+	presentationGroupIdentification: string;
+	abstention: boolean;
 	voteAnswers?: VoteAnswers[];
 	electionAnswers?: ElectionAnswers[];
 }
@@ -23,6 +32,7 @@ export interface VoteAnswers {
 	voteIdentification: string;
 	votePosition: number;
 	chosenAnswers: ChosenAnswer[];
+	abstentionPositions?: AbstentionPosition[];
 }
 
 export interface ChosenAnswer {
@@ -43,6 +53,7 @@ export interface ElectionInformationAnswers {
 	chosenList?: ChosenList;
 	emptyListIds: EmptyListIds;
 	chosenWriteIns?: ChosenWriteIn[];
+	abstentionPositions?: AbstentionPosition[];
 }
 
 export interface ChosenCandidate {

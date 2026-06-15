@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.ACTUAL_VOTING_OPTION_DELIMITER;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getAbstentionPositionActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getAnswerActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getBlankCandidatePositionActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getCandidateActualVotingOption;
@@ -116,6 +117,67 @@ class ActualVotingOptionTest {
 		private static Stream<Arguments> provideMalformedStructure() {
 			return Stream.of(Arguments.of("|"), Arguments.of("|a|b"), Arguments.of("a|"), Arguments.of("a||b"), Arguments.of("a|b|"));
 		}
+	}
+
+	@Nested
+	@DisplayName("get identifier number")
+	class GetIdentifierTest {
+
+		private String firstIdentifier;
+		private String secondIdentifier;
+		private ActualVotingOption actualVotingOption;
+
+		@BeforeEach
+		void setUp() {
+			firstIdentifier = UUID.randomUUID().toString();
+			secondIdentifier = UUID.randomUUID().toString();
+			actualVotingOption = new ActualVotingOption(firstIdentifier + ACTUAL_VOTING_OPTION_DELIMITER + secondIdentifier);
+		}
+
+		@Test
+		@DisplayName("1 returns expected value")
+		void getFirstIdentifierReturnsExpectedValue() {
+			assertEquals(firstIdentifier, actualVotingOption.getFirstIdentifier());
+		}
+
+		@Test
+		@DisplayName("2 returns expected value")
+		void getSecondIdentifierReturnsExpectedValue() {
+			assertEquals(secondIdentifier, actualVotingOption.getSecondIdentifier());
+		}
+
+	}
+
+	@Nested
+	@DisplayName("for an answer with")
+	class GetAnswerActualVotingOptionTest {
+
+		private String answerIdentifier;
+		private String questionIdentifier;
+
+		@BeforeEach
+		void setUp() {
+			answerIdentifier = UUID.randomUUID().toString();
+			questionIdentifier = UUID.randomUUID().toString();
+		}
+
+		@Test
+		@DisplayName("null parameters throws")
+		void nullParametersThrows() {
+			assertThrows(NullPointerException.class, () -> getAnswerActualVotingOption(null, answerIdentifier));
+			assertThrows(NullPointerException.class, () -> getAnswerActualVotingOption(questionIdentifier, null));
+		}
+
+		@Test
+		@DisplayName("valid parameters returns expected value")
+		void validParametersReturnsExpectedValue() {
+			final ActualVotingOption actualVotingOption = getAnswerActualVotingOption(questionIdentifier, answerIdentifier);
+
+			final ActualVotingOption expected = new ActualVotingOption(questionIdentifier + ACTUAL_VOTING_OPTION_DELIMITER + answerIdentifier);
+
+			assertEquals(expected, actualVotingOption);
+		}
+
 	}
 
 	@Nested
@@ -266,64 +328,36 @@ class ActualVotingOptionTest {
 	}
 
 	@Nested
-	@DisplayName("for an answer with")
-	class GetAnswerActualVotingOptionTest {
+	@DisplayName("for an abstention position with")
+	class GetAbstentionPositionActualVotingOptionTest {
 
-		private String answerIdentifier;
-		private String questionIdentifier;
+		private String presentationGroupIdentifier;
+		private String abstentionPositionIdentifier;
 
 		@BeforeEach
 		void setUp() {
-			answerIdentifier = UUID.randomUUID().toString();
-			questionIdentifier = UUID.randomUUID().toString();
+			presentationGroupIdentifier = UUID.randomUUID().toString();
+			abstentionPositionIdentifier = UUID.randomUUID().toString();
 		}
 
 		@Test
-		@DisplayName("invalid parameters throws")
-		void invalidParametersThrows() {
-			assertThrows(NullPointerException.class, () -> getAnswerActualVotingOption(null, answerIdentifier));
-			assertThrows(NullPointerException.class, () -> getAnswerActualVotingOption(questionIdentifier, null));
+		@DisplayName("null parameters throws")
+		void nullParametersThrows() {
+			assertThrows(NullPointerException.class, () -> getAbstentionPositionActualVotingOption(null, abstentionPositionIdentifier));
+			assertThrows(NullPointerException.class, () -> getAbstentionPositionActualVotingOption(presentationGroupIdentifier, null));
 		}
 
 		@Test
 		@DisplayName("valid parameters returns expected value")
 		void validParametersReturnsExpectedValue() {
-			final ActualVotingOption actualVotingOption = getAnswerActualVotingOption(questionIdentifier, answerIdentifier);
+			final ActualVotingOption actualVotingOption = getAbstentionPositionActualVotingOption(presentationGroupIdentifier,
+					abstentionPositionIdentifier);
 
-			final ActualVotingOption expected = new ActualVotingOption(questionIdentifier + ACTUAL_VOTING_OPTION_DELIMITER + answerIdentifier);
+			final ActualVotingOption expected = new ActualVotingOption(
+					presentationGroupIdentifier + ACTUAL_VOTING_OPTION_DELIMITER + abstentionPositionIdentifier);
 
 			assertEquals(expected, actualVotingOption);
 		}
-
-	}
-
-	@Nested
-	@DisplayName("get identifier number")
-	class GetIdentifierTest {
-
-		private String firstIdentifier;
-		private String secondIdentifier;
-		private ActualVotingOption actualVotingOption;
-
-		@BeforeEach
-		void setUp() {
-			firstIdentifier = UUID.randomUUID().toString();
-			secondIdentifier = UUID.randomUUID().toString();
-			actualVotingOption = new ActualVotingOption(firstIdentifier + ACTUAL_VOTING_OPTION_DELIMITER + secondIdentifier);
-		}
-
-		@Test
-		@DisplayName("1 returns expected value")
-		void getFirstIdentifierReturnsExpectedValue() {
-			assertEquals(firstIdentifier, actualVotingOption.getFirstIdentifier());
-		}
-
-		@Test
-		@DisplayName("2 returns expected value")
-		void getSecondIdentifierReturnsExpectedValue() {
-			assertEquals(secondIdentifier, actualVotingOption.getSecondIdentifier());
-		}
-
 	}
 
 }

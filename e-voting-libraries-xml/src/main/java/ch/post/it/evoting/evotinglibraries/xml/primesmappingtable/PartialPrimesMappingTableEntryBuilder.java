@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.xml.primesmappingtable;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getAbstentionPositionActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getAnswerActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getBlankCandidatePositionActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getCandidateActualVotingOption;
@@ -26,13 +27,22 @@ import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInf
 import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getCandidateCorrectnessInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getListCorrectnessInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getWriteInPositionCorrectnessInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getAbstentionPositionSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getAnswerSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getBlankCandidatePositionSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getCandidateSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getListSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getWriteInPositionSemanticInformation;
 
+import java.util.ArrayDeque;
 import java.util.Comparator;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -43,6 +53,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PartialPrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AnswerInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotQuestionType.BallotQuestionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
@@ -54,6 +65,8 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType.ListDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
@@ -67,8 +80,11 @@ public class PartialPrimesMappingTableEntryBuilder {
 
 	public static ImmutableList<PartialPrimesMappingTableEntry> create(final Configuration configuration,
 			final ImmutableList<String> domainsOfInfluence) {
+
 		record VoteElectionGroup(Object voteOrElectionGroup, int position) {
 		}
+
+		final Map<String, AbstentionGroup> abstentionGroups = buildAbstentionGroups(configuration);
 
 		// First sort the votes and election groups together by their positions.
 		return Stream.concat(
@@ -85,59 +101,123 @@ public class PartialPrimesMappingTableEntryBuilder {
 				// Map each vote or election group to entries.
 				.flatMap(voteElectionGroup -> {
 					if (voteElectionGroup.voteOrElectionGroup() instanceof final VoteInformationType voteInformationType) {
-						return createVoteEntries(voteInformationType.getVote());
+						return createVoteEntries(voteInformationType.getVote(), abstentionGroups);
 					} else {
-						return createElectionGroupEntries((ElectionGroupType) voteElectionGroup.voteOrElectionGroup());
+						return createElectionGroupEntries((ElectionGroupType) voteElectionGroup.voteOrElectionGroup(), abstentionGroups);
 					}
 				})
 				.collect(toImmutableList());
 	}
 
-	private static Stream<PartialPrimesMappingTableEntry> createVoteEntries(final VoteType voteType) {
+	static Map<String, AbstentionGroup> buildAbstentionGroups(final Configuration configuration) {
+		final Map<String, AbstentionGroup> abstentionGroups = new HashMap<>();
+		final PresentationGroupsType presentationGroups = configuration.getContest().getPresentationGroups();
+
+		final Map<String, AbstentionGroup> voteMaps = presentationGroups.getPresentationGroup().stream()
+				.filter(PresentationGroupType::isAbstentionAllowed)
+				.filter(presentationGroupType -> Objects.nonNull(presentationGroupType.getVotes()))
+				.flatMap(presentationGroupType ->
+						presentationGroupType.getVotes().getVote().stream()
+								.map(vote -> {
+									final List<AbstentionPositionType> abstentionPositions =
+											vote.getAbstentionPositions().getAbstentionPosition().stream()
+													.sorted(Comparator.comparingInt(AbstentionPositionType::getPosition))
+													.toList();
+									final Deque<AbstentionPositionType> arrayDeque = new ArrayDeque<>(abstentionPositions);
+									final AbstentionGroup abstentionGroup = new AbstentionGroup(presentationGroupType, arrayDeque);
+
+									return Map.entry(vote.getVoteIdentification(), abstentionGroup);
+								}))
+				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+		final Map<String, AbstentionGroup> electionMaps = presentationGroups.getPresentationGroup().stream()
+				.filter(PresentationGroupType::isAbstentionAllowed)
+				.filter(presentationGroupType -> Objects.nonNull(presentationGroupType.getElectionGroups()))
+				.flatMap(presentationGroupType ->
+						presentationGroupType.getElectionGroups().getElectionGroup().stream()
+								.flatMap(electionGroup -> electionGroup.getElections().stream())
+								.flatMap(elections -> elections.getElection().stream())
+								.map(election -> {
+									final List<AbstentionPositionType> abstentionPositions =
+											election.getAbstentionPositions().getAbstentionPosition().stream()
+													.sorted(Comparator.comparingInt(AbstentionPositionType::getPosition))
+													.toList();
+									final Deque<AbstentionPositionType> arrayDeque = new ArrayDeque<>(abstentionPositions);
+									final AbstentionGroup abstentionGroup = new AbstentionGroup(presentationGroupType, arrayDeque);
+
+									return Map.entry(election.getElectionIdentification(), abstentionGroup);
+								}))
+				.collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
+
+		abstentionGroups.putAll(voteMaps);
+		abstentionGroups.putAll(electionMaps);
+
+		return abstentionGroups;
+	}
+
+	private static Stream<PartialPrimesMappingTableEntry> createVoteEntries(final VoteType voteType,
+			final Map<String, AbstentionGroup> abstentionGroups) {
+
+		final String voteIdentification = voteType.getVoteIdentification();
+
 		return voteType.getBallot().stream()
 				.sorted(Comparator.comparingInt(BallotType::getBallotPosition))
 				.flatMap(ballot -> {
-					if (ballot.getStandardBallot() != null) {
+					if (Objects.nonNull(ballot.getStandardBallot())) {
 						final StandardBallotType standardBallot = ballot.getStandardBallot();
-						return createStandardBallotEntries(standardBallot);
+						return createStandardBallotEntries(voteIdentification, standardBallot, abstentionGroups);
 					} else {
 						final VariantBallotType variantBallot = ballot.getVariantBallot();
-						return createVariantBallotEntries(variantBallot);
+						return createVariantBallotEntries(voteIdentification, variantBallot, abstentionGroups);
 					}
 				});
 	}
 
-	private static Stream<PartialPrimesMappingTableEntry> createElectionGroupEntries(final ElectionGroupType electionGroupType) {
+	private static Stream<PartialPrimesMappingTableEntry> createElectionGroupEntries(final ElectionGroupType electionGroupType,
+			final Map<String, AbstentionGroup> abstentionGroups) {
+
 		return electionGroupType.getElectionInformation().stream()
 				.sorted(Comparator.comparingInt(e -> e.getElection().getElectionPosition()))
 				.flatMap(electionInformation -> {
+					final ElectionType election = electionInformation.getElection();
+					final String electionIdentification = election.getElectionIdentification();
+					final int numberOfMandates = election.getNumberOfMandates();
+
 					// For election, first lists, then candidates, then empty positions and then write-in candidates.
 					if (electionInformation.getList().isEmpty()) {
 						return Streams.concat(
 								// For election without lists, sort by candidate positions.
 								createCandidatesEntries(electionInformation, true),
 								createEmptyPositionsEntries(electionInformation),
-								createWriteInPositionsEntries(electionInformation)
+								createWriteInPositionsEntries(electionInformation),
+								createAbstentionPositionEntries(electionIdentification, getCandidateCorrectnessInformation(electionIdentification),
+										numberOfMandates, abstentionGroups)
 						);
 					} else {
 						return Streams.concat(
 								createListsEntries(electionInformation),
 								createEmptyListEntries(electionInformation),
+								createAbstentionPositionEntry(electionIdentification, getListCorrectnessInformation(electionIdentification),
+										abstentionGroups),
 								// For election with list, position is null so do not sort.
 								createCandidatesEntries(electionInformation, false),
 								createEmptyPositionsEntries(electionInformation),
-								createWriteInPositionsEntries(electionInformation)
+								createWriteInPositionsEntries(electionInformation),
+								createAbstentionPositionEntries(electionIdentification, getCandidateCorrectnessInformation(electionIdentification),
+										numberOfMandates, abstentionGroups)
 						);
 					}
 				});
 	}
 
-	private static Stream<PartialPrimesMappingTableEntry> createStandardBallotEntries(final StandardBallotType standardBallotType) {
+	private static Stream<PartialPrimesMappingTableEntry> createStandardBallotEntries(final String voteIdentification,
+			final StandardBallotType standardBallotType, final Map<String, AbstentionGroup> abstentionGroups) {
+
 		final StandardBallotTypeAdapter standardBallot = new StandardBallotTypeAdapter(standardBallotType);
 		final String questionIdentifier = standardBallot.getQuestionIdentification();
 		final ImmutableList<BallotQuestionInfo> ballotQuestionInfo = standardBallot.getBallotQuestionInfo();
 
-		return standardBallot.getAnswer().stream()
+		final Stream<PartialPrimesMappingTableEntry> answerEntries = standardBallot.getAnswer().stream()
 				.map(answer -> {
 					final SemanticInformation semanticInformation = getAnswerSemanticInformation(answer.isBlankAnswer(), ballotQuestionInfo,
 							BallotQuestionInfo::getBallotQuestion, answer.getAnswerInfo(), AnswerInformationType::getAnswer);
@@ -148,9 +228,16 @@ public class PartialPrimesMappingTableEntryBuilder {
 
 					return new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation);
 				});
+
+		return Stream.concat(
+				answerEntries,
+				createAbstentionPositionEntry(voteIdentification, getAnswerCorrectnessInformation(questionIdentifier), abstentionGroups)
+		);
 	}
 
-	private static Stream<PartialPrimesMappingTableEntry> createVariantBallotEntries(final VariantBallotType variantBallot) {
+	private static Stream<PartialPrimesMappingTableEntry> createVariantBallotEntries(final String voteIdentification,
+			final VariantBallotType variantBallot, final Map<String, AbstentionGroup> abstentionGroups) {
+
 		return Stream.concat(
 						variantBallot.getStandardQuestion().stream().map(StandardQuestionTypeAdapter::new),
 						variantBallot.getTieBreakQuestion().stream().map(TieBreakQuestionTypeAdapter::new)
@@ -160,21 +247,61 @@ public class PartialPrimesMappingTableEntryBuilder {
 					final String questionIdentifier = question.getQuestionIdentification();
 					final ImmutableList<BallotQuestionInfo> ballotQuestionInfo = question.getBallotQuestionInfo();
 
-					return question.getAnswer().stream()
+					final Stream<PartialPrimesMappingTableEntry> answerEntries = question.getAnswer().stream()
 							.map(answer -> {
 								final ActualVotingOption actualVotingOption = getAnswerActualVotingOption(questionIdentifier,
 										answer.getAnswerIdentification());
 
 								final SemanticInformation semanticInformation = getAnswerSemanticInformation(answer.isBlankAnswer(),
-										ballotQuestionInfo,
-										BallotQuestionInfo::getBallotQuestion, answer.getAnswerInfo(), AnswerInformationType::getAnswer);
+										ballotQuestionInfo, BallotQuestionInfo::getBallotQuestion, answer.getAnswerInfo(),
+										AnswerInformationType::getAnswer);
 
 								final CorrectnessInformation correctnessInformation = getAnswerCorrectnessInformation(questionIdentifier);
 
 								return new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation);
 							});
+
+					return Stream.concat(answerEntries,
+							createAbstentionPositionEntry(voteIdentification, getAnswerCorrectnessInformation(questionIdentifier), abstentionGroups));
 				});
 	}
+
+	private static Stream<PartialPrimesMappingTableEntry> createAbstentionPositionEntry(final String identification,
+			final CorrectnessInformation correctnessInformation, final Map<String, AbstentionGroup> abstentionGroups) {
+
+		return createAbstentionPositionEntries(identification, correctnessInformation, 1, abstentionGroups);
+	}
+
+	private static Stream<PartialPrimesMappingTableEntry> createAbstentionPositionEntries(final String identification,
+			final CorrectnessInformation correctnessInformation, final int numberOfPositions, final Map<String, AbstentionGroup> abstentionGroups) {
+
+		return Optional.ofNullable(abstentionGroups.get(identification))
+				.map(abstentionGroup -> {
+					final PresentationGroupType presentationGroupType = abstentionGroup.presentationGroup();
+
+					final String presentationGroupIdentification = presentationGroupType.getPresentationGroupIdentification();
+					final int presentationGroupPosition = presentationGroupType.getPosition();
+
+					return IntStream.range(0, numberOfPositions)
+							.mapToObj(_ -> {
+								final AbstentionPositionType abstentionPositionType = abstentionGroup.abstentionPositions().pop();
+								final String abstentionPositionIdentification = abstentionPositionType.getAbstentionPositionIdentification();
+								final int abstentionPosition = abstentionPositionType.getPosition();
+
+								final SemanticInformation semanticInformation =
+										getAbstentionPositionSemanticInformation(presentationGroupPosition, abstentionPosition);
+
+								final ActualVotingOption actualVotingOption =
+										getAbstentionPositionActualVotingOption(presentationGroupIdentification, abstentionPositionIdentification);
+
+								return new PartialPrimesMappingTableEntry(actualVotingOption, semanticInformation, correctnessInformation);
+							});
+
+				})
+				.orElseGet(Stream::empty);
+	}
+
+	record AbstentionGroup(PresentationGroupType presentationGroup, Deque<AbstentionPositionType> abstentionPositions) {}
 
 	private static Stream<PartialPrimesMappingTableEntry> createCandidatesEntries(final ElectionInformationType electionInformation,
 			final boolean sortCandidates) {
@@ -197,7 +324,9 @@ public class PartialPrimesMappingTableEntryBuilder {
 
 					final SemanticInformation semanticInformation = getCandidateSemanticInformation(candidate.getFamilyName(),
 							candidate.getCallName(),
-							candidate.getDateOfBirth() != null ? candidate.getDateOfBirth().toXMLFormat() : candidate.getYearOfBirth().toXMLFormat());
+							Objects.nonNull(candidate.getDateOfBirth()) ?
+									candidate.getDateOfBirth().toXMLFormat() :
+									candidate.getYearOfBirth().toXMLFormat());
 
 					final CorrectnessInformation correctnessInformation = getCandidateCorrectnessInformation(electionIdentifier);
 

@@ -17,29 +17,35 @@ package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
-import java.util.List;
+import java.util.Map;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionInformation;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPositionsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 
-@Mapper(uses = ElectionInformationMapper.class)
+@Mapper
 public interface ElectionTextsMapper {
 
 	ElectionTextsMapper INSTANCE = Mappers.getMapper(ElectionTextsMapper.class);
 
-	@Mapping(target = "electionsInformation", source = "electionInformation")
-	ElectionTexts electionTypeToElectionTexts(final ElectionGroupType electionGroupType);
+	default ElectionTexts electionTypeToElectionTexts(final ElectionGroupType electionGroupType,
+			final Map<String, AbstentionPositionsType> abstentionPositionsMap) {
 
-	default ImmutableList<ElectionInformation> map(final List<ElectionInformationType> values) {
-		return values.stream()
-				.map(ElectionInformationMapper.INSTANCE::electionInformationTypeToElectionInformation)
+		final ImmutableList<ElectionInformation> electionsInformation = electionGroupType.getElectionInformation().stream()
+				.map(electionInformation ->
+						ElectionInformationMapper.INSTANCE.electionInformationTypeToElectionInformation(electionInformation,
+								abstentionPositionsMap.get(electionInformation.getElection().getElectionIdentification())))
 				.collect(toImmutableList());
+
+		return new ElectionTexts(
+				electionGroupType.getElectionGroupIdentification(),
+				electionGroupType.getDomainOfInfluence(),
+				electionGroupType.getElectionGroupPosition(),
+				electionsInformation);
 	}
 }

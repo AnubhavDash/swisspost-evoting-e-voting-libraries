@@ -48,6 +48,7 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Eligibility;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.EmptyList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.EmptyPosition;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardAnswer;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardBallot;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
@@ -147,6 +148,14 @@ public class ElectionEventContextPayloadGenerator {
 				.orElse(0);
 		final VoteTexts voteTexts = generateVoteTexts();
 		final ElectionTexts electionTexts = generateElectionTexts();
+		final String presentationGroupIdentification = uuidGenerator.generate();
+		final ImmutableMap<Language, String> presentationGroupDescription = createLanguageMap(
+				"Presentation group 1",
+				"Presentation group 1",
+				"Presentation group 1",
+				"Presentation group 1");
+		final PresentationGroup presentationGroup = new PresentationGroup(presentationGroupIdentification, presentationGroupDescription, 1,
+				false, ImmutableList.of(voteTexts), ImmutableList.of(electionTexts));
 
 		return new ElectionEventContext(
 				electionEventId,
@@ -158,8 +167,7 @@ public class ElectionEventContextPayloadGenerator {
 				maximumNumberOfVotingOptions,
 				maximumNumberOfSelections,
 				maximumNumberOfWriteInsPlusOne,
-				ImmutableList.of(voteTexts),
-				ImmutableList.of(electionTexts)
+				ImmutableList.of(presentationGroup)
 		);
 	}
 
@@ -205,7 +213,7 @@ public class ElectionEventContextPayloadGenerator {
 		final StandardBallot standardBallot = new StandardBallot("9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51", 1, "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
 				"1", ballotQuestion, ImmutableList.of(standardAnswer1, standardAnswer2, standardAnswer3));
 
-		return new VoteTexts("ch_test", "doid-ch1-mu", 1, voteDescription, ImmutableList.of(standardBallot));
+		return new VoteTexts("ch_test", "doid-ch1-mu", 1, voteDescription, ImmutableList.of(standardBallot), ImmutableList.emptyList());
 	}
 
 	public static ElectionTexts generateElectionTexts() {
@@ -240,7 +248,8 @@ public class ElectionEventContextPayloadGenerator {
 		final ElectionInformation electionInformation = new ElectionInformation(election, ImmutableList.of(candidate1, candidate2),
 				ImmutableList.emptyList(), emptyList,
 				ImmutableList.of(writeInPosition),
-				ImmutableList.of(implicitWriteInCandidate));
+				ImmutableList.of(implicitWriteInCandidate),
+				ImmutableList.emptyList());
 
 		return new ElectionTexts("majorz_test", "doid-ct1-mu", 3, ImmutableList.of(electionInformation));
 	}

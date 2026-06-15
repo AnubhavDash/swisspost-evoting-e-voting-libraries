@@ -126,7 +126,7 @@ public class ElectionEventResultUtils {
 				.collect(Collectors.toMap(
 						actualVotingOption ->
 								actualVotingOption.getFirstIdentifier() + IDENTIFICATION_DELIMITER + actualVotingOption.getSecondIdentifier(),
-						v -> 1,
+						_ -> 1,
 						Integer::sum));
 	}
 

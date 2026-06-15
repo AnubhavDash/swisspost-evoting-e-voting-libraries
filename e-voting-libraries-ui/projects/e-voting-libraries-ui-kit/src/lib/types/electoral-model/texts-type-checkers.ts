@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {ElectionTexts, VoteTexts} from './texts';
+import {ElectionTexts, VoteTexts} from './presentation-groups';
 
 export function isVoteTexts(texts: VoteTexts | ElectionTexts): texts is VoteTexts {
 	return 'voteIdentification' in texts;
