@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,9 +17,9 @@ package ch.post.it.evoting.evotinglibraries.domain.election;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -31,7 +31,6 @@ import java.time.LocalDateTime;
 import java.util.Comparator;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -41,21 +40,19 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 
-@JsonPropertyOrder({ "electionEventId", "electionEventAlias", "electionEventDescription", "verificationCardSetContexts", "startTime", "finishTime",
-		"maximumNumberOfVotingOptions", "maximumNumberOfSelections", "maximumNumberOfWriteInsPlusOne", "presentationGroups" })
 public record ElectionEventContext(String electionEventId,
-                                   String electionEventAlias,
-                                   String electionEventDescription,
-                                   ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
-                                   LocalDateTime startTime,
-                                   LocalDateTime finishTime,
-                                   int maximumNumberOfVotingOptions,
-                                   int maximumNumberOfSelections,
-                                   int maximumNumberOfWriteInsPlusOne,
-                                   ImmutableList<PresentationGroup> presentationGroups) implements HashableList {
+								   String electionEventAlias,
+								   String electionEventDescription,
+								   ImmutableList<VerificationCardSetContext> verificationCardSetContexts,
+								   LocalDateTime startTime,
+								   LocalDateTime finishTime,
+								   int maximumNumberOfVotingOptions,
+								   int maximumNumberOfSelections,
+								   int maximumNumberOfWriteInsPlusOne,
+								   ImmutableList<VoteTexts> votesTexts,
+								   ImmutableList<ElectionTexts> electionsTexts) implements HashableList {
 
 	public ElectionEventContext(
 			final String electionEventId,
@@ -67,7 +64,8 @@ public record ElectionEventContext(String electionEventId,
 			final int maximumNumberOfVotingOptions,
 			final int maximumNumberOfSelections,
 			final int maximumNumberOfWriteInsPlusOne,
-			final ImmutableList<PresentationGroup> presentationGroups) {
+			final ImmutableList<VoteTexts> votesTexts,
+			final ImmutableList<ElectionTexts> electionsTexts) {
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.electionEventAlias = validateXsToken(electionEventAlias);
@@ -80,7 +78,8 @@ public record ElectionEventContext(String electionEventId,
 		this.maximumNumberOfVotingOptions = maximumNumberOfVotingOptions;
 		this.maximumNumberOfSelections = maximumNumberOfSelections;
 		this.maximumNumberOfWriteInsPlusOne = maximumNumberOfWriteInsPlusOne;
-		this.presentationGroups = checkNotNull(presentationGroups);
+		this.votesTexts = checkNotNull(votesTexts);
+		this.electionsTexts = checkNotNull(electionsTexts);
 
 		checkArgument(!this.verificationCardSetContexts.isEmpty(), "VerificationCardSetContexts cannot be empty.");
 		checkArgument(hasNoDuplicates(this.verificationCardSetContexts.stream()
@@ -125,7 +124,7 @@ public record ElectionEventContext(String electionEventId,
 				.parallel()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
 				.map(primesMappingTable -> primesMappingTable.pTable().stream()
-						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK))
+						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
 						.count())
 				.max(Long::compareTo)
 				.orElse(0L), "The maximum number of selections is not correct.");
@@ -133,29 +132,17 @@ public record ElectionEventContext(String electionEventId,
 				.parallel()
 				.map(VerificationCardSetContext::getPrimesMappingTable)
 				.map(primesMappingTable -> primesMappingTable.pTable().stream()
-						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN))
+						.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 						.count() + 1)
 				.max(Long::compareTo)
 				.orElse(0L), "The maximum number of write-ins + 1 is not correct.");
-		checkArgument(!this.presentationGroups.isEmpty(), "There must be at least one presentation group.");
+		checkArgument(!this.votesTexts.isEmpty() || !this.electionsTexts.isEmpty(), "There must be at least one vote texts or election texts.");
 	}
 
 	@JsonIgnore
 	public GqGroup encryptionGroup() {
 		// The primes mapping tables of the election event context all have the same group.
 		return verificationCardSetContexts.get(0).getPrimesMappingTable().getEncryptionGroup();
-	}
-
-	public ImmutableList<VoteTexts> votesTexts() {
-		return presentationGroups.stream()
-				.flatMap(presentationGroup -> presentationGroup.votesTexts().stream())
-				.collect(ImmutableList.toImmutableList());
-	}
-
-	public ImmutableList<ElectionTexts> electionsTexts() {
-		return presentationGroups.stream()
-				.flatMap(presentationGroup -> presentationGroup.electionsTexts().stream())
-				.collect(ImmutableList.toImmutableList());
 	}
 
 	@Override

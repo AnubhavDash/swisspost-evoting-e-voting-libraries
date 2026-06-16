@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,11 +22,11 @@ import {Component, Input, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {NgbDropdownModule} from '@ng-bootstrap/ng-bootstrap';
-import {Locale} from '../../types/locale';
-import {LabelPipe} from '../../utilities/labels/label.pipe';
+import {Locale} from "../../types/locale";
+import {LabelPipe} from "../../utilities/labels/label.pipe";
 import labels from './language-selector-label.json';
-import {LabelledHostlessComponent} from '../../utilities/labels/labelled.directive';
-import {LabelService} from '../../utilities/labels/label.service';
+import {LabelledHostlessComponent} from "../../utilities/labels/labelled.directive";
+import {LabelService} from "../../utilities/labels/label.service";
 
 const LOCALE_ID = 'ev.language';
 
@@ -86,7 +86,7 @@ export class LanguageSelectorComponent extends LabelledHostlessComponent impleme
     if (navigatorLocale) return navigatorLocale;
 
     const defaultLocale = this.appLocales.find(
-        (locale) => locale.id === this.translateService.getFallbackLang(),
+        (locale) => locale.id === this.translateService.defaultLang,
     );
 
     return defaultLocale as Locale;

@@ -8,7 +8,7 @@
 		"actualVotingOption": {
 			"type": "string",
 			"pattern": "^([\\w-]{1,50}\\|?){2,3}$",
-			"description": "Two to three xml xs:tokens of at most 50 characters separated by a pipe symbol that uniquely identifies the voting option."
+			"description": "One to three xml xs:tokens of at most 50 characters separated by a pipe symbol that uniquely identifies the voting option."
 		},
 		"encodedVotingOption": {
 			"type": "integer",
@@ -17,7 +17,7 @@
 		},
 		"semanticInformation": {
 			"type": "string",
-			"pattern": "^(NON_BLANK|BLANK|WRITE_IN|ABSTENTION)(\\|.+){1,4}$",
+			"pattern": "^(NON_BLANK|BLANK|WRITE_IN)(\\|.+){1,4}$",
 			"description": "The semantic information describing the voting option's meaning"
 		},
 		"correctnessInformation": {

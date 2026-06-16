@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,14 +19,14 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 public class TenantIdValidation {
 
-	private static final String TENANT_ID_PATTERN = "^[a-z]{2}$";
+	private static final String REGEX = "^[a-z0-9]{2,32}$";
 
 	private TenantIdValidation() {
 		// Intentionally left blank.
 	}
 
 	/**
-	 * Validates that the input string matches the regular expression {@value #TENANT_ID_PATTERN}.
+	 * Validates that the input string matches the regular expression {@value #REGEX}.
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
 	 * @return the validated input string.
@@ -36,9 +36,9 @@ public class TenantIdValidation {
 	public static String validateTenantId(final String toValidate) {
 		checkNotNull(toValidate);
 
-		if (!toValidate.matches(TENANT_ID_PATTERN)) {
+		if (!toValidate.matches(REGEX)) {
 			throw new FailedValidationException(
-                    String.format("The given tenant id does not comply with the required format. [tenant id: %s, format: %s].", toValidate, TENANT_ID_PATTERN));
+					String.format("The given string is not part of the defined alphabet ([a-z0-9]{2-32}). [string: %s].", toValidate));
 		}
 
 		return toValidate;

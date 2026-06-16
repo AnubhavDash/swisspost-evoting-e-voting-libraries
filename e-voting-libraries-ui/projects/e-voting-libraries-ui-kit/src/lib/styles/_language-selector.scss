@@ -1,5 +1,5 @@
 /*!
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,23 +15,21 @@
  */
 
 /* Ensure no round bullet is displayed */
-ev-language-selector {
-  .nav-item .nav-link {
-    padding-left: 0; /* Remove any padding that might cause indentation */
-  }
+.nav-item .nav-link {
+  padding-left: 0; /* Remove any padding that might cause indentation */
+}
 
-  /* Adjust dropdown menu width to fit content */
-  .dropdown-menu {
-    width: auto; /* Set width to auto to fit content */
-    min-width: 0; /* Remove any minimum width */
-  }
+/* Adjust dropdown menu width to fit content */
+.dropdown-menu {
+  width: auto; /* Set width to auto to fit content */
+  min-width: 0; /* Remove any minimum width */
+}
 
-  li {
-    list-style-type: none; /* Remove any list-style */
-  }
+li {
+  list-style-type: none; /* Remove any list-style */
+}
 
-  /* Add cursor pointer to indicate clickability */
-  .cursor-pointer {
-    cursor: pointer;
-  }
+/* Add cursor pointer to indicate clickability */
+.cursor-pointer {
+  cursor: pointer;
 }

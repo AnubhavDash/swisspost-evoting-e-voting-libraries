@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,17 +16,17 @@
 import {Component, Input} from '@angular/core';
 import {BallotBoxResults} from '../../../types/ballot-box-results';
 
-import {ConcatPipe} from '../../../pipes/concat/concat.pipe';
-import {SortByPipe} from '../../../pipes/sort-by/sort-by.pipe';
-import {isElectionTexts, isVoteTexts} from '../../../types/electoral-model';
-import {TranslateTextPipe} from '../../../pipes/translate-text/translate-text.pipe';
-import {NgbAccordionModule} from '@ng-bootstrap/ng-bootstrap';
-import {ResultsVoteComponent} from '../results-vote/results-vote.component';
-import {ResultsElectionListsComponent} from '../results-election-lists/results-election-lists.component';
-import {ResultsElectionComponent} from '../results-election/results-election.component';
-import {LabelledComponent} from '../../../utilities/labels/labelled.directive';
-import {LabelService} from '../../../utilities/labels/label.service';
-import {LabelPipe} from '../../../utilities/labels/label.pipe';
+import {ConcatPipe} from "../../../pipes/concat/concat.pipe";
+import {SortByPipe} from "../../../pipes/sort-by/sort-by.pipe";
+import {isElectionTexts, isVoteTexts} from "../../../types/electoral-model";
+import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
+import {NgbAccordionModule} from "@ng-bootstrap/ng-bootstrap";
+import {ResultsVoteComponent} from "../results-vote/results-vote.component";
+import {ResultsElectionListsComponent} from "../results-election-lists/results-election-lists.component";
+import {ResultsElectionComponent} from "../results-election/results-election.component";
+import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
+import {LabelService} from "../../../utilities/labels/label.service";
+import {LabelPipe} from "../../../utilities/labels/label.pipe";
 
 import labels from './results.labels.json';
 

@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -13,23 +13,21 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<ng-template>
-	<nav class="navbar navbar-expand border-bottom" [attr.data-bs-theme]="colorMode" [style.background-color]="color">
-		<div class="container-fluid">
-			@if (title) {
-				<span class="navbar-brand fw-light text-uppercase">{{ title }}</span>
-			}
+<nav class="navbar navbar-expand border-bottom" [attr.data-bs-theme]="colorMode" [style.background-color]="color">
+	<div class="container-fluid">
+		@if (title) {
+			<span class="navbar-brand fw-light text-uppercase">{{ title }}</span>
+		}
 
-			<div class="navbar-brand fw-light custom-content" [attr.data-bs-theme]="colorMode">
-				<ng-content></ng-content>
-			</div>
-
-			<ul class="navbar-nav ms-auto gap-3" role="menubar">
-				<li class="nav-item" display="dynamic">
-					<ev-language-selector></ev-language-selector>
-				</li>
-			</ul>
-			<span class="navbar-brand fw-light ms-3 text-uppercase version">{{ version }}</span>
+		<div class="navbar-brand fw-light custom-content" [attr.data-bs-theme]="colorMode">
+			<ng-content></ng-content>
 		</div>
-	</nav>
-</ng-template>
+
+		<ul class="navbar-nav ms-auto gap-3" role="menubar">
+			<li class="nav-item" display="dynamic">
+				<ev-language-selector></ev-language-selector>
+			</li>
+		</ul>
+		<span class="navbar-brand fw-light ms-3 text-uppercase version">{{ version }}</span>
+	</div>
+</nav>
