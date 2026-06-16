@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {ElectionTexts, VoteTexts} from './presentation-groups';
+import {ElectionTexts, VoteTexts} from "./texts";
 
 export function isVoteTexts(texts: VoteTexts | ElectionTexts): texts is VoteTexts {
 	return 'voteIdentification' in texts;

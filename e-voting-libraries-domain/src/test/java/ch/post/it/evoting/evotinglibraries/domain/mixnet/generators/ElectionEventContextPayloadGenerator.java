@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet.generators;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 
 import java.time.LocalDateTime;
 import java.util.stream.IntStream;
@@ -48,7 +48,6 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Eligibility;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.EmptyList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.EmptyPosition;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardAnswer;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardBallot;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
@@ -108,10 +107,10 @@ public class ElectionEventContextPayloadGenerator {
 				.collect(toImmutableList());
 
 		final int maximumNumberOfSelections = (int) primesMappingTable.pTable().stream()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK))
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
 				.count();
 		final int maximumNumberOfWriteInsPlusOne = (int) primesMappingTable.pTable().stream()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN))
+				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.WRITE_IN.name()))
 				.count() + 1;
 
 		return generate(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne);
@@ -125,7 +124,7 @@ public class ElectionEventContextPayloadGenerator {
 				MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS);
 
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, seed, smallPrimes,
-				generateElectionEventContext(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne), "ne");
+				generateElectionEventContext(verificationCardSetContexts, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne), "net");
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(electionEventContextPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
@@ -148,14 +147,6 @@ public class ElectionEventContextPayloadGenerator {
 				.orElse(0);
 		final VoteTexts voteTexts = generateVoteTexts();
 		final ElectionTexts electionTexts = generateElectionTexts();
-		final String presentationGroupIdentification = uuidGenerator.generate();
-		final ImmutableMap<Language, String> presentationGroupDescription = createLanguageMap(
-				"Presentation group 1",
-				"Presentation group 1",
-				"Presentation group 1",
-				"Presentation group 1");
-		final PresentationGroup presentationGroup = new PresentationGroup(presentationGroupIdentification, presentationGroupDescription, 1,
-				false, ImmutableList.of(voteTexts), ImmutableList.of(electionTexts));
 
 		return new ElectionEventContext(
 				electionEventId,
@@ -167,7 +158,8 @@ public class ElectionEventContextPayloadGenerator {
 				maximumNumberOfVotingOptions,
 				maximumNumberOfSelections,
 				maximumNumberOfWriteInsPlusOne,
-				ImmutableList.of(presentationGroup)
+				ImmutableList.of(voteTexts),
+				ImmutableList.of(electionTexts)
 		);
 	}
 
@@ -213,7 +205,7 @@ public class ElectionEventContextPayloadGenerator {
 		final StandardBallot standardBallot = new StandardBallot("9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51", 1, "806f52e6-9d49-4906-b2a8-7c89dfdf53e2",
 				"1", ballotQuestion, ImmutableList.of(standardAnswer1, standardAnswer2, standardAnswer3));
 
-		return new VoteTexts("ch_test", "doid-ch1-mu", 1, voteDescription, ImmutableList.of(standardBallot), ImmutableList.emptyList());
+		return new VoteTexts("ch_test", "doid-ch1-mu", 1, voteDescription, ImmutableList.of(standardBallot));
 	}
 
 	public static ElectionTexts generateElectionTexts() {
@@ -248,8 +240,7 @@ public class ElectionEventContextPayloadGenerator {
 		final ElectionInformation electionInformation = new ElectionInformation(election, ImmutableList.of(candidate1, candidate2),
 				ImmutableList.emptyList(), emptyList,
 				ImmutableList.of(writeInPosition),
-				ImmutableList.of(implicitWriteInCandidate),
-				ImmutableList.emptyList());
+				ImmutableList.of(implicitWriteInCandidate));
 
 		return new ElectionTexts("majorz_test", "doid-ct1-mu", 3, ImmutableList.of(electionInformation));
 	}

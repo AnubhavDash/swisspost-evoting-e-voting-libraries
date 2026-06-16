@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -61,8 +61,7 @@ class StartVotingKeyValidationTest {
 	@DisplayName("a valid input string does not throw.")
 	@Test
 	void validStringDoesNotThrow() {
-		final String validString = RandomFactory.createRandom()
-				.genRandomString(Constants.START_VOTING_KEY_LENGTH, UsabilityBase32Alphabet.getInstance());
+		final String validString = RandomFactory.createRandom().genRandomString(Constants.SVK_LENGTH, UsabilityBase32Alphabet.getInstance());
 		assertDoesNotThrow(() -> validate(validString));
 	}
 

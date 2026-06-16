@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {LabelledComponent} from '../../utilities/labels/labelled.directive';
 import {SummaryAuthorizationsLiteComponent} from '../summary-authorizations-lite/summary-authorizations-lite.component';
-import {SummaryQuestionComponent} from '../summary-question/summary-question.component';
+import {SummaryQuestionComponent} from "../summary-question/summary-question.component";
 import labels from './summary-vote.labels.json';
 
 @Component({
@@ -52,9 +52,9 @@ export class SummaryVoteComponent extends LabelledComponent implements OnChanges
 	}
 
 	private updateQuestions() {
-		const sortedBallots = this.vote.ballots.toSorted((a, b) => a.ballotPosition - b.ballotPosition);
+		const sortedBallots = this.vote.ballots.sort((a, b) => a.ballotPosition - b.ballotPosition);
 		this.questions = sortedBallots.flatMap(
-			(ballot) => ballot.questions.toSorted((a, b) => a.questionPosition - b.questionPosition),
+			(ballot) => ballot.questions.sort((a, b) => a.questionPosition - b.questionPosition),
 		);
 	}
 }

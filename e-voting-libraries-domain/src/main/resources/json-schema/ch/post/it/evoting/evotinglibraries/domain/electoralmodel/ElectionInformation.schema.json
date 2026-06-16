@@ -41,20 +41,12 @@
 				"pattern": "^[# '(),-\\./0-9A-Za-z¢ŠšŽžŒœŸÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ]{1,400}$"
 			},
 			"description": "The names of implicitly eligible candidates, e.g. candidates that were elected in the first round of a a primary election but that do not run for the secondary election in the second round."
-		},
-		"abstentionPositions": {
-			"type": "array",
-			"items": {
-				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/AbstentionPosition.schema.json"
-			},
-			"description": "The list of abstention positions of the election"
 		}
 	},
 	"required": [
 		"election",
 		"candidates",
-		"emptyList",
-		"abstentionPositions"
+		"emptyList"
 	],
 	"additionalProperties": false
 }

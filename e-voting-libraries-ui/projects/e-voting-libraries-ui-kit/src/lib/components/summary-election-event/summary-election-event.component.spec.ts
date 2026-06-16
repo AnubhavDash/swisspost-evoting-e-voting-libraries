@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,11 +14,10 @@
  * limitations under the License.
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MockProvider} from 'ng-mocks';
-import {TranslateService} from '@ngx-translate/core';
+import {MockPipe, MockProvider} from 'ng-mocks';
+import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {mockSummary} from '../../utilities/testing/mock-summary';
-import {Summary} from '../../types/summary';
 
 import {SummaryElectionEventComponent} from './summary-election-event.component';
 
@@ -28,8 +27,7 @@ describe('SummaryElectionEventComponent', () => {
 
 	beforeEach(async () => {
 		await TestBed.configureTestingModule({
-			imports: [SummaryElectionEventComponent],
-			providers: [MockProvider(TranslateService)],
+			imports: [SummaryElectionEventComponent, MockPipe(LabelPipe)]
 		})
 			.overrideProvider(LabelService, MockProvider(LabelService))
 			.compileComponents();
@@ -37,7 +35,7 @@ describe('SummaryElectionEventComponent', () => {
 		fixture = TestBed.createComponent(SummaryElectionEventComponent);
 		component = fixture.componentInstance;
 
-		component.summary = mockSummary as Summary;
+		component.summary = mockSummary;
 		component.headingLevel = 2;
 
 		fixture.detectChanges();

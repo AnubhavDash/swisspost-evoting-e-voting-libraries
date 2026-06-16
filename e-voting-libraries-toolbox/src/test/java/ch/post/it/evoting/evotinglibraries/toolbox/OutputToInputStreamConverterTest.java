@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,7 +17,7 @@ package ch.post.it.evoting.evotinglibraries.toolbox;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -28,8 +28,6 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-
-import com.google.common.base.Throwables;
 
 class OutputToInputStreamConverterTest {
 
@@ -76,8 +74,8 @@ class OutputToInputStreamConverterTest {
 					throw new RuntimeException(EXCEPTION_MESSAGE);
 				})) {
 
-			final IOException exception = assertThrowsExactly(IOException.class, is::readAllBytes);
-			assertEquals(EXCEPTION_MESSAGE, Throwables.getRootCause(exception).getMessage());
+			final IOException ex = assertThrows(IOException.class, is::readAllBytes);
+			assertEquals(EXCEPTION_MESSAGE, ex.getMessage());
 		}
 	}
 }
