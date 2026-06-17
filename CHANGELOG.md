@@ -1,5 +1,11 @@
 # Changelog
 
+## Release 1.5.3.1
+
+Release 1.5.3.1 is an isolated bug fix for:
+
+* Prevent non-deterministic ordering of ballots in the eCH-0222 XML file for complex counting circles.
+
 ## Release 1.5.3
 
 The following functionalities and improvements are included in release 1.5.3:
