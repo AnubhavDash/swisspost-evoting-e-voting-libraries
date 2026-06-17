@@ -25,6 +25,7 @@ import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -185,7 +186,9 @@ public class RawDataDeliveryMapper {
 				.sorted(comparingByKey())
 				.map(entry -> {
 					final String ccId = entry.key();
-					final List<TallyComponentVotesPayload> tallyComponentVotesPayloads = entry.value();
+					final List<TallyComponentVotesPayload> tallyComponentVotesPayloads = entry.value().stream()
+							.sorted(Comparator.comparing(TallyComponentVotesPayload::getBallotBoxId))
+							.toList();
 
 					final List<String> doiIds = ccIdsToDoiIds.get(ccId);
 
