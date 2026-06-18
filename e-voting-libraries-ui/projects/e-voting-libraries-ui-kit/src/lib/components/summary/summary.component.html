@@ -14,18 +14,15 @@
   ~ limitations under the License.
   -->
 <div class="d-flex flex-column gap-2">
-	<ev-summary-election-event [headingLevel]="headingLevel" [summary]="summary" />
-	<ev-summary-electoral-board [headingLevel]="headingLevel" [summary]="summary" />
+	<ev-summary-election-event [headingLevel]="headingLevel" [summary]="summary"/>
+	<ev-summary-electoral-board [headingLevel]="headingLevel" [summary]="summary"/>
 
-	<ev-summary-authorizations [headingLevel]="headingLevel" [authorizations]="summary.authorizations" />
+	<ev-summary-authorizations [authorizations]="summary.authorizations" [headingLevel]="headingLevel"/>
 
-	@for (contest of contests; track $index) {
-		@if (isVote(contest)) {
-			<ev-summary-vote [headingLevel]="headingLevel" [vote]="contest"/>
-		} @else {
-			@for (election of contest.elections; track $index) {
-				<ev-summary-election [headingLevel]="headingLevel" [electionGroup]="contest" [election]="election"/>
-			}
-		}
+	@for (presentationGroup of summary.presentationGroups | sortBy: 'presentationGroupPosition'; track presentationGroup) {
+		<ev-summary-presentation-group [contests]="contestMap[presentationGroup.presentationGroupIdentification]"
+		                               [headingLevel]="headingLevel"
+		                               [presentationGroupSummary]="presentationGroup"
+		/>
 	}
 </div>

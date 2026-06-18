@@ -14,7 +14,7 @@
   ~ limitations under the License.
   -->
 <div class="card">
-	<div class="card-header d-flex gap-2" role="heading" [attr.aria-level]="headingLevel">
+	<div [attr.aria-level]="headingLevel" class="card-header d-flex gap-2" role="heading">
 		<span>{{ vote.votePosition }}.</span> {{ 'vote' | label }}
 	</div>
 	<div class="card-body">
@@ -33,7 +33,7 @@
 				{{ 'id' | label }}
 			</dt>
 			<dd class="col-md-8">
-				{{ vote.voteId }}
+				{{ vote.voteIdentification }}
 			</dd>
 
 			<dt class="col-md-4">
@@ -50,10 +50,12 @@
 			</dt>
 			<dd>
 				<ul aria-labelledby="questions" class="list-group list-group-flush">
-					@for (question of questions; track question) {
-						<li class="list-group-item py-3 px-0">
-							<ev-summary-question class="d-flex gap-2" [question]="question"/>
-						</li>
+					@for (ballot of vote.ballots | sortBy: 'ballotPosition'; track ballot) {
+						@for (question of ballot.questions | sortBy: 'questionPosition'; track question) {
+							<li class="list-group-item py-3 px-0">
+								<ev-summary-question [question]="question" class="d-flex gap-2"/>
+							</li>
+						}
 					}
 				</ul>
 			</dd>

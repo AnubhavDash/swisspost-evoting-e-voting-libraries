@@ -14,16 +14,17 @@
  * limitations under the License.
  */
 
-import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {Component, Input} from '@angular/core';
 import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
 import {HeadingLevel} from '../../types/heading-level';
-import {QuestionSummary, VoteSummary} from '../../types/summary';
+import {VoteSummary} from '../../types/summary';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {LabelledComponent} from '../../utilities/labels/labelled.directive';
 import {SummaryAuthorizationsLiteComponent} from '../summary-authorizations-lite/summary-authorizations-lite.component';
 import {SummaryQuestionComponent} from '../summary-question/summary-question.component';
 import labels from './summary-vote.labels.json';
+import {SortByPipe} from "../../pipes/sort-by/sort-by.pipe";
 
 @Component({
 	selector: 'ev-summary-vote',
@@ -31,30 +32,17 @@ import labels from './summary-vote.labels.json';
 	imports: [
 		SummaryAuthorizationsLiteComponent,
 		LabelPipe,
-		SummaryQuestionComponent
+		SummaryQuestionComponent,
+		SortByPipe
 	],
 	templateUrl: './summary-vote.component.html',
 	providers: [
 		LabelService
 	]
 })
-export class SummaryVoteComponent extends LabelledComponent implements OnChanges {
+export class SummaryVoteComponent extends LabelledComponent {
 	@Input({required: true}) vote!: VoteSummary;
 	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
 	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
 	override labels = labels;
-	questions: QuestionSummary[] = [];
-
-	ngOnChanges(changes: SimpleChanges) {
-		if (changes['vote']) {
-			this.updateQuestions();
-		}
-	}
-
-	private updateQuestions() {
-		const sortedBallots = this.vote.ballots.toSorted((a, b) => a.ballotPosition - b.ballotPosition);
-		this.questions = sortedBallots.flatMap(
-			(ballot) => ballot.questions.toSorted((a, b) => a.questionPosition - b.questionPosition),
-		);
-	}
 }

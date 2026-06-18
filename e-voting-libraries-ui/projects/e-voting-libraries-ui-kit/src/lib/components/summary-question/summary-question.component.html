@@ -20,14 +20,12 @@
 <div class="flex-fill">
 	<ul class="list-unstyled mb-3">
 		@for (language of OFFICIAL_LANGUAGES; track language) {
-			@if (questionByLanguage.get(language); as question) {
-				<li [innerHTML]="question | richText: {allowBlocks: true}"></li>
-			}
+			<li [innerHTML]="question.questionInfo[language] | richText: {allowBlocks: true}"></li>
 		}
 	</ul>
 
 	<div class="row">
-		@for (answer of answers; track answer) {
+		@for (answer of question.answers | sortBy: 'answerPosition'; track answer) {
 			<div class="col d-flex gap-2">
 				<p class="m-0">{{ answer.answerPosition }}.</p>
 				<ul class="list-unstyled">

@@ -41,7 +41,7 @@ describe('SummaryQuestionComponent', () => {
 		component.question = {
 			questionPosition: 1,
 			questionNumber: "1.a",
-			questionInfo: [],
+			questionInfo: {},
 			answers: [],
 		} as QuestionSummary;
 

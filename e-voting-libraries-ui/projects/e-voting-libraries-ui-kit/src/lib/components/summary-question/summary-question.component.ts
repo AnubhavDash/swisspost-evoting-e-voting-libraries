@@ -13,36 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
-
-
+import {Component, Input} from '@angular/core';
 import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
-import {AnswerSummary, DescriptionSummary, QuestionSummary} from '../../types/summary';
+import {QuestionSummary} from '../../types/summary';
+import {SortByPipe} from "../../pipes/sort-by/sort-by.pipe";
 import {RichTextPipe} from '../../pipes/rich-text/rich-text.pipe';
-
 
 @Component({
 	selector: 'ev-summary-question',
 	standalone: true,
 	templateUrl: './summary-question.component.html',
-	imports: [RichTextPipe]
+	imports: [
+		RichTextPipe,
+		SortByPipe
+	]
 })
-export class SummaryQuestionComponent implements OnChanges {
+export class SummaryQuestionComponent {
 	@Input({required: true}) question!: QuestionSummary;
 	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
-	questionByLanguage = new Map<DescriptionSummary['language'], DescriptionSummary['longDescription']>;
-	answers: AnswerSummary[] = [];
-
-	ngOnChanges(changes: SimpleChanges) {
-		if ('question' in changes && this.question) {
-			this.questionByLanguage.clear();
-			this.question.questionInfo.forEach(questionInfo => {
-				this.questionByLanguage.set(questionInfo.language, questionInfo.longDescription);
-			});
-
-			this.answers = this.question.answers.toSorted((answerA, answerB) => {
-				return answerA.answerPosition - answerB.answerPosition;
-			});
-		}
-	}
 }

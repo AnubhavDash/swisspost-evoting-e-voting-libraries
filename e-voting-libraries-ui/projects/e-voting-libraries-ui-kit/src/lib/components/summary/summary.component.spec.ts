@@ -25,6 +25,7 @@ import {SummaryVoteComponent} from '../summary-vote/summary-vote.component';
 import {SummaryComponent} from './summary.component';
 import {Summary} from '../../types/summary';
 import {mockSummary} from '../../utilities/testing/mock-summary';
+import {SummaryPresentationGroupComponent} from "../summary-presentation-group/summary-presentation-group.component";
 
 describe('SummaryComponent', () => {
 	let component: SummaryComponent;
@@ -44,6 +45,7 @@ describe('SummaryComponent', () => {
 						SummaryVoteComponent,
 						SummaryElectionComponent,
 						SummaryAuthorizationsComponent,
+						SummaryPresentationGroupComponent,
 					],
 				},
 				add: {
@@ -53,6 +55,7 @@ describe('SummaryComponent', () => {
 						MockComponent(SummaryVoteComponent),
 						MockComponent(SummaryElectionComponent),
 						MockComponent(SummaryAuthorizationsComponent),
+						MockComponent(SummaryPresentationGroupComponent),
 					],
 				},
 			})

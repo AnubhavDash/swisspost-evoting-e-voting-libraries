@@ -14,7 +14,7 @@
   ~ limitations under the License.
   -->
 <div class="card">
-	<div class="card-header" role="heading" [attr.aria-level]="headingLevel">
+	<div [attr.aria-level]="headingLevel" class="card-header" role="heading">
 		{{ 'election-event' | label }}
 	</div>
 	<div class="card-body">
@@ -23,7 +23,7 @@
 				{{ 'alias' | label }}
 			</dt>
 			<dd class="col-md-8">
-				{{ summary.contestId }}
+				{{ summary.contestIdentification }}
 			</dd>
 
 			<dt class="col-md-4">
