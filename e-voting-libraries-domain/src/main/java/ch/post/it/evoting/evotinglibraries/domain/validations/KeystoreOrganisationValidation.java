@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -63,7 +63,7 @@ public class KeystoreOrganisationValidation {
 		final String content = keystoreOrganisation.substring(3);
 		try {
 			validateSeed(content);
-		} catch (final FailedValidationException e) {
+		} catch (final FailedValidationException _) {
 			throw new FailedValidationException(
 					String.format("The keystore organisation doesn't comply with the required format. [keystoreOrganisation: %s]",
 							keystoreOrganisation));

@@ -1,5 +1,5 @@
 {
-	"contestId": "Post_E2E_DEV",
+	"contestIdentification": "Post_E2E_DEV",
 	"contestDescription": {
 		"de": "Urnengang Template",
 		"it": "Urnengang Template (it)",
@@ -12,40 +12,16 @@
 	"evotingToDate": 1827180000000,
 	"gracePeriod": 900,
 	"voterTotal": 43,
-	"extendedAuthenticationType": [
-		"birthDate"
-	],
+	"extendedAuthenticationFactorType": "birthDate",
 	"electoralBoard": {
-		"electoralBoardId": "Post_E2E_DEV",
+		"electoralBoardIdentification": "Post_E2E_DEV",
 		"electoralBoardName": "Post_E2E_DEV",
 		"electoralBoardDescription": "Post_E2E_DEV",
 		"constituted": false
 	},
 	"electionGroups": [
 		{
-			"electionGroupId": "nrw_test",
-			"electionGroupDescription": [
-				{
-					"language": "de",
-					"shortDescription": "Beispielwahl mit Listen",
-					"longDescription": "Beispielwahl mit Listen"
-				},
-				{
-					"language": "fr",
-					"shortDescription": "Election d'exemple avec listes",
-					"longDescription": "Election d'exemple avec listes"
-				},
-				{
-					"language": "it",
-					"shortDescription": "Elezioni d'esempio con lista",
-					"longDescription": "Elezioni d'esempio con lista"
-				},
-				{
-					"language": "rm",
-					"shortDescription": "Elecziuns d'exempel cun glistas",
-					"longDescription": "Elecziuns d'exempel cun glistas"
-				}
-			],
+			"electionGroupIdentification": "nrw_test",
 			"electionGroupPosition": 2,
 			"authorizations": [
 				{
@@ -109,583 +85,45 @@
 			],
 			"elections": [
 				{
-					"electionId": "nrw_test",
-					"electionPosition": 1,
+					"electionIdentification": "nrw_test2",
+					"electionPosition": 2,
+					"electionDescription": {
+						"de": "Beispielwahl mit Listen 2",
+						"fr": "Election d'exemple avec listes 2",
+						"it": "Elezioni d'esempio con lista 2",
+						"rm": "Elecziuns d'exempel cun glistas 2"
+					},
 					"electionType": 1,
-					"primarySecondaryType": 0,
-					"electionDescription": [
-						{
-							"language": "de",
-							"shortDescription": "Beispielwahl mit Listen",
-							"longDescription": "Beispielwahl mit Listen"
-						},
-						{
-							"language": "fr",
-							"shortDescription": "Election d'exemple avec listes",
-							"longDescription": "Election d'exemple avec listes"
-						},
-						{
-							"language": "it",
-							"shortDescription": "Elezioni d'esempio con lista",
-							"longDescription": "Elezioni d'esempio con lista"
-						},
-						{
-							"language": "rm",
-							"shortDescription": "Elecziuns d'exempel cun glistas",
-							"longDescription": "Elecziuns d'exempel cun glistas"
-						}
-					],
+					"primarySecondaryType": 2,
 					"numberOfMandates": 6,
 					"writeInsAllowed": false,
 					"candidateAccumulation": 2,
-					"candidates": [
-						{
-							"candidateId": "8cc68a36-df81-4381-aaff-83544ffe6e6c",
-							"familyName": "Eins",
-							"firstName": "Kandidat",
-							"callName": "Anton",
-							"dateOfBirth": 378687600000,
-							"referenceOnPosition": "01a.01",
-							"eligibility": "explicit",
-							"incumbent": true
-						},
-						{
-							"candidateId": "d396ab8f-3c5f-4a88-81bc-494dba014287",
-							"familyName": "Zwei",
-							"firstName": "Kandidat",
-							"callName": "Beat",
-							"dateOfBirth": -568083600000,
-							"referenceOnPosition": "01a.02",
-							"eligibility": "explicit",
-							"incumbent": true
-						},
-						{
-							"candidateId": "d113bd2d-10aa-4519-89e9-ad7b49eafa76",
-							"familyName": "Drei",
-							"firstName": "Kandidat",
-							"callName": "Christine",
-							"dateOfBirth": -157770000000,
-							"referenceOnPosition": "01a.03",
-							"eligibility": "explicit",
-							"incumbent": true
-						},
-						{
-							"candidateId": "1da9fbd3-07a5-4d9e-b3c1-2342a07684f2",
-							"familyName": "Vier",
-							"firstName": "Kandidat",
-							"callName": "Dagmar",
-							"dateOfBirth": -63162000000,
-							"referenceOnPosition": "01a.04",
-							"eligibility": "explicit",
-							"incumbent": true
-						},
-						{
-							"candidateId": "f74aacda-e4f1-493e-95b8-0984f0f18d89",
-							"familyName": "Fünf",
-							"firstName": "Kandidat",
-							"callName": "Eberhard",
-							"dateOfBirth": 694220400000,
-							"referenceOnPosition": "01a.05",
-							"eligibility": "explicit",
-							"incumbent": true
-						},
-						{
-							"candidateId": "ed9f8446-fb14-4927-b5ec-b4db51cb77b1",
-							"familyName": "Sechs",
-							"firstName": "Kandidat",
-							"callName": "Franziska",
-							"dateOfBirth": 2415600000,
-							"referenceOnPosition": "01a.06",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "6eb5e01e-755a-4794-9781-b76a32e7175c",
-							"familyName": "Dreizehn",
-							"firstName": "Kandidat",
-							"callName": "Maximilian",
-							"dateOfBirth": -189392400000,
-							"referenceOnPosition": "02a.01",
-							"eligibility": "explicit",
-							"incumbent": true
-						},
-						{
-							"candidateId": "1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4",
-							"familyName": "Vierzehn",
-							"firstName": "Kandidat",
-							"callName": "Nina",
-							"dateOfBirth": -94698000000,
-							"referenceOnPosition": "02a.02",
-							"eligibility": "explicit",
-							"incumbent": true
-						},
-						{
-							"candidateId": "93d09b22-5b53-46cd-97c3-ae9cb122eab0",
-							"familyName": "Fünfzehn",
-							"firstName": "Kandidat",
-							"callName": "Orhan",
-							"dateOfBirth": -220928400000,
-							"referenceOnPosition": "02a.03",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd",
-							"familyName": "Sechszehn",
-							"firstName": "Kandidat",
-							"callName": "Patrick",
-							"dateOfBirth": 220921200000,
-							"referenceOnPosition": "02a.04",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "8c12fee2-619f-47e1-82dd-cd4314c95807",
-							"familyName": "Siebzehn",
-							"firstName": "Kandidat",
-							"callName": "Qadira",
-							"dateOfBirth": -3600000,
-							"referenceOnPosition": "02a.05",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "f5074d62-71f3-4a0e-9fb5-82cb03d4751e",
-							"familyName": "Achtzehn",
-							"firstName": "Kandidat",
-							"callName": "Rolf",
-							"dateOfBirth": -63162000000,
-							"referenceOnPosition": "02a.06",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "e5b16bd6-815b-4e02-8e9e-04064a19b6d0",
-							"familyName": "Neunzehn",
-							"firstName": "Kandidat",
-							"callName": "Elena",
-							"dateOfBirth": 157762800000,
-							"referenceOnPosition": "10.01",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "3a89019a-87ba-45b6-ac92-501ace75d05f",
-							"familyName": "Zwanzig",
-							"firstName": "Kandidat",
-							"callName": "Friedrich",
-							"dateOfBirth": -189392400000,
-							"referenceOnPosition": "03a.01",
-							"eligibility": "explicit",
-							"incumbent": true
-						},
-						{
-							"candidateId": "cdd0f070-a3a2-4a89-b525-fa19825d1305",
-							"familyName": "Einundzwanzig",
-							"firstName": "Kandidat",
-							"callName": "Gerda",
-							"dateOfBirth": -315622800000,
-							"referenceOnPosition": "03a.02",
-							"eligibility": "explicit",
-							"incumbent": true
-						},
-						{
-							"candidateId": "1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870",
-							"familyName": "Zweiundzwanzig",
-							"firstName": "Kandidat",
-							"callName": "Horst",
-							"dateOfBirth": 504918000000,
-							"referenceOnPosition": "03a.03",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "9b175406-327d-42a2-9979-fcefb95e7620",
-							"familyName": "Dreiundzwanzig",
-							"firstName": "Kandidat",
-							"callName": "Ines",
-							"dateOfBirth": -410230800000,
-							"referenceOnPosition": "03a.04",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "04998ee9-33ce-4aae-beec-5fa4159e1ec0",
-							"familyName": "Vierundzwanzig",
-							"firstName": "Kandidat",
-							"callName": "Jack",
-							"dateOfBirth": 441759600000,
-							"referenceOnPosition": "03a.05",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "25d225ee-2a75-49ac-b8f5-18a1be37f574",
-							"familyName": "Fünfundzwanzig",
-							"firstName": "Kandidat",
-							"callName": "Klara",
-							"dateOfBirth": 347151600000,
-							"referenceOnPosition": "03a.06",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "ff671047-7e0f-4198-974f-0041a55f1c70",
-							"familyName": "Acht",
-							"firstName": "Kandidat",
-							"callName": "Hilde",
-							"dateOfBirth": 441759600000,
-							"referenceOnPosition": "10.02",
-							"eligibility": "explicit",
-							"incumbent": false
-						}
-					],
-					"lists": [
-						{
-							"listId": "244ab111-a5d4-4090-bed3-79f850a27fa1",
-							"listIndentureNumber": "01a",
-							"listDescription": [
-								{
-									"language": "de",
-									"shortDescription": "Partei 01",
-									"longDescription": "Partei 01"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "Partei 01",
-									"longDescription": "Partei 01"
-								},
-								{
-									"language": "it",
-									"shortDescription": "Partei 01",
-									"longDescription": "Partei 01"
-								},
-								{
-									"language": "rm",
-									"shortDescription": "Partei 01",
-									"longDescription": "Partei 01"
-								}
-							],
-							"listOrderOfPrecedence": 1,
-							"candidates": [
-								{
-									"candidateId": "8cc68a36-df81-4381-aaff-83544ffe6e6c",
-									"familyName": "Eins",
-									"firstName": "Kandidat",
-									"callName": "Anton",
-									"dateOfBirth": 378687600000,
-									"referenceOnPosition": "01a.01",
-									"eligibility": "explicit",
-									"incumbent": true
-								},
-								{
-									"candidateId": "d396ab8f-3c5f-4a88-81bc-494dba014287",
-									"familyName": "Zwei",
-									"firstName": "Kandidat",
-									"callName": "Beat",
-									"dateOfBirth": -568083600000,
-									"referenceOnPosition": "01a.02",
-									"eligibility": "explicit",
-									"incumbent": true
-								},
-								{
-									"candidateId": "d113bd2d-10aa-4519-89e9-ad7b49eafa76",
-									"familyName": "Drei",
-									"firstName": "Kandidat",
-									"callName": "Christine",
-									"dateOfBirth": -157770000000,
-									"referenceOnPosition": "01a.03",
-									"eligibility": "explicit",
-									"incumbent": true
-								},
-								{
-									"candidateId": "1da9fbd3-07a5-4d9e-b3c1-2342a07684f2",
-									"familyName": "Vier",
-									"firstName": "Kandidat",
-									"callName": "Dagmar",
-									"dateOfBirth": -63162000000,
-									"referenceOnPosition": "01a.04",
-									"eligibility": "explicit",
-									"incumbent": true
-								},
-								{
-									"candidateId": "f74aacda-e4f1-493e-95b8-0984f0f18d89",
-									"familyName": "Fünf",
-									"firstName": "Kandidat",
-									"callName": "Eberhard",
-									"dateOfBirth": 694220400000,
-									"referenceOnPosition": "01a.05",
-									"eligibility": "explicit",
-									"incumbent": true
-								},
-								{
-									"candidateId": "ed9f8446-fb14-4927-b5ec-b4db51cb77b1",
-									"familyName": "Sechs",
-									"firstName": "Kandidat",
-									"callName": "Franziska",
-									"dateOfBirth": 2415600000,
-									"referenceOnPosition": "01a.06",
-									"eligibility": "explicit",
-									"incumbent": false
-								}
-							]
-						},
-						{
-							"listId": "50504845-5222-4e70-8d34-f812fce04009",
-							"listIndentureNumber": "02a",
-							"listDescription": [
-								{
-									"language": "de",
-									"shortDescription": "Partei 02",
-									"longDescription": "Partei 02"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "Partei 02",
-									"longDescription": "Partei 02"
-								},
-								{
-									"language": "it",
-									"shortDescription": "Partei 02",
-									"longDescription": "Partei 02"
-								},
-								{
-									"language": "rm",
-									"shortDescription": "Partei 02",
-									"longDescription": "Partei 02"
-								}
-							],
-							"listOrderOfPrecedence": 5,
-							"candidates": [
-								{
-									"candidateId": "6eb5e01e-755a-4794-9781-b76a32e7175c",
-									"familyName": "Dreizehn",
-									"firstName": "Kandidat",
-									"callName": "Maximilian",
-									"dateOfBirth": -189392400000,
-									"referenceOnPosition": "02a.01",
-									"eligibility": "explicit",
-									"incumbent": true
-								},
-								{
-									"candidateId": "1d48f2f5-08a3-4d1f-be5e-80cfb6ed76e4",
-									"familyName": "Vierzehn",
-									"firstName": "Kandidat",
-									"callName": "Nina",
-									"dateOfBirth": -94698000000,
-									"referenceOnPosition": "02a.02",
-									"eligibility": "explicit",
-									"incumbent": true
-								},
-								{
-									"candidateId": "93d09b22-5b53-46cd-97c3-ae9cb122eab0",
-									"familyName": "Fünfzehn",
-									"firstName": "Kandidat",
-									"callName": "Orhan",
-									"dateOfBirth": -220928400000,
-									"referenceOnPosition": "02a.03",
-									"eligibility": "explicit",
-									"incumbent": false
-								},
-								{
-									"candidateId": "8ed07d87-b81d-4dc8-aaeb-0d5d29a1c2dd",
-									"familyName": "Sechszehn",
-									"firstName": "Kandidat",
-									"callName": "Patrick",
-									"dateOfBirth": 220921200000,
-									"referenceOnPosition": "02a.04",
-									"eligibility": "explicit",
-									"incumbent": false
-								},
-								{
-									"candidateId": "8c12fee2-619f-47e1-82dd-cd4314c95807",
-									"familyName": "Siebzehn",
-									"firstName": "Kandidat",
-									"callName": "Qadira",
-									"dateOfBirth": -3600000,
-									"referenceOnPosition": "02a.05",
-									"eligibility": "explicit",
-									"incumbent": false
-								},
-								{
-									"candidateId": "f5074d62-71f3-4a0e-9fb5-82cb03d4751e",
-									"familyName": "Achtzehn",
-									"firstName": "Kandidat",
-									"callName": "Rolf",
-									"dateOfBirth": -63162000000,
-									"referenceOnPosition": "02a.06",
-									"eligibility": "explicit",
-									"incumbent": false
-								}
-							]
-						},
-						{
-							"listId": "9ef97382-006e-4e3d-b079-1b7e53da339b",
-							"listIndentureNumber": "03a",
-							"listDescription": [
-								{
-									"language": "de",
-									"shortDescription": "Partei 03",
-									"longDescription": "Partei 03"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "Partei 03",
-									"longDescription": "Partei 03"
-								},
-								{
-									"language": "it",
-									"shortDescription": "Partei 03",
-									"longDescription": "Partei 03"
-								},
-								{
-									"language": "rm",
-									"shortDescription": "Partei 03",
-									"longDescription": "Partei 03"
-								}
-							],
-							"listOrderOfPrecedence": 9,
-							"candidates": [
-								{
-									"candidateId": "3a89019a-87ba-45b6-ac92-501ace75d05f",
-									"familyName": "Zwanzig",
-									"firstName": "Kandidat",
-									"callName": "Friedrich",
-									"dateOfBirth": -189392400000,
-									"referenceOnPosition": "03a.01",
-									"eligibility": "explicit",
-									"incumbent": true
-								},
-								{
-									"candidateId": "cdd0f070-a3a2-4a89-b525-fa19825d1305",
-									"familyName": "Einundzwanzig",
-									"firstName": "Kandidat",
-									"callName": "Gerda",
-									"dateOfBirth": -315622800000,
-									"referenceOnPosition": "03a.02",
-									"eligibility": "explicit",
-									"incumbent": true
-								},
-								{
-									"candidateId": "1eb4e5e4-d2fc-4cdf-bbc4-2f84439b9870",
-									"familyName": "Zweiundzwanzig",
-									"firstName": "Kandidat",
-									"callName": "Horst",
-									"dateOfBirth": 504918000000,
-									"referenceOnPosition": "03a.03",
-									"eligibility": "explicit",
-									"incumbent": false
-								},
-								{
-									"candidateId": "9b175406-327d-42a2-9979-fcefb95e7620",
-									"familyName": "Dreiundzwanzig",
-									"firstName": "Kandidat",
-									"callName": "Ines",
-									"dateOfBirth": -410230800000,
-									"referenceOnPosition": "03a.04",
-									"eligibility": "explicit",
-									"incumbent": false
-								},
-								{
-									"candidateId": "04998ee9-33ce-4aae-beec-5fa4159e1ec0",
-									"familyName": "Vierundzwanzig",
-									"firstName": "Kandidat",
-									"callName": "Jack",
-									"dateOfBirth": 441759600000,
-									"referenceOnPosition": "03a.05",
-									"eligibility": "explicit",
-									"incumbent": false
-								},
-								{
-									"candidateId": "25d225ee-2a75-49ac-b8f5-18a1be37f574",
-									"familyName": "Fünfundzwanzig",
-									"firstName": "Kandidat",
-									"callName": "Klara",
-									"dateOfBirth": 347151600000,
-									"referenceOnPosition": "03a.06",
-									"eligibility": "explicit",
-									"incumbent": false
-								}
-							]
-						},
-						{
-							"listId": "97e7687a-9ce7-4724-91bb-17396344b50c",
-							"listIndentureNumber": "10",
-							"listDescription": [
-								{
-									"language": "de",
-									"shortDescription": "Partei 10",
-									"longDescription": "Partei 10"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "Partei 10",
-									"longDescription": "Partei 10"
-								},
-								{
-									"language": "it",
-									"shortDescription": "Partei 10",
-									"longDescription": "Partei 10"
-								},
-								{
-									"language": "rm",
-									"shortDescription": "Partei 10",
-									"longDescription": "Partei 10"
-								}
-							],
-							"listOrderOfPrecedence": 22,
-							"candidates": [
-								{
-									"candidateId": "e5b16bd6-815b-4e02-8e9e-04064a19b6d0",
-									"familyName": "Neunzehn",
-									"firstName": "Kandidat",
-									"callName": "Elena",
-									"dateOfBirth": 157762800000,
-									"referenceOnPosition": "10.01",
-									"eligibility": "explicit",
-									"incumbent": false
-								},
-								{
-									"candidateId": "ff671047-7e0f-4198-974f-0041a55f1c70",
-									"familyName": "Acht",
-									"firstName": "Kandidat",
-									"callName": "Hilde",
-									"dateOfBirth": 441759600000,
-									"referenceOnPosition": "10.02",
-									"eligibility": "explicit",
-									"incumbent": false
-								}
-							]
-						}
-					],
-					"listUnions": []
+					"numberOfCandidates": 20,
+					"numberOfNonEmptyLists": 4,
+					"numberOfUnionLists": 0
+				},
+				{
+					"electionIdentification": "nrw_test1",
+					"electionPosition": 1,
+					"electionDescription": {
+						"de": "Beispielwahl mit Listen 1",
+						"fr": "Election d'exemple avec listes 1",
+						"it": "Elezioni d'esempio con lista 1",
+						"rm": "Elecziuns d'exempel cun glistas 1"
+					},
+					"electionType": 1,
+					"primarySecondaryType": 1,
+					"numberOfMandates": 6,
+					"writeInsAllowed": false,
+					"candidateAccumulation": 1,
+					"numberOfCandidates": 10,
+					"numberOfNonEmptyLists": 6,
+					"numberOfUnionLists": 0
 				}
 			]
 		},
 		{
-			"electionGroupId": "majorz_test",
-			"electionGroupDescription": [
-				{
-					"language": "de",
-					"shortDescription": "Beispielwahl mit Write-Ins",
-					"longDescription": "Beispielwahl mit Write-Ins"
-				},
-				{
-					"language": "fr",
-					"shortDescription": "Election d'exemple avec Write-Ins",
-					"longDescription": "Election d'exemple avec Write-Ins"
-				},
-				{
-					"language": "it",
-					"shortDescription": "Elezioni d'esempio con Write-Ins",
-					"longDescription": "Elezioni d'esempio con Write-Ins"
-				},
-				{
-					"language": "rm",
-					"shortDescription": "Elecziuns d'exempel cun Write-Ins",
-					"longDescription": "Elecziuns d'exempel cun Write-Ins"
-				}
-			],
+			"electionGroupIdentification": "majorz_test",
 			"electionGroupPosition": 3,
 			"authorizations": [
 				{
@@ -732,126 +170,29 @@
 			],
 			"elections": [
 				{
-					"electionId": "majorz_test",
+					"electionIdentification": "majorz_test",
 					"electionPosition": 1,
+					"electionDescription": {
+						"it": "Elezioni d'esempio con Write-Ins",
+						"fr": "Election d'exemple avec Write-Ins",
+						"rm": "Elecziuns d'exempel cun Write-Ins",
+						"de": "Beispielwahl mit Write-Ins"
+					},
 					"electionType": 2,
 					"primarySecondaryType": 0,
-					"electionDescription": [
-						{
-							"language": "it",
-							"shortDescription": "Elezioni d'esempio con Write-Ins",
-							"longDescription": "Elezioni d'esempio con Write-Ins"
-						},
-						{
-							"language": "fr",
-							"shortDescription": "Election d'exemple avec Write-Ins",
-							"longDescription": "Election d'exemple avec Write-Ins"
-						},
-						{
-							"language": "rm",
-							"shortDescription": "Elecziuns d'exempel cun Write-Ins",
-							"longDescription": "Elecziuns d'exempel cun Write-Ins"
-						},
-						{
-							"language": "de",
-							"shortDescription": "Beispielwahl mit Write-Ins",
-							"longDescription": "Beispielwahl mit Write-Ins"
-						}
-					],
 					"numberOfMandates": 1,
 					"writeInsAllowed": true,
 					"candidateAccumulation": 1,
-					"candidates": [
-						{
-							"candidateId": "9bfe1f69-6d35-4966-b281-a5dc39655e3a",
-							"familyName": "Rot",
-							"firstName": "Doris",
-							"callName": "Doris",
-							"dateOfBirth": -255315600000,
-							"referenceOnPosition": "1",
-							"eligibility": "explicit",
-							"incumbent": false
-						},
-						{
-							"candidateId": "b5c605ec-9398-41d9-b934-006c548381c3",
-							"familyName": "Gelb",
-							"firstName": "Henry",
-							"callName": "Henry",
-							"dateOfBirth": -476240400000,
-							"referenceOnPosition": "2",
-							"eligibility": "explicit",
-							"incumbent": false
-						}
-					],
-					"lists": [
-						{
-							"listIdentification": "244ab111-a5d4-4090-bed3-79f850a27fa1",
-							"listIndentureNumber": "01a",
-							"listDescription": [
-								{
-									"language": "de",
-									"shortDescription": "Partei 01",
-									"longDescription": "Partei 01"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "Partei 01",
-									"longDescription": "Partei 01"
-								},
-								{
-									"language": "it",
-									"shortDescription": "Partei 01",
-									"longDescription": "Partei 01"
-								},
-								{
-									"language": "rm",
-									"shortDescription": "Partei 01",
-									"longDescription": "Partei 01"
-								}
-							],
-							"listOrderOfPrecedence": 1,
-							"candidatePositionsSummary": [
-								{
-									"candidateIdentification": "9bfe1f69-6d35-4966-b281-a5dc39655e3a"
-								}
-							]
-						}
-					],
-					"listUnions": [
-						{
-							"listUnionIdentification": "9bf162c8-0fc3-41ab-8aa3-2bde4d8cd26a",
-							"listUnionDescription": [
-								{
-									"language": "de",
-									"listUnionDescription": "Vereinigte Liste 1"
-								},
-								{
-									"language": "fr",
-									"listUnionDescription": "Apparentement 1 : Partei 01 - Partei 02 - Partei 03"
-								},
-								{
-									"language": "it",
-									"listUnionDescription": "Lista unita 1: Partei 01 - Partei 02 - Partei 03"
-								},
-								{
-									"language": "rm",
-									"listUnionDescription": "Glista unida 1: Partei 01 - Partei 02 - Partei 03"
-								}
-							],
-							"listUnionType": 2,
-							"referencedLists": [
-								"244ab111-a5d4-4090-bed3-79f850a27fa1",
-								"244ab111-a5d4-4090-bed3-79f850a27fa1"
-							]
-						}
-					]
+					"numberOfCandidates": 2,
+					"numberOfNonEmptyLists": 1,
+					"numberOfUnionLists": 1
 				}
 			]
 		}
 	],
 	"votes": [
 		{
-			"voteId": "ch_test",
+			"voteIdentification": "ch_test",
 			"votePosition": 1,
 			"voteDescription": {
 				"de": "Beispielabstimmung",
@@ -922,56 +263,17 @@
 			],
 			"ballots": [
 				{
-					"ballotId": "dd2bd50c-deca-40b0-8451-69e6d0eee612",
 					"ballotPosition": 2,
-					"ballotDescription": [
-						{
-							"language": "de",
-							"shortDescription": "2. Vorschlag mit Gegenvorschlag",
-							"longDescription": "2. Vorschlag mit Gegenvorschlag zur Abstimmung"
-						},
-						{
-							"language": "fr",
-							"shortDescription": "2. Proposition avec contre-proposition",
-							"longDescription": "2. Proposition de vote avec contre-proposition"
-						},
-						{
-							"language": "it",
-							"shortDescription": "2. Proposta con controproposta",
-							"longDescription": "2. Proposta di votazione con controproposta"
-						},
-						{
-							"language": "rm",
-							"shortDescription": "2. Proposta cun cuntraproposta",
-							"longDescription": "2. Proposta electorala cun cuntraproposta"
-						}
-					],
 					"questions": [
 						{
 							"questionPosition": 1,
 							"questionNumber": "2a",
-							"questionInfo": [
-								{
-									"language": "de",
-									"shortDescription": "Zweiter Vorschlag",
-									"longDescription": "Wollen Sie den zweiten Vorschlag annehmen?"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "Deuxième Proposition",
-									"longDescription": "Acceptez-vous la deuxième proposition ?"
-								},
-								{
-									"language": "it",
-									"shortDescription": "Seconda Proposta",
-									"longDescription": "Accettare la seconda proposta ?"
-								},
-								{
-									"language": "rm",
-									"shortDescription": "Segunda Proposta",
-									"longDescription": "Acceptar la segunda proposta ?"
-								}
-							],
+							"questionInfo": {
+								"de": "Wollen Sie den zweiten Vorschlag annehmen?",
+								"fr": "Acceptez-vous la deuxième proposition ?",
+								"it": "Accettare la seconda proposta ?",
+								"rm": "Acceptar la segunda proposta ?"
+							},
 							"answers": [
 								{
 									"answerPosition": 1,
@@ -1005,28 +307,12 @@
 						{
 							"questionPosition": 2,
 							"questionNumber": "2b",
-							"questionInfo": [
-								{
-									"language": "de",
-									"shortDescription": "Gegenvorschlag",
-									"longDescription": "Wollen Sie den **«Gegenvorschlag»** annehmen?"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "Contre Proposition",
-									"longDescription": "Acceptez-vous la **«contre proposition»** ?"
-								},
-								{
-									"language": "it",
-									"shortDescription": "Contra Proposta",
-									"longDescription": "Accettare la **«contra proposta»** ?"
-								},
-								{
-									"language": "rm",
-									"shortDescription": "Cuntra Proposta",
-									"longDescription": "Acceptar la **«cuntra proposta»** ?"
-								}
-							],
+							"questionInfo": {
+								"de": "Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?",
+								"fr": "Acceptez-vous la [b]«contre proposition»[/b] ?",
+								"it": "Accettare la [b]«contra proposta»[/b] ?",
+								"rm": "Acceptar la [b]«cuntra proposta»[/b] ?"
+							},
 							"answers": [
 								{
 									"answerPosition": 1,
@@ -1060,28 +346,12 @@
 						{
 							"questionPosition": 3,
 							"questionNumber": "2c",
-							"questionInfo": [
-								{
-									"language": "de",
-									"shortDescription": "Bei Gleichstand",
-									"longDescription": "Bei *Gleichstand*: Wollen Sie den «**Vorschlag**» oder den **«Gegenvorschlag»** annehmen?"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "En cas d'égalité",
-									"longDescription": "En cas d'*égalité* : voulez-vous accepter «**la proposition**» ou la **«contre-proposition»** ?"
-								},
-								{
-									"language": "it",
-									"shortDescription": "In caso di parità di voti",
-									"longDescription": "In caso di *parità di voti*: volete accettare la «**proposta**» o la **«controproposta»**?"
-								},
-								{
-									"language": "rm",
-									"shortDescription": "En connex cun l’egualitad",
-									"longDescription": "En connex cun l’*egualitad*: vulais Vus acceptar la «**proposta**» u la **«cuntraproposta»**?"
-								}
-							],
+							"questionInfo": {
+								"de": "Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?",
+								"fr": "En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b] ?",
+								"it": "In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?",
+								"rm": "En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?"
+							},
 							"answers": [
 								{
 									"answerPosition": 1,
@@ -1117,54 +387,16 @@
 				{
 					"ballotId": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
 					"ballotPosition": 1,
-					"ballotDescription": [
-						{
-							"language": "de",
-							"shortDescription": "1. Vorschlag",
-							"longDescription": "1. Vorschlag zur Abstimmung"
-						},
-						{
-							"language": "fr",
-							"shortDescription": "1. proposition",
-							"longDescription": "1. Proposition de vote"
-						},
-						{
-							"language": "it",
-							"shortDescription": "1. proposta",
-							"longDescription": "1. Proposta di votazione"
-						},
-						{
-							"language": "rm",
-							"shortDescription": "1. proposta",
-							"longDescription": "1. Proposta electorala"
-						}
-					],
 					"questions": [
 						{
 							"questionPosition": 1,
 							"questionNumber": "1",
-							"questionInfo": [
-								{
-									"language": "rm",
-									"shortDescription": "Emprima Proposta",
-									"longDescription": "acceptar l’emprima «**proposta**» ?"
-								},
-								{
-									"language": "fr",
-									"shortDescription": "Première Proposition",
-									"longDescription": "Acceptez-vous la première «**proposition**» ?"
-								},
-								{
-									"language": "it",
-									"shortDescription": "Prima Proposta",
-									"longDescription": "accettate la prima «**proposta**» ?"
-								},
-								{
-									"language": "de",
-									"shortDescription": "Erster Vorschlag",
-									"longDescription": "Wollen Sie den ersten «**Vorschlag**» annehmen?"
-								}
-							],
+							"questionInfo": {
+								"de": "Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?",
+								"it": "accettate la prima «[b]proposta[/b]» ?",
+								"rm": "acceptar l’emprima «[b]proposta[/b]» ?",
+								"fr": "Acceptez-vous la première «[b]proposition[/b]» ?"
+							},
 							"answers": [
 								{
 									"answerPosition": 2,
@@ -1197,6 +429,53 @@
 						}
 					]
 				}
+			]
+		}
+	],
+	"presentationGroups": [
+		{
+			"presentationGroupIdentification": "pg_1",
+			"presentationGroupDescription": {
+				"de": "Präsentationsgruppe 1",
+				"it": "Gruppo di presentazione 1",
+				"rm": "Gruppa da preschentaziun 1",
+				"fr": "Groupe de présentation 1"
+			},
+			"presentationGroupPosition": 1,
+			"abstentionAllowed": true,
+			"voteIdentifications": [
+				"ch_test"
+			],
+			"electionGroupIdentifications": []
+		},
+		{
+			"presentationGroupIdentification": "pg_2",
+			"presentationGroupDescription": {
+				"de": "Präsentationsgruppe 2",
+				"it": "Gruppo di presentazione 2",
+				"rm": "Gruppa da preschentaziun 2",
+				"fr": "Groupe de présentation 2"
+			},
+			"presentationGroupPosition": 2,
+			"abstentionAllowed": true,
+			"voteIdentifications": [],
+			"electionGroupIdentifications": [
+				"nrw_test"
+			]
+		},
+		{
+			"presentationGroupIdentification": "pg_3",
+			"presentationGroupDescription": {
+				"de": "Präsentationsgruppe 3",
+				"it": "Gruppo di presentazione 3",
+				"rm": "Gruppa da preschentaziun 3",
+				"fr": "Groupe de présentation 3"
+			},
+			"presentationGroupPosition": 3,
+			"abstentionAllowed": true,
+			"voteIdentifications": [],
+			"electionGroupIdentifications": [
+				"majorz_test"
 			]
 		}
 	],

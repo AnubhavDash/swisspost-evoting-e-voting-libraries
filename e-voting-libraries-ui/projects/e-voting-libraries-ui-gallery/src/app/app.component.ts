@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,6 +20,7 @@ import {
 	ExternalHeaderConfiguration,
 	InternalHeaderComponent,
 	LanguageSelectorComponent,
+	RichTextPipe,
 	PageActionsComponent,
 	ProgressbarComponent,
 	ScrollbarComponent,
@@ -39,7 +40,8 @@ import summary from "./data/summary.json";
 		PageActionsComponent,
 		LanguageSelectorComponent,
 		ExternalHeaderComponent,
-		InternalHeaderComponent
+		InternalHeaderComponent,
+		RichTextPipe
 	],
 	templateUrl: './app.component.html',
 	styleUrl: './app.component.scss',
@@ -64,7 +66,6 @@ export class AppComponent implements OnInit {
 			}
 		}
 	};
-
 
 	ngOnInit() {
 		const statuses = Object.values(Status) as Status[];
