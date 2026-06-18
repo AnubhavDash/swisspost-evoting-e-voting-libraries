@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,23 +14,23 @@
  * limitations under the License.
  */
 import {Component, DestroyRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges} from '@angular/core';
-import {CommonModule} from "@angular/common";
+import {CommonModule} from '@angular/common';
 import localeDeCH from '@angular/common/locales/de-CH';
 import localeFrCH from '@angular/common/locales/fr-CH';
 import localeItCH from '@angular/common/locales/it-CH';
 import localeRm from '@angular/common/locales/rm';
 import localeEnCH from '@angular/common/locales/en-CH';
-import {NgbCollapseModule} from "@ng-bootstrap/ng-bootstrap";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
-import {LabelPipe} from "../../utilities/labels/label.pipe";
-import {LabelService} from "../../utilities/labels/label.service";
-import {LabelledComponent} from "../../utilities/labels/labelled.directive";
-import {ExternalHeaderConfiguration} from "../../types/external-header-configuration";
-import {Locale} from "../../types/locale";
-import {SkipLink} from "../../types/skip-link";
+import {NgbCollapseModule} from '@ng-bootstrap/ng-bootstrap';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
+import {LabelPipe} from '../../utilities/labels/label.pipe';
+import {LabelService} from '../../utilities/labels/label.service';
+import {LabelledComponent} from '../../utilities/labels/labelled.directive';
+import {ExternalHeaderConfiguration} from '../../types/external-header-configuration';
+import {Locale} from '../../types/locale';
+import {SkipLink} from '../../types/skip-link';
 import labels from './external-header.labels.json';
-import {TranslateModule, TranslateService} from "@ngx-translate/core";
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
 
 const LOCALE_ID = 'ev.language';
 
@@ -135,7 +135,7 @@ export class ExternalHeaderComponent extends LabelledComponent implements OnInit
     if (navigatorLocale) return navigatorLocale;
 
     const defaultLocale = this.appLocales.find(
-        (locale) => locale.id === this.translateService.defaultLang,
+        (locale) => locale.id === this.translateService.getFallbackLang(),
     );
 
     return defaultLocale as Locale;

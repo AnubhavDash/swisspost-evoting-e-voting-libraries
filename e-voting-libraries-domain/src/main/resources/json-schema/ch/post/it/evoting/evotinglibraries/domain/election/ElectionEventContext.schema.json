@@ -55,19 +55,12 @@
 			"maximum": 31,
 			"description": "The maximum number of write-ins plus one that can be selected in this election event"
 		},
-		"votesTexts": {
+		"presentationGroups": {
 			"type": "array",
 			"items": {
-				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/VoteTexts.schema.json"
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/PresentationGroup.schema.json"
 			},
-			"description": "The texts of the (popular) votes belonging to this election event"
-		},
-		"electionsTexts": {
-			"type": "array",
-			"items": {
-				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/ElectionTexts.schema.json"
-			},
-			"description": "The texts of the elections belonging to this election event"
+			"description": "The presentation groups containing the votes and/or elections texts"
 		}
 	},
 	"required": [
@@ -80,8 +73,7 @@
 		"maximumNumberOfVotingOptions",
 		"maximumNumberOfSelections",
 		"maximumNumberOfWriteInsPlusOne",
-		"votesTexts",
-		"electionsTexts"
+		"presentationGroups"
 	],
 	"additionalProperties": false
 }

@@ -19,44 +19,52 @@ import {MultiLanguage} from './multi-language';
 /**
  * Election Event Summary
  */
-
 export interface Summary {
-	contestId: string;
-	contestDescription: { [lang: string]: string };
-	electionEventSeed: string;
+	contestIdentification: string;
+	contestDescription: MultiLanguage<string>;
 	contestDate: number;
+	electionEventSeed: string;
 	evotingFromDate: number;
 	evotingToDate: number;
 	gracePeriod: number;
 	voterTotal: number;
-	extendedAuthenticationType: ExtendedAuthenticationFactorSummary[];
+	extendedAuthenticationFactorType: ExtendedAuthenticationFactorTypeSummary;
 	electoralBoard: ElectoralBoardSummary;
 	electionGroups: ElectionGroupSummary[];
 	votes: VoteSummary[];
+	presentationGroups: PresentationGroupSummary[];
 	authorizations: AuthorizationSummary[];
 }
 
-export enum ExtendedAuthenticationFactorSummary {
+export enum ExtendedAuthenticationFactorTypeSummary {
 	BirthDate = 'birthDate',
 	BirthYear = 'birthYear',
-	EGovToken = 'eGovToken'
+	EGovToken = 'eGovToken',
 }
 
 export interface ElectoralBoardSummary {
-	electoralBoardId: string;
+	electoralBoardIdentification: string;
 	electoralBoardName: string;
 	electoralBoardDescription: string;
-	members?: string[];
+	electoralBoardMembers?: string[];
+}
+
+export interface PresentationGroupSummary {
+	presentationGroupIdentification: string;
+	presentationGroupPosition: number;
+	presentationGroupDescription: MultiLanguage<string>;
+	abstentionAllowed: boolean;
+	voteIdentifications: string[];
+	electionGroupIdentifications: string[];
 }
 
 /**
  * Vote Summary
  */
-
 export interface VoteSummary {
+	voteIdentification: string;
 	votePosition: number;
 	voteDescription: MultiLanguage<string>;
-	voteId: string;
 	authorizations: AuthorizationSummary[];
 	ballots: BallotSummary[];
 }
@@ -69,7 +77,7 @@ export interface BallotSummary {
 export interface QuestionSummary {
 	questionPosition: number;
 	questionNumber: string;
-	questionInfo: DescriptionSummary[];
+	questionInfo: MultiLanguage<string>;
 	answers: AnswerSummary[];
 }
 
@@ -81,25 +89,25 @@ export interface AnswerSummary {
 /**
  * Election Group Summary
  */
-
 export interface ElectionGroupSummary {
+	electionGroupIdentification: string;
 	electionGroupPosition: number;
 	elections: ElectionSummary[];
 	authorizations: AuthorizationSummary[];
 }
 
 export interface ElectionSummary {
+	electionIdentification: string;
 	electionPosition: number;
-	electionId: string;
-	primarySecondaryType: PrimarySecondaryTypeSummary;
+	electionDescription: MultiLanguage<string>;
 	electionType: ElectionTypeSummary;
+	primarySecondaryType: PrimarySecondaryTypeSummary;
 	numberOfMandates: number;
-	candidateAccumulation: number;
 	writeInsAllowed: boolean;
-	candidates: CandidateSummary[];
-	lists: ListSummary[];
-	listUnions: ListUnionSummary[];
-	electionDescription: DescriptionSummary[];
+	candidateAccumulation: number;
+	numberOfCandidates: number;
+	numberOfNonEmptyLists: number;
+	numberOfUnionLists: number;
 }
 
 export enum ElectionTypeSummary {
@@ -116,48 +124,6 @@ export enum PrimarySecondaryTypeSummary {
 /**
  * Shared
  */
-
-export interface CandidateSummary {
-	candidateId: string;
-	familyName: string;
-	firstName: string;
-	callName: string;
-	dateOfBirth: number;
-	incumbent: boolean;
-	referenceOnPosition: string;
-	eligibility: string;
-}
-
-export interface ListSummary {
-	listIdentification: string;
-	listIndentureNumber: string;
-	listDescription: DescriptionSummary[];
-	listOrderOfPrecedence: number;
-	candidatePositionsSummary: CandidatePositionSummary[];
-}
-
-export interface CandidatePositionSummary {
-	candidateIdentification: string;
-}
-
-export interface ListUnionDescriptionInfo {
-	language: string;
-	listUnionDescription: string;
-}
-
-export interface ListUnionSummary {
-	listUnionIdentification: string;
-	listUnionDescription: ListUnionDescriptionInfo[];
-	listUnionType: number;
-	referencedLists: string[];
-}
-
-export interface DescriptionSummary {
-	language: string;
-	shortDescription: string;
-	longDescription: string;
-}
-
 export interface AuthorizationSummary {
 	isTest: boolean;
 	authorizationName: string;

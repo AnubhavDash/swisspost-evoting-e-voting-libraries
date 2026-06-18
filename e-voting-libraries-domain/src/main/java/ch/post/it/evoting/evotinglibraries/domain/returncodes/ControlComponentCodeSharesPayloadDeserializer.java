@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,42 +18,38 @@ package ch.post.it.evoting.evotinglibraries.domain.returncodes;
 import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
-import java.io.IOException;
-
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
-public class ControlComponentCodeSharesPayloadDeserializer extends JsonDeserializer<ControlComponentCodeSharesPayload> {
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+
+public class ControlComponentCodeSharesPayloadDeserializer extends ValueDeserializer<ControlComponentCodeSharesPayload> {
 
 	@Override
-	public ControlComponentCodeSharesPayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
-		final ObjectMapper mapper = (ObjectMapper) parser.getCodec();
-
-		final JsonNode node = validate(mapper.readTree(parser), CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA);
+	public ControlComponentCodeSharesPayload deserialize(final JsonParser parser, final DeserializationContext context) {
+		final JsonNode node = validate(parser.readValueAsTree(), CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
 		final String groupAttribute = "group";
 
-		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
-		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
+		final String electionEventId = context.readTreeAsValue(node.get("electionEventId"), String.class);
+		final String verificationCardSetId = context.readTreeAsValue(node.get("verificationCardSetId"), String.class);
 
-		final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
+		final int nodeId = context.readTreeAsValue(node.get("nodeId"), Integer.class);
 
-		final int chunkId = mapper.readValue(node.get("chunkId").toString(), Integer.class);
+		final int chunkId = context.readTreeAsValue(node.get("chunkId"), Integer.class);
 
-		final ImmutableList<ControlComponentCodeShare> returnCodeGenerationInputs = ImmutableList.of(mapper.reader()
-				.withAttribute(groupAttribute, encryptionGroup)
-				.readValue(node.get("controlComponentCodeShares").toString(), ControlComponentCodeShare[].class));
+		final ImmutableList<ControlComponentCodeShare> returnCodeGenerationInputs = context
+				.setAttribute(groupAttribute, encryptionGroup)
+				.readValue(node.get("controlComponentCodeShares").traverse(parser.objectReadContext()), new TypeReference<>() {});
 
-		final CryptoPrimitivesSignature signature = mapper.reader().readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
+		final CryptoPrimitivesSignature signature = context.readTreeAsValue(node.get("signature"),  CryptoPrimitivesSignature.class);
 
 		return new ControlComponentCodeSharesPayload(encryptionGroup, electionEventId, verificationCardSetId, nodeId, chunkId,
 				returnCodeGenerationInputs, signature);

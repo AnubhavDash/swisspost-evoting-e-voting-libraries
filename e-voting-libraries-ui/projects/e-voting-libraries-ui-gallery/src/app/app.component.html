@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -16,110 +16,146 @@
 <main class="container my-5">
 	<h1>Component Gallery</h1>
 
-			<h2 class="mt-3">ev-language-selector</h2>
-			<ev-language-selector></ev-language-selector>
+	<h2 class="mt-3">ev-language-selector</h2>
+	<ev-language-selector></ev-language-selector>
 
-			<h2 class="mt-3">ev-external-header</h2>
-			<ev-external-header [configuration]="headerConfig"></ev-external-header>
+	<h2 class="mt-3">ev-external-header</h2>
+	<ev-external-header [configuration]="headerConfig"></ev-external-header>
 
-			<h2 class="mt-3">ev-internal-header</h2>
-			<ev-internal-header [color]="'#088da5'" title="Application Name" [version]="'1.4.1.0-SNAPSHOT'">
+	<h2 class="mt-3">ev-internal-header</h2>
+	<ev-internal-header [color]="'#088da5'" title="Application Name" [version]="'1.4.1.0-SNAPSHOT'">
 
-				<div>
-					I am the specific content of the header.
-				</div>
+		<div>
+			I am the specific content of the header.
+		</div>
 
-			</ev-internal-header>
+	</ev-internal-header>
 
-			<h2 class="mt-3">ev-progressbar</h2>
-			<div class="mt-4 mb-3">
-				<ev-progressbar icon="memory" label="Physical memory in use by active processes" [value]="35"/>
-			</div>
+	<h2 class="mt-3">ev-progressbar</h2>
+	<div class="mt-4 mb-3">
+		<ev-progressbar icon="memory" label="Physical memory in use by active processes" [value]="35"/>
+	</div>
 
-			<h2 class="mt-3">ev-summary and ev-scrollbar</h2>
-			<div class="mt-4 mb-3 scrollbar-container">
-				<ev-scrollbar>
-					<ev-summary  [summary]="summary" [headingLevel]="3" />
-				</ev-scrollbar>
-			</div>
+	<h2 class="mt-3">ev-summary and ev-scrollbar</h2>
+	<div class="mt-4 mb-3 scrollbar-container">
+		<ev-scrollbar>
+			<ev-summary [summary]="summary" [headingLevel]="3"/>
+		</ev-scrollbar>
+	</div>
 
-			<h2 class="mt-3">ev-page-action</h2>
 
-			<ev-page-actions [status]="status">
+	<h2 class="mt-3">RichTextPipe</h2>
 
-				<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
-				<p onReady>
-					Ready example.
-				</p>
-				<button class="btn btn-primary" onReady type="button">
-					<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-					Action example
-				</button>
+	<h3 class="mt-2">Inline markup (bracket syntax)</h3>
+	<p [innerHTML]="'[b]Bold text[/b] and [i]italic text[/i]' | richText"></p>
+	<p [innerHTML]="'[b][i]Bold and italic[/i][/b]' | richText"></p>
+	<p [innerHTML]="'sub H[sub]2[/sub]O and sup x[sup]3[/sup]' | richText"></p>
 
-				<div class="spinner" onProgress>
-					<span aria-hidden="true" class="spinner-border"></span>
-					<span class="visually-hidden" role="status">
+	<h3 class="mt-2">Block markup (allowBlocks: true)</h3>
+	<div [innerHTML]="'[ul][li]Unordered first item[/li][li]Unordered second item[/li][/ul]' | richText: {allowBlocks: true}"></div>
+	<div [innerHTML]="'[ol][li]Ordered first item[/li][li]Ordered second item[/li][/ol]' | richText: {allowBlocks: true}"></div>
+	<div [innerHTML]="'Some text[br] with line break' | richText: {allowBlocks: true}"></div>
+
+	<h3 class="mt-2">Links</h3>
+	<p class="fw-bold mt-2">Render links with explicit 'allowLinks: true' parameter:</p>
+	<p [innerHTML]="'Visit &lt;a href=&quot;https://example.com&quot;&gt;Example&lt;/a&gt; for more info' | richText:{allowLinks: true}"></p>
+	<p [innerHTML]="'&lt;a href=&quot;https://example.com&quot; target=&quot;_blank&quot;&gt;Opens in new tab&lt;/a&gt;' | richText:{allowLinks: true}"></p>
+	<p [innerHTML]="'[i]Italic with &lt;a href=&quot;https://example.com&quot;&gt;a link&lt;/a&gt;[/i]' | richText:{allowLinks: true}"></p>
+	<p class="fw-bold mt-2">Block links rendering with explicit 'allowLinks: false' parameter:</p>
+	<p [innerHTML]="'&lt;a href=&quot;https://example.com&quot;&gt;Escaped link&lt;/a&gt;' | richText:{allowLinks: false}"></p>
+	<p class="fw-bold mt-2">Block links rendering without parameter, allowLinks is false by default:</p>
+	<p [innerHTML]="'&lt;a href=&quot;https://example.com&quot;&gt;Escaped link&lt;/a&gt;' | richText"></p>
+
+	<h3 class="mt-2">HTML escaping</h3>
+	<p [innerHTML]="'&lt;script&gt;alert(1)&lt;/script&gt;' | richText"></p>
+	<p [innerHTML]="'&lt;img src=&quot;x&quot; onerror=&quot;alert(1)&quot;&gt;' | richText"></p>
+	<p [innerHTML]="'&lt;iframe src=&quot;https://evil.com&quot;&gt;&lt;/iframe&gt;' | richText"></p>
+	<p [innerHTML]="'&lt;div style=&quot;color:red&quot;&gt;styled div&lt;/div&gt;' | richText"></p>
+	<p [innerHTML]="'&lt;form action=&quot;/steal&quot;&gt;&lt;input type=&quot;password&quot;&gt;&lt;/form&gt;' | richText"></p>
+	<p [innerHTML]="'&lt;svg onload=&quot;alert(1)&quot;&gt;&lt;/svg&gt;' | richText"></p>
+	<p [innerHTML]="'&lt;object data=&quot;malicious.swf&quot;&gt;&lt;/object&gt;' | richText"></p>
+	<p [innerHTML]="'&lt;style&gt;body { display: none }&lt;/style&gt;' | richText"></p>
+
+	<h3 class="mt-2">Malformed markup (fallback to plain text)</h3>
+	<p [innerHTML]="'[b]unclosed bold tag' | richText"></p>
+	<p [innerHTML]="'unstarted italic tag[/i]' | richText"></p>
+
+
+	<h2 class="mt-3">ev-page-action</h2>
+
+	<ev-page-actions [status]="status">
+
+		<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+		<p onReady>
+			Ready example.
+		</p>
+		<button class="btn btn-primary" onReady type="button">
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			Action example
+		</button>
+
+		<div class="spinner" onProgress>
+			<span aria-hidden="true" class="spinner-border"></span>
+			<span class="visually-hidden" role="status">
 	  				</span>
-				</div>
-				<p onProgress>
-					On progress example.
-				</p>
+		</div>
+		<p onProgress>
+			On progress example.
+		</p>
 
-				<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
-				<p onComplete>
-					On complete example.
-				</p>
+		<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+		<p onComplete>
+			On complete example.
+		</p>
 
-				<p onError>
-					Error example.
-				</p>
+		<p onError>
+			Error example.
+		</p>
 
-			</ev-page-actions>
+	</ev-page-actions>
 
-			<ev-page-actions [status]="'READY'">
+	<ev-page-actions [status]="'READY'">
 
-				<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
-				<p onReady>
-					Ready example.
-				</p>
-				<button class="btn btn-primary" onReady type="button">
-					<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
-					Action example
-				</button>
+		<i aria-hidden="true" class="bi bi-arrow-right-circle" onReady></i>
+		<p onReady>
+			Ready example.
+		</p>
+		<button class="btn btn-primary" onReady type="button">
+			<i aria-hidden="true" class="bi bi-arrow-right-circle"></i>
+			Action example
+		</button>
 
-			</ev-page-actions>
+	</ev-page-actions>
 
-			 <ev-page-actions [status]="'IN_PROGRESS'">
+	<ev-page-actions [status]="'IN_PROGRESS'">
 
-				<div class="spinner" onProgress>
-					<span aria-hidden="true" class="spinner-border"></span>
-					<span class="visually-hidden" role="status">
+		<div class="spinner" onProgress>
+			<span aria-hidden="true" class="spinner-border"></span>
+			<span class="visually-hidden" role="status">
 	  				</span>
-				</div>
-				<p onProgress>
-					On progress example.
-				</p>
+		</div>
+		<p onProgress>
+			On progress example.
+		</p>
 
-			</ev-page-actions>
+	</ev-page-actions>
 
-			<ev-page-actions
-					[status]="'COMPLETE'">
+	<ev-page-actions
+			[status]="'COMPLETE'">
 
-				<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
-				<p onComplete>
-					On complete example.
-				</p>
+		<i aria-hidden="true" class="bi bi-check-circle" onComplete></i>
+		<p onComplete>
+			On complete example.
+		</p>
 
-			</ev-page-actions>
+	</ev-page-actions>
 
-			<ev-page-actions [status]="'ERROR'">
+	<ev-page-actions [status]="'ERROR'">
 
-				<p onError>
-					Error example.
-				</p>
+		<p onError>
+			Error example.
+		</p>
 
-			</ev-page-actions>
-
-
+	</ev-page-actions>
 
 </main>

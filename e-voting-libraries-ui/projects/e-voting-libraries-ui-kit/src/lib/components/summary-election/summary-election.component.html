@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@
   ~ limitations under the License.
   -->
 <div class="card">
-	<div class="card-header d-flex gap-2" role="heading" [attr.aria-level]="headingLevel">
+	<div [attr.aria-level]="headingLevel" class="card-header d-flex gap-2" role="heading">
     <span>
       @switch (election.primarySecondaryType) {
 		  @case (PrimarySecondaryType.None) {
@@ -32,9 +32,9 @@
 		<div class="list-group">
 			<ul class="list-group-item list-group-item-light list-unstyled fw-semibold">
 				@for (language of OFFICIAL_LANGUAGES; track language) {
-					@if (descriptionByLanguage.get(language); as description) {
-						<li>{{ description.longDescription }}</li>
-					}
+					<li>
+						{{ election.electionDescription[language] }}
+					</li>
 				}
 			</ul>
 		</div>
@@ -44,14 +44,14 @@
 				{{ 'id' | label }}
 			</dt>
 			<dd class="col-md-8">
-				{{ election.electionId }}
+				{{ election.electionIdentification }}
 			</dd>
 
 			<dt class="col-md-4">
 				{{ 'position' | label }}
 			</dt>
 			<dd class="col-md-8">
-				{{ electionGroup.electionGroupPosition }}
+				{{ election.electionPosition }}
 			</dd>
 
 			<dt class="col-md-4">
@@ -110,21 +110,21 @@
 				{{ 'number-of-candidates' | label }}
 			</dt>
 			<dd class="col-md-8">
-				{{ numberOfCandidates }}
+				{{ election.numberOfCandidates }}
 			</dd>
 
 			<dt class="col-md-4">
 				{{ 'number-of-non-empty-lists' | label }}
 			</dt>
 			<dd class="col-md-8">
-				{{ numberOfNonEmptyLists }}
+				{{ election.numberOfNonEmptyLists }}
 			</dd>
 
 			<dt class="col-md-4">
 				{{ 'number-of-union-lists' | label }}
 			</dt>
 			<dd class="col-md-8">
-				{{ numberOfUnionLists }}
+				{{ election.numberOfUnionLists }}
 			</dd>
 
 			<ev-summary-authorizations-lite [authorizations]="electionGroup.authorizations"></ev-summary-authorizations-lite>
