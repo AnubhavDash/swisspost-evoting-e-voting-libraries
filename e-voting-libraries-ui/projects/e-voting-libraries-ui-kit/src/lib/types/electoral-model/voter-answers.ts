@@ -23,6 +23,7 @@ export interface VoterAnswers {
 
 export interface PresentationGroupAnswers {
 	presentationGroupIdentification: string;
+	position: number;
 	abstention: boolean;
 	voteAnswers?: VoteAnswers[];
 	electionAnswers?: ElectionAnswers[];
