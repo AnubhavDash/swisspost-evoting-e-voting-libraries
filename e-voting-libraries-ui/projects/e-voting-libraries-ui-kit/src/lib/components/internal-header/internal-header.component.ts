@@ -74,15 +74,15 @@ export class InternalHeaderComponent extends LabelledHostlessComponent implement
 		}
 	}
 
-	setTextColorWithBackgroundContrast(){
-		if (!this.color) {
-			this.colorMode = 'dark';
-		} else{
-			const r = parseInt(this.color.substring(1, 3), 16);
-			const g = parseInt(this.color.substring(3, 5), 16);
-			const b = parseInt(this.color.substring(5, 7), 16);
+	setTextColorWithBackgroundContrast() {
+		if (this.color) {
+			const r = Number.parseInt(this.color.substring(1, 3), 16);
+			const g = Number.parseInt(this.color.substring(3, 5), 16);
+			const b = Number.parseInt(this.color.substring(5, 7), 16);
 			const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-			this.colorMode =  (yiq >= 128) ? 'light' : 'dark';
+			this.colorMode = (yiq >= 128) ? 'light' : 'dark';
+		} else {
+			this.colorMode = 'dark';
 		}
 	}
 

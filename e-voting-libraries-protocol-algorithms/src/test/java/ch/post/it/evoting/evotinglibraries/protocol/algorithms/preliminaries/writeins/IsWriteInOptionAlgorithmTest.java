@@ -22,7 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
 import java.util.Arrays;
@@ -81,7 +80,7 @@ class IsWriteInOptionAlgorithmTest {
 		assertThrows(IllegalArgumentException.class, () -> algorithm.isWriteInOption(encodedWriteInVotingOptions, differentGroupEncodedVotingOption));
 	}
 
-	private static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+	private static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = IsWriteInOptionAlgorithmTest.class.getResourceAsStream("/is-write-in-option.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
