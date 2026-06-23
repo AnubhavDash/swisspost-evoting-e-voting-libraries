@@ -72,7 +72,7 @@ function sanitizeAnchorTag(openTag: string, content: string): string | null {
 	}
 
 	const attrStr = Object.entries(attrs)
-		.map(([k, v]) => `${k}="${v.replace(/"/g, '&quot;')}"`)
+		.map(([k, v]) => `${k}="${v.replaceAll('"', '&quot;')}"`)
 		.join(' ');
 
 	return `<a ${attrStr}>${escapeHtml(content)}</a>`;
@@ -81,16 +81,16 @@ function sanitizeAnchorTag(openTag: string, content: string): string | null {
 /** Escapes HTML special characters to prevent injection. */
 function escapeHtml(text: string): string {
 	return text
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;');
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;')
+		.replaceAll('"', '&quot;');
 }
 
 /** Extracts and sanitizes <a> tags, replacing them with delimited placeholders. */
 function extractLinks(value: string): {text: string; linkPlaceholders: string[]} {
 	const placeholders: string[] = [];
-	const text = value.replace(
+	const text = value.replaceAll(
 		/<a\s([^>]*)>([\s\S]*?)<\/a>/gi,
 		(_match, attrs: string, content: string) => {
 			const sanitized = sanitizeAnchorTag(attrs, content);
@@ -107,8 +107,8 @@ function extractLinks(value: string): {text: string; linkPlaceholders: string[]}
 
 /** Restore links placeholders */
 function restoreLinks(text: string, placeholders: string[]): string {
-	const placeholderPattern = new RegExp(`${PLACEHOLDER_DELIMITER}LINK(\\d+)${PLACEHOLDER_DELIMITER}`, 'g');
-	return text.replace(placeholderPattern, (_m, idx) => placeholders[Number(idx)]);
+	const placeholderPattern = new RegExp(String.raw`${PLACEHOLDER_DELIMITER}LINK(\d+)${PLACEHOLDER_DELIMITER}`, 'g');
+	return text.replaceAll(placeholderPattern, (_m, idx) => placeholders[Number(idx)]);
 }
 
 /** Classifies a single bracket regex match into a Token. */
@@ -156,7 +156,7 @@ function validateNesting(tokens: Token[]): boolean {
 		if (token.type === 'open') {
 			stack.push(token.tag!);
 		} else if (token.type === 'close') {
-			if (stack.length === 0 || stack[stack.length - 1] !== token.tag) {
+			if (stack.length === 0 || stack.at(-1) !== token.tag) {
 				return false;
 			}
 			stack.pop();

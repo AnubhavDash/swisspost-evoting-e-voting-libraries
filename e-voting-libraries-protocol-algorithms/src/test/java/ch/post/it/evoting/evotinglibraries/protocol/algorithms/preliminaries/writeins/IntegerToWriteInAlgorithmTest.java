@@ -20,7 +20,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
 import java.util.stream.Stream;
@@ -107,7 +106,7 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 		assertEquals(expected, actual, String.format("assertion failed for: %s", description));
 	}
 
-	private Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+	private Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = IntegerToWriteInAlgorithmTest.class.getResourceAsStream("/integer-to-write-in.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));

@@ -20,6 +20,6 @@ export function RandomInt(max = 100, min = 0): number {
     );
 
   const randomInt =
-    window.crypto.getRandomValues(new Uint8Array(1))[0] / Math.pow(2, 8);
+      globalThis.crypto.getRandomValues(new Uint8Array(1))[0] / Math.pow(2, 8);
   return Math.floor(randomInt * (max - min)) + min;
 }
