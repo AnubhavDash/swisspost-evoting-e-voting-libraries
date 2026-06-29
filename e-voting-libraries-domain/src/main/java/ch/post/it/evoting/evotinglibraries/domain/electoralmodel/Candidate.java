@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -26,15 +27,21 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({ "candidateIdentification", "position", "eligibility", "displayCandidateLine1", "displayCandidateLine2", "displayCandidateLine3",
+@JsonPropertyOrder({ "candidateIdentification", "familyName", "callName", "position", "eligibility", "displayCandidateLine1", "displayCandidateLine2", "displayCandidateLine3",
 		"displayCandidateLine4", "displayCandidateLine5" })
-public record Candidate(String candidateIdentification, Integer position, Eligibility eligibility,
+public record Candidate(String candidateIdentification,
+						String familyName,
+						String callName,
+						Integer position,
+						Eligibility eligibility,
 						ImmutableMap<Language, String> displayCandidateLine1,
 						ImmutableMap<Language, String> displayCandidateLine2, ImmutableMap<Language, String> displayCandidateLine3,
 						ImmutableMap<Language, String> displayCandidateLine4, ImmutableMap<Language, String> displayCandidateLine5) {
 
 	public Candidate {
 		validateXsToken(candidateIdentification);
+		validateNonBlankUCS(familyName);
+		validateNonBlankUCS(callName);
 		checkArgument(position == null || position >= 0, "The position must be positive.");
 		checkNotNull(eligibility);
 		validateLanguageMap(displayCandidateLine1);
