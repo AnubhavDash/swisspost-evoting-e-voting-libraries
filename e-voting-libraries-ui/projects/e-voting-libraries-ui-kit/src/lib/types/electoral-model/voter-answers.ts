@@ -17,7 +17,8 @@
 import {AbstentionPosition} from './presentation-groups';
 
 export interface VoterAnswers {
-	presentationGroupAnswers: PresentationGroupAnswers[];
+	voteAnswers?: VoteAnswers[];
+	electionAnswers?: ElectionAnswers[];
 }
 
 export interface PresentationGroupAnswers {

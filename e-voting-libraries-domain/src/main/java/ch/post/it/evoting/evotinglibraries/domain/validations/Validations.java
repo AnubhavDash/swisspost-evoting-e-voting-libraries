@@ -241,22 +241,4 @@ public final class Validations {
 
 		toValidate.forEach((language, text) -> validateNonBlankUCS(text));
 	}
-
-	/**
-	 * Validates that the type of election is 1 proportional or 2 majoritarian.
-	 *
-	 * @param toValidate the type of election to validate.
-	 */
-	public static void validateTypeOfElection(final int toValidate) {
-		checkArgument(toValidate == 1 || toValidate == 2, "The type of election must be either 1 or 2.");
-	}
-
-	/**
-	 * Validates that the type of list union.
-	 *
-	 * @param toValidate the type of list union to validate.
-	 */
-	public static void validateTypeOfListUnion(final int toValidate) {
-		checkArgument(toValidate == 1 || toValidate == 2, "The type of list union must be either 1 or 2.");
-	}
 }

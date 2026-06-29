@@ -27,13 +27,6 @@
 			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/EmptyList.schema.json",
 			"description": "The empty list representing blank selections. An election has exactly 1 empty list."
 		},
-		"listUnions": {
-			"type": "array",
-			"items": {
-				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/ListUnion.schema.json"
-			},
-			"description": "The list of list unions."
-		},
 		"writeInPositions": {
 			"type": "array",
 			"items": {

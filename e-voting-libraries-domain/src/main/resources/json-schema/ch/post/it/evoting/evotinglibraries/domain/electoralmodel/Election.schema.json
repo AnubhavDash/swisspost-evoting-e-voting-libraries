@@ -9,12 +9,6 @@
 			"type": "string",
 			"description": "An election identifier."
 		},
-		"typeOfElection": {
-			"type": "integer",
-			"minimum": 1,
-			"maximum": 2,
-			"description": "The type of election: 1 proportional, 2 majority."
-		},
 		"electionDescription": {
 			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The description of the election in all national languages"
@@ -76,7 +70,6 @@
 	},
 	"required": [
 		"electionIdentification",
-		"typeOfElection",
 		"electionPosition",
 		"numberOfMandates",
 		"writeInsAllowed",
