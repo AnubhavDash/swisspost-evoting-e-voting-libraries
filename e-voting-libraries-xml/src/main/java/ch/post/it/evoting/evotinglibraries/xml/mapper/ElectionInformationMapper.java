@@ -33,7 +33,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPos
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListUnionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType;
 
 @Mapper(uses = { ElectionMapper.class, EmptyListMapper.class })
@@ -43,7 +42,6 @@ public interface ElectionInformationMapper {
 
 	@Mapping(target = "candidates", source = "electionInformationType.candidate")
 	@Mapping(target = "lists", source = "electionInformationType.list")
-	@Mapping(target = "listUnions", source = "electionInformationType.listUnion")
 	@Mapping(target = "writeInPositions", source = "electionInformationType.writeInPosition")
 	@Mapping(target = "implicitWriteInCandidates", source = "electionInformationType.implicitWriteInCandidate")
 	@Mapping(target = "abstentionPositions", source = "abstentionPositionsType")
@@ -59,12 +57,6 @@ public interface ElectionInformationMapper {
 	default ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> mapLists(final List<ListType> values) {
 		return values.stream()
 				.map(ListMapper.INSTANCE::mapListTypeToList)
-				.collect(toImmutableList());
-	}
-
-	default ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ListUnion> mapListUnions(final List<ListUnionType> values) {
-		return values.stream()
-				.map(ListUnionMapper.INSTANCE::mapListUnionTypeToListUnion)
 				.collect(toImmutableList());
 	}
 

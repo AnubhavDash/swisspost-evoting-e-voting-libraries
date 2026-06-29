@@ -16,7 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
-import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateTypeOfElection;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 
@@ -27,23 +26,21 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({ "electionIdentification", "typeOfElection", "electionDescription", "electionRulesExplanation", "electionPosition",
-		"numberOfMandates", "writeInsAllowed", "candidateAccumulation", "minimalCandidateSelectionInList", "referencedElectionsInformation" })
+@JsonPropertyOrder({ "electionIdentification", "electionDescription", "electionRulesExplanation", "electionPosition", "numberOfMandates",
+		"writeInsAllowed", "candidateAccumulation", "minimalCandidateSelectionInList", "referencedElectionsInformation" })
 public record Election(String electionIdentification,
-                       int typeOfElection,
-                       ImmutableMap<Language, String> electionDescription,
-                       ImmutableMap<Language, String> electionRulesExplanation,
-                       int electionPosition,
-                       int numberOfMandates,
-                       boolean writeInsAllowed,
-                       int candidateAccumulation,
-                       int minimalCandidateSelectionInList,
-                       @JsonInclude(JsonInclude.Include.NON_EMPTY)
+					   ImmutableMap<Language, String> electionDescription,
+					   ImmutableMap<Language, String> electionRulesExplanation,
+					   int electionPosition,
+					   int numberOfMandates,
+					   boolean writeInsAllowed,
+					   int candidateAccumulation,
+					   int minimalCandidateSelectionInList,
+					   @JsonInclude(JsonInclude.Include.NON_EMPTY)
 					   ImmutableList<ReferencedElectionInformation> referencedElectionsInformation) {
 
 	public Election {
 		validateXsToken(electionIdentification);
-		validateTypeOfElection(typeOfElection);
 		validateLanguageMap(electionDescription);
 		if (electionRulesExplanation != null) {
 			validateLanguageMap(electionRulesExplanation);

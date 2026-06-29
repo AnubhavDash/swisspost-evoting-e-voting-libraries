@@ -9,14 +9,6 @@
 			"type": "string",
 			"description": "An identifier of the candidate."
 		},
-		"familyName": {
-			"type": "string",
-			"description": "Family name of the candidate."
-		},
-		"callName": {
-			"type": "string",
-			"description": "Call name of the candidate."
-		},
 		"position": {
 			"type": "integer",
 			"description": "The position of the candidate in the candidate list."
@@ -52,8 +44,6 @@
 	},
 	"required": [
 		"candidateIdentification",
-		"familyName",
-		"callName",
 		"eligibility",
 		"displayCandidateLine1",
 		"displayCandidateLine2"
