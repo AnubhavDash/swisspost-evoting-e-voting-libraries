@@ -70,7 +70,7 @@ class ElectoralModelContextTest {
 				.mapToObj(_ -> UUID.randomUUID().toString())
 				.collect(toImmutableList());
 
-		final ImmutableList<Integer> pgVector = IntStream.range(0, t).mapToObj(i -> Math.min(i, eta)).collect(toImmutableList());
+		final ImmutableList<Integer> pgVector = IntStream.range(0, t).mapToObj(i -> Math.min(i, eta - 1)).collect(toImmutableList());
 		presentationGroupsVector = new PresentationGroupsVector(pgVector);
 
 		final GroupVector<ZqElement, ZqGroup> agVector = z2GroupGenerator.genRandomZqElementVector(eta);
@@ -200,8 +200,8 @@ class ElectoralModelContextTest {
 							presentationGroupsVector, wrongAbstentionGroupsVector));
 			assertEquals(
 					String.format(
-							"The last element of the presentation groups vector must be equal to the size of the abstention groups vector. [presentationGroupsLastElement: %s, abstentionGroupsVectorSize: %s]",
-							eta, wrongEta),
+							"The last element of the presentation groups vector must be equal to the size of the abstention groups vector - 1. [presentationGroupsLastElement: %s, abstentionGroupsVectorSize - 1: %s]",
+							presentationGroupsVector.values().getLast(), wrongEta - 1),
 					exception.getMessage());
 		}
 	}

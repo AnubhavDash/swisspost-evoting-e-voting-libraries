@@ -69,10 +69,10 @@ public record ElectoralModelContext(NumberOfSelectionsVector numberOfSelectionsV
 				domainsOfInfluence.size(), t);
 		checkArgument(!domainsOfInfluence.isEmpty(), "The domains of influence must not be empty.");
 
-		final int eta = presentationGroupsVector.values().getLast();
-		checkArgument(eta == abstentionGroupsVector.size(),
-				"The last element of the presentation groups vector must be equal to the size of the abstention groups vector. [presentationGroupsLastElement: %s, abstentionGroupsVectorSize: %s]",
-				eta, abstentionGroupsVector.size());
+		final int eta = abstentionGroupsVector.size();
+		checkArgument(eta - 1 == presentationGroupsVector.values().getLast(),
+				"The last element of the presentation groups vector must be equal to the size of the abstention groups vector - 1. [presentationGroupsLastElement: %s, abstentionGroupsVectorSize - 1: %s]",
+				presentationGroupsVector.values().getLast(), eta - 1);
 	}
 
 	@Override
