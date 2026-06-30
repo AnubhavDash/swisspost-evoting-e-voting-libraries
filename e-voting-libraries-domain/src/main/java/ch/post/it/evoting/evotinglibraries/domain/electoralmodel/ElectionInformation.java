@@ -22,13 +22,14 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
-@JsonPropertyOrder({ "election", "candidates", "lists", "emptyList", "writeInPositions", "implicitWriteInCandidates", "abstentionPositions" })
+@JsonPropertyOrder({ "election", "candidates", "lists", "emptyList", "listUnions", "writeInPositions", "implicitWriteInCandidates", "abstentionPositions" })
 public record ElectionInformation(Election election,
-                                  ImmutableList<Candidate> candidates,
-                                  ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> lists,
-                                  EmptyList emptyList,
+								  ImmutableList<Candidate> candidates,
+								  ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> lists,
+								  EmptyList emptyList,
+								  ImmutableList<ListUnion> listUnions,
                                   ImmutableList<WriteInPosition> writeInPositions,
-                                  ImmutableList<String> implicitWriteInCandidates,
+								  ImmutableList<String> implicitWriteInCandidates,
                                   ImmutableList<AbstentionPosition> abstentionPositions) {
 
 	public ElectionInformation {
@@ -36,6 +37,7 @@ public record ElectionInformation(Election election,
 		checkNotNull(candidates);
 		checkNotNull(lists);
 		checkNotNull(emptyList);
+		checkNotNull(listUnions);
 		checkNotNull(writeInPositions);
 		checkNotNull(implicitWriteInCandidates);
 

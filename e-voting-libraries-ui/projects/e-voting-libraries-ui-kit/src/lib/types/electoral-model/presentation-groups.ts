@@ -96,6 +96,7 @@ export interface ElectionInformation {
 	candidates: Candidate[];
 	lists: List[];
 	emptyList: EmptyList;
+	listUnions: ListUnion[];
 	writeInPositions: WriteInPosition[];
 	implicitWriteInCandidates: string[] | null;
 	abstentionPositions: AbstentionPosition[] | null;
@@ -103,6 +104,7 @@ export interface ElectionInformation {
 
 export interface Election {
 	electionIdentification: string;
+	typeOfElection: number;
 	electionDescription: TranslatableText;
 	electionRulesExplanation?: TranslatableText;
 	electionPosition: number;
@@ -120,6 +122,8 @@ export interface ReferencedElectionInformation {
 
 export interface Candidate {
 	candidateIdentification: string;
+	familyName: string;
+	callName: string;
 	position?: number;
 	eligibility: Eligibility;
 	displayCandidateLine1: TranslatableText;
@@ -152,6 +156,13 @@ export interface EmptyList {
 	listIdentification: string;
 	listDescription: TranslatableText;
 	emptyPositions: EmptyPosition[];
+}
+
+export interface ListUnion {
+	listUnionIdentification: string;
+	listUnionDescription: TranslatableText;
+	listUnionType: number;
+	referencedList: string[];
 }
 
 export interface EmptyPosition {

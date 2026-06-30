@@ -1,0 +1,37 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/ListUnion.schema.json",
+	"title": "List Union",
+	"description": "A list of list unions in an election.",
+	"type": "object",
+	"properties": {
+		"listUnionIdentification": {
+			"type": "string",
+			"description": "The identifier of the list union"
+		},
+		"listUnionDescription": {
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
+			"description": "The description of the empty list in all national languages"
+		},
+		"listUnionType": {
+			"type": "integer",
+			"minimum": 1,
+			"maximum": 2,
+			"description": "The type of list union."
+		},
+		"referencedList": {
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"description": "The reference list of the list union."
+		}
+	},
+	"required": [
+		"listUnionIdentification",
+		"listUnionDescription",
+		"listUnionType",
+		"referencedList"
+	],
+	"additionalProperties": false
+}
