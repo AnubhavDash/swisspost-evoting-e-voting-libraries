@@ -28,6 +28,7 @@ public final class Constants {
 	public static final int KEY_LENGTH = 3;
 	public static final int MIN_PASSWORD_LENGTH = 12;
 	public static final int SHORT_CHOICE_RETURN_CODE_LENGTH = 4;
+	public static final int ABSTENTION_CHOICE_RETURN_CODE_LENGTH = 6;
 	public static final int SHORT_VOTE_CAST_RETURN_CODE_LENGTH = 8;
 	public static final int SIGNING_KEY_LENGTH = 1024;
 	public static final String TENANT_ID = "tenantId";
