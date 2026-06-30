@@ -1,0 +1,12 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/election/PresentationGroupsVector.schema.json",
+	"title": "Presentation Groups Vector",
+	"description": "The presentation groups vector pg = (pg_0, ..., pg_{t-1}), where each element is a non-negative integer.",
+	"type": "array",
+	"items": {
+		"type": "integer",
+		"minimum": 0
+	},
+	"minItems": 1
+}
