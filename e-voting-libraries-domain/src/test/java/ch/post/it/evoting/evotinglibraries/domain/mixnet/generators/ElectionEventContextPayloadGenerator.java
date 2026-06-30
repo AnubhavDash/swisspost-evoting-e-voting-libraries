@@ -20,8 +20,11 @@ import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 
+import java.math.BigInteger;
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -30,10 +33,16 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.AbstentionGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.NumberOfSelectionsVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
@@ -51,6 +60,7 @@ import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.PresentationGroup;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardAnswer;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.StandardBallot;
+import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VariantBallot;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInPosition;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.ElectionEventContextPayload;
@@ -197,6 +207,88 @@ public class ElectionEventContextPayloadGenerator {
 				.build();
 	}
 
+	public static ElectoralModelContext generateElectoralModelContext() {
+		final NumberOfSelectionsVector numberOfSelectionsVector = new NumberOfSelectionsVector(ImmutableList.of(3, 3, 6));
+		final ImmutableList<String> domainsOfInfluence = ImmutableList.of("doid-ch1-mu", "doid-ct1-mu");
+		final PresentationGroupsVector presentationGroupsVector = new PresentationGroupsVector(ImmutableList.of(0, 0, 1));
+		final ZqGroup zTwo = new ZqGroup(BigInteger.TWO);
+		final AbstentionGroupsVector abstentionGroupsVector = new AbstentionGroupsVector(GroupVector.of(ZqElement.create(BigInteger.ONE, zTwo),
+				ZqElement.create(BigInteger.ZERO, zTwo)));
+
+		return new ElectoralModelContext(numberOfSelectionsVector, domainsOfInfluence, presentationGroupsVector, abstentionGroupsVector);
+	}
+
+	public static ElectoralModelContext generateElectoralModelContext(final ImmutableList<PresentationGroup> presentationGroups) {
+
+		record VoteElectionGroup(Object voteOrElectionGroup, int presentationGroupPosition) {
+		}
+
+		final ImmutableList<VoteElectionGroup> voteElectionGroups = presentationGroups.stream()
+				.sorted(Comparator.comparing(PresentationGroup::position))
+				.flatMap(presentationGroup ->
+						Stream.concat(
+								presentationGroup.votesTexts().stream()
+										.map(voteText -> new VoteElectionGroup(voteText, presentationGroup.position())),
+								presentationGroup.electionsTexts().stream()
+										.map(electionText -> new VoteElectionGroup(electionText, presentationGroup.position())))
+				).collect(toImmutableList());
+
+		final ImmutableList<Integer> numberOfSelections = voteElectionGroups.stream()
+				.map(voteElectionGroup -> {
+					if (voteElectionGroup.voteOrElectionGroup() instanceof final VoteTexts voteTexts) {
+						return voteTexts.ballots().stream()
+								.mapToInt(ballot -> {
+									if (ballot instanceof StandardBallot) {
+										return 1;
+									} else {
+										final VariantBallot variantBallot = ((VariantBallot) ballot);
+										return variantBallot.getStandardQuestions().size() + variantBallot.getTieBreakQuestions().size();
+									}
+								})
+								.sum();
+					} else {
+						final ElectionTexts electionTexts = (ElectionTexts) voteElectionGroup.voteOrElectionGroup();
+						return electionTexts.electionsInformation().stream()
+								.mapToInt(electionInformation -> {
+									final Election election = electionInformation.election();
+									final boolean hasLists = !electionInformation.lists().isEmpty();
+									return election.numberOfMandates() + (hasLists ? 1 : 0);
+								})
+								.sum();
+					}
+				}).collect(toImmutableList());
+
+		final NumberOfSelectionsVector numberOfSelectionsVector = new NumberOfSelectionsVector(numberOfSelections);
+		final ImmutableList<String> domainsOfInfluence = ImmutableList.of("doid-ch1-mu", "doid-ct1-mu");
+		final PresentationGroupsVector presentationGroupsVector = new PresentationGroupsVector(voteElectionGroups.stream()
+				.map(VoteElectionGroup::presentationGroupPosition)
+				.map(position -> position - 1) // presentation groups in spec are zero-based.
+				.collect(toImmutableList()));
+		final ZqGroup zTwo = new ZqGroup(BigInteger.TWO);
+		final AbstentionGroupsVector abstentionGroupsVector = new AbstentionGroupsVector(presentationGroups.stream()
+				.map(PresentationGroup::abstentionAllowed)
+				.map(abstentionAllowed -> abstentionAllowed ? BigInteger.ONE : BigInteger.ZERO)
+				.map(value -> ZqElement.create(value, zTwo))
+				.collect(GroupVector.toGroupVector()));
+
+		return new ElectoralModelContext(numberOfSelectionsVector, domainsOfInfluence, presentationGroupsVector, abstentionGroupsVector);
+	}
+
+	public static ImmutableList<PresentationGroup> generatePresentationGroups() {
+		final VoteTexts voteTexts = generateVoteTexts();
+		final ElectionTexts electionTexts = generateElectionTexts();
+		final ImmutableMap<Language, String> presentationGroupDescription = createLanguageMap(
+				"Presentation group",
+				"Presentation group",
+				"Presentation group",
+				"Presentation group");
+		return ImmutableList.of(
+				new PresentationGroup(uuidGenerator.generate(), presentationGroupDescription, 1, false, ImmutableList.of(voteTexts),
+						ImmutableList.emptyList()),
+				new PresentationGroup(uuidGenerator.generate(), presentationGroupDescription, 2, true, ImmutableList.emptyList(),
+						ImmutableList.of(electionTexts)));
+	}
+
 	public static VoteTexts generateVoteTexts() {
 		final ImmutableMap<Language, String> voteDescription = createLanguageMap("Beispielabstimmung", "Votation d'exemple", "Votazione d'esempio",
 				"votaziun d'exempel");
@@ -226,14 +318,14 @@ public class ElectionEventContextPayloadGenerator {
 		final ImmutableMap<Language, String> candidate1DisplayCandidateLine2 = createLanguageMap("29.11.1961, Wil", "29.11.1961, Wil",
 				"29.11.1961, Wil",
 				"29.11.1961, Wil");
-		final Candidate candidate1 = new Candidate("9bfe1f69-6d35-4966-b281-a5dc39655e3a", "familyName", "callName", 1, Eligibility.EXPLICIT, candidate1DisplayCandidateLine1,
-				candidate1DisplayCandidateLine2, null, null, null);
+		final Candidate candidate1 = new Candidate("9bfe1f69-6d35-4966-b281-a5dc39655e3a", "familyName", "callName", 1, Eligibility.EXPLICIT,
+				candidate1DisplayCandidateLine1, candidate1DisplayCandidateLine2, null, null, null);
 		final ImmutableMap<Language, String> candidate2DisplayCandidateLine1 = createLanguageMap("2 Gelb Henry Gelbe Partei",
 				"2 Gelb Henry Gelbe Partei", "2 Gelb Henry Gelbe Partei", "2 Gelb Henry Gelbe Partei");
 		final ImmutableMap<Language, String> candidate2DisplayCandidateLine2 = createLanguageMap("29.11.1954, Wil", "29.11.1954, Wil",
-				"29.11.1954, Wil",
-				"29.11.1954, Wil");
-		final Candidate candidate2 = new Candidate("b5c605ec-9398-41d9-b934-006c548381c3", "familyName", "callName", 2, Eligibility.EXPLICIT, candidate2DisplayCandidateLine1,
+				"29.11.1954, Wil", "29.11.1954, Wil");
+		final Candidate candidate2 = new Candidate("b5c605ec-9398-41d9-b934-006c548381c3", "familyName", "callName", 2, Eligibility.EXPLICIT,
+				candidate2DisplayCandidateLine1,
 				candidate2DisplayCandidateLine2, null, null, null);
 		final ImmutableMap<Language, String> listDescription = createLanguageMap("Leer", "Leer", "Leer", "Leer");
 		final ImmutableMap<Language, String> emptyPositionText = createLanguageMap("Kein Name ausgewählt", "Aucun nom sélectionné",
@@ -241,8 +333,7 @@ public class ElectionEventContextPayloadGenerator {
 		final EmptyPosition emptyPosition = new EmptyPosition("1cde3adc-d3b8-3077-95b4-21ac2958a8fe", 1, emptyPositionText);
 		final EmptyList emptyList = new EmptyList("99", "99", listDescription, ImmutableList.of(emptyPosition));
 		final ImmutableMap<Language, String> writeInDescriptions = createLanguageMap("Write-in description", "Write-in description",
-				"Write-in description",
-				"Write-in description");
+				"Write-in description", "Write-in description");
 		final WriteInPosition writeInPosition = new WriteInPosition("f71ffce9-78c9-3621-895b-aebcc0849ad1", 1, writeInDescriptions);
 		final String implicitWriteInCandidate = "Abc .def";
 		final ElectionInformation electionInformation = new ElectionInformation(
