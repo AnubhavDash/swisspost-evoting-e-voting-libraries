@@ -1,5 +1,26 @@
 # Changelog
 
+## Release 1.6.0
+
+Release 1.6.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+
+We want to thank the experts for their high-quality, constructive remarks:
+
+* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
+* Aleksander Essex (Western University Canada)
+* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+The following functionalities and improvements are included in release 1.6.0:
+
+* Added presentation and abstention groups in the data model
+* Added ProcessInvalidEncoding method to ProcessPlaintexts method.
+* Added support for structured popular vote questions using bracket notation.
+* Aligned the definition and validation of the voting option identifier (feedback from Rolf Haenni, Reto Koenig, Philipp Locher).
+* Removed the markdown third-party libraries (in line with measure A.10 of the Federal Chancellery's catalogue of measures).
+* Aligned various fields to the eCH-standard.
+* Minor code improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.3.1
 
 Release 1.5.3.1 is an isolated bug fix for:
@@ -53,13 +74,7 @@ Release 1.5.1 is a minor maintenance patch containing the following changes:
 
 ## Release 1.5.0
 
-Release 1.5.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
-
-We want to thank the experts for their high-quality, constructive remarks:
-
-* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
-* Aleksander Essex (Western University Canada)
-* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+Release 1.5.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community (see above).
 
 The following functionalities and improvements are included in release 1.5.0:
 
