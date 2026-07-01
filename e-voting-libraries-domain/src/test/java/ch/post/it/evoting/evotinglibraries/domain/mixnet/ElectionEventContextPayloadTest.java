@@ -37,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
@@ -106,8 +107,17 @@ class ElectionEventContextPayloadTest {
 			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.getGracePeriod());
 			verificationCardSetContextNode.set("primesMappingTable",
 					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getPrimesMappingTable())));
-			verificationCardSetContextNode.set("domainsOfInfluence",
-					mapper.readTree(mapper.writeValueAsString(verificationCardSetContext.getDomainsOfInfluence())));
+			final ObjectNode electoralModelContextNode = mapper.createObjectNode();
+			final ElectoralModelContext electoralModelContext = verificationCardSetContext.getElectoralModelContext();
+			electoralModelContextNode.set("numberOfSelectionsVector", mapper.readTree(
+					mapper.writeValueAsString(mapper.readTree(mapper.writeValueAsString(electoralModelContext.numberOfSelectionsVector())))));
+			electoralModelContextNode.set("domainsOfInfluence",
+					mapper.readTree(mapper.writeValueAsString(electoralModelContext.domainsOfInfluence())));
+			electoralModelContextNode.set("presentationGroupsVector",
+					mapper.readTree(mapper.writeValueAsString(electoralModelContext.presentationGroupsVector())));
+			electoralModelContextNode.set("abstentionGroupsVector",
+					mapper.readTree(mapper.writeValueAsString(electoralModelContext.abstentionGroupsVector())));
+			verificationCardSetContextNode.set("electoralModelContext", electoralModelContextNode);
 
 			verificationCardSetContextsNodes.add(verificationCardSetContextNode);
 		}

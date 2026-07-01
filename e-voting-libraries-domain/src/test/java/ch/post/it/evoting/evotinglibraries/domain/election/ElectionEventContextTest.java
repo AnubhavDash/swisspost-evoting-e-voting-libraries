@@ -87,7 +87,7 @@ class ElectionEventContextTest {
 				.setNumberOfEligibleVoters(verificationCardSetContextOne.getNumberOfEligibleVoters())
 				.setGracePeriod(verificationCardSetContextOne.getGracePeriod())
 				.setPrimesMappingTable(verificationCardSetContextOne.getPrimesMappingTable())
-				.setDomainsOfInfluence(verificationCardSetContextOne.getDomainsOfInfluence());
+				.setElectoralModelContext(verificationCardSetContextOne.getElectoralModelContext());
 	}
 
 	@Test
@@ -203,7 +203,7 @@ class ElectionEventContextTest {
 				));
 
 		final String expected = String.format(
-				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				"The maximum number of selections must be strictly greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
 				negativeMaximumNumberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
@@ -218,7 +218,7 @@ class ElectionEventContextTest {
 				));
 
 		final String expected = String.format(
-				"The maximum number of selections must be greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
+				"The maximum number of selections must be strictly greater than zero and smaller or equal to the maximum supported number of selections. [psi_max: %s, psi_sup: %s]",
 				tooBigMaximumNumberOfSelections, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS);
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}

@@ -78,25 +78,26 @@ public class ElectionEventResultUtils {
 		final VerificationCardSetContext verificationCardSetContext = verificationCardSetContexts.stream()
 				.filter(v -> v.getBallotBoxId().equals(ballotBoxId))
 				.collect(MoreCollectors.onlyElement());
+		final ImmutableList<String> domainsOfInfluence = verificationCardSetContext.getElectoralModelContext().domainsOfInfluence();
 
 		// Voting option occurrence.
 		final Map<String, Integer> votingOptionOccurrence = computeVotingOptionOccurrence(tallyComponentVotesPayload.getDecodedVotes());
 
 		// Vote results.
 		final ImmutableList<VoteTexts> relatedVoteTextsList = electionEventContext.votesTexts().stream()
-				.filter(voteTexts -> verificationCardSetContext.getDomainsOfInfluence().contains(voteTexts.domainOfInfluence()))
+				.filter(voteTexts -> domainsOfInfluence.contains(voteTexts.domainOfInfluence()))
 				.collect(toImmutableList());
 		final Map<String, Integer> votesResults = computeVotesResults(relatedVoteTextsList, votingOptionOccurrence);
 
 		// Election candidates results.
 		final ImmutableList<ElectionTexts> relatedElectionTextsList = electionEventContext.electionsTexts().stream()
-				.filter(electionTexts -> verificationCardSetContext.getDomainsOfInfluence().contains(electionTexts.domainOfInfluence()))
+				.filter(electionTexts -> domainsOfInfluence.contains(electionTexts.domainOfInfluence()))
 				.collect(toImmutableList());
 		final Map<String, Integer> electionCandidatesResults = computeElectionCandidatesResults(relatedElectionTextsList, votingOptionOccurrence);
 
 		// Election supplementary votes results.
 		final Map<String, Integer> electionSupplementaryVotesResults = computeElectionSupplementaryVotesResults(electionEventContext,
-				verificationCardSetContext.getDomainsOfInfluence(), tallyComponentVotesPayload.getDecodedVotes());
+				domainsOfInfluence, tallyComponentVotesPayload.getDecodedVotes());
 
 		// The election results are the combination of the election candidates results and the election supplementary votes.
 		// We can safely merge the two maps because the keys are unique.
@@ -106,7 +107,7 @@ public class ElectionEventResultUtils {
 
 		// Write-ins results.
 		final Map<String, ImmutableList<String>> writeInsResults = computeWriteInsResults(electionEventContext,
-				verificationCardSetContext.getDomainsOfInfluence(), tallyComponentVotesPayload.getDecodedVotes(),
+				domainsOfInfluence, tallyComponentVotesPayload.getDecodedVotes(),
 				tallyComponentVotesPayload.getDecodedWriteIns());
 
 		return new BallotBoxResult(ballotBoxId, verificationCardSetContext.getVerificationCardSetDescription(),
