@@ -7,7 +7,7 @@
 	"properties": {
 		"numberOfSelectionsVector": {
 			"$ref": "https://evoting.ch/evotinglibraries/election/NumberOfSelectionsVector.schema.json",
-			"description": "The number of selections vector psi. Corresponds to psi in the specification."
+			"description": "The number of selections vector of size t. Corresponds to psi in the specification."
 		},
 		"domainsOfInfluence": {
 			"type": "array",
@@ -16,15 +16,15 @@
 				"pattern": "^[\\w-]{1,50}$"
 			},
 			"minItems": 1,
-			"description": "The domains of influence. Each element is a valid xs:token. Corresponds to DoI in the specification."
+			"description": "The domains of influence of size k <= t. Each element is a valid xs:token. The domain of influence corresponds to a voter's voting rights and the concept is explained in the eCH-0155 standard. Corresponds to DoI in the specification."
 		},
 		"presentationGroupsVector": {
 			"$ref": "https://evoting.ch/evotinglibraries/election/PresentationGroupsVector.schema.json",
-			"description": "The presentation groups vector pg. Corresponds to pg in the specification."
+			"description": "The presentation groups vector of size t. Corresponds to pg in the specification."
 		},
 		"abstentionGroupsVector": {
 			"$ref": "https://evoting.ch/evotinglibraries/election/AbstentionGroupsVector.schema.json",
-			"description": "The abstention groups vector ag. Corresponds to ag in the specification."
+			"description": "The abstention groups vector of size eta. Corresponds to ag in the specification."
 		}
 	},
 	"required": [
