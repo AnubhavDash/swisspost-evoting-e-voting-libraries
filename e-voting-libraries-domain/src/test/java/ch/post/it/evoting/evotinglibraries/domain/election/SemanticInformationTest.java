@@ -340,27 +340,27 @@ class SemanticInformationTest {
 
 		private String familyName;
 		private String callName;
-		private String datoOfBirth;
+		private String dateYearOfBirth;
 
 		@BeforeEach
 		void setUp() {
 			familyName = "Doe";
 			callName = "Jane";
-			datoOfBirth = "1965-02-02";
+			dateYearOfBirth = "1965-02-02";
 		}
 
 		@Test
 		@DisplayName("null inputs throws a NullPointerException")
 		void getCandidateInformationWithNullInputs() {
-			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation(null, callName, datoOfBirth));
-			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation(familyName, null, datoOfBirth));
+			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation(null, callName, dateYearOfBirth));
+			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation(familyName, null, dateYearOfBirth));
 			assertThrows(NullPointerException.class, () -> getCandidateSemanticInformation(familyName, callName, null));
 		}
 
 		@Test
 		@DisplayName("valid input does not throw")
 		void getCandidateInformationWithValidInput() {
-			final SemanticInformation result = getCandidateSemanticInformation(familyName, callName, datoOfBirth);
+			final SemanticInformation result = getCandidateSemanticInformation(familyName, callName, dateYearOfBirth);
 
 			assertEquals("NON_BLANK|Doe|Jane|1965-02-02", result.value());
 		}
@@ -446,6 +446,38 @@ class SemanticInformationTest {
 			final SemanticInformation result = getAbstentionPositionSemanticInformation(presentationGroupPosition, abstentionPosition);
 
 			assertEquals("ABSTENTION|PRESENTATION_GROUP_POSITION-1|ABSTENTION_POSITION-1", result.value());
+		}
+	}
+
+	@Nested
+	@DisplayName("getting the presentation group position number with")
+	class GetPresentationGroupPositionNumberTest {
+
+		@Test
+		@DisplayName("an abstention semantic information returns the presentation group position number")
+		void abstentionSemanticInformationReturnsPresentationGroupPositionNumber() {
+			final SemanticInformation abstentionPosition = getAbstentionPositionSemanticInformation(3, 1);
+
+			assertEquals(3, abstentionPosition.getPresentationGroupPositionNumber());
+		}
+
+		@ParameterizedTest
+		@MethodSource("provideNonAbstentionSemanticInformation")
+		@DisplayName("a non-abstention semantic information returns -1")
+		void nonAbstentionSemanticInformationReturnsMinusOne(final SemanticInformation semanticInformation) {
+			assertEquals(-1, semanticInformation.getPresentationGroupPositionNumber());
+		}
+
+		private static Stream<Arguments> provideNonAbstentionSemanticInformation() {
+			return Stream.of(
+					Arguments.of(getAnswerSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO, String::toLowerCase)),
+					Arguments.of(getAnswerSemanticInformation(true, DESCRIPTION_INFO, String::toUpperCase, DESCRIPTION_INFO, String::toLowerCase)),
+					Arguments.of(getListSemanticInformation(false, DESCRIPTION_INFO, String::toUpperCase)),
+					Arguments.of(getListSemanticInformation(true, DESCRIPTION_INFO, String::toUpperCase)),
+					Arguments.of(getCandidateSemanticInformation("Jane", "Doe", "1967.06.09")),
+					Arguments.of(getBlankCandidatePositionSemanticInformation(1)),
+					Arguments.of(getWriteInPositionSemanticInformation(2))
+			);
 		}
 	}
 

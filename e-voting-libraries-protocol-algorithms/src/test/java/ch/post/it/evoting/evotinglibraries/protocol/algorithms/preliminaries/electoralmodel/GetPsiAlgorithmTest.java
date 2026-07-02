@@ -28,17 +28,18 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 class GetPsiAlgorithmTest {
 	private static final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate();
 
-	private static final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
+	private static final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm(
+			new GetBlankActualVotingOptionsAlgorithm(), new GetCorrectnessInformationAlgorithm());
 	private static final GetPsiAlgorithm getPsiAlgorithm = new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
 
-	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
+	@DisplayName("with any null input throws a NullPointerException.")
 	void nullInputThrows() {
 		assertThrows(NullPointerException.class, () -> getPsiAlgorithm.getPsi(null));
 	}
 
-	@DisplayName("with valid inputs behaves as expected.")
 	@Test
+	@DisplayName("with valid inputs behaves as expected.")
 	void happyPath() {
 		final int psi = getPsiAlgorithm.getPsi(primesMappingTable);
 		assertEquals(7, psi);
