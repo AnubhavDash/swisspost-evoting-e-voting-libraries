@@ -32,14 +32,14 @@ import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 @DisplayName(" A StartVotingKeyValidation calling validate with")
 class StartVotingKeyValidationTest {
 
-	@DisplayName("a null input string throws a NullPointerException.")
 	@Test
+	@DisplayName("a null input string throws a NullPointerException.")
 	void nullStringThrows() {
 		assertThrows(NullPointerException.class, () -> validate(null));
 	}
 
-	@DisplayName("an input string without the expected length throws a FailedValidationException.")
 	@Test
+	@DisplayName("an input string without the expected length throws a FailedValidationException.")
 	void invalidLengthStringThrows() {
 		final String invalidString = "invalidString";
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class, () -> validate(invalidString));
@@ -48,8 +48,8 @@ class StartVotingKeyValidationTest {
 				Throwables.getRootCause(failedValidationException).getMessage());
 	}
 
-	@DisplayName("an input string not in the SVK alphabet throws a FailedValidationException.")
 	@Test
+	@DisplayName("an input string not in the SVK alphabet throws a FailedValidationException.")
 	void invalidStringThrows() {
 		final String invalidString = "krugs42jonaueygtmuztekr3";
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class, () -> validate(invalidString));
@@ -58,8 +58,8 @@ class StartVotingKeyValidationTest {
 				Throwables.getRootCause(failedValidationException).getMessage());
 	}
 
-	@DisplayName("a valid input string does not throw.")
 	@Test
+	@DisplayName("a valid input string does not throw.")
 	void validStringDoesNotThrow() {
 		final String validString = RandomFactory.createRandom()
 				.genRandomString(Constants.START_VOTING_KEY_LENGTH, UsabilityBase32Alphabet.getInstance());

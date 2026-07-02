@@ -64,8 +64,8 @@ class GetActualVotingOptionsAlgorithmTest {
 		getActualVotingOptionsAlgorithm = new GetActualVotingOptionsAlgorithm();
 	}
 
-	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
+	@DisplayName("with any null input throws a NullPointerException.")
 	void nullInputThrows() {
 		assertAll(() -> assertThrows(NullPointerException.class,
 						() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(null, encodedVotingOptions)),
@@ -74,8 +74,8 @@ class GetActualVotingOptionsAlgorithmTest {
 
 	}
 
-	@DisplayName("with bigger size of encoded voting options throws an IllegalArgumentException.")
 	@Test
+	@DisplayName("with bigger size of encoded voting options throws an IllegalArgumentException.")
 	void biggerSizeOfEncodedVotingOptionsThrows() {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, biggerEncodedVotingOptions));
@@ -87,8 +87,8 @@ class GetActualVotingOptionsAlgorithmTest {
 		assertEquals(expected, Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
-	@DisplayName("with other group encoded voting options throws an IllegalArgumentException.")
 	@Test
+	@DisplayName("with other group encoded voting options throws an IllegalArgumentException.")
 	void otherGroupEncodedVotingOptionsThrows() {
 		final PrimeGqElement seven = PrimeGqElement.PrimeGqElementFactory.fromValue(7, GroupTestData.getLargeGqGroup());
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsFromOtherGroup = IntStream.range(0, desiredNumberOfPrimes)
@@ -102,8 +102,8 @@ class GetActualVotingOptionsAlgorithmTest {
 				Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
-	@DisplayName("with duplicated encoded voting options throws an IllegalArgumentException.")
 	@Test
+	@DisplayName("with duplicated encoded voting options throws an IllegalArgumentException.")
 	void duplicatedEncodedVotingOptionsThrows() {
 		final GroupVector<PrimeGqElement, GqGroup> smallerEncodedVotingOption = encodedVotingOptions.subVector(1, desiredNumberOfPrimes - 1);
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionWithDuplication = smallerEncodedVotingOption.append(
@@ -115,8 +115,8 @@ class GetActualVotingOptionsAlgorithmTest {
 		assertEquals("All encoded voting options must be distinct.", Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
-	@DisplayName("with encoded voting options not subset of pTable throws an IllegalArgumentException.")
 	@Test
+	@DisplayName("with encoded voting options not subset of pTable throws an IllegalArgumentException.")
 	void encodedVotingOptionsNotSubsetOfPTableThrows() {
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsNotSubset = GroupVector.of(
 				encodedVotingOptions.get(0),
@@ -130,8 +130,8 @@ class GetActualVotingOptionsAlgorithmTest {
 		assertEquals("Each encoded voting option must be part of the pTable.", Throwables.getRootCause(illegalArgumentException1).getMessage());
 	}
 
-	@DisplayName("with empty encoded voting options returns all actual voting options.")
 	@Test
+	@DisplayName("with empty encoded voting options returns all actual voting options.")
 	void emptyEncodedVotingOptions() {
 		final ImmutableList<ActualVotingOption> getActualVotingOptions =
 				getActualVotingOptionsAlgorithm.getActualVotingOptions(primesMappingTable, GroupVector.of());
@@ -139,8 +139,8 @@ class GetActualVotingOptionsAlgorithmTest {
 		assertEquals(actualVotingOptions, getActualVotingOptions);
 	}
 
-	@DisplayName("with valid inputs behaves as expected.")
 	@Test
+	@DisplayName("with valid inputs behaves as expected.")
 	void happyPath() {
 		final int upperBound = desiredNumberOfPrimes - 1;
 		final ImmutableList<ActualVotingOption> getActualVotingOptions =

@@ -19,23 +19,37 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.election.NumberOfSelectionsVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
- * Represents the context values needed by the ProcessPlaintexts algorithm.
+ * Represents the context values needed by the ProcessPlaintexts, ProcessInvalidEncoding, and VerifyProcessPlaintexts algorithms.
  *
  * <ul>
  *     <li>(p, q, g), the encryption group. Not null.</li>
  *     <li>pTable, the primes mapping table. Not null.</li>
+ *     <li>&psi;, the number of selections vector. Not null</li>
+ *     <li>pg, the presentation groups vector. Not null.</li>
  * </ul>
  */
-public record ProcessPlaintextsContext(GqGroup encryptionGroup, PrimesMappingTable primesMappingTable) {
+public record ProcessContext(GqGroup encryptionGroup,
+							 PrimesMappingTable primesMappingTable,
+							 NumberOfSelectionsVector numberOfSelectionsVector,
+                             PresentationGroupsVector presentationGroupsVector) {
 
-	public ProcessPlaintextsContext {
+	public ProcessContext {
 		checkNotNull(encryptionGroup);
 		checkNotNull(primesMappingTable);
+		checkNotNull(numberOfSelectionsVector);
+		checkNotNull(presentationGroupsVector);
 
 		checkArgument(primesMappingTable.getEncryptionGroup().equals(encryptionGroup),
 				"The primes mapping table's entries must belong to the encryption group.");
+
+		final int t = numberOfSelectionsVector.size();
+		checkArgument(t == presentationGroupsVector.size(),
+				"The size of the number of selections vector and the size of the presentation groups vector must be equal. [numberOfSelectionsVectorSize: %s, presentationGroupsVectorSize: %s]",
+				t, presentationGroupsVector.size());
 	}
 }

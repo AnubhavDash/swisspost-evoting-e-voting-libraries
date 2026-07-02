@@ -21,6 +21,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 
 /**
@@ -32,6 +33,7 @@ import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
  *     <li>vcs, the verification card set id. Not null and a valid UUID.</li>
  *     <li>pTable, the primes mapping table of size n. Not null.</li>
  *     <li>N<sub>E</sub>, the number of eligible voters for this verification card set. Strictly positive.</li>
+ *     <li>&Lambda; = (&psi;, DoI, pg, ag), the electoral model context. Not null.</li>
  *     <li>EL<sub>pk</sub>, the election public key. Not null.</li>
  *     <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public key. Not null.</li>
  * </ul>
@@ -43,17 +45,19 @@ public class VerifyVotingClientProofsContext {
 	private final String verificationCardSetId;
 	private final PrimesMappingTable primesMappingTable;
 	private final int numberOfEligibleVoters;
+	private final ElectoralModelContext electoralModelContext;
 	private final ElGamalMultiRecipientPublicKey electionPublicKey;
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
 	private VerifyVotingClientProofsContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final PrimesMappingTable primesMappingTable, final int numberOfEligibleVoters, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
+			final PrimesMappingTable primesMappingTable, final int numberOfEligibleVoters, final ElectoralModelContext electoralModelContext,
+			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
 		this.primesMappingTable = primesMappingTable;
 		this.numberOfEligibleVoters = numberOfEligibleVoters;
+		this.electoralModelContext = electoralModelContext;
 		this.electionPublicKey = electionPublicKey;
 		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
 	}
@@ -78,6 +82,10 @@ public class VerifyVotingClientProofsContext {
 		return numberOfEligibleVoters;
 	}
 
+	public ElectoralModelContext getElectoralModelContext() {
+		return electoralModelContext;
+	}
+
 	public ElGamalMultiRecipientPublicKey getElectionPublicKey() {
 		return electionPublicKey;
 	}
@@ -93,6 +101,7 @@ public class VerifyVotingClientProofsContext {
 		private String verificationCardSetId;
 		private PrimesMappingTable primesMappingTable;
 		private int numberOfEligibleVoters;
+		private ElectoralModelContext electoralModelContext;
 		private ElGamalMultiRecipientPublicKey electionPublicKey;
 		private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
@@ -121,6 +130,11 @@ public class VerifyVotingClientProofsContext {
 			return this;
 		}
 
+		public Builder setElectoralModelContext(final ElectoralModelContext electoralModelContext) {
+			this.electoralModelContext = electoralModelContext;
+			return this;
+		}
+
 		public Builder setElectionPublicKey(final ElGamalMultiRecipientPublicKey electionPublicKey) {
 			this.electionPublicKey = electionPublicKey;
 			return this;
@@ -136,10 +150,10 @@ public class VerifyVotingClientProofsContext {
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
 			checkNotNull(primesMappingTable);
+			checkArgument(numberOfEligibleVoters > 0, "The number of eligible voters must be strictly positive.");
+			checkNotNull(electoralModelContext);
 			checkNotNull(electionPublicKey);
 			checkNotNull(choiceReturnCodesEncryptionPublicKey);
-
-			checkArgument(numberOfEligibleVoters > 0, "The number of eligible voters must be strictly positive.");
 
 			// Cross-group checks.
 			checkArgument(encryptionGroup.equals(primesMappingTable.getEncryptionGroup()),
@@ -158,7 +172,7 @@ public class VerifyVotingClientProofsContext {
 					psi_max);
 
 			return new VerifyVotingClientProofsContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-					numberOfEligibleVoters, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+					numberOfEligibleVoters, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
 		}
 	}
 
