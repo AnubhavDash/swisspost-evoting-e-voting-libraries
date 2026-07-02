@@ -12,8 +12,13 @@ We want to thank the experts for their high-quality, constructive remarks:
 
 The following functionalities and improvements are included in release 1.6.0:
 
-* Added presentation and abstention groups in the data model
-* Added ProcessInvalidEncoding method to ProcessPlaintexts method.
+* Added the ElectoralModelContext to the data model and implemented the indices function that operates on it.
+* Updated the GetHashElectionEventContext, GetHashContext and VerifyVotingClientProofs algorithms accordingly.
+* Added support for abstention to the electoral model and updated the construction of the primes mapping table accordingly.
+* Added the GetBlankActualVotingOptions, GetAbstentionActualVotingOptions and GetPresentationGroup algorithms.
+* Updated the GetBlankCorrectnessInformation algorithm.
+* Added ProcessInvalidEncoding method and adapted the ProcessPlaintexts method accordingly.
+* Bound the Schnorr proofs to their index by adding it to the auxiliary string upon hashing (feedback from Olivier Pereira).
 * Added support for structured popular vote questions using bracket notation.
 * Aligned the definition and validation of the voting option identifier (feedback from Rolf Haenni, Reto Koenig, Philipp Locher).
 * Removed the markdown third-party libraries (in line with measure A.10 of the Federal Chancellery's catalogue of measures).
