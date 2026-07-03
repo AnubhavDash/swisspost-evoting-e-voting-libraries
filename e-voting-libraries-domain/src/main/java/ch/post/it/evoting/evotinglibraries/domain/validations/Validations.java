@@ -252,11 +252,46 @@ public final class Validations {
 	}
 
 	/**
-	 * Validates that the type of list union.
+	 * Validates that the type of list union is 1 or 2.
 	 *
 	 * @param toValidate the type of list union to validate.
 	 */
 	public static void validateTypeOfListUnion(final int toValidate) {
 		checkArgument(toValidate == 1 || toValidate == 2, "The type of list union must be either 1 or 2.");
+	}
+
+	/**
+	 * Validates that the short choice return code is a string of digits of size {@link Constants#SHORT_CHOICE_RETURN_CODE_LENGTH}
+	 *
+	 * @param toValidate the short choice return code to validate.
+	 */
+	public static String validateShortChoiceReturnCode(final String toValidate) {
+		return validateReturnCode(toValidate, Constants.SHORT_CHOICE_RETURN_CODE_LENGTH);
+	}
+
+	/**
+	 * Validates that the short vote cast return code is a string of digits of size {@link Constants#SHORT_VOTE_CAST_RETURN_CODE_LENGTH}
+	 *
+	 * @param toValidate the short vote cast return code to validate.
+	 */
+	public static String validateShortVoteCastReturnCode(final String toValidate) {
+		return validateReturnCode(toValidate, Constants.SHORT_VOTE_CAST_RETURN_CODE_LENGTH);
+	}
+
+	/**
+	 * Validates that the abstention choice return code is a string of digits of size {@link Constants#ABSTENTION_CHOICE_RETURN_CODE_LENGTH}
+	 *
+	 * @param toValidate the abstention choice return code to validate.
+	 */
+	public static String validateAbstentionChoiceReturnCode(final String toValidate) {
+		return validateReturnCode(toValidate, Constants.ABSTENTION_CHOICE_RETURN_CODE_LENGTH);
+	}
+
+	private static String validateReturnCode(final String toValidate, final int size) {
+		checkNotNull(toValidate);
+
+		final Pattern returnCodePattern = Pattern.compile(String.format("^[0-9]{%s}$", size));
+
+		return validateInAlphabet(toValidate, returnCodePattern);
 	}
 }
