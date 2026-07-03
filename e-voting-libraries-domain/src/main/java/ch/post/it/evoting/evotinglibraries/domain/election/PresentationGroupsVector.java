@@ -53,7 +53,8 @@ public record PresentationGroupsVector(@JsonValue
 		checkArgument(values.getFirst() == 0, "The first presentation group must be equal to zero.");
 		final ImmutableList<Integer> presentationGroups = values;
 		checkArgument(IntStream.range(0, values.size() - 1)
-				.allMatch(i -> presentationGroups.get(i + 1) - presentationGroups.get(i) <= 1), "The presentation groups vector must be increasing.");
+						.allMatch(i -> presentationGroups.get(i + 1) - presentationGroups.get(i) <= 1),
+				"The difference between two consecutive presentation group values must not be greater than 1.");
 	}
 
 	public int size() {

@@ -15,12 +15,12 @@
   ~ limitations under the License.
   -->
 <jaxb:bindings xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb"
-							 xmlns:namespace="urn:jaxb.jvnet.org:plugin:namespace-prefix"
-							 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-							 xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc"
-							 xmlns:xs="http://www.w3.org/2001/XMLSchema"
-							 xsi:schemaLocation="https://jakarta.ee/xml/ns/jaxb https://jakarta.ee/xml/ns/jaxb/bindingschema_3_0.xsd"
-							 version="3.0">
+               xmlns:namespace="urn:jaxb.jvnet.org:plugin:namespace-prefix"
+               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+               xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc"
+               xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               xsi:schemaLocation="https://jakarta.ee/xml/ns/jaxb https://jakarta.ee/xml/ns/jaxb/bindingschema_3_0.xsd"
+               version="3.0">
 
 	<jaxb:bindings schemaLocation="eCH-0006-2-0.xsd">
 		<jaxb:bindings>
@@ -91,7 +91,7 @@
 			<namespace:prefix name="ds"/>
 		</jaxb:bindings>
 	</jaxb:bindings>
-	<jaxb:bindings schemaLocation="evoting-config-8-0.xsd">
+	<jaxb:bindings schemaLocation="evoting-config-9-0.xsd">
 		<jaxb:schemaBindings>
 			<jaxb:package name="ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig"/>
 		</jaxb:schemaBindings>

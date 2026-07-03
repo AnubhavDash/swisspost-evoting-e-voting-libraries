@@ -111,7 +111,7 @@ class PresentationGroupsVectorTest {
 			final ImmutableList<Integer> invalidValue = ImmutableList.of(0, 1, 4);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new PresentationGroupsVector(invalidValue));
-			assertEquals("The presentation groups vector must be increasing.", exception.getMessage());
+			assertEquals("The difference between two consecutive presentation group values must not be greater than 1.", exception.getMessage());
 		}
 
 		@Test
