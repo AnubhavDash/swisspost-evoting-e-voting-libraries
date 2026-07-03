@@ -114,7 +114,7 @@ class ExtractedVerificationCardTest {
 	void constructWithInvalidNumberOfHashedLVCCSharesThrows() {
 		final ImmutableList<String> invalidHashedLongVoteCastReturnCodeShares = Stream.generate(
 						() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit(ControlComponentNode.ids().size() + 1)
+				.limit(ControlComponentNode.numberOfIds() + 1)
 				.collect(ImmutableList.toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -122,7 +122,7 @@ class ExtractedVerificationCardTest {
 						invalidHashedLongVoteCastReturnCodeShares));
 
 		final String expected = String.format("There must be exactly %s hashed Long Vote Cast Return Code shares.",
-				ControlComponentNode.ids().size());
+				ControlComponentNode.numberOfIds());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -131,7 +131,7 @@ class ExtractedVerificationCardTest {
 	void constructWithInvalidLengthOfHashedLVCCSharesThrows() {
 		final ImmutableList<String> invalidLengthHashedLVCCShares = Stream.generate(
 						() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet))
-				.limit(ControlComponentNode.ids().size())
+				.limit(ControlComponentNode.numberOfIds())
 				.collect(ImmutableList.toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -147,7 +147,7 @@ class ExtractedVerificationCardTest {
 	void constructWithInvalidBase64EncodedHashedLVCCSharesThrows() {
 		final ImmutableList<String> invalidBase64EncodedHashedLVCCShares = Stream.generate(
 						() -> "%" + random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet))
-				.limit(ControlComponentNode.ids().size())
+				.limit(ControlComponentNode.numberOfIds())
 				.collect(ImmutableList.toImmutableList());
 
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,

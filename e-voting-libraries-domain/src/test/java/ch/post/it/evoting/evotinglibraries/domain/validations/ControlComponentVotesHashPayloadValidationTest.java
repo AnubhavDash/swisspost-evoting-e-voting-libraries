@@ -84,12 +84,12 @@ class ControlComponentVotesHashPayloadValidationTest {
 
 		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloadsWrongSize = controlComponentVotesHashPayloads.subList(
 				0,
-				ControlComponentNode.ids().size() - 2);
+				ControlComponentNode.numberOfIds() - 2);
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloadsWrongSize));
 
-		assertEquals(String.format("There must be exactly %s Control Component Votes Hash Payloads.", ControlComponentNode.ids().size()),
+		assertEquals(String.format("There must be exactly %s Control Component Votes Hash Payloads.", ControlComponentNode.numberOfIds()),
 				Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 

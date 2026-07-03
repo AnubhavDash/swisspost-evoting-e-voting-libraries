@@ -53,8 +53,8 @@ public class ControlComponentPayloadListValidation {
 		checkArgument(!payloadList.isEmpty(), "The list of Control Component payloads must not be empty.");
 		final String payloadName = payloadList.get(0).getClass().getSimpleName();
 
-		checkArgument(payloadList.size() == ControlComponentNode.ids().size(), "There must be exactly %s %ss.",
-				ControlComponentNode.ids().size(), payloadName);
+		checkArgument(payloadList.size() == ControlComponentNode.numberOfIds(), "There must be exactly %s %ss.",
+				ControlComponentNode.numberOfIds(), payloadName);
 		checkArgument(allEqual(payloadList.stream(), SignedControlComponentPayload::getEncryptionGroup),
 				"All %ss must have the same group.", payloadName);
 		checkArgument(payloadList.stream()
