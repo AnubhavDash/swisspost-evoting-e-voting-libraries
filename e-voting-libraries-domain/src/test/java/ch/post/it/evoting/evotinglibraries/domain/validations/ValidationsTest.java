@@ -18,12 +18,15 @@ package ch.post.it.evoting.evotinglibraries.domain.validations;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.toImmutableMap;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.ID_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateAbstentionChoiceReturnCode;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateDateFromDateTo;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateLanguageMap;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCSWithPrefix;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validatePartialUUID;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateShortChoiceReturnCode;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateShortVoteCastReturnCode;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -222,7 +225,7 @@ class ValidationsTest {
 
 	@Nested
 	@DisplayName("Calling validateNonBlankUCSWithPrefix with")
-	class validateNonBlankUCSWithPrefixTest {
+	class ValidateNonBlankUCSWithPrefixTest {
 
 		private final String prefix = "prefix_";
 		private final String validString = prefix + "validString";
@@ -256,7 +259,7 @@ class ValidationsTest {
 
 	@Nested
 	@DisplayName("Calling validateXsToken with")
-	class validateXsTokenTest {
+	class ValidateXsTokenTest {
 
 		@Test
 		@DisplayName("null string throws NullPointerException")
@@ -295,7 +298,7 @@ class ValidationsTest {
 
 	@Nested
 	@DisplayName("Calling validatePartialUUID with")
-	class validatePartialUUIDTest {
+	class ValidatePartialUUIDTest {
 
 		private final String validString = "23232323";
 		private final int minExpectedLength = 3;
@@ -330,7 +333,7 @@ class ValidationsTest {
 
 	@Nested
 	@DisplayName("Calling validateDateFromDateTo with")
-	class validateDateFromDateToTest {
+	class ValidateDateFromDateToTest {
 
 		private final LocalDateTime from = LocalDateTimeUtils.now();
 		private final LocalDateTime to = from.plusDays(1);
@@ -357,7 +360,7 @@ class ValidationsTest {
 
 	@Nested
 	@DisplayName("Calling validateLanguageMap with")
-	class validateLanguageMapTest {
+	class ValidateLanguageMapTest {
 
 		private final ImmutableMap<Language, String> languageMap = Arrays.stream(Language.values())
 				.map(language -> ImmutableMap.entry(language, "Text for " + language))
@@ -400,6 +403,87 @@ class ValidationsTest {
 		@DisplayName("valid parameters does not throw")
 		void validParamsDoesNotThrow() {
 			assertDoesNotThrow(() -> validateLanguageMap(languageMap));
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateShortChoiceReturnCode with")
+	class ValidateShortChoiceReturnCodeTest {
+
+		private final String validShortChoiceReturnCode = "4659";
+
+		@Test
+		@DisplayName("null short choice return code throws NullPointerException")
+		void nullShortChoiceReturnCodeThrows() {
+			assertThrows(NullPointerException.class, () -> validateShortChoiceReturnCode(null));
+		}
+
+		@ParameterizedTest
+		@DisplayName("invalid short choice return code throws FailedValidationException")
+		@ValueSource(strings = { "", "0", "12345" })
+		void invalidShortChoiceReturnCodeThrows(final String invalidShortChoiceReturnCode) {
+			assertThrows(FailedValidationException.class, () -> validateShortChoiceReturnCode(invalidShortChoiceReturnCode));
+		}
+
+		@Test
+		@DisplayName("valid short choice return code does not throw")
+		void validShortChoiceReturnCodeDoesNotThrow() {
+			final String validatedString = assertDoesNotThrow(() -> validateShortChoiceReturnCode(validShortChoiceReturnCode));
+			assertEquals(validShortChoiceReturnCode, validatedString);
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateShortVoteCastReturnCode with")
+	class ValidateShortVoteCastReturnCodeTest {
+
+		private final String validShortVoteCastReturnCode = "46595978";
+
+		@Test
+		@DisplayName("null short vote cast return code throws NullPointerException")
+		void nullShortVoteCastReturnCodeThrows() {
+			assertThrows(NullPointerException.class, () -> validateShortVoteCastReturnCode(null));
+		}
+
+		@ParameterizedTest
+		@DisplayName("invalid short vote cast return code throws FailedValidationException")
+		@ValueSource(strings = { "", "0", "123456789" })
+		void invalidShortVoteCastReturnCodeThrows(final String invalidShortVoteCastReturnCode) {
+			assertThrows(FailedValidationException.class, () -> validateShortVoteCastReturnCode(invalidShortVoteCastReturnCode));
+		}
+
+		@Test
+		@DisplayName("valid short vote cast return code does not throw")
+		void validShortVoteCastReturnCodeDoesNotThrow() {
+			final String validatedString = assertDoesNotThrow(() -> validateShortVoteCastReturnCode(validShortVoteCastReturnCode));
+			assertEquals(validShortVoteCastReturnCode, validatedString);
+		}
+	}
+
+	@Nested
+	@DisplayName("Calling validateAbstentionChoiceReturnCode with")
+	class ValidateAbstentionChoiceReturnCodeTest {
+
+		private final String validAbstentionChoiceReturnCode = "564892";
+
+		@Test
+		@DisplayName("null abstention choice return code throws NullPointerException")
+		void nullAbstentionChoiceReturnCodeThrows() {
+			assertThrows(NullPointerException.class, () -> validateAbstentionChoiceReturnCode(null));
+		}
+
+		@ParameterizedTest
+		@DisplayName("invalid abstention choice return code throws FailedValidationException")
+		@ValueSource(strings = { "", "0", "1234567" })
+		void invalidAbstentionChoiceReturnCodeThrows(final String invalidAbstentionChoiceReturnCode) {
+			assertThrows(FailedValidationException.class, () -> validateAbstentionChoiceReturnCode(invalidAbstentionChoiceReturnCode));
+		}
+
+		@Test
+		@DisplayName("valid abstention choice return code does not throw")
+		void validAbstentionChoiceReturnCodeDoesNotThrow() {
+			final String validatedString = assertDoesNotThrow(() -> validateAbstentionChoiceReturnCode(validAbstentionChoiceReturnCode));
+			assertEquals(validAbstentionChoiceReturnCode, validatedString);
 		}
 	}
 

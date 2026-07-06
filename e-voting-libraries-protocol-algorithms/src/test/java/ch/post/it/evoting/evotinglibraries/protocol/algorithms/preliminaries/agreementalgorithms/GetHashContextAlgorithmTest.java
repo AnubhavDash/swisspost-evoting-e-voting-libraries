@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
@@ -52,21 +53,29 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.AbstentionGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
+import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.NumberOfSelectionsVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 
 @DisplayName("GetHashContextAlgorithm calling")
@@ -80,6 +89,7 @@ class GetHashContextAlgorithmTest {
 	private String electionEventId;
 	private String verificationCardSetId;
 	private PrimesMappingTable primesMappingTable;
+	private ElectoralModelContext electoralModelContext;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
@@ -106,40 +116,45 @@ class GetHashContextAlgorithmTest {
 		final int choiceReturnCodesEncryptionPublicKeyLength =
 				secureRandom.nextInt(electionPublicKeyLength, MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(choiceReturnCodesEncryptionPublicKeyLength);
+
+		electoralModelContext = ElectionEventContextPayloadGenerator.generateElectoralModelContext();
 	}
 
 	@Test
 	@DisplayName("getHashContext with null arguments throws a NullPointerException")
 	void getHashContextWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> getHashContextAlgorithm.getHashContext(null, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey));
+				() -> getHashContextAlgorithm.getHashContext(null, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext,
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
-				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, null, verificationCardSetId, primesMappingTable, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey));
+				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, null, verificationCardSetId, primesMappingTable, electoralModelContext,
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
-				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, null, primesMappingTable, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey));
+				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, null, primesMappingTable, electoralModelContext,
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
-				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, null, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey));
+				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, null, electoralModelContext,
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
 				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable, null,
-						choiceReturnCodesEncryptionPublicKey));
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(NullPointerException.class,
 				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-						electionPublicKey, null));
+						electoralModelContext, null, choiceReturnCodesEncryptionPublicKey));
+		assertThrows(NullPointerException.class,
+				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
+						electoralModelContext, electionPublicKey, null));
 	}
 
 	@Test
 	@DisplayName("getHashContext with non UUIDs throws a FailedValidationException")
 	void getHashContextWithNonUuidsThrows() {
 		assertThrows(FailedValidationException.class,
-				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, "nonUUID", verificationCardSetId, primesMappingTable, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey));
+				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, "nonUUID", verificationCardSetId, primesMappingTable,
+						electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertThrows(FailedValidationException.class,
-				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, "nonUUID", primesMappingTable, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey));
+				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, "nonUUID", primesMappingTable, electoralModelContext,
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 	}
 
 	@Test
@@ -151,7 +166,7 @@ class GetHashContextAlgorithmTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId,
-						differentGroupPrimesMappingTable, electionPublicKey, choiceReturnCodesEncryptionPublicKey));
+						differentGroupPrimesMappingTable, electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertEquals("The pTable's group must be the same as the encryption group.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -164,7 +179,7 @@ class GetHashContextAlgorithmTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-						differentElectionPublicKey, choiceReturnCodesEncryptionPublicKey));
+						electoralModelContext, differentElectionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		assertEquals("The election public key's group must be the same as the encryption group.", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -178,7 +193,7 @@ class GetHashContextAlgorithmTest {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-						electionPublicKey, differentChoiceReturnCodesEncryptionPublicKey));
+						electoralModelContext, electionPublicKey, differentChoiceReturnCodesEncryptionPublicKey));
 		assertEquals("The choice return codes encryption public key's group must be the same as the encryption group.",
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -188,7 +203,7 @@ class GetHashContextAlgorithmTest {
 	void getHashContextWithValidArgumentsReturns() {
 		final String result = assertDoesNotThrow(
 				() -> getHashContextAlgorithm.getHashContext(encryptionGroup, electionEventId, verificationCardSetId, primesMappingTable,
-						electionPublicKey, choiceReturnCodesEncryptionPublicKey));
+						electoralModelContext, electionPublicKey, choiceReturnCodesEncryptionPublicKey));
 		final Base64 base64 = BaseEncodingFactory.createBase64();
 		assertEquals(BASE64_ENCODED_HASH_OUTPUT_LENGTH, result.length());
 		assertDoesNotThrow(() -> base64.base64Decode(result));
@@ -198,11 +213,12 @@ class GetHashContextAlgorithmTest {
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("getHashContext with specific values returns expected output")
 	void getHashContextWithSpecificValues(final GqGroup gqGroup, final String electionEventId, final String verificationCardSetId,
-			final PrimesMappingTable primesMappingTable, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey, final String hash, final String description) {
+			final PrimesMappingTable primesMappingTable, final ElectoralModelContext electoralModelContext,
+			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
+			final String hash, final String description) {
 		assertEquals(hash,
-				getHashContextAlgorithm.getHashContext(gqGroup, electionEventId, verificationCardSetId, primesMappingTable, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey), String.format("assertion failed for: %s", description));
+				getHashContextAlgorithm.getHashContext(gqGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext,
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey), String.format("assertion failed for: %s", description));
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
@@ -243,24 +259,40 @@ class GetHashContextAlgorithmTest {
 
 				final PrimesMappingTable pTable = PrimesMappingTable.from(primesMappingTableEntries);
 
+				final JsonData electoralModelContextData = context.getJsonData("Lambda");
+				final ImmutableList<Integer> psiElements = electoralModelContextData.getJsonData("psi").jsonNode().values().stream()
+						.map(JsonNode::asInt)
+						.collect(toImmutableList());
+				final ImmutableList<String> domainsOfInfluence = Arrays.stream(electoralModelContextData.get("DoI", String[].class))
+						.collect(toImmutableList());
+				final ImmutableList<Integer> pgElements = electoralModelContextData.getJsonData("pg").jsonNode().values().stream()
+						.map(JsonNode::asInt)
+						.collect(toImmutableList());
+				final ZqGroup zTwo = new ZqGroup(BigInteger.TWO);
+				final GroupVector<ZqElement, ZqGroup> agElements = Arrays.stream(electoralModelContextData.get("ag", BigInteger[].class))
+						.map(agElement -> ZqElement.create(agElement, zTwo))
+						.collect(toGroupVector());
+				final ElectoralModelContext electoralModelContext = new ElectoralModelContext(new NumberOfSelectionsVector(psiElements),
+						domainsOfInfluence, new PresentationGroupsVector(pgElements), new AbstentionGroupsVector(agElements));
+
 				final BigInteger[] electionPublicKeyElements = context.get("ELpk", BigInteger[].class);
 				final GroupVector<GqElement, GqGroup> electionPublicKeyVector = Arrays.stream(electionPublicKeyElements)
 						.map(bi -> GqElement.GqElementFactory.fromValue(bi, gqGroup))
-						.collect(GroupVector.toGroupVector());
+						.collect(toGroupVector());
 				final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(electionPublicKeyVector);
 
 				final BigInteger[] ccrEncryptionPublicKeyElements = context.get("pkCCR", BigInteger[].class);
 				final GroupVector<GqElement, GqGroup> ccrEncryptionPublicKeyVector = Arrays.stream(ccrEncryptionPublicKeyElements)
 						.map(bi -> GqElement.GqElementFactory.fromValue(bi, gqGroup))
-						.collect(GroupVector.toGroupVector());
+						.collect(toGroupVector());
 				final ElGamalMultiRecipientPublicKey ccrEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(ccrEncryptionPublicKeyVector);
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
 				final String hash = output.jsonNode().asString();
 
-				return Arguments.of(gqGroup, electionEventId, verificationCardSetId, pTable, electionPublicKey, ccrEncryptionPublicKey, hash,
-						testParameters.getDescription());
+				return Arguments.of(gqGroup, electionEventId, verificationCardSetId, pTable, electoralModelContext, electionPublicKey,
+						ccrEncryptionPublicKey, hash, testParameters.getDescription());
 			}
 		});
 	}

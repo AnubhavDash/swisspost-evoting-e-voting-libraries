@@ -45,6 +45,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
@@ -124,6 +125,21 @@ class GetHashElectionEventContextAlgorithmTest {
 							.collect(toImmutableList());
 					final HashableList h_pTable_j = HashableList.of(HashableList.from(v_p_tau_sigma));
 
+					final HashableList h_Lambda_j = HashableList.of(
+							v.getElectoralModelContext().numberOfSelectionsVector().values().stream()
+									.map(HashableBigInteger::from)
+									.collect(toHashableList()),
+							v.getElectoralModelContext().domainsOfInfluence().stream()
+									.map(HashableString::from)
+									.collect(toHashableList()),
+							v.getElectoralModelContext().presentationGroupsVector().values().stream()
+									.map(HashableBigInteger::from)
+									.collect(toHashableList()),
+							v.getElectoralModelContext().abstentionGroupsVector().values().stream()
+									.map(ZqElement::getValue)
+									.map(HashableBigInteger::from).collect(toHashableList())
+					);
+
 					// h_vcs_j
 					return HashableList.of(
 							HashableString.from(v.getVerificationCardSetId()),
@@ -136,7 +152,7 @@ class GetHashElectionEventContextAlgorithmTest {
 							HashableBigInteger.from(v.getNumberOfEligibleVoters()),
 							HashableBigInteger.from(v.getGracePeriod()),
 							h_pTable_j,
-							v.getDomainsOfInfluence().stream().map(HashableString::from).collect(toHashableList())
+							h_Lambda_j
 					);
 				}).collect(toImmutableList());
 

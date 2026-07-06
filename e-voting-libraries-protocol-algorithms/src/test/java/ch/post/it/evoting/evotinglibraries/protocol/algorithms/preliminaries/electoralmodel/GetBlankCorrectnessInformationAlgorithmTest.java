@@ -32,7 +32,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 class GetBlankCorrectnessInformationAlgorithmTest {
 
 	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
-	private static final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
+	private static final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm(
+			new GetBlankActualVotingOptionsAlgorithm(), new GetCorrectnessInformationAlgorithm());
 
 	private static PrimesMappingTable primesMappingTable;
 
@@ -41,8 +42,8 @@ class GetBlankCorrectnessInformationAlgorithmTest {
 		primesMappingTable = primesMappingTableGenerator.generate();
 	}
 
-	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
+	@DisplayName("with any null input throws a NullPointerException.")
 	void nullInputThrows() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
@@ -50,8 +51,8 @@ class GetBlankCorrectnessInformationAlgorithmTest {
 		);
 	}
 
-	@DisplayName("with valid inputs behaves as expected.")
 	@Test
+	@DisplayName("with valid inputs behaves as expected.")
 	void happyPath() {
 		final ImmutableList<CorrectnessInformation> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(
 				primesMappingTable);

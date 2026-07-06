@@ -52,14 +52,14 @@ class GetSemanticInformationAlgorithmTest {
 		primesMappingTable = primesMappingTableGenerator.generate(semanticInformation);
 	}
 
-	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
+	@DisplayName("with any null input throws a NullPointerException.")
 	void nullInputThrows() {
 		assertThrows(NullPointerException.class, () -> getSemanticInformationAlgorithm.getSemanticInformation(null));
 	}
 
-	@DisplayName("with valid inputs behaves as expected.")
 	@Test
+	@DisplayName("with valid inputs behaves as expected.")
 	void happyPath() {
 		final ImmutableList<SemanticInformation> getSemanticInformation =
 				getSemanticInformationAlgorithm.getSemanticInformation(primesMappingTable);

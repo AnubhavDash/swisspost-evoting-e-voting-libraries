@@ -65,15 +65,15 @@ class IsWriteInOptionAlgorithmTest {
 		encodedVotingOption = smallPrimeGroupMembers.get(random.nextInt(smallPrimeGroupMembers.size()));
 	}
 
-	@DisplayName("null parameters throws a NullPointerException")
 	@Test
+	@DisplayName("null parameters throws a NullPointerException")
 	void isWriteInOptionWithNullParameters() {
 		assertThrows(NullPointerException.class, () -> algorithm.isWriteInOption(encodedWriteInVotingOptions, null));
 		assertThrows(NullPointerException.class, () -> algorithm.isWriteInOption(null, encodedVotingOption));
 	}
 
-	@DisplayName("encodedVotingOption of different group throws an IllegalArgumentException")
 	@Test
+	@DisplayName("encodedVotingOption of different group throws an IllegalArgumentException")
 	void isWriteInOptionWithEncodedVotingOptionOfDifferentGroup() {
 		final GqGroup differentGqGroup = GroupTestData.getGqGroup();
 		final PrimeGqElement differentGroupEncodedVotingOption = getSmallPrimeGroupMembers(differentGqGroup, 1).getFirst();

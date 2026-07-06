@@ -17,6 +17,7 @@ package ch.post.it.evoting.evotinglibraries.domain.election.generators;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
+import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getAbstentionPositionActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getAnswerActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getBlankCandidatePositionActualVotingOption;
 import static ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption.getCandidateActualVotingOption;
@@ -25,6 +26,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInf
 import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getBlankCandidatePositionCorrectnessInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getCandidateCorrectnessInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation.getWriteInPositionCorrectnessInformation;
+import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getAbstentionPositionSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getAnswerSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getBlankCandidatePositionSemanticInformation;
 import static ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation.getCandidateSemanticInformation;
@@ -109,27 +111,28 @@ public class PrimesMappingTableGenerator {
 	}
 
 	/**
-	 * @return a {@link PrimesMappingTable} representing a simple election with write-ins and vote.
+	 * @return a {@link PrimesMappingTable} representing a simple election with write-ins, abstentions and vote.
 	 */
 	public PrimesMappingTable generate() {
-		final int pTableSize = 24;
+		final int pTableSize = 27;
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getSmallPrimeGroupMembers(encryptionGroup, pTableSize);
 
 		final ImmutableList<PrimesMappingTableEntry> primesMappingTableEntries = Stream.concat(
 				generatePrimesMappingTableEntriesWriteIns(encodedVotingOptions).stream(),
-				generatePrimesMappingTableEntriesVote(encodedVotingOptions.subVector(12, 24)).stream()
+				generatePrimesMappingTableEntriesVote(encodedVotingOptions.subVector(15, 27)).stream()
 		).collect(toImmutableList());
 
 		return PrimesMappingTable.from(primesMappingTableEntries);
 	}
 
 	/**
-	 * @return a list of {@link PrimesMappingTableEntry} representing a simple election with write-ins. There are 12 options where 3 are write-ins and
-	 * 3 are blanks.
+	 * @return a list of {@link PrimesMappingTableEntry} representing a simple election with write-ins. There are 15 options where 3 are blank,
+	 * 3 are write-ins and 3 are abstentions.
 	 */
 	private ImmutableList<PrimesMappingTableEntry> generatePrimesMappingTableEntriesWriteIns(
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		final String electionIdentifier = "majorz_test";
+		final String presentationGroupIdentifier = "pg_test";
 
 		return ImmutableList.of(
 				// Candidates.
@@ -207,6 +210,26 @@ public class PrimesMappingTableGenerator {
 						encodedVotingOptions.get(11),
 						getWriteInPositionSemanticInformation(3),
 						getWriteInPositionCorrectnessInformation(electionIdentifier)
+				),
+
+				// Abstentions.
+				new PrimesMappingTableEntry(
+						getAbstentionPositionActualVotingOption(presentationGroupIdentifier, "34de3adc-hd8s-9304-1439-35gh2947abdg"),
+						encodedVotingOptions.get(12),
+						getAbstentionPositionSemanticInformation(1, 1),
+						getCandidateCorrectnessInformation(electionIdentifier)
+				),
+				new PrimesMappingTableEntry(
+						getAbstentionPositionActualVotingOption(presentationGroupIdentifier, "561jdoe5-83j7-9274-283g-ahdbf8372hd7"),
+						encodedVotingOptions.get(13),
+						getAbstentionPositionSemanticInformation(1, 2),
+						getCandidateCorrectnessInformation(electionIdentifier)
+				),
+				new PrimesMappingTableEntry(
+						getAbstentionPositionActualVotingOption(presentationGroupIdentifier, "28366n83-08dd-7d89-b35d-1c23kkg43g3f"),
+						encodedVotingOptions.get(14),
+						getAbstentionPositionSemanticInformation(1, 3),
+						getCandidateCorrectnessInformation(electionIdentifier)
 				)
 		);
 	}

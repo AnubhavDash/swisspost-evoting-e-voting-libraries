@@ -46,23 +46,26 @@ public final class ProcessPlaintextsAlgorithm {
 	private final FactorizeAlgorithm factorizeAlgorithm;
 	private final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
+	private final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm;
 
 	public ProcessPlaintextsAlgorithm(
 			final ElGamal elGamal,
 			final FactorizeAlgorithm factorizeAlgorithm,
 			final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
+			final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm) {
 		this.elGamal = elGamal;
 		this.factorizeAlgorithm = factorizeAlgorithm;
 		this.decodeWriteInsAlgorithm = decodeWriteInsAlgorithm;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
+		this.processInvalidEncodingAlgorithm = processInvalidEncodingAlgorithm;
 	}
 
 	/**
 	 * Factorizes each plaintext vote to retrieve the voter's encoded voting options, decodes them to the actual voting options, and decodes the
 	 * write-in fields (if present).
 	 *
-	 * @param context        the context as a {@link ProcessPlaintextsContext}. Must be non-null.
+	 * @param context        the context as a {@link ProcessContext}. Must be non-null.
 	 * @param plaintextVotes m, the list of plaintext votes. Must be non-null.
 	 * @return &#40;L<sub>votes</sub>, L<sub>decodedVotes</sub>, L<sub>writeIns</sub>) - the list of decrypted votes, the list of decoded votes and
 	 * the list of decoded write-ins as a {@link ProcessPlaintextsOutput}.
@@ -76,7 +79,7 @@ public final class ProcessPlaintextsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public ProcessPlaintextsOutput processPlaintexts(final ProcessPlaintextsContext context,
+	public ProcessPlaintextsOutput processPlaintexts(final ProcessContext context,
 			final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes) {
 		checkNotNull(context);
 		checkNotNull(plaintextVotes);
@@ -131,7 +134,9 @@ public final class ProcessPlaintextsAlgorithm {
 			final ImmutableList<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsContext(p_w_tilde, psi, delta),
 					new DecodeWriteInsInput(p_k_hat, w_k));
 
-			return new VoterSelection(p_k_hat, v_k_hat, s_k_hat);
+			final ImmutableList<ActualVotingOption> v_k_hat_prime = processInvalidEncodingAlgorithm.processInvalidEncoding(context, v_k_hat);
+
+			return new VoterSelection(p_k_hat, v_k_hat_prime, s_k_hat);
 		}).collect(toImmutableList());
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = voterSelections.stream()

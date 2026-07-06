@@ -65,8 +65,8 @@ class GetCorrectnessInformationAlgorithmTest {
 		getCorrectnessInformationAlgorithm = new GetCorrectnessInformationAlgorithm();
 	}
 
-	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
+	@DisplayName("with any null input throws a NullPointerException.")
 	void nullInputThrows() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
@@ -76,8 +76,8 @@ class GetCorrectnessInformationAlgorithmTest {
 		);
 	}
 
-	@DisplayName("with any list of invalid actual voting option input throws an IllegalArgumentException.")
 	@Test
+	@DisplayName("with any list of invalid actual voting option input throws an IllegalArgumentException.")
 	void invalidInputThrows() {
 		final ImmutableList<ActualVotingOption> otherActualVotingOptions = ImmutableList.of(
 				new ActualVotingOption("otherActualVotingOption|otherId"));
@@ -88,8 +88,8 @@ class GetCorrectnessInformationAlgorithmTest {
 		assertEquals("Each actual voting option must be part of the pTable.", Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
-	@DisplayName("with any list of duplicated actual voting option input throws an IllegalArgumentException.")
 	@Test
+	@DisplayName("with any list of duplicated actual voting option input throws an IllegalArgumentException.")
 	void invalidDuplicatedActualVotingOptionsInputThrows() {
 		final ImmutableList<ActualVotingOption> duplicatedActualVotingOptions = ImmutableList.of(actualVotingOptions.get(0),
 				actualVotingOptions.get(0));
@@ -100,8 +100,8 @@ class GetCorrectnessInformationAlgorithmTest {
 		assertEquals("All actual voting options must be distinct.", Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
-	@DisplayName("with valid inputs behaves as expected.")
 	@Test
+	@DisplayName("with valid inputs behaves as expected.")
 	void happyPath() {
 
 		final ImmutableList<Integer> indexes = IntStream.range(0, actualVotingOptions.size())

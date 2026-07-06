@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.validate;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
@@ -42,7 +41,7 @@ import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.annotation.JsonPOJOBuilder;
 
 @JsonPropertyOrder({ "verificationCardSetId", "verificationCardSetAlias", "verificationCardSetDescription", "ballotBoxId", "ballotBoxStartTime",
-		"ballotBoxFinishTime", "testBallotBox", "numberOfEligibleVoters", "gracePeriod", "primesMappingTable", "domainsOfInfluence" })
+		"ballotBoxFinishTime", "testBallotBox", "numberOfEligibleVoters", "gracePeriod", "primesMappingTable", "electoralModelContext" })
 @JsonDeserialize(builder = VerificationCardSetContext.Builder.class)
 public final class VerificationCardSetContext implements HashableList {
 
@@ -56,7 +55,7 @@ public final class VerificationCardSetContext implements HashableList {
 	private final int numberOfEligibleVoters;
 	private final int gracePeriod;
 	private final PrimesMappingTable primesMappingTable;
-	private final ImmutableList<String> domainsOfInfluence;
+	private final ElectoralModelContext electoralModelContext;
 
 	@SuppressWarnings("java:S107")
 	private VerificationCardSetContext(
@@ -70,14 +69,13 @@ public final class VerificationCardSetContext implements HashableList {
 			final int numberOfEligibleVoters,
 			final int gracePeriod,
 			final PrimesMappingTable primesMappingTable,
-			final ImmutableList<String> domainsOfInfluence
+			final ElectoralModelContext electoralModelContext
 	) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.verificationCardSetAlias = validateXsToken(verificationCardSetAlias);
 		this.verificationCardSetDescription = validateNonBlankUCS(verificationCardSetDescription);
 		this.ballotBoxId = validateUUID(ballotBoxId);
-		this.domainsOfInfluence = checkNotNull(domainsOfInfluence);
-		checkArgument(!domainsOfInfluence.isEmpty(), "The list of domains of influence must not be empty.");
+		this.electoralModelContext = checkNotNull(electoralModelContext);
 		checkArgument(ballotBoxStartTime.isBefore(ballotBoxFinishTime) || ballotBoxStartTime.equals(ballotBoxFinishTime),
 				"The ballot box start time must not be after the ballot box finish time.");
 		this.ballotBoxStartTime = ballotBoxStartTime;
@@ -129,8 +127,8 @@ public final class VerificationCardSetContext implements HashableList {
 		return primesMappingTable;
 	}
 
-	public ImmutableList<String> getDomainsOfInfluence() {
-		return domainsOfInfluence;
+	public ElectoralModelContext getElectoralModelContext() {
+		return electoralModelContext;
 	}
 
 	@JsonIgnore
@@ -151,7 +149,7 @@ public final class VerificationCardSetContext implements HashableList {
 				HashableBigInteger.from(BigInteger.valueOf(numberOfEligibleVoters)),
 				HashableBigInteger.from(BigInteger.valueOf(gracePeriod)),
 				primesMappingTable,
-				domainsOfInfluence.stream().map(HashableString::from).collect(toHashableList()));
+				electoralModelContext);
 	}
 
 	@Override
@@ -168,13 +166,13 @@ public final class VerificationCardSetContext implements HashableList {
 				that.verificationCardSetAlias) && Objects.equals(verificationCardSetDescription, that.verificationCardSetDescription)
 				&& Objects.equals(ballotBoxId, that.ballotBoxId) && Objects.equals(ballotBoxStartTime, that.ballotBoxStartTime)
 				&& Objects.equals(ballotBoxFinishTime, that.ballotBoxFinishTime) && Objects.equals(primesMappingTable,
-				that.primesMappingTable) && Objects.equals(domainsOfInfluence, that.domainsOfInfluence);
+				that.primesMappingTable) && Objects.equals(electoralModelContext, that.electoralModelContext);
 	}
 
 	@Override
 	public int hashCode() {
 		return Objects.hash(verificationCardSetId, verificationCardSetAlias, verificationCardSetDescription, ballotBoxId, ballotBoxStartTime,
-				ballotBoxFinishTime, testBallotBox, numberOfEligibleVoters, gracePeriod, primesMappingTable, domainsOfInfluence);
+				ballotBoxFinishTime, testBallotBox, numberOfEligibleVoters, gracePeriod, primesMappingTable, electoralModelContext);
 	}
 
 	@JsonPOJOBuilder(withPrefix = "set")
@@ -189,7 +187,7 @@ public final class VerificationCardSetContext implements HashableList {
 		private int numberOfEligibleVoters;
 		private int gracePeriod;
 		private PrimesMappingTable primesMappingTable;
-		private ImmutableList<String> domainsOfInfluence;
+		private ElectoralModelContext electoralModelContext;
 
 		@JsonProperty("verificationCardSetId")
 		public Builder setVerificationCardSetId(final String verificationCardSetId) {
@@ -251,9 +249,9 @@ public final class VerificationCardSetContext implements HashableList {
 			return this;
 		}
 
-		@JsonProperty("domainsOfInfluence")
-		public Builder setDomainsOfInfluence(final ImmutableList<String> domainsOfInfluence) {
-			this.domainsOfInfluence = domainsOfInfluence;
+		@JsonProperty("electoralModelContext")
+		public Builder setElectoralModelContext(final ElectoralModelContext electoralModelContext) {
+			this.electoralModelContext = electoralModelContext;
 			return this;
 		}
 
@@ -269,7 +267,7 @@ public final class VerificationCardSetContext implements HashableList {
 					numberOfEligibleVoters,
 					gracePeriod,
 					primesMappingTable,
-					domainsOfInfluence
+					electoralModelContext
 			);
 		}
 

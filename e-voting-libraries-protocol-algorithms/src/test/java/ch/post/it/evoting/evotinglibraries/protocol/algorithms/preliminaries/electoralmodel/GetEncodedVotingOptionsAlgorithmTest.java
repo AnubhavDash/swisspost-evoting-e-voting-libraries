@@ -69,8 +69,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 
 	}
 
-	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
+	@DisplayName("with any null input throws a NullPointerException.")
 	void nullInputThrows() {
 		assertAll(() -> assertThrows(NullPointerException.class,
 						() -> getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(null, actualVotingOptions)),
@@ -79,8 +79,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 
 	}
 
-	@DisplayName("with bigger size of actual voting options throws an IllegalArgumentException.")
 	@Test
+	@DisplayName("with bigger size of actual voting options throws an IllegalArgumentException.")
 	void biggerSizeOfActualVotingOptionsThrows() {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, biggerActualVotingOptions));
@@ -92,8 +92,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		assertEquals(expected, Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
-	@DisplayName("with actual voting options not subset of pTable throws an IllegalArgumentException.")
 	@Test
+	@DisplayName("with actual voting options not subset of pTable throws an IllegalArgumentException.")
 	void actualVotingOptionsNotSubsetOfPTableThrows() {
 		final ImmutableList<ActualVotingOption> actualVotingOptionsNotSubset = ImmutableList.of(
 				actualVotingOptions.get(0),
@@ -118,8 +118,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		assertEquals("All actual voting options must be distinct.", Throwables.getRootCause(illegalArgumentException2).getMessage());
 	}
 
-	@DisplayName("with empty encoded voting options returns all actual voting options.")
 	@Test
+	@DisplayName("with empty encoded voting options returns all actual voting options.")
 	void emptyEncodedVotingOptions() {
 		final GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions =
 				getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, ImmutableList.emptyList());
@@ -127,8 +127,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		assertEquals(encodedVotingOptions, getEncodedVotingOptions);
 	}
 
-	@DisplayName("with valid inputs behaves as expected.")
 	@Test
+	@DisplayName("with valid inputs behaves as expected.")
 	void happyPath() {
 		final int upperBound = desiredNumberOfPrimes - 1;
 		final GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions =

@@ -203,7 +203,7 @@ public class ElectionEventContextPayloadGenerator {
 				.setNumberOfEligibleVoters(numberOfEligibleVoters)
 				.setGracePeriod(gracePeriod)
 				.setPrimesMappingTable(primesMappingTable)
-				.setDomainsOfInfluence(ImmutableList.of("doid-ch1-mu", "doid-ct1-mu"))
+				.setElectoralModelContext(generateElectoralModelContext())
 				.build();
 	}
 

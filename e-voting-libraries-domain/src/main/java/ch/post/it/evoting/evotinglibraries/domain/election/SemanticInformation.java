@@ -39,7 +39,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  *     <li>Blank answer: {@link VotingOptionType#BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} question (de, fr, it, rm) {@value SEMANTIC_INFORMATION_DELIMITER} answer (de, fr, it, rm)</li>
  *     <li>Non-blank list: {@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} list description (de, fr, it, rm)</li>
  *     <li>Blank list: {@link VotingOptionType#BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} list description (de, fr, it, rm)</li>
- *     <li>Candidate: <{@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} family name {@value SEMANTIC_INFORMATION_DELIMITER} call name {@value SEMANTIC_INFORMATION_DELIMITER} date of birth></li>
+ *     <li>Candidate: <{@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} family name {@value SEMANTIC_INFORMATION_DELIMITER} call name {@value SEMANTIC_INFORMATION_DELIMITER} date/year of birth></li>
  *     <li>Blank candidate position: {@link VotingOptionType#BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} {@value EMPTY_CANDIDATE_POSITION}[position number]</li>
  *     <li>Write-in position: {@link VotingOptionType#WRITE_IN} {@value SEMANTIC_INFORMATION_DELIMITER} {@value WRITE_IN_POSITION}[position number]</li>
  *     <li>Abstention position: {@link VotingOptionType#ABSTENTION} {@value SEMANTIC_INFORMATION_DELIMITER} {@value PRESENTATION_GROUP_POSITION}[position number] {@value SEMANTIC_INFORMATION_DELIMITER} {@value ABSTENTION_POSITION}[position number]</li>
@@ -102,6 +102,17 @@ public record SemanticInformation(@JsonValue
 	}
 
 	/**
+	 * @return the presentation group position number if the semantic information corresponds to an abstention position, -1 otherwise.
+	 */
+	public int getPresentationGroupPositionNumber() {
+		final String[] information = value.split(SEMANTIC_INFORMATION_SPLIT_REGEX, -1);
+
+		return information[1].matches(PRESENTATION_GROUP_POSITION_REGEX) ?
+				Integer.parseInt(information[1].split(PRESENTATION_GROUP_POSITION, -1)[1]) :
+				-1;
+	}
+
+	/**
 	 * Creates the semantic information of an answer.
 	 *
 	 * @param isBlank            true if the answer is blank, false otherwise.
@@ -155,19 +166,19 @@ public record SemanticInformation(@JsonValue
 	/**
 	 * Creates the semantic information of a candidate.
 	 *
-	 * @param familyName  the candidate family name. Must be a valid non blank UTF8 string.
-	 * @param callName    the candidate call name. Must be a valid non blank UTF8 string.
-	 * @param dateOfBirth the candidate date of birth. Must be a valid non blank UTF8 string.
+	 * @param familyName      the candidate family name. Must be a valid non blank UTF8 string.
+	 * @param callName        the candidate call name. Must be a valid non blank UTF8 string.
+	 * @param dateYearOfBirth the candidate date/year of birth. Must be a valid non blank UTF8 string.
 	 * @return {@link VotingOptionType#NON_BLANK} {@value SEMANTIC_INFORMATION_DELIMITER} family name {@value SEMANTIC_INFORMATION_DELIMITER} call
-	 * name {@value SEMANTIC_INFORMATION_DELIMITER} date of birth
+	 * name {@value SEMANTIC_INFORMATION_DELIMITER} date/year of birth
 	 */
 	public static SemanticInformation getCandidateSemanticInformation(final String familyName, final String callName,
-			final String dateOfBirth) {
+			final String dateYearOfBirth) {
 		validateNonBlankUCS(familyName);
 		validateNonBlankUCS(callName);
-		validateNonBlankUCS(dateOfBirth);
+		validateNonBlankUCS(dateYearOfBirth);
 
-		return join(VotingOptionType.NON_BLANK, familyName, callName, dateOfBirth);
+		return join(VotingOptionType.NON_BLANK, familyName, callName, dateYearOfBirth);
 	}
 
 	/**
