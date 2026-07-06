@@ -67,7 +67,7 @@ class ConfirmVoteAgreementInputTest {
 	@Test
 	@DisplayName("not enough ccrHashedLongVoteCastReturnCodeShares throws an IllegalArgumentException.")
 	void notEnoughCcrHashedLongVoteCastReturnCodeSharesThrowsIllegalArgumentException() {
-		final ImmutableList<String> notEnoughShares = IntStream.range(0, ControlComponentNode.ids().size() - 1)
+		final ImmutableList<String> notEnoughShares = IntStream.range(0, ControlComponentNode.numberOfIds() - 1)
 				.mapToObj(j -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
 				.collect(ImmutableList.toImmutableList());
 
@@ -81,7 +81,7 @@ class ConfirmVoteAgreementInputTest {
 	@Test
 	@DisplayName("too many ccrHashedLongVoteCastReturnCodeShares throws an IllegalArgumentException.")
 	void tooManyCcrHashedLongVoteCastReturnCodeSharesThrowsIllegalArgumentException() {
-		final ImmutableList<String> tooManyShares = IntStream.range(0, ControlComponentNode.ids().size() + 1)
+		final ImmutableList<String> tooManyShares = IntStream.range(0, ControlComponentNode.numberOfIds() + 1)
 				.mapToObj(j -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
 				.collect(ImmutableList.toImmutableList());
 

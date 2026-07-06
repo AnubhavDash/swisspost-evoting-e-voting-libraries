@@ -62,11 +62,11 @@ public class BigIntegerExponentiationOptimizer {
 	private final Cache<BigIntegersOptimizationsCacheKey, AtomicLong> counter;
 
 	public BigIntegerExponentiationOptimizer() {
-		this(BigIntegersOptimizations.BlockWidth.HUGE);
+		this(BigIntegersOptimizations.BlockWidth.BIG);
 	}
 
 	public BigIntegerExponentiationOptimizer(final BigIntegersOptimizations.BlockWidth gqGroupBlockWidth) {
-		this(2_000_000_000L, 10, gqGroupBlockWidth, Duration.ofSeconds(120), Duration.ofSeconds(120), 20, Duration.ofSeconds(5));
+		this(2_000_000_000L, 10, gqGroupBlockWidth, Duration.ofSeconds(14400), Duration.ofSeconds(14400), 20, Duration.ofSeconds(5));
 	}
 
 	public BigIntegerExponentiationOptimizer(final long minFreeMemoryToKeepForSystem, final int minPercentFreeMemoryToKeepForSystem,

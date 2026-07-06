@@ -34,7 +34,7 @@ public record ConfirmVoteAgreementInput(ImmutableList<String> ccrHashedLongVoteC
 
 	public ConfirmVoteAgreementInput {
 		checkNotNull(ccrHashedLongVoteCastReturnCodeShares);
-		checkArgument(ccrHashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.ids().size(),
+		checkArgument(ccrHashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.numberOfIds(),
 				"There must be as many CCR's hashed long Vote Cast Return Code shares as node ids.");
 		checkArgument(ccrHashedLongVoteCastReturnCodeShares.stream().allMatch(share -> share.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH),
 				"The length of the CCR's hashed long Vote Cast Return Code shares elements must be equal to l_HB64. [l_HB64: %s]",

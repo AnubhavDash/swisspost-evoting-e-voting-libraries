@@ -30,7 +30,6 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -92,7 +91,6 @@ class GetHashElectionEventContextAlgorithmTest {
 		assertDoesNotThrow(() -> base64.base64Decode(result));
 	}
 
-	@Disabled("Waiting on testdata adaptation.")
 	@ParameterizedTest
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("specific values returns expected output")

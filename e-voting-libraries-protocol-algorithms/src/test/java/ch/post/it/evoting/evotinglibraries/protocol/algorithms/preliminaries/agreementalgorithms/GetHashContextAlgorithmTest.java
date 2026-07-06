@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
+import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
@@ -32,7 +33,6 @@ import java.util.stream.StreamSupport;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -53,14 +53,19 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
+import ch.post.it.evoting.evotinglibraries.domain.election.AbstentionGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
+import ch.post.it.evoting.evotinglibraries.domain.election.NumberOfSelectionsVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.SemanticInformation;
@@ -70,6 +75,7 @@ import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEven
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
 
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 
 @DisplayName("GetHashContextAlgorithm calling")
@@ -203,16 +209,16 @@ class GetHashContextAlgorithmTest {
 		assertDoesNotThrow(() -> base64.base64Decode(result));
 	}
 
-	@Disabled("Json file does not contain electoralModelContext yet.")
 	@ParameterizedTest
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("getHashContext with specific values returns expected output")
 	void getHashContextWithSpecificValues(final GqGroup gqGroup, final String electionEventId, final String verificationCardSetId,
-			final PrimesMappingTable primesMappingTable, final ElectoralModelContext electoralModelContext, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey, final String hash, final String description) {
+			final PrimesMappingTable primesMappingTable, final ElectoralModelContext electoralModelContext,
+			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
+			final String hash, final String description) {
 		assertEquals(hash,
-				getHashContextAlgorithm.getHashContext(gqGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext, electionPublicKey,
-						choiceReturnCodesEncryptionPublicKey), String.format("assertion failed for: %s", description));
+				getHashContextAlgorithm.getHashContext(gqGroup, electionEventId, verificationCardSetId, primesMappingTable, electoralModelContext,
+						electionPublicKey, choiceReturnCodesEncryptionPublicKey), String.format("assertion failed for: %s", description));
 	}
 
 	static Stream<Arguments> jsonFileArgumentProvider() {
@@ -253,24 +259,40 @@ class GetHashContextAlgorithmTest {
 
 				final PrimesMappingTable pTable = PrimesMappingTable.from(primesMappingTableEntries);
 
+				final JsonData electoralModelContextData = context.getJsonData("Lambda");
+				final ImmutableList<Integer> psiElements = electoralModelContextData.getJsonData("psi").jsonNode().values().stream()
+						.map(JsonNode::asInt)
+						.collect(toImmutableList());
+				final ImmutableList<String> domainsOfInfluence = Arrays.stream(electoralModelContextData.get("DoI", String[].class))
+						.collect(toImmutableList());
+				final ImmutableList<Integer> pgElements = electoralModelContextData.getJsonData("pg").jsonNode().values().stream()
+						.map(JsonNode::asInt)
+						.collect(toImmutableList());
+				final ZqGroup zTwo = new ZqGroup(BigInteger.TWO);
+				final GroupVector<ZqElement, ZqGroup> agElements = Arrays.stream(electoralModelContextData.get("ag", BigInteger[].class))
+						.map(agElement -> ZqElement.create(agElement, zTwo))
+						.collect(toGroupVector());
+				final ElectoralModelContext electoralModelContext = new ElectoralModelContext(new NumberOfSelectionsVector(psiElements),
+						domainsOfInfluence, new PresentationGroupsVector(pgElements), new AbstentionGroupsVector(agElements));
+
 				final BigInteger[] electionPublicKeyElements = context.get("ELpk", BigInteger[].class);
 				final GroupVector<GqElement, GqGroup> electionPublicKeyVector = Arrays.stream(electionPublicKeyElements)
 						.map(bi -> GqElement.GqElementFactory.fromValue(bi, gqGroup))
-						.collect(GroupVector.toGroupVector());
+						.collect(toGroupVector());
 				final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(electionPublicKeyVector);
 
 				final BigInteger[] ccrEncryptionPublicKeyElements = context.get("pkCCR", BigInteger[].class);
 				final GroupVector<GqElement, GqGroup> ccrEncryptionPublicKeyVector = Arrays.stream(ccrEncryptionPublicKeyElements)
 						.map(bi -> GqElement.GqElementFactory.fromValue(bi, gqGroup))
-						.collect(GroupVector.toGroupVector());
+						.collect(toGroupVector());
 				final ElGamalMultiRecipientPublicKey ccrEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(ccrEncryptionPublicKeyVector);
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
 				final String hash = output.jsonNode().asString();
 
-				return Arguments.of(gqGroup, electionEventId, verificationCardSetId, pTable, electionPublicKey, ccrEncryptionPublicKey, hash,
-						testParameters.getDescription());
+				return Arguments.of(gqGroup, electionEventId, verificationCardSetId, pTable, electoralModelContext, electionPublicKey,
+						ccrEncryptionPublicKey, hash, testParameters.getDescription());
 			}
 		});
 	}

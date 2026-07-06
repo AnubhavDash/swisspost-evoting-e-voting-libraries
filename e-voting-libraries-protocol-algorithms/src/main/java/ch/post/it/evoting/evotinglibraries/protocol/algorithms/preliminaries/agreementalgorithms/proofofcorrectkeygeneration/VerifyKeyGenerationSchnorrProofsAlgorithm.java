@@ -97,7 +97,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 		// Operation.
 		final String hContext = getHashElectionEventContextAlgorithm.getHashElectionEventContext(electionEventContext);
 
-		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
+		final VerifyCCSchnorrProofsContext verifyCcrSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.numberOfIds(),
 				psi_max);
 		final VerifyCCSchnorrProofsInput verifyCcrSchnorrProofsInput = new VerifyCCSchnorrProofsInput(pk_CCR, pi_pkCCR,
 				AuxiliaryInformation.of(ee, "GenKeysCCR"));
@@ -107,7 +107,7 @@ public class VerifyKeyGenerationSchnorrProofsAlgorithm {
 			LOGGER.error("The CCR Schnorr proofs of knowledge are invalid. [electionEventId: {}]", ee);
 		}
 
-		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.ids().size(),
+		final VerifyCCSchnorrProofsContext verifyCcmSchnorrProofsContext = new VerifyCCSchnorrProofsContext(p_q_g, ControlComponentNode.numberOfIds(),
 				delta_max);
 		final VerifyCCSchnorrProofsInput verifyCcmSchnorrProofsInput = new VerifyCCSchnorrProofsInput(EL_pk, pi_ELpk,
 				AuxiliaryInformation.of(hContext, "SetupTallyCCM"));

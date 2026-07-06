@@ -57,17 +57,17 @@ class ControlComponentPayloadListValidationTest {
 	void validateWithListWrongSizeThrows() {
 		final EmptySignedPayload signedPayload = new EmptySignedPayload();
 		final ImmutableList<EmptySignedPayload> tooShortList = Stream.generate(() -> signedPayload)
-				.limit(ControlComponentNode.ids().size() - 1)
+				.limit(ControlComponentNode.numberOfIds() - 1)
 				.collect(toImmutableList());
 
 		final IllegalArgumentException exception1 = assertThrows(IllegalArgumentException.class,
 				() -> ControlComponentPayloadListValidation.validate(tooShortList));
-		final String expectedErrorMessage = String.format("There must be exactly %s %ss.", ControlComponentNode.ids().size(),
+		final String expectedErrorMessage = String.format("There must be exactly %s %ss.", ControlComponentNode.numberOfIds(),
 				signedPayload.getClass().getSimpleName());
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception1).getMessage());
 
 		final ImmutableList<EmptySignedPayload> tooLongList = Stream.generate(() -> signedPayload)
-				.limit(ControlComponentNode.ids().size() + 1)
+				.limit(ControlComponentNode.numberOfIds() + 1)
 				.collect(toImmutableList());
 
 		final IllegalArgumentException exception2 = assertThrows(IllegalArgumentException.class,

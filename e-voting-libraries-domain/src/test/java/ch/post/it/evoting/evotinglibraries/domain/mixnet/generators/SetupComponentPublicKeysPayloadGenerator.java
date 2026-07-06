@@ -76,12 +76,12 @@ public class SetupComponentPublicKeysPayloadGenerator {
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodesEncryptionPublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(maximumNumberOfSelections))
-				.limit(ControlComponentNode.ids().size())
+				.limit(ControlComponentNode.numberOfIds())
 				.collect(GroupVector.toGroupVector());
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Stream.generate(
 						() -> elGamalGenerator.genRandomPublicKey(maximumNumberOfWriteInsPlusOne))
-				.limit(ControlComponentNode.ids().size())
+				.limit(ControlComponentNode.numberOfIds())
 				.collect(GroupVector.toGroupVector());
 
 		return generate(ccrChoiceReturnCodesEncryptionPublicKeys, ccmElectionPublicKeys);

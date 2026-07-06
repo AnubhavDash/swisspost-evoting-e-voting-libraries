@@ -37,8 +37,8 @@ public record VerifyCCSchnorrProofsContext(GqGroup encryptionGroup,
 	public VerifyCCSchnorrProofsContext {
 		checkNotNull(encryptionGroup);
 
-		checkArgument(numberOfComponentsToVerify == 1 || numberOfComponentsToVerify == ControlComponentNode.ids().size(),
-				"The number of components to verify must be equal to 1 or %s. [numberOfComponentsToVerify: %s]", ControlComponentNode.ids().size(),
+		checkArgument(numberOfComponentsToVerify == 1 || numberOfComponentsToVerify == ControlComponentNode.numberOfIds(),
+				"The number of components to verify must be equal to 1 or %s. [numberOfComponentsToVerify: %s]", ControlComponentNode.numberOfIds(),
 				numberOfComponentsToVerify);
 		checkArgument(numberOfElementsOfPublicKey > 0,
 				"The number of elements of public keys must be strictly positive. [numberOfElementsOfPublicKey: %s]", numberOfElementsOfPublicKey);

@@ -36,7 +36,6 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
@@ -118,14 +117,14 @@ class ProcessPlaintextsAlgorithmTest {
 	private static ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
 
 	private ProcessContext context;
-	private ImmutableList<Integer> presentationGroups;
 	private GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes;
 
 	private int numberOfAllowedWriteInsPlusOne;
 
-	private static ProcessContext processContext(final GqGroup group, final PrimesMappingTable pTable, final ImmutableList<Integer> pg) {
-		final NumberOfSelectionsVector nsv = new NumberOfSelectionsVector(pg.stream().map(ignored -> 1).collect(toImmutableList()));
-		return new ProcessContext(group, pTable, nsv, new PresentationGroupsVector(pg));
+	private static ProcessContext processContext(final GqGroup group, final PrimesMappingTable pTable) {
+		final NumberOfSelectionsVector numberOfSelectionsVector = new NumberOfSelectionsVector(ImmutableList.of(1, 1));
+		final PresentationGroupsVector presentationGroupsVector = new PresentationGroupsVector(ImmutableList.of(0, 1));
+		return new ProcessContext(group, pTable, numberOfSelectionsVector, presentationGroupsVector);
 	}
 
 	@BeforeAll
@@ -138,7 +137,8 @@ class ProcessPlaintextsAlgorithmTest {
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 		final FactorizeAlgorithm factorizeAlgorithm = new FactorizeAlgorithm();
 		final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm = new ProcessInvalidEncodingAlgorithm(primesMappingTableAlgorithms);
-		processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(elGamal, factorizeAlgorithm, decodeWriteInsAlgorithm, primesMappingTableAlgorithms,
+		processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(elGamal, factorizeAlgorithm, decodeWriteInsAlgorithm,
+				primesMappingTableAlgorithms,
 				processInvalidEncodingAlgorithm);
 	}
 
@@ -148,8 +148,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final int numberOfSelectableVotingOptions = secureRandom.nextInt(MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS) + 1;
 		final PrimesMappingTable primesMappingTable = primesMappingTableGenerator.generate(numberOfSelectableVotingOptions,
 				numberOfAllowedWriteInsPlusOne);
-		presentationGroups = ImmutableList.of(0, 1);
-		context = processContext(gqGroup, primesMappingTable, presentationGroups);
+		context = processContext(gqGroup, primesMappingTable);
 
 		final int n = secureRandom.nextInt(4) + 2;
 		plaintextVotes = elGamalGenerator.genRandomMessageVector(n, numberOfAllowedWriteInsPlusOne);
@@ -173,7 +172,7 @@ class ProcessPlaintextsAlgorithmTest {
 				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)));
 
-		final ProcessContext processContext = processContext(gqGroup, primesMappingTable, ImmutableList.of(0));
+		final ProcessContext processContext = processContext(gqGroup, primesMappingTable);
 		final ProcessPlaintextsOutput processPlaintextsOutput = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(processContext, plaintextVotesVector));
 
@@ -236,7 +235,7 @@ class ProcessPlaintextsAlgorithmTest {
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote1, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, writeInWithDash, writeIn2, writeIn3)));
 
-		final ProcessContext processContext = processContext(gqGroup, pTable, presentationGroups);
+		final ProcessContext processContext = processContext(gqGroup, pTable);
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(processContext, plaintextVotesVector));
 
@@ -264,7 +263,7 @@ class ProcessPlaintextsAlgorithmTest {
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, dummyWriteIn, dummyWriteIn, dummyWriteIn)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, dummyWriteIn, dummyWriteIn, dummyWriteIn)));
 
-		final ProcessContext processContext = processContext(gqGroup, pTable, presentationGroups);
+		final ProcessContext processContext = processContext(gqGroup, pTable);
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(processContext, plaintextVotesVector));
 
@@ -307,7 +306,7 @@ class ProcessPlaintextsAlgorithmTest {
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote1, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, tooLongWriteInResidue, writeIn2, writeIn3)));
 
-		final ProcessContext processContext = processContext(gqGroup, pTable, presentationGroups);
+		final ProcessContext processContext = processContext(gqGroup, pTable);
 		final ProcessPlaintextsOutput output = assertDoesNotThrow(
 				() -> processPlaintextsAlgorithm.processPlaintexts(processContext, plaintextVotesVector));
 
@@ -343,7 +342,7 @@ class ProcessPlaintextsAlgorithmTest {
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote1, one, one, one)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote2, randomWriteIn, one, one)));
 
-		final ProcessContext processContext = processContext(gqGroup, pTable, presentationGroups);
+		final ProcessContext processContext = processContext(gqGroup, pTable);
 		assertDoesNotThrow(() -> processPlaintextsAlgorithm.processPlaintexts(processContext, plaintextVotesVector));
 	}
 
@@ -363,8 +362,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final GqGroup otherGqGroup = GroupTestData.getDifferentGqGroup(gqGroup);
 		final PrimesMappingTableGenerator otherGqGroupPrimesMappingTableGenerator = new PrimesMappingTableGenerator(otherGqGroup);
 		final PrimesMappingTable primesMappingTableFromOtherGroup = otherGqGroupPrimesMappingTableGenerator.generate(1);
-		final ProcessContext contextFromOtherGroup = processContext(otherGqGroup,
-				primesMappingTableFromOtherGroup, presentationGroups);
+		final ProcessContext contextFromOtherGroup = processContext(otherGqGroup, primesMappingTableFromOtherGroup);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> processPlaintextsAlgorithm.processPlaintexts(contextFromOtherGroup, plaintextVotes));
@@ -480,7 +478,7 @@ class ProcessPlaintextsAlgorithmTest {
 				new ElGamalMultiRecipientMessage(GroupVector.of(validVote, writeIn1, writeIn2, writeIn3)),
 				new ElGamalMultiRecipientMessage(GroupVector.of(invalidVote, writeIn1, writeIn2, writeIn3)));
 
-		final ProcessContext processContext = processContext(gqGroup, pTable, presentationGroups);
+		final ProcessContext processContext = processContext(gqGroup, pTable);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> processPlaintextsAlgorithm.processPlaintexts(processContext, plaintextVotesVector));
 
@@ -525,7 +523,7 @@ class ProcessPlaintextsAlgorithmTest {
 		final ImmutableList<CorrectnessInformation> invalidVoteCI = primesMappingTableAlgorithms.getCorrectnessInformation(pTable,
 				invalidVoteActualVO);
 
-		final ProcessContext processContext = processContext(gqGroup, pTable, presentationGroups);
+		final ProcessContext processContext = processContext(gqGroup, pTable);
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> processPlaintextsAlgorithm.processPlaintexts(processContext, plaintextVotesVector));
 
@@ -550,10 +548,15 @@ class ProcessPlaintextsAlgorithmTest {
 				final PrimesMappingTable primesMappingTable = mapper.readerFor(PrimesMappingTable.class)
 						.withAttribute("group", encryptionGroup)
 						.readValue(context.getJsonData("primesMappingTable").jsonNode().toString());
-				final ImmutableList<Integer> presentationGroups = ImmutableList.of(mapper.readerForArrayOf(Integer.class)
-						.readValue(context.getJsonData("presentationGroups").jsonNode()));
+				final NumberOfSelectionsVector numberOfSelectionsVector = new NumberOfSelectionsVector(
+						ImmutableList.of(mapper.readerForArrayOf(Integer.class)
+								.readValue(context.getJsonData("numberOfSelectionsVector").jsonNode())));
+				final PresentationGroupsVector presentationGroupsVector = new PresentationGroupsVector(
+						ImmutableList.of(mapper.readerForArrayOf(Integer.class)
+								.readValue(context.getJsonData("presentationGroupsVector").jsonNode())));
 
-				final ProcessContext processContext = processContext(encryptionGroup, primesMappingTable, presentationGroups);
+				final ProcessContext processContext = new ProcessContext(encryptionGroup, primesMappingTable, numberOfSelectionsVector,
+						presentationGroupsVector);
 
 				// Input.
 				final JsonData input = testParameters.getInput();
@@ -608,7 +611,6 @@ class ProcessPlaintextsAlgorithmTest {
 	@ParameterizedTest
 	@DisplayName("processPlaintexts with real values gives expected result")
 	@MethodSource("jsonFileArgumentProvider")
-	@Disabled("Need new testdata")
 	void realValuesDoesNotThrow(final ProcessContext context, final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes,
 			final ProcessPlaintextsOutput expected, final String description) {
 		final ProcessPlaintextsOutput output = processPlaintextsAlgorithm.processPlaintexts(context, plaintextVotes);
