@@ -55,8 +55,8 @@ public record ExtractedVerificationCard(String verificationCardId,
 				delta, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 
 		if (!hashedLongVoteCastReturnCodeShares.isEmpty()) {
-			checkArgument(hashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.ids().size(),
-					"There must be exactly %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.ids().size());
+			checkArgument(hashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.numberOfIds(),
+					"There must be exactly %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.numberOfIds());
 			hashedLongVoteCastReturnCodeShares.forEach(hlVCC -> {
 				checkArgument(hlVCC.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,
 						"The hashed long Vote Cast Return Code shares must be of size l_HB64. [size: %s, l_HB64: %s]", hlVCC.length(),

@@ -61,7 +61,7 @@ public record SetupComponentPublicKeys(ImmutableList<ControlComponentPublicKeys>
 		this.combinedControlComponentPublicKeys.forEach(Preconditions::checkNotNull);
 
 		final int combinedControlComponentPublicKeysSize = combinedControlComponentPublicKeys.size();
-		checkArgument(combinedControlComponentPublicKeysSize == ControlComponentNode.ids().size(),
+		checkArgument(combinedControlComponentPublicKeysSize == ControlComponentNode.numberOfIds(),
 				"CombinedControlComponentPublicKeys must contain the expected number of ControlComponentPublicKeys.");
 		checkArgument(ControlComponentNode.ids().equals(
 						combinedControlComponentPublicKeys.stream()
