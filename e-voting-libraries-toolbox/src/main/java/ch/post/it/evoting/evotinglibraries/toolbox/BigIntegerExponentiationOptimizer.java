@@ -15,28 +15,15 @@
  */
 package ch.post.it.evoting.evotinglibraries.toolbox;
 
-import static ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations.CACHE_METHOD_NAME_CLEAN_UP;
-import static ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations.CACHE_METHOD_NAME_GET;
-import static ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations.CACHE_METHOD_NAME_GET_IF_PRESENT;
-import static ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations.CACHE_METHOD_NAME_INVALIDATE;
-import static ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations.CACHE_METHOD_NAME_PUT;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.lang.management.ManagementFactory;
-import java.lang.reflect.Proxy;
 import java.time.Duration;
-import java.time.Instant;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.Optional;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
 import com.sun.jna.Native;
 import com.sun.jna.Platform;
 import com.sun.jna.platform.win32.BaseTSD;
@@ -44,135 +31,145 @@ import com.sun.jna.platform.win32.Kernel32;
 import com.sun.jna.platform.win32.WinNT;
 import com.sun.management.OperatingSystemMXBean;
 
+import ch.post.it.evoting.cryptoprimitives.internal.math.BigIntegersOptimizationsEventPublisher;
 import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizations;
 import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizationsCacheKey;
 import ch.post.it.evoting.cryptoprimitives.math.BigIntegersOptimizationsEvent;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 public class BigIntegerExponentiationOptimizer {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BigIntegerExponentiationOptimizer.class);
-	private final OperatingSystemMXBean osMXBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
 
+	private final OperatingSystemMXBean osMXBean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
 	private final long minFreeMemoryToKeepForSystem;
 	private final int minPercentFreeMemoryToKeepForSystem;
 	private final BigIntegersOptimizations.BlockWidth gqGroupBlockWidth;
 
-	private final Cache<BigIntegersOptimizationsCacheKey, CacheExpirationInfo> cache;
-
-	private final Cache<BigIntegersOptimizationsCacheKey, AtomicLong> counter;
-
-	public BigIntegerExponentiationOptimizer() {
-		this(BigIntegersOptimizations.BlockWidth.BIG);
-	}
-
 	public BigIntegerExponentiationOptimizer(final BigIntegersOptimizations.BlockWidth gqGroupBlockWidth) {
-		this(2_000_000_000L, 10, gqGroupBlockWidth, Duration.ofSeconds(14400), Duration.ofSeconds(14400), 20, Duration.ofSeconds(5));
-	}
-
-	public BigIntegerExponentiationOptimizer(final long minFreeMemoryToKeepForSystem, final int minPercentFreeMemoryToKeepForSystem,
-			final BigIntegersOptimizations.BlockWidth gqGroupBlockWidth, final Duration dynamicCacheDuration, final Duration purgerScheduler,
-			final int requiredCalculationsToCache, final Duration requiredCalculationsToCacheTimeslotInSec) {
-
-		this.minFreeMemoryToKeepForSystem = minFreeMemoryToKeepForSystem;
-		this.minPercentFreeMemoryToKeepForSystem = minPercentFreeMemoryToKeepForSystem;
+		this.minFreeMemoryToKeepForSystem = 2_000_000_000L;
+		this.minPercentFreeMemoryToKeepForSystem = 10;
 		this.gqGroupBlockWidth = gqGroupBlockWidth;
 
-		this.cache = appendExpirationListener(CacheBuilder.newBuilder()
-				.build());
-
-		this.counter = CacheBuilder.newBuilder().expireAfterAccess(requiredCalculationsToCacheTimeslotInSec).build();
-
-		subscribeToOptimizationsEvent(dynamicCacheDuration, requiredCalculationsToCache);
-
-		startPurgerDaemon(purgerScheduler);
+		subscribeToOptimizationsEvent();
+		startPurgerDaemon(Duration.ofSeconds(14400));
 	}
 
 	/**
-	 * Prepares and puts in cache the fixed-base optimizations for the given cache key.
-	 * <p>
-	 * The block width will be calculated based on the desired block width and the available memory.
+	 * Processes the given operation with the fixed-base optimizations for the given base. The optimizations are released at the end.
 	 *
-	 * @param cacheKey               the cache key for which the fixed-base optimizations should be prepared and put in cache. Must be non-null.
-	 * @param unregisterAfterNonUsed the duration after which the cache entry should be unregistered if not used. Must be non-null.
-	 * @param desiredBlockWidth      the desired block width to use for the fixed-base optimizations. Must be non-null.
+	 * @param operation  the operation to process. Must be non-null.
+	 * @param base       the base for which the fixed-base optimizations should be prepared, put in cache and cleaned. Must be non-null.
+	 * @param modulus    the modulus for the given base. Must be non-null.
+	 * @param blockWidth the block width to use for the fixed-base optimizations. Must be non-null.
+	 * @param <T>        the operation result type.
+	 * @return the operation result.
 	 */
-	public void putInCache(final BigIntegersOptimizationsCacheKey cacheKey, final Duration unregisterAfterNonUsed,
-			final BigIntegersOptimizations.BlockWidth desiredBlockWidth) {
-		checkNotNull(cacheKey);
-		checkNotNull(unregisterAfterNonUsed);
-		checkNotNull(desiredBlockWidth);
+	public <T> T processWithOptimization(final Supplier<T> operation, final GqElement base, final GqGroup modulus, final
+	BigIntegersOptimizations.BlockWidth blockWidth) {
+		checkNotNull(operation);
+		checkNotNull(base);
+		checkNotNull(modulus);
+		checkNotNull(blockWidth);
 
-		calculatePossibleBlockWidth(desiredBlockWidth)
-				.ifPresentOrElse(
-						blockWidth -> {
-							try {
-								cache.invalidate(cacheKey);
-								cache.get(cacheKey, () -> {
-									BigIntegersOptimizations.prepareFixedBaseOptimizations(cacheKey.base(), cacheKey.modulus(), blockWidth);
-									LOGGER.debug("Fixed-base optimizations added. [cacheKey: {}, blockWidth: {}]", cacheKey, blockWidth);
-									return new CacheExpirationInfo(unregisterAfterNonUsed, Instant.now());
-								});
-							} catch (final ExecutionException e) {
-								throw new IllegalStateException("Unable to fill the cache.", e);
-							}
-						},
-						() -> LOGGER.debug("Cannot add fixed-base optimizations due to memory shortage. [cacheKey: {}]", cacheKey)
-				);
+		if (addOptimization(base, modulus, blockWidth)) {
+			try {
+				return operation.get();
+			} finally {
+				removeOptimization(base, modulus);
+			}
+		} else {
+			return operation.get();
+		}
 	}
 
 	/**
-	 * Removes from cache the fixed-base optimizations for the given cache key and releases the memory.
+	 * Prepares and puts in cache the fixed-base optimizations for the given base.
 	 *
-	 * @param cacheKey the cache key for which the fixed-base optimizations should be removed from cache. Must be non-null.
+	 * @param base       the base for which the fixed-base optimizations should be prepared. Must be non-null.
+	 * @param modulus    the modulus for the given base. Must be non-null.
+	 * @param blockWidth the block width to use for the fixed-base optimizations. Must be non-null.
 	 */
-	public void removeFromCache(final BigIntegersOptimizationsCacheKey cacheKey) {
-		checkNotNull(cacheKey);
-		cache.invalidate(cacheKey);
+	public boolean addOptimization(final GqElement base, final GqGroup modulus, final BigIntegersOptimizations.BlockWidth blockWidth) {
+		checkNotNull(base);
+		checkNotNull(modulus);
+		checkNotNull(blockWidth);
+
+		if (isOptimized(base, modulus)) {
+			return true;
+		}
+
+		final BigIntegersOptimizationsCacheKey cacheKey = new BigIntegersOptimizationsCacheKey(base.getValue(), modulus.getP());
+		if (hasEnoughMemoryToCache()) {
+			BigIntegersOptimizations.prepareFixedBaseOptimizations(cacheKey, blockWidth);
+			LOGGER.debug("Fixed-base optimizations added. [cacheKey: {}, blockWidth: {}]", cacheKey, blockWidth);
+			return true;
+		} else {
+			LOGGER.debug("Cannot add fixed-base optimizations due to memory shortage. [cacheKey: {}]", cacheKey);
+			return false;
+		}
 	}
 
 	/**
-	 * Removes all the fixed-base optimizations from cache and releases the memory.
+	 * Removes from cache the fixed-base optimizations for the given base and releases the memory.
+	 *
+	 * @param base    the base for which the fixed-base optimizations should be removed. Must be non-null.
+	 * @param modulus the modulus for the given base. Must be non-null.
 	 */
-	public void removeAllFromCache() {
-		cache.invalidateAll();
+	public void removeOptimization(final GqElement base, final GqGroup modulus) {
+		checkNotNull(base);
+		checkNotNull(modulus);
+		final BigIntegersOptimizationsCacheKey cacheKey = new BigIntegersOptimizationsCacheKey(base.getValue(), modulus.getP());
+		BigIntegersOptimizations.releaseFixedBaseOptimizations(cacheKey);
+		LOGGER.debug("Fixed-base optimizations released. [cacheKey: {}]", cacheKey);
+
+		releaseMemory();
+	}
+
+	/**
+	 * Checks if the fixed-base optimizations for the given base exist.
+	 *
+	 * @param base    the base for which the fixed-base optimizations should be checked. Must be non-null.
+	 * @param modulus the modulus for the given base. Must be non-null.
+	 * @return true if the fixed-base optimizations for the given base exist, false otherwise.
+	 */
+	public boolean isOptimized(final GqElement base, final GqGroup modulus) {
+		checkNotNull(base);
+		checkNotNull(modulus);
+		final BigIntegersOptimizationsCacheKey cacheKey = new BigIntegersOptimizationsCacheKey(base.getValue(), modulus.getP());
+		return BigIntegersOptimizations.existsFixedBaseOptimizations(cacheKey);
 	}
 
 	/**
 	 * Calculates the possible number of cache keys that can be stored in cache based on the desired block width and the available memory.
 	 *
-	 * @param desiredBlockWidth the desired block width to use for the fixed-base optimizations. Must be non-null.
+	 * @param blockWidth the block width to use for the fixed-base optimizations. Must be non-null.
 	 * @return the possible number of cache keys that can be stored in cache, 0 if not enough free memory available for cache.
 	 */
-	public long calculatePossibleNumberOfCacheKeys(final BigIntegersOptimizations.BlockWidth desiredBlockWidth) {
+	public long calculatePossibleNumberOfCacheKeys(final BigIntegersOptimizations.BlockWidth blockWidth) {
 		final long freeMemorySize = osMXBean.getFreeMemorySize();
-		return calculatePossibleBlockWidth(desiredBlockWidth).map(
-				blockWidth -> Math.floorDiv(freeMemorySize, blockWidth.getMemoryUsage())
-		).orElse(0L);
-	}
-
-	private long incrementCounter(final BigIntegersOptimizationsCacheKey key) {
-		checkNotNull(key);
-		try {
-			return counter.get(key, () -> new AtomicLong(0)).incrementAndGet();
-		} catch (final ExecutionException e) {
-			throw new IllegalArgumentException(e);
-		}
+		return Math.floorDiv(freeMemorySize, blockWidth.getMemoryUsage());
 	}
 
 	/**
-	 * Calculates the possible block width given the desired block width and the free memory.
-	 *
-	 * @param desiredBlockWidth the desired block width. Must be non-null.
-	 * @return an {@link Optional} containing the possible block width, empty if not enough free memory available for cache.
+	 * Subscribes to the {@link BigIntegersOptimizationsEventPublisher} to listen for {@link BigIntegersOptimizationsEvent}.
+	 * <ul>
+	 *     <li>If the event type is a {@link BigIntegersOptimizationsEvent.EventType#GQ_GROUP_CREATION} then prepares fixed-base optimizations for the GqGroup.</li>
+	 *     <li>If the event type is a {@link BigIntegersOptimizationsEvent.EventType#CACHE_REQUEST} then does nothing.</li>
+	 * </ul>
 	 */
-	private Optional<BigIntegersOptimizations.BlockWidth> calculatePossibleBlockWidth(final BigIntegersOptimizations.BlockWidth desiredBlockWidth) {
-		checkNotNull(desiredBlockWidth);
-		final long freeMemorySize = osMXBean.getFreeMemorySize();
-		return Arrays.stream(BigIntegersOptimizations.BlockWidth.values())
-				.sorted(Comparator.comparing(BigIntegersOptimizations.BlockWidth::getValue, Comparator.reverseOrder()))
-				.dropWhile(blockWidth -> !blockWidth.equals(desiredBlockWidth))
-				.filter(blockWidth -> freeMemorySize > blockWidth.getMemoryUsage() + minFreeMemoryToKeepForSystem)
-				.findFirst();
+	private void subscribeToOptimizationsEvent() {
+		BigIntegersOptimizations.subscribeBigIntegersOptimizationsEvent(this, event -> {
+			if (event.type() == BigIntegersOptimizationsEvent.EventType.GQ_GROUP_CREATION) {
+				if (hasEnoughMemoryToCache()) {
+					BigIntegersOptimizations.prepareFixedBaseOptimizations(event.bigIntegersOptimizationsCacheKey(), gqGroupBlockWidth);
+					LOGGER.info("Fixed-base optimizations added for the GqGroup. [blockWidth: {}]", gqGroupBlockWidth);
+				} else {
+					LOGGER.warn("Cannot add fixed-base optimizations for the GqGroup due to memory shortage.");
+				}
+			}
+		});
 	}
 
 	private boolean hasEnoughMemoryToCache() {
@@ -182,82 +179,6 @@ public class BigIntegerExponentiationOptimizer {
 		return freeMemorySize > minFreeMemoryToKeepForSystem && (100 * freeMemorySize / totalMemorySize) > minPercentFreeMemoryToKeepForSystem;
 	}
 
-	@SuppressWarnings("unchecked")
-	private Cache<BigIntegersOptimizationsCacheKey, CacheExpirationInfo> appendExpirationListener(
-			final Cache<BigIntegersOptimizationsCacheKey, CacheExpirationInfo> original) {
-		return (Cache<BigIntegersOptimizationsCacheKey, CacheExpirationInfo>) Proxy.newProxyInstance(Cache.class.getClassLoader(),
-				new Class[] { Cache.class },
-				(proxy, method, args) -> {
-					switch (method.getName()) {
-					case CACHE_METHOD_NAME_GET, CACHE_METHOD_NAME_GET_IF_PRESENT: {
-						final BigIntegersOptimizationsCacheKey cacheKey = (BigIntegersOptimizationsCacheKey) args[0];
-						final CacheExpirationInfo cacheExpirationInfo = (CacheExpirationInfo) method.invoke(original, args);
-						if (cacheExpirationInfo != null) {
-							original.put(cacheKey, new CacheExpirationInfo(cacheExpirationInfo.unregisterAfterNonUsed, Instant.now()));
-							LOGGER.trace("Expiration time updated.");
-						}
-						return cacheExpirationInfo;
-					}
-					case CACHE_METHOD_NAME_PUT: {
-						final BigIntegersOptimizationsCacheKey cacheKey = (BigIntegersOptimizationsCacheKey) args[0];
-						BigIntegersOptimizations.prepareFixedBaseOptimizations(cacheKey.base(), cacheKey.modulus());
-						LOGGER.debug("Adding cache. [cacheKey: {}]", cacheKey);
-						return method.invoke(original, args);
-					}
-					case CACHE_METHOD_NAME_INVALIDATE: {
-						final BigIntegersOptimizationsCacheKey cacheKey = (BigIntegersOptimizationsCacheKey) args[0];
-						BigIntegersOptimizations.releaseFixedBaseOperations(cacheKey);
-						LOGGER.debug("Removing cache. [cacheKey {}]", cacheKey);
-						return method.invoke(original, args);
-					}
-					case CACHE_METHOD_NAME_CLEAN_UP: {
-						original.asMap().entrySet().stream()
-								.filter(e -> e.getValue().lastAccess().plus(e.getValue().unregisterAfterNonUsed()).isBefore(Instant.now()))
-								.forEach(e -> {
-									BigIntegersOptimizations.releaseFixedBaseOperations(e.getKey());
-									original.invalidate(e.getKey());
-									LOGGER.trace("Cache expired. [cacheKey: {}]", e.getKey());
-								});
-						return method.invoke(original, args);
-					}
-					default:
-						return method.invoke(original, args);
-					}
-				});
-	}
-
-	private void subscribeToOptimizationsEvent(final Duration dynamicCacheDuration, final int requiredCalculationsToCache) {
-		BigIntegersOptimizations.subscribeBigIntegersOptimizationsEvent(this, event -> {
-			if (event.type() == BigIntegersOptimizationsEvent.EventType.CACHE_REQUEST) {
-				if (!event.hit() && incrementCounter(event.bigIntegersOptimizationsCacheKey()) == requiredCalculationsToCache) {
-					if (hasEnoughMemoryToCache()) {
-						cache.put(event.bigIntegersOptimizationsCacheKey(), new CacheExpirationInfo(dynamicCacheDuration, Instant.now()));
-						LOGGER.debug("Fixed-base optimizations added. [cacheKey: {}]", event.bigIntegersOptimizationsCacheKey());
-					} else {
-						counter.invalidate(event.bigIntegersOptimizationsCacheKey());
-						LOGGER.debug("Cannot add fixed-base optimizations due to memory shortage. [cacheKey: {}]",
-								event.bigIntegersOptimizationsCacheKey());
-					}
-				} else if (event.hit()) {
-					LOGGER.trace("Already in cache, just updating the last access time to avoid expiration");
-					cache.getIfPresent(event.bigIntegersOptimizationsCacheKey());
-				}
-			} else if (event.type() == BigIntegersOptimizationsEvent.EventType.GQ_GROUP_CREATION) {
-				//create a static cache that never expires
-				calculatePossibleBlockWidth(gqGroupBlockWidth)
-						.ifPresentOrElse(
-								blockWidth -> {
-									BigIntegersOptimizations.prepareFixedBaseOptimizations(event.bigIntegersOptimizationsCacheKey().base(),
-											event.bigIntegersOptimizationsCacheKey().modulus(), blockWidth);
-									LOGGER.info("Fixed-base optimizations added for the GqGroup. [blockWidth: {}]", blockWidth);
-								},
-								() -> LOGGER.warn("Cannot add fixed-base optimizations for the GqGroup due to memory shortage.")
-						);
-			}
-		});
-	}
-
-	@SuppressWarnings("java:S1215") // Allow usage of explicit garbage collector
 	private void startPurgerDaemon(final Duration purgerScheduler) {
 		Thread.startVirtualThread(() -> {
 			boolean active = true;
@@ -265,17 +186,11 @@ public class BigIntegerExponentiationOptimizer {
 				try {
 					Thread.sleep(purgerScheduler);
 
-					//cleanup
-					cache.cleanUp();
-					counter.cleanUp();
-					final long cacheSize = cache.size();
-					LOGGER.debug("Force to release the memory.");
-					System.gc();
 					releaseMemory();
 
 					final long freeMemorySize = osMXBean.getFreeMemorySize();
 					final long totalMemorySize = osMXBean.getTotalMemorySize();
-					LOGGER.info("Memory status [%OSUsed: {}, cacheSize: {}]", 100 * (totalMemorySize - freeMemorySize) / totalMemorySize, cacheSize);
+					LOGGER.debug("Memory status [%OSUsed: {}]", 100 * (totalMemorySize - freeMemorySize) / totalMemorySize);
 				} catch (final InterruptedException _) {
 					LOGGER.warn("The cleanup scheduled task does not run anymore.");
 					active = false;
@@ -285,7 +200,10 @@ public class BigIntegerExponentiationOptimizer {
 		});
 	}
 
+	@SuppressWarnings("java:S1215") // Allow usage of explicit garbage collector
 	private void releaseMemory() {
+		LOGGER.debug("Force to release the memory.");
+		System.gc();
 		if (Platform.isWindows()) {
 			final WinNT.HANDLE handle = Win32Kernel.INSTANCE.GetCurrentProcess();
 			if (!Win32Kernel.INSTANCE.SetProcessWorkingSetSize(handle, new BaseTSD.SIZE_T(-1L), new BaseTSD.SIZE_T(-1L))) {
@@ -312,8 +230,5 @@ public class BigIntegerExponentiationOptimizer {
 		CLibrary INSTANCE = Native.load("c", CLibrary.class);
 
 		int malloc_trim(long pad);
-	}
-
-	private record CacheExpirationInfo(Duration unregisterAfterNonUsed, Instant lastAccess) {
 	}
 }
