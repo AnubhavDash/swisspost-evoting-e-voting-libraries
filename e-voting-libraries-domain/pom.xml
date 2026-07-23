@@ -30,7 +30,7 @@
 	<description>E-voting library for domain classes</description>
 
 	<properties>
-		<bouncycastle.version>1.84</bouncycastle.version>
+		<bouncycastle.version>1.85</bouncycastle.version>
 		<jackson.version>3.0.2</jackson.version>
 		<jackson.annotation.version>2.20.1</jackson.annotation.version>
 		<json-schema-validator.version>3.0.5</json-schema-validator.version>
