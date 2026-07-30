@@ -21,8 +21,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaV
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 import tools.jackson.core.JsonParser;
@@ -38,7 +38,7 @@ public class ElectionEventContextPayloadDeserializer extends ValueDeserializer<E
 		final JsonNode node = validate(parser.readValueAsTree(), ELECTION_EVENT_CONTEXT_PAYLOAD_SCHEMA);
 
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
+		final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(context, encryptionGroupNode);
 		final String groupAttribute = "group";
 
 		final String seed = context.readTreeAsValue(node.get("seed"), String.class);

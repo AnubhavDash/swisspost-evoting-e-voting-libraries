@@ -20,7 +20,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaV
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 import tools.jackson.core.JsonParser;
@@ -35,7 +35,7 @@ public class ControlComponentCodeSharesPayloadDeserializer extends ValueDeserial
 	public ControlComponentCodeSharesPayload deserialize(final JsonParser parser, final DeserializationContext context) {
 		final JsonNode node = validate(parser.readValueAsTree(), CONTROL_COMPONENT_CODE_SHARES_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
+		final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(context, encryptionGroupNode);
 		final String groupAttribute = "group";
 
 		final String electionEventId = context.readTreeAsValue(node.get("electionEventId"), String.class);

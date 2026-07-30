@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 import tools.jackson.core.JsonParser;
@@ -37,7 +37,7 @@ public class SetupComponentTallyDataPayloadDeserializer extends ValueDeserialize
 
 		final JsonNode node = validate(parser.readValueAsTree(), SETUP_COMPONENT_TALLY_DATA_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
+		final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(context, encryptionGroupNode);
 		final String electionEventId = context.readTreeAsValue(node.get("electionEventId"), String.class);
 		final String verificationCardSetId = context.readTreeAsValue(node.get("verificationCardSetId"), String.class);
 		final String[] verificationCardIds = context.readTreeAsValue(node.get("verificationCardIds"), String[].class);

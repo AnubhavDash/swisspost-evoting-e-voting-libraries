@@ -24,8 +24,8 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 import tools.jackson.core.JsonParser;
@@ -39,7 +39,7 @@ public class TallyComponentVotesPayloadDeserializer extends ValueDeserializer<Ta
 	public TallyComponentVotesPayload deserialize(final JsonParser parser, final DeserializationContext context) {
 		final JsonNode node = parser.readValueAsTree();
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
+		final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(context, encryptionGroupNode);
 
 		final String electionEventId = context.readTreeAsValue(node.get("electionEventId"), String.class);
 		final String ballotBoxId = context.readTreeAsValue(node.get("ballotBoxId"), String.class);

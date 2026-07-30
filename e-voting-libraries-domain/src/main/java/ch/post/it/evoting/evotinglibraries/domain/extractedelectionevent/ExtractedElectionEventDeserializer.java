@@ -17,7 +17,7 @@ package ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.type.TypeReference;
@@ -36,7 +36,7 @@ public class ExtractedElectionEventDeserializer extends ValueDeserializer<Extrac
 		final String hashElectionEventContext = node.get("hashElectionEventContext").asString();
 
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
+		final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(context, encryptionGroupNode);
 
 		final String electionEventId = node.get("electionEventId").asString();
 

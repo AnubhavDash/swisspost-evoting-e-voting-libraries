@@ -19,8 +19,8 @@ import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.SET
 import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 
 import tools.jackson.core.JsonParser;
@@ -33,7 +33,7 @@ public class SetupComponentPublicKeysPayloadDeserializer extends ValueDeserializ
 	public SetupComponentPublicKeysPayload deserialize(final JsonParser parser, final DeserializationContext context) {
 		final JsonNode node = validate(parser.readValueAsTree(), SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(context, encryptionGroupNode);
+		final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(context, encryptionGroupNode);
 
 		final String electionEventId = node.get("electionEventId").asString();
 

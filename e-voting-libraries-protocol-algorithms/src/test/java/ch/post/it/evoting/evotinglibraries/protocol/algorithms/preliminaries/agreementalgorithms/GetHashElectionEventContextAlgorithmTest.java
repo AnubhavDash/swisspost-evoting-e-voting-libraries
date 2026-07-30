@@ -20,7 +20,6 @@ import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
 import static ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory.createBase64;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.mapper.EncryptionGroupUtils.getEncryptionGroup;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -49,6 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils;
+import ch.post.it.evoting.evotinglibraries.domain.caching.GqGroupCache;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
@@ -193,7 +193,7 @@ class GetHashElectionEventContextAlgorithmTest {
 				// Context.
 				final JsonMapper mapper = DomainJsonMapper.getNewInstance();
 				final JsonData context = testParameters.getContext();
-				final GqGroup encryptionGroup = getEncryptionGroup(mapper._deserializationContext(),
+				final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(mapper._deserializationContext(),
 						context.getJsonData("encryptionGroup").jsonNode());
 				final ElectionEventContext electionEventContext = mapper.readerFor(ElectionEventContext.class)
 						.withAttribute("group", encryptionGroup)
