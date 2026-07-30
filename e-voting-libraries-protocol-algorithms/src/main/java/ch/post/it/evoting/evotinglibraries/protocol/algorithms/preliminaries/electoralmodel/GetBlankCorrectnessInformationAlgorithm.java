@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,21 +15,27 @@
  */
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.base.Preconditions.checkState;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.evotinglibraries.domain.election.VotingOptionType;
 
 /**
  * Implements the GetBlankCorrectnessInformation algorithm.
  */
 final class GetBlankCorrectnessInformationAlgorithm {
+
+	private final GetBlankActualVotingOptionsAlgorithm getBlankActualVotingOptionsAlgorithm;
+	private final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm;
+
+	public GetBlankCorrectnessInformationAlgorithm(
+			final GetBlankActualVotingOptionsAlgorithm getBlankActualVotingOptionsAlgorithm,
+			final GetCorrectnessInformationAlgorithm getCorrectnessInformationAlgorithm) {
+		this.getBlankActualVotingOptionsAlgorithm = getBlankActualVotingOptionsAlgorithm;
+		this.getCorrectnessInformationAlgorithm = getCorrectnessInformationAlgorithm;
+	}
 
 	/**
 	 * @param primesMappingTable pTable=((v<sub>0</sub>, p&#771;<sub>0</sub>, &#963;<sub>0</sub>, &#964;<sub>0</sub>),...,(v<sub>n-1</sub>,
@@ -39,23 +45,14 @@ final class GetBlankCorrectnessInformationAlgorithm {
 	 * @throws NullPointerException if the input is null.
 	 */
 	@SuppressWarnings("java:S117")
-	ImmutableList<String> getBlankCorrectnessInformation(final PrimesMappingTable primesMappingTable) {
-		checkNotNull(primesMappingTable);
+	ImmutableList<CorrectnessInformation> getBlankCorrectnessInformation(final PrimesMappingTable primesMappingTable) {
 
 		// Context.
-		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = primesMappingTable.pTable();
+		final PrimesMappingTable pTable = checkNotNull(primesMappingTable);
 
 		// Operation.
-		final ImmutableList<String> tau_hat_vector = pTable.stream()
-				.parallel()
-				.filter(primesMappingTableEntry -> primesMappingTableEntry.semanticInformation().startsWith(VotingOptionType.BLANK.name()))
-				.map(PrimesMappingTableEntry::correctnessInformation)
-				.collect(toImmutableList());
-
-		// The PrimesMappingTable constructor ensures there is always at least one blank voting option.
-		checkState(!tau_hat_vector.isEmpty(), "There must be at least one blank voting option.");
-
-		return tau_hat_vector;
+		final ImmutableList<ActualVotingOption> v_b = getBlankActualVotingOptionsAlgorithm.getBlankActualVotingOptions(primesMappingTable);
+		return getCorrectnessInformationAlgorithm.getCorrectnessInformation(pTable, v_b);
 	}
 
 }

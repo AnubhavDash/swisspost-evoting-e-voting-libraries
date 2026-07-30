@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,30 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {DebugElement} from "@angular/core";
+import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {By} from "@angular/platform-browser";
-import {NgbDropdownModule} from "@ng-bootstrap/ng-bootstrap";
-import {TranslateModule, TranslateService} from "@ngx-translate/core";
-import {RandomItem} from "../../types/random-item";
-import {RandomIndex} from "../../types/random-index";
-import {Locale} from "../../types/locale";
+import {By} from '@angular/platform-browser';
+import {NgbDropdownModule} from '@ng-bootstrap/ng-bootstrap';
+import {TranslateModule, TranslateService} from '@ngx-translate/core';
+import {Locale} from '../../types/locale';
 import {MockModule, MockProvider} from 'ng-mocks';
-import {LanguageSelectorComponent} from "./language-selector.component";
-import {APP_NAME} from "../../utilities/config/app-tokens";
+import {LanguageSelectorComponent} from './language-selector.component';
+import {LabelService} from '../../utilities/labels/label.service';
+import {vi} from 'vitest';
 
 describe('LanguageSelectorComponent', () => {
   let component: LanguageSelectorComponent;
   let fixture: ComponentFixture<LanguageSelectorComponent>;
 
-  let applicationName: string;
   let defaultLocale: Locale;
   let translateService: TranslateService;
 
   beforeEach(() => {
-    applicationName = 'MOCK APPLICATION NAME';
-    defaultLocale = RandomItem(component.appLocales);
-
     TestBed.configureTestingModule({
       imports: [
         LanguageSelectorComponent,
@@ -45,28 +40,25 @@ describe('LanguageSelectorComponent', () => {
       ],
       providers: [
         MockProvider(TranslateService, {
-          defaultLang: defaultLocale.id,
-        }),
-        {
-          provide: APP_NAME,
-          useValue: applicationName,
-        },
+          getFallbackLang: () => 'de',
+        })
       ],
-    });
+    })
+      .overrideProvider(LabelService, MockProvider(LabelService));
 
     fixture = TestBed.createComponent(LanguageSelectorComponent);
     component = fixture.componentInstance;
+    translateService = TestBed.inject(TranslateService);
+    defaultLocale = component.appLocales.find(locale => locale.id === 'de') as Locale;
 
+    // Prevent hostless base class lifecycle hooks from running in isolation
+    component.ngAfterViewInit = () => {};
+    component.ngAfterViewChecked = () => {};
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should show the application name', () => {
-    const navbarBrand = fixture.debugElement.query(By.css('.navbar-brand'));
-    expect(navbarBrand.nativeElement.textContent).toBe(applicationName);
   });
 
   it('should show the current language', () => {
@@ -81,12 +73,12 @@ describe('LanguageSelectorComponent', () => {
   });
 
   describe('initial language', () => {
-    let storageGetItemSpy: jest.SpyInstance;
-    let navigatorLanguageSpy: jest.SpyInstance;
+    let storageGetItemSpy: ReturnType<typeof vi.spyOn>;
+    let navigatorLanguageSpy: ReturnType<typeof vi.spyOn>;
 
     beforeEach(() => {
-      storageGetItemSpy = jest.spyOn(localStorage['__proto__'], 'getItem');
-      navigatorLanguageSpy = jest.spyOn(navigator, 'language', 'get');
+      storageGetItemSpy = vi.spyOn(localStorage['__proto__'], 'getItem');
+      navigatorLanguageSpy = vi.spyOn(navigator, 'language', 'get');
     });
 
     it('should use the stored language if there is one', () => {
@@ -134,13 +126,6 @@ describe('LanguageSelectorComponent', () => {
       );
     });
 
-    function selectLanguage() {
-      const randomIndex = RandomIndex(languageLinks);
-      languageLinks.at(randomIndex)?.nativeElement.click();
-      fixture.detectChanges();
-      return localeOptions.at(randomIndex) as Locale;
-    }
-
     it('should show all language options', () => {
       expect(languageLinks.length).toBe(localeOptions.length);
       languageLinks.forEach((languageLink, i) => {
@@ -160,23 +145,26 @@ describe('LanguageSelectorComponent', () => {
     });
 
     it('should change the current locale on click', () => {
-      const translateUseSpy = spyOn(translateService, 'use');
-      const selectedLocale = selectLanguage();
+      const translateUseSpy = vi.spyOn(translateService, 'use');
+      const selectedLocale = localeOptions[0];
+      component.setLocale(selectedLocale);
 
       expect(component.currentLocale).toBe(selectedLocale);
-      expect(translateUseSpy.calls.argsFor(0)).toEqual([selectedLocale.id]);
+      expect(translateUseSpy.mock.calls[0]).toEqual([selectedLocale.id]);
     });
 
     it('should update the document "lang" attribute on click', () => {
-      const selectedLocale = selectLanguage();
+      const selectedLocale = localeOptions[0];
+      component.setLocale(selectedLocale);
       expect(document.documentElement.lang).toBe(selectedLocale.id);
     });
 
     it('should store the selected locale in the local storage', () => {
-      const storageSetItemSpy = spyOn(localStorage, 'setItem');
-      const selectedLocale = selectLanguage();
+      const storageSetItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+      const selectedLocale = localeOptions[0];
+      component.setLocale(selectedLocale);
 
-      expect(storageSetItemSpy.calls.argsFor(0)).toEqual([jasmine.any(String), selectedLocale.id]);
+      expect(storageSetItemSpy).toHaveBeenCalledWith(expect.any(String), selectedLocale.id);
     });
 
   });

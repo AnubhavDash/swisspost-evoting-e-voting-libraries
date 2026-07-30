@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,18 +32,18 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @DisplayName("A GetEncodedVotingOptionsAlgorithm calling getEncodedVotingOptions")
 class GetEncodedVotingOptionsAlgorithmTest {
 
 	private static int desiredNumberOfPrimes;
 	private static PrimesMappingTable primesMappingTable;
-	private static ImmutableList<String> actualVotingOptions;
-	private static ImmutableList<String> biggerActualVotingOptions;
+	private static ImmutableList<ActualVotingOption> actualVotingOptions;
+	private static ImmutableList<ActualVotingOption> biggerActualVotingOptions;
 	private static GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
 	private static GetEncodedVotingOptionsAlgorithm getEncodedVotingOptionsAlgorithm;
 
@@ -60,15 +60,17 @@ class GetEncodedVotingOptionsAlgorithmTest {
 				.map(PrimesMappingTableEntry::actualVotingOption)
 				.collect(ImmutableList.toImmutableList());
 		biggerActualVotingOptions = IntStream.range(0, actualVotingOptions.size() + 1)
-				.mapToObj(i -> i < actualVotingOptions.size() ? actualVotingOptions.get(i) : "other-id-of-election|other-id-of-candidate|0")
+				.mapToObj(i -> i < actualVotingOptions.size() ?
+						actualVotingOptions.get(i) :
+						new ActualVotingOption("other-id-of-election|other-id-of-candidate|0"))
 				.collect(ImmutableList.toImmutableList());
 
 		getEncodedVotingOptionsAlgorithm = new GetEncodedVotingOptionsAlgorithm();
 
 	}
 
-	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
+	@DisplayName("with any null input throws a NullPointerException.")
 	void nullInputThrows() {
 		assertAll(() -> assertThrows(NullPointerException.class,
 						() -> getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(null, actualVotingOptions)),
@@ -77,8 +79,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 
 	}
 
-	@DisplayName("with bigger size of actual voting options throws an IllegalArgumentException.")
 	@Test
+	@DisplayName("with bigger size of actual voting options throws an IllegalArgumentException.")
 	void biggerSizeOfActualVotingOptionsThrows() {
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, biggerActualVotingOptions));
@@ -90,26 +92,13 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		assertEquals(expected, Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 
-	@DisplayName("with invalid xs:token actual voting options throws a FailedValidationException.")
 	@Test
-	void invalidXsTokenActualVotingOptionsThrows() {
-		final ImmutableList<String> actualVotingOptionsNotValid = ImmutableList.of(
-				"invalid|xstoken!",
-				"0557a370-3a7e-1722-a8f9-7dd643d7f33|57a30570-1722-3a7e-a8f9-7dd643d7f33",
-				"0557a370-3a7e-1722-a8f9-7dd643d7f33|b9c57a40-a555-35e1-972c-a1a6b7e03381"
-		);
-
-		assertThrows(FailedValidationException.class,
-				() -> getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, actualVotingOptionsNotValid));
-	}
-
 	@DisplayName("with actual voting options not subset of pTable throws an IllegalArgumentException.")
-	@Test
 	void actualVotingOptionsNotSubsetOfPTableThrows() {
-		final ImmutableList<String> actualVotingOptionsNotSubset = ImmutableList.of(
+		final ImmutableList<ActualVotingOption> actualVotingOptionsNotSubset = ImmutableList.of(
 				actualVotingOptions.get(0),
 				actualVotingOptions.get(1),
-				"other-actual-voting-option|not-in-pTable"
+				new ActualVotingOption("other-actual-voting-option|not-in-pTable")
 		);
 
 		final IllegalArgumentException illegalArgumentException1 = assertThrows(IllegalArgumentException.class,
@@ -117,7 +106,7 @@ class GetEncodedVotingOptionsAlgorithmTest {
 
 		assertEquals("Each actual voting option must be part of the pTable.", Throwables.getRootCause(illegalArgumentException1).getMessage());
 
-		final ImmutableList<String> actualVotingOptionsNotSubset2 = ImmutableList.of(
+		final ImmutableList<ActualVotingOption> actualVotingOptionsNotSubset2 = ImmutableList.of(
 				actualVotingOptions.get(0),
 				actualVotingOptions.get(1),
 				actualVotingOptions.get(1)
@@ -129,8 +118,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		assertEquals("All actual voting options must be distinct.", Throwables.getRootCause(illegalArgumentException2).getMessage());
 	}
 
-	@DisplayName("with empty encoded voting options returns all actual voting options.")
 	@Test
+	@DisplayName("with empty encoded voting options returns all actual voting options.")
 	void emptyEncodedVotingOptions() {
 		final GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions =
 				getEncodedVotingOptionsAlgorithm.getEncodedVotingOptions(primesMappingTable, ImmutableList.emptyList());
@@ -138,8 +127,8 @@ class GetEncodedVotingOptionsAlgorithmTest {
 		assertEquals(encodedVotingOptions, getEncodedVotingOptions);
 	}
 
-	@DisplayName("with valid inputs behaves as expected.")
 	@Test
+	@DisplayName("with valid inputs behaves as expected.")
 	void happyPath() {
 		final int upperBound = desiredNumberOfPrimes - 1;
 		final GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptions =

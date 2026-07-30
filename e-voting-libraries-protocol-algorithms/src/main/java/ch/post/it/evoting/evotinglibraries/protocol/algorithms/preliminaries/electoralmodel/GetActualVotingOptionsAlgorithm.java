@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,6 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTableEntry;
 
@@ -51,7 +52,7 @@ final class GetActualVotingOptionsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	ImmutableList<String> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
+	ImmutableList<ActualVotingOption> getActualVotingOptions(final PrimesMappingTable primesMappingTable,
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions) {
 		checkNotNull(primesMappingTable);
 		checkNotNull(encodedVotingOptions);

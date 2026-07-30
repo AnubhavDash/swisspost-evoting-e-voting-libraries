@@ -1,0 +1,37 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/election/ElectoralModelContext.schema.json",
+	"title": "Electoral Model Context",
+	"description": "The electoral model context Lambda = (psi, DoI, pg, ag), describing the structure of votes in terms of number of selections, domains of influence, presentation groups and abstention groups.",
+	"type": "object",
+	"properties": {
+		"numberOfSelectionsVector": {
+			"$ref": "https://evoting.ch/evotinglibraries/election/NumberOfSelectionsVector.schema.json",
+			"description": "The number of selections vector of size t. Corresponds to psi in the specification."
+		},
+		"domainsOfInfluence": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"pattern": "^[\\w-]{1,50}$"
+			},
+			"minItems": 1,
+			"description": "The domains of influence of size k <= t. Each element is a valid xs:token. The domain of influence corresponds to a voter's voting rights and the concept is explained in the eCH-0155 standard. Corresponds to DoI in the specification."
+		},
+		"presentationGroupsVector": {
+			"$ref": "https://evoting.ch/evotinglibraries/election/PresentationGroupsVector.schema.json",
+			"description": "The presentation groups vector of size t. Corresponds to pg in the specification."
+		},
+		"abstentionGroupsVector": {
+			"$ref": "https://evoting.ch/evotinglibraries/election/AbstentionGroupsVector.schema.json",
+			"description": "The abstention groups vector of size eta. Corresponds to ag in the specification."
+		}
+	},
+	"required": [
+		"numberOfSelectionsVector",
+		"domainsOfInfluence",
+		"presentationGroupsVector",
+		"abstentionGroupsVector"
+	],
+	"additionalProperties": false
+}

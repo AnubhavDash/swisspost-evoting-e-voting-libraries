@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,17 +32,17 @@ public class IntegerToWriteInAlgorithm {
 	/**
 	 * Maps a {@link ZqElement} to a write-in string.
 	 *
-	 * @param encoding x, the encoding as a {@link BigInteger}. Must be non-null and strictly greater than zero.
+	 * @param encoding x, the encoding as a {@link ZqElement}. Must be non-null and different from zero.
 	 * @return the write-in string.
 	 * @throws NullPointerException     if any parameter is null.
-	 * @throws IllegalArgumentException if the encoding's value is equal to or less than zero.
+	 * @throws IllegalArgumentException if the encoding's value is zero.
 	 */
 	@SuppressWarnings("java:S117")
-	public String integerToWriteIn(final BigInteger encoding) {
+	public String integerToWriteIn(final ZqElement encoding) {
 
 		// Input.
-		BigInteger x = checkNotNull(encoding);
-		checkArgument(x.compareTo(BigInteger.ZERO) > 0, "The encoding value x must be strictly greater than zero.");
+		BigInteger x = checkNotNull(encoding).getValue();
+		checkArgument(!x.equals(BigInteger.ZERO), "The encoding x value must not be zero.");
 
 		final LatinAlphabet A_latin = LatinAlphabet.getInstance();
 		final BigInteger a = BigInteger.valueOf(A_latin.size());

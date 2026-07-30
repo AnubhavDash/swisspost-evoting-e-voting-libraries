@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,7 +27,6 @@ import java.util.Comparator;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -41,6 +40,8 @@ import ch.post.it.evoting.evotinglibraries.domain.common.EncryptedVerifiableVote
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
 
+import tools.jackson.databind.annotation.JsonDeserialize;
+
 @JsonDeserialize(using = ControlComponentBallotBoxPayloadDeserializer.class)
 @JsonPropertyOrder({ "encryptionGroup", "electionEventId", "ballotBoxId", "nodeId", "confirmedEncryptedVotes", "signature" })
 public class ControlComponentBallotBoxPayload implements SignedPayload {
@@ -52,13 +53,8 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 	private final ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes;
 	private CryptoPrimitivesSignature signature;
 
-	public ControlComponentBallotBoxPayload(
-			final GqGroup encryptionGroup,
-			final String electionEventId,
-			final String ballotBoxId,
-			final int nodeId,
-			final ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes,
-			final CryptoPrimitivesSignature signature) {
+	public ControlComponentBallotBoxPayload(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId, final int nodeId,
+			final ImmutableList<EncryptedVerifiableVote> confirmedEncryptedVotes, final CryptoPrimitivesSignature signature) {
 
 		this(encryptionGroup, electionEventId, ballotBoxId, nodeId, confirmedEncryptedVotes);
 		this.signature = checkNotNull(signature);
@@ -76,33 +72,27 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 				.collect(toImmutableList()); // Ensures list is ordered by verificationCardId.
 
 		checkArgument(ControlComponentNode.ids().contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
-		checkArgument(
-				allEqual(encryptedVerifiableVotesOrderByVerificationCardId.stream(),
+		checkArgument(allEqual(encryptedVerifiableVotesOrderByVerificationCardId.stream(),
 						encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().electionEventId()),
 				"All confirmed votes must have the same election event id.");
-		checkArgument(
-				allEqual(encryptedVerifiableVotesOrderByVerificationCardId.stream(),
+		checkArgument(allEqual(encryptedVerifiableVotesOrderByVerificationCardId.stream(),
 						encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardSetId()),
 				"All confirmed votes must have the same verification card set id.");
 
-		checkArgument(
-				allEqual(encryptedVerifiableVotesOrderByVerificationCardId.stream(),
-						encryptedVerifiableVote -> encryptedVerifiableVote.encryptedVote().getGroup()),
-				"All confirmed votes must have the same group.");
+		checkArgument(allEqual(encryptedVerifiableVotesOrderByVerificationCardId.stream(),
+				encryptedVerifiableVote -> encryptedVerifiableVote.encryptedVote().getGroup()), "All confirmed votes must have the same group.");
 
-		checkArgument(encryptedVerifiableVotesOrderByVerificationCardId.isEmpty() ||
-						encryptionGroup.equals(encryptedVerifiableVotesOrderByVerificationCardId.get(0).encryptedVote().getGroup()),
+		checkArgument(encryptedVerifiableVotesOrderByVerificationCardId.isEmpty() || encryptionGroup.equals(
+						encryptedVerifiableVotesOrderByVerificationCardId.get(0).encryptedVote().getGroup()),
 				"The confirmed votes must have the same encryption group as the payload.");
 
-		checkArgument(hasNoDuplicates(encryptedVerifiableVotesOrderByVerificationCardId.stream()
-				.map(EncryptedVerifiableVote::contextIds)
-				.map(ContextIds::verificationCardId)
-				.collect(toImmutableList())), "All confirmation votes must have a different verification card id.");
+		checkArgument(hasNoDuplicates(encryptedVerifiableVotesOrderByVerificationCardId.stream().map(EncryptedVerifiableVote::contextIds)
+						.map(ContextIds::verificationCardId).collect(toImmutableList())),
+				"All confirmation votes must have a different verification card id.");
 
 		checkArgument(
 				encryptedVerifiableVotesOrderByVerificationCardId.isEmpty() || encryptedVerifiableVotesOrderByVerificationCardId.get(0).contextIds()
-						.electionEventId().equals(electionEventId),
-				"The confirmed votes must have the same election event id as the payload.");
+						.electionEventId().equals(electionEventId), "The confirmed votes must have the same election event id as the payload.");
 
 		this.encryptionGroup = encryptionGroup;
 		this.electionEventId = electionEventId;
@@ -142,11 +132,8 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 
 	@Override
 	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(encryptionGroup,
-				HashableString.from(electionEventId),
-				HashableString.from(ballotBoxId),
-				HashableBigInteger.from(BigInteger.valueOf(nodeId)),
-				HashableList.from(confirmedEncryptedVotes));
+		return ImmutableList.of(encryptionGroup, HashableString.from(electionEventId), HashableString.from(ballotBoxId),
+				HashableBigInteger.from(BigInteger.valueOf(nodeId)), HashableList.from(confirmedEncryptedVotes));
 	}
 
 	@Override
@@ -158,12 +145,9 @@ public class ControlComponentBallotBoxPayload implements SignedPayload {
 			return false;
 		}
 		final ControlComponentBallotBoxPayload that = (ControlComponentBallotBoxPayload) o;
-		return nodeId == that.nodeId &&
-				encryptionGroup.equals(that.encryptionGroup) &&
-				electionEventId.equals(that.electionEventId) &&
-				ballotBoxId.equals(that.ballotBoxId) &&
-				confirmedEncryptedVotes.equals(that.confirmedEncryptedVotes) &&
-				Objects.equals(signature, that.signature);
+		return nodeId == that.nodeId && encryptionGroup.equals(that.encryptionGroup) && electionEventId.equals(that.electionEventId)
+				&& ballotBoxId.equals(that.ballotBoxId) && confirmedEncryptedVotes.equals(that.confirmedEncryptedVotes) && Objects.equals(signature,
+				that.signature);
 	}
 
 	@Override

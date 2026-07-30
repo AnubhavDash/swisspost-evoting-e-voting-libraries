@@ -19,7 +19,8 @@
 			"description": "The position of the (popular) vote when displaying the election event"
 		},
 		"voteDescription": {
-			"type": "object"
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
+			"description": "The description of the vote in all national languages"
 		},
 		"ballots": {
 			"type": "array",
@@ -28,6 +29,13 @@
 			},
 			"minItems": 1,
 			"description": "The list of ballots of a vote. A ballot in that context signifies a proposal submitted to the voters. A vote consists of 1 to N ballots. A ballot can be a standard or variant ballot."
+		},
+		"abstentionPositions": {
+			"type": "array",
+			"items": {
+				"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/AbstentionPosition.schema.json"
+			},
+			"description": "The list of abstention positions of the vote"
 		}
 	},
 	"required": [
@@ -35,7 +43,8 @@
 		"domainOfInfluence",
 		"votePosition",
 		"voteDescription",
-		"ballots"
+		"ballots",
+		"abstentionPositions"
 	],
 	"additionalProperties": false
 }

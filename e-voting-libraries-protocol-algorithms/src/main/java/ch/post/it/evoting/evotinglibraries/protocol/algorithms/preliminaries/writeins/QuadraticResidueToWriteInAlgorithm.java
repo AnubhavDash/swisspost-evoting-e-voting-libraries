@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,8 @@ import java.math.BigInteger;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 
 /**
  * Implements the QuadraticResidueToWriteIn algorithm.
@@ -44,6 +46,7 @@ public class QuadraticResidueToWriteInAlgorithm {
 		checkNotNull(quadraticResidue);
 
 		final GqGroup gqGroup = quadraticResidue.getGroup();
+		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final BigInteger p = gqGroup.getP();
 		final BigInteger q = gqGroup.getQ();
 
@@ -56,6 +59,6 @@ public class QuadraticResidueToWriteInAlgorithm {
 			x = p.subtract(x);
 		}
 
-		return integerToWriteInAlgorithm.integerToWriteIn(x);
+		return integerToWriteInAlgorithm.integerToWriteIn(ZqElement.create(x, zqGroup));
 	}
 }

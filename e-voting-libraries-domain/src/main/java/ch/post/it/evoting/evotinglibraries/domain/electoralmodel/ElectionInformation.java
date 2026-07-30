@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,40 +18,44 @@ package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 
+@JsonPropertyOrder({ "election", "candidates", "lists", "emptyList", "listUnions", "writeInPositions", "implicitWriteInCandidates", "abstentionPositions" })
 public record ElectionInformation(Election election,
 								  ImmutableList<Candidate> candidates,
 								  ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.List> lists,
 								  EmptyList emptyList,
-								  ImmutableList<WriteInPosition> writeInPositions,
-								  ImmutableList<String> implicitWriteInCandidates) {
+								  ImmutableList<ListUnion> listUnions,
+                                  ImmutableList<WriteInPosition> writeInPositions,
+								  ImmutableList<String> implicitWriteInCandidates,
+                                  ImmutableList<AbstentionPosition> abstentionPositions) {
 
-	public ElectionInformation(
-			final Election election,
-			final ImmutableList<Candidate> candidates,
-			final ImmutableList<List> lists, final EmptyList emptyList,
-			final ImmutableList<WriteInPosition> writeInPositions,
-			final ImmutableList<String> implicitWriteInCandidates) {
-		this.election = checkNotNull(election);
-		this.candidates = checkNotNull(candidates);
-		this.lists = lists != null ? lists : ImmutableList.emptyList();
-		this.emptyList = checkNotNull(emptyList);
-		this.writeInPositions = writeInPositions != null ? writeInPositions : ImmutableList.emptyList();
-		this.implicitWriteInCandidates = implicitWriteInCandidates != null ? implicitWriteInCandidates : ImmutableList.emptyList();
+	public ElectionInformation {
+		checkNotNull(election);
+		checkNotNull(candidates);
+		checkNotNull(lists);
+		checkNotNull(emptyList);
+		checkNotNull(listUnions);
+		checkNotNull(writeInPositions);
+		checkNotNull(implicitWriteInCandidates);
 
 		checkArgument(emptyList.emptyPositions().size() == election.numberOfMandates(),
 				"There must be as many empty positions as number of mandates.");
 
-		if (election().writeInsAllowed()) {
-			checkArgument(writeInPositions != null && !writeInPositions().isEmpty(),
+		if (election.writeInsAllowed()) {
+			checkArgument(!writeInPositions.isEmpty(),
 					"The election must have write-in positions since it allows write-ins.");
 			checkArgument(writeInPositions.size() == election.numberOfMandates(),
 					"The size of the write-in positions list must be equal to the number of mandates.");
 		} else {
-			checkArgument(writeInPositions == null || writeInPositions().isEmpty(),
+			checkArgument(writeInPositions.isEmpty(),
 					"The election cannot have write-in positions when write-ins are not allowed.");
-			checkArgument(implicitWriteInCandidates == null || implicitWriteInCandidates().isEmpty(), "The election cannot have implicit write-in candidates when write-ins are not allowed.");
+			checkArgument(implicitWriteInCandidates.isEmpty(),
+					"The election cannot have implicit write-in candidates when write-ins are not allowed.");
 		}
+
+		checkNotNull(abstentionPositions);
 	}
 }

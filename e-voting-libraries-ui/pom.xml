@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ (c) Copyright 2025 Swiss Post Ltd.
+  ~ (c) Copyright 2026 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.5.3.2</version>
+		<version>1.6.0.2-b2</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-ui</artifactId>
@@ -32,7 +32,6 @@
 	<properties>
 
 		<!-- Test and analysis properties -->
-		<skipTests>true</skipTests>
 		<sonar.scanner.skipNodeProvisioning>true</sonar.scanner.skipNodeProvisioning>
 		<sonar.sources>projects/e-voting-libraries-ui-kit/src</sonar.sources>
 		<sonar.tests>projects/e-voting-libraries-ui-kit/src</sonar.tests>
@@ -44,7 +43,7 @@
 
 		<!-- PLUGIN properties -->
 		<maven-clean-plugin.version>3.5.0</maven-clean-plugin.version>
-		<jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
+		<jacoco-maven-plugin.version>0.8.15</jacoco-maven-plugin.version>
 		<maven-assembly-plugin.version>3.8.0</maven-assembly-plugin.version>
 
 	</properties>
@@ -178,7 +177,6 @@
 								<argument>run</argument>
 								<argument>test:coverage</argument>
 							</arguments>
-							<skip>${skipTests}</skip>
 						</configuration>
 					</execution>
 				</executions>

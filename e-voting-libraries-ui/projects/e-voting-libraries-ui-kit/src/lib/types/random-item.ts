@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import {RandomInt} from "./random-int";
+import {RandomInt} from './random-int';
 
 export function RandomItem<T>(
   iterable: T[] | Record<string, T>,
@@ -30,7 +30,7 @@ export function RandomItem<T>(
     );
 
   if (filter) {
-    arr = arr.filter(filter);
+    arr = arr.filter((value, index) => filter(value, index));
   }
 
   if (!arr.length)

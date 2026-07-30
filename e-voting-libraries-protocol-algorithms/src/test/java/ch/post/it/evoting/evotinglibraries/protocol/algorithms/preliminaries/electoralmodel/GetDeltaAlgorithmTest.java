@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -31,14 +31,14 @@ class GetDeltaAlgorithmTest {
 	private static final GetWriteInEncodedVotingOptionsAlgorithm GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM = new GetWriteInEncodedVotingOptionsAlgorithm();
 	private static final GetDeltaAlgorithm GET_DELTA_ALGORITHM = new GetDeltaAlgorithm(GET_WRITE_IN_ENCODED_VOTING_OPTIONS_ALGORITHM);
 
-	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
+	@DisplayName("with any null input throws a NullPointerException.")
 	void nullInputThrows() {
 		assertThrows(NullPointerException.class, () -> GET_DELTA_ALGORITHM.getDelta(null));
 	}
 
-	@DisplayName("with valid inputs behaves as expected.")
 	@Test
+	@DisplayName("with valid inputs behaves as expected.")
 	void happyPath() {
 
 		final int delta = GET_DELTA_ALGORITHM.getDelta(PRIMES_MAPPING_TABLE);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -48,6 +48,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.evotinglibraries.domain.election.SetupComponentPublicKeys;
@@ -144,13 +145,43 @@ class VerifyMixDecOfflineAlgorithmTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementVector(l + 1));
 		final VerifiableDecryptions tooLongVerifiableDecryptions = new VerifiableDecryptions(ciphertexts,
 				GroupVector.of(tooLongDecryptionProof, tooLongDecryptionProof));
-		final ImmutableList<VerifiableShuffle> tooLongPrecedingVerifiableVotes = ImmutableList.of(tooLongVerifiableShuffle);
-		final ImmutableList<VerifiableDecryptions> tooLongDecryptedVotes = ImmutableList.of(tooLongVerifiableDecryptions);
+		final ImmutableList<VerifiableShuffle> tooLongPrecedingVerifiableVotes = ImmutableList.of(tooLongVerifiableShuffle,
+				tooLongVerifiableShuffle, tooLongVerifiableShuffle, tooLongVerifiableShuffle);
+		final ImmutableList<VerifiableDecryptions> tooLongDecryptedVotes = ImmutableList.of(tooLongVerifiableDecryptions,
+				tooLongVerifiableDecryptions, tooLongVerifiableDecryptions, tooLongVerifiableDecryptions);
 		final VerifyMixDecInput inputTooLongCiphertext = new VerifyMixDecInput(tooLongInitialCiphertexts, tooLongPrecedingVerifiableVotes,
 				tooLongDecryptedVotes);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, inputTooLongCiphertext));
 		assertEquals("The votes must have exactly the number of allowed write-ins + 1 elements.",
+				Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("wrong number of shuffles throws IllegalArgumentException")
+	void verifyMixDecOfflineWithWrongNumberOfShufflesThrows() {
+		final VerifyMixDecInput wrongRoundInput = spy(input);
+		doReturn(ImmutableList.of(input.precedingVerifiableShuffledVotes().get(0)))
+				.when(wrongRoundInput).precedingVerifiableShuffledVotes();
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, wrongRoundInput));
+		assertEquals(
+				String.format("There must be exactly the expected number of preceding shuffled votes. [expected: %s, actual: %s]",
+						ControlComponentNode.numberOfIds(), 1),
+				Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
+	@DisplayName("wrong number of decryptions throws IllegalArgumentException")
+	void verifyMixDecOfflineWithWrongNumberOfDecryptionsThrows() {
+		final VerifyMixDecInput wrongRoundInput = spy(input);
+		doReturn(ImmutableList.of(input.precedingVerifiableDecryptedVotes().get(0)))
+				.when(wrongRoundInput).precedingVerifiableDecryptedVotes();
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, wrongRoundInput));
+		assertEquals(
+				String.format("There must be exactly the expected number of preceding verifiable decrypted votes. [expected: %s, actual: %s]",
+						ControlComponentNode.numberOfIds(), 1),
 				Throwables.getRootCause(exception).getMessage());
 	}
 

@@ -53,13 +53,9 @@
 			"$ref": "https://evoting.ch/evotinglibraries/election/PrimesMappingTable.schema.json",
 			"description": "The verification card set's primes mapping table. Corresponds to pTable in the specification."
 		},
-		"domainsOfInfluence": {
-			"type": "array",
-			"items": {
-				"type": "string"
-			},
-			"minItems": 1,
-			"description": "The domains of influence of the verification card set. The domain of influence corresponds to a voter's voting rights and the concept is explained in the eCH-0155 standard. A verification card set has 1 to N domains of influence. Corresponds to DoI in the specification."
+		"electoralModelContext": {
+			"$ref": "https://evoting.ch/evotinglibraries/election/ElectoralModelContext.schema.json",
+			"description": "The electoral model context for this verification card set. Corresponds to Lambda in the specification."
 		}
 	},
 	"required": [
@@ -73,7 +69,7 @@
 		"numberOfEligibleVoters",
 		"gracePeriod",
 		"primesMappingTable",
-		"domainsOfInfluence"
+		"electoralModelContext"
 	],
 	"additionalProperties": false
 }

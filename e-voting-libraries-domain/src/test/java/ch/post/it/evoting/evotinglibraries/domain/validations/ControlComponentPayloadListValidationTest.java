@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -57,17 +57,17 @@ class ControlComponentPayloadListValidationTest {
 	void validateWithListWrongSizeThrows() {
 		final EmptySignedPayload signedPayload = new EmptySignedPayload();
 		final ImmutableList<EmptySignedPayload> tooShortList = Stream.generate(() -> signedPayload)
-				.limit(ControlComponentNode.ids().size() - 1)
+				.limit(ControlComponentNode.numberOfIds() - 1)
 				.collect(toImmutableList());
 
 		final IllegalArgumentException exception1 = assertThrows(IllegalArgumentException.class,
 				() -> ControlComponentPayloadListValidation.validate(tooShortList));
-		final String expectedErrorMessage = String.format("There must be exactly %s %ss.", ControlComponentNode.ids().size(),
+		final String expectedErrorMessage = String.format("There must be exactly %s %ss.", ControlComponentNode.numberOfIds(),
 				signedPayload.getClass().getSimpleName());
 		assertEquals(expectedErrorMessage, Throwables.getRootCause(exception1).getMessage());
 
 		final ImmutableList<EmptySignedPayload> tooLongList = Stream.generate(() -> signedPayload)
-				.limit(ControlComponentNode.ids().size() + 1)
+				.limit(ControlComponentNode.numberOfIds() + 1)
 				.collect(toImmutableList());
 
 		final IllegalArgumentException exception2 = assertThrows(IllegalArgumentException.class,

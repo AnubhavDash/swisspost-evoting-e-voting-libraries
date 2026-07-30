@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,14 +17,9 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.IOException;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -33,6 +28,8 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.evotinglibraries.domain.MapperSetUp;
 import ch.post.it.evoting.evotinglibraries.domain.SerializationTestData;
+
+import tools.jackson.databind.node.ObjectNode;
 
 @DisplayName("A VerifiableShuffle")
 class VerifiableShuffleTest extends MapperSetUp {
@@ -58,7 +55,7 @@ class VerifiableShuffleTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("serialized with mixIn gives expected json")
-	void serializeVerifiableShuffleWithMixIn() throws JsonProcessingException {
+	void serializeVerifiableShuffleWithMixIn() {
 		final String serializedShuffle = mapper.writeValueAsString(verifiableShuffle);
 
 		assertEquals(rootNode.toString(), serializedShuffle);
@@ -66,20 +63,22 @@ class VerifiableShuffleTest extends MapperSetUp {
 
 	@Test
 	@DisplayName("deserialized with mixIn gives expected json")
-	void deserializeVerifiableShuffleWithMixIn() throws IOException {
-		final VerifiableShuffle deserializedVerifiableShuffle = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(rootNode.toString(), VerifiableShuffle.class);
+	void deserializeVerifiableShuffleWithMixIn() {
+		final VerifiableShuffle deserializedVerifiableShuffle = mapper.readerFor(VerifiableShuffle.class)
+				.withAttribute("group", gqGroup)
+				.readValue(rootNode.toString());
 
 		assertEquals(verifiableShuffle, deserializedVerifiableShuffle);
 	}
 
 	@Test
 	@DisplayName("serialized then deserialized with mixIn gives original VerifiableShuffle")
-	void mixInCycle() throws IOException {
+	void mixInCycle() {
 		final String serializedShuffle = mapper.writeValueAsString(verifiableShuffle);
 
-		final VerifiableShuffle deserializedVerifiableShuffle = mapper.reader().withAttribute("group", gqGroup)
-				.readValue(serializedShuffle, VerifiableShuffle.class);
+		final VerifiableShuffle deserializedVerifiableShuffle = mapper.readerFor(VerifiableShuffle.class)
+				.withAttribute("group", gqGroup)
+				.readValue(serializedShuffle);
 
 		assertEquals(verifiableShuffle, deserializedVerifiableShuffle);
 	}
