@@ -1,0 +1,28 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
+	"title": "Language Map",
+	"description": "A map of national language codes (DE, FR, IT, RM) to text values",
+	"type": "object",
+	"properties": {
+		"DE": {
+			"type": "string"
+		},
+		"FR": {
+			"type": "string"
+		},
+		"IT": {
+			"type": "string"
+		},
+		"RM": {
+			"type": "string"
+		}
+	},
+	"required": [
+		"DE",
+		"FR",
+		"IT",
+		"RM"
+	],
+	"additionalProperties": false
+}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,11 +17,9 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wr
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
 import java.util.stream.Stream;
@@ -47,13 +45,14 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 
 /**
  * Tests of QuadraticResidueToWriteInAlgorithm.
  */
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@SuppressWarnings("java:S117")
 @DisplayName("quadraticResidueToWriteIn with")
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 
 	private QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm;
@@ -68,23 +67,6 @@ class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 	@DisplayName("null input throw NullPointerException")
 	void verifyQrToWriteInWithNullValues() {
 		assertThrows(NullPointerException.class, () -> quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(null));
-	}
-
-	@Test
-	@DisplayName("all elements in small Gq group does not throw")
-	void verifyQuadraticResidueToWriteInDoesNotThrowForAllElementsInSmallGqGroup() {
-		final GqGroup smallGroup = new GqGroup(BigInteger.valueOf(23), BigInteger.valueOf(11), BigInteger.valueOf(2));
-		final BigInteger p = smallGroup.getP();
-		final BigInteger g = smallGroup.getGenerator().getValue();
-		final BigInteger q = smallGroup.getQ();
-
-		// Iterate over all Gq members: g^i mod p for i in 0..q-1
-		for (BigInteger i = BigInteger.ZERO; i.compareTo(q) < 0; i = i.add(BigInteger.ONE)) {
-			final BigInteger value = g.modPow(i, p);
-			final GqElement element = GqElement.GqElementFactory.fromValue(value, smallGroup);
-			assertDoesNotThrow(() -> quadraticResidueToWriteInAlgorithm.quadraticResidueToWriteIn(element),
-					String.format("quadraticResidueToWriteIn threw for element = %s", value));
-		}
 	}
 
 	@ParameterizedTest()
@@ -106,11 +88,10 @@ class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {
 		assertEquals(expected, actual, String.format("assertion failed for: %s", description));
 	}
 
-	private Stream<Arguments> jsonFileArgumentProvider() throws IOException {
-		final InputStream inputStream = QuadraticResidueToWriteInAlgorithmTest.class.getResourceAsStream(
-				"/quadraticResidueToWriteIn/quadratic-residue-to-write-in.json");
+	private Stream<Arguments> jsonFileArgumentProvider() {
+		final InputStream inputStream = QuadraticResidueToWriteInAlgorithmTest.class.getResourceAsStream("/quadratic-residue-to-write-in.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
+				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {

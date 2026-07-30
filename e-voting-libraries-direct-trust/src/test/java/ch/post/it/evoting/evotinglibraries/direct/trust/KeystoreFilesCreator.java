@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -94,7 +94,7 @@ public final class KeystoreFilesCreator {
 		final SignatureFactory factory = SignatureFactory.getInstance();
 		final GenKeysAndCert digitalSignatures = factory.createGenKeysAndCert(
 				AuthorityInformation.builder()
-						.setCountry("dummy-C")
+						.setCountry("CH")
 						.setCommonName(alias)
 						.setOrganisation("DT_SG_20130620_TT01")
 						.setLocality("dummy-L")

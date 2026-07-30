@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,11 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input, SimpleChanges} from '@angular/core';
+import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
 
 import {NgbDropdownModule} from '@ng-bootstrap/ng-bootstrap';
-import {LabelService} from "../../utilities/labels/label.service";
-import {LabelledHostlessComponent} from "../../utilities/labels/labelled.directive";
+import {LabelService} from '../../utilities/labels/label.service';
+import {LabelledHostlessComponent} from '../../utilities/labels/labelled.directive';
 import {LanguageSelectorComponent} from '../language-selector/language-selector.component';
 
 @Component({
@@ -27,7 +27,7 @@ import {LanguageSelectorComponent} from '../language-selector/language-selector.
 	imports: [NgbDropdownModule, LanguageSelectorComponent],
 	providers: [LabelService]
 })
-export class InternalHeaderComponent extends LabelledHostlessComponent {
+export class InternalHeaderComponent extends LabelledHostlessComponent implements OnChanges{
 	/**
 	 * The `color` property should be a string representing a color in hexadecimal format.
 	 *
@@ -74,15 +74,15 @@ export class InternalHeaderComponent extends LabelledHostlessComponent {
 		}
 	}
 
-	setTextColorWithBackgroundContrast(){
-		if (!this.color) {
-			this.colorMode = 'dark';
-		} else{
-			const r = parseInt(this.color.substring(1, 3), 16);
-			const g = parseInt(this.color.substring(3, 5), 16);
-			const b = parseInt(this.color.substring(5, 7), 16);
+	setTextColorWithBackgroundContrast() {
+		if (this.color) {
+			const r = Number.parseInt(this.color.substring(1, 3), 16);
+			const g = Number.parseInt(this.color.substring(3, 5), 16);
+			const b = Number.parseInt(this.color.substring(5, 7), 16);
 			const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-			this.colorMode =  (yiq >= 128) ? 'light' : 'dark';
+			this.colorMode = (yiq >= 128) ? 'light' : 'dark';
+		} else {
+			this.colorMode = 'dark';
 		}
 	}
 

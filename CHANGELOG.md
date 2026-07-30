@@ -1,5 +1,31 @@
 # Changelog
 
+## Release 1.6.0
+
+Release 1.6.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
+
+We want to thank the experts for their high-quality, constructive remarks:
+
+* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
+* Aleksander Essex (Western University Canada)
+* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+The following functionalities and improvements are included in release 1.6.0:
+
+* Added the ElectoralModelContext to the data model and implemented the indices function that operates on it.
+* Updated the GetHashElectionEventContext, GetHashContext and VerifyVotingClientProofs algorithms accordingly.
+* Added support for abstention to the electoral model and updated the construction of the primes mapping table accordingly.
+* Added the GetBlankActualVotingOptions, GetAbstentionActualVotingOptions and GetPresentationGroup algorithms.
+* Updated the GetBlankCorrectnessInformation algorithm.
+* Added ProcessInvalidEncoding method and adapted the ProcessPlaintexts method accordingly.
+* Bound the Schnorr proofs to their index by adding it to the auxiliary string upon hashing (feedback from Olivier Pereira).
+* Added support for structured popular vote questions using bracket notation.
+* Aligned the definition and validation of the voting option identifier (feedback from Rolf Haenni, Reto Koenig, Philipp Locher).
+* Removed the markdown third-party libraries (in line with measure A.10 of the Federal Chancellery's catalogue of measures).
+* Aligned various fields to the eCH-standard.
+* Minor code improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.5.3.1
 
 Release 1.5.3.1 is an isolated bug fix for:
@@ -53,13 +79,7 @@ Release 1.5.1 is a minor maintenance patch containing the following changes:
 
 ## Release 1.5.0
 
-Release 1.5.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community.
-
-We want to thank the experts for their high-quality, constructive remarks:
-
-* Thomas Edmund Haines (Australian National University), Olivier Pereira (Université catholique Louvain), Vanessa Teague (Thinking Cybersecurity)
-* Aleksander Essex (Western University Canada)
-* Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+Release 1.5.0 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community (see above).
 
 The following functionalities and improvements are included in release 1.5.0:
 

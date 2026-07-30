@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 import {Component, Input} from '@angular/core';
-import {ElectionInformation} from "../../../types/electoral-model";
-import {getCandidateResult, getCandidateText} from "../results-helpers";
-import {SortByPipe} from "../../../pipes/sort-by/sort-by.pipe";
-import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
-import {ResultsElectionWriteInsComponent} from "../results-election-write-ins/results-election-write-ins.component";
-import {LabelPipe} from "../../../utilities/labels/label.pipe";
-import {LabelledComponent} from "../../../utilities/labels/labelled.directive";
-import {LabelService} from "../../../utilities/labels/label.service";
+import {ElectionInformation} from '../../../types/electoral-model';
+import {getCandidateResult, getCandidateText} from '../results-helpers';
+import {SortByPipe} from '../../../pipes/sort-by/sort-by.pipe';
+import {TranslateTextPipe} from '../../../pipes/translate-text/translate-text.pipe';
+import {ResultsElectionWriteInsComponent} from '../results-election-write-ins/results-election-write-ins.component';
+import {LabelPipe} from '../../../utilities/labels/label.pipe';
+import {LabelledComponent} from '../../../utilities/labels/labelled.directive';
+import {LabelService} from '../../../utilities/labels/label.service';
 
 import labels from './results-election.labels.json';
 
@@ -53,12 +53,13 @@ export class ResultsElectionComponent extends LabelledComponent {
 		const writeInValues: string[] = [];
 		this.electionInformation.writeInPositions.forEach(writeInPosition => {
 			const writeInIdentification = this.electionInformation.election.electionIdentification + '|' + writeInPosition.writeInPositionIdentification;
-			if (this.writeInResults && this.writeInResults[writeInIdentification]) {
-				writeInResult += this.writeInResults[writeInIdentification].length;
-				writeInValues.push(...this.writeInResults[writeInIdentification]);
+			const writeInData = this.writeInResults?.[writeInIdentification];
+			if (writeInData) {
+				writeInResult += writeInData.length;
+				writeInValues.push(...writeInData);
 			}
 		})
-		return {result: writeInResult, values: writeInValues.sort((a, b) => a.localeCompare(b))};
+		return {result: writeInResult, values: writeInValues.toSorted((a, b) => a.localeCompare(b))};
 	}
 
 	toggleWriteInsValues() {

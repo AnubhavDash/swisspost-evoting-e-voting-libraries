@@ -9,6 +9,14 @@
 			"type": "string",
 			"description": "An identifier of the candidate."
 		},
+		"familyName": {
+			"type": "string",
+			"description": "Family name of the candidate."
+		},
+		"callName": {
+			"type": "string",
+			"description": "Call name of the candidate."
+		},
 		"position": {
 			"type": "integer",
 			"description": "The position of the candidate in the candidate list."
@@ -22,28 +30,30 @@
 			"description": "The type of eligibility of the candidate. Per default, a candidate is explicitly eligible. A candidate can be implicitly eligible in the second round of a secondary election when the candidate was already elected in the first round of the primary election."
 		},
 		"displayCandidateLine1": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The first line of the candidate description to be displayed"
 		},
 		"displayCandidateLine2": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The second line of the candidate description to be displayed"
 		},
 		"displayCandidateLine3": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The third line of the candidate description to be displayed"
 		},
 		"displayCandidateLine4": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The fourth line of the candidate description to be displayed"
 		},
 		"displayCandidateLine5": {
-			"type": "object",
+			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
 			"description": "The fifth line of the candidate description to be displayed"
 		}
 	},
 	"required": [
 		"candidateIdentification",
+		"familyName",
+		"callName",
 		"eligibility",
 		"displayCandidateLine1",
 		"displayCandidateLine2"

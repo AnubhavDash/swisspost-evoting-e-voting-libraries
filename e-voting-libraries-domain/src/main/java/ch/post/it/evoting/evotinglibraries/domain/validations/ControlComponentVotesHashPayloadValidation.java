@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,9 +39,9 @@ public class ControlComponentVotesHashPayloadValidation {
 		validateUUID(ballotBoxId);
 		checkNotNull(controlComponentVotesHashPayloads);
 
-		checkArgument(controlComponentVotesHashPayloads.size() == ControlComponentNode.ids().size(),
+		checkArgument(controlComponentVotesHashPayloads.size() == ControlComponentNode.numberOfIds(),
 				"There must be exactly %s Control Component Votes Hash Payloads.",
-				ControlComponentNode.ids().size());
+				ControlComponentNode.numberOfIds());
 		checkArgument(controlComponentVotesHashPayloads.get(0).getElectionEventId().equals(electionEventId),
 				"The election event id must match the election event id of the Control Component Votes Hash Payloads.");
 		checkArgument(controlComponentVotesHashPayloads.get(0).getBallotBoxId().equals(ballotBoxId),

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,36 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
-
-
-import {OFFICIAL_LANGUAGES} from "../../constants/official-languages";
-import {AnswerSummary, DescriptionSummary, QuestionSummary} from '../../types/summary';
-import {MarkdownPipe} from "../../pipes/markdown/markdown.pipe";
-
+import {Component, Input} from '@angular/core';
+import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
+import {QuestionSummary} from '../../types/summary';
+import {SortByPipe} from "../../pipes/sort-by/sort-by.pipe";
+import {RichTextPipe} from '../../pipes/rich-text/rich-text.pipe';
 
 @Component({
 	selector: 'ev-summary-question',
 	standalone: true,
 	templateUrl: './summary-question.component.html',
-	imports: [MarkdownPipe]
+	imports: [
+		RichTextPipe,
+		SortByPipe
+	]
 })
-export class SummaryQuestionComponent implements OnChanges {
+export class SummaryQuestionComponent {
 	@Input({required: true}) question!: QuestionSummary;
 	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
-	questionByLanguage = new Map<DescriptionSummary['language'], DescriptionSummary['longDescription']>;
-	answers: AnswerSummary[] = [];
-
-	ngOnChanges(changes: SimpleChanges) {
-		if ('question' in changes && this.question) {
-			this.questionByLanguage.clear();
-			this.question.questionInfo.forEach(questionInfo => {
-				this.questionByLanguage.set(questionInfo.language, questionInfo.longDescription);
-			});
-
-			this.answers = this.question.answers.sort((answerA, answerB) => {
-				return answerA.answerPosition - answerB.answerPosition;
-			});
-		}
-	}
 }

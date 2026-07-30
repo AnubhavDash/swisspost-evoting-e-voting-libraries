@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,6 +24,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
+import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
 
@@ -31,7 +32,8 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 class GetBlankCorrectnessInformationAlgorithmTest {
 
 	private static final PrimesMappingTableGenerator primesMappingTableGenerator = new PrimesMappingTableGenerator();
-	private static final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
+	private static final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm(
+			new GetBlankActualVotingOptionsAlgorithm(), new GetCorrectnessInformationAlgorithm());
 
 	private static PrimesMappingTable primesMappingTable;
 
@@ -40,8 +42,8 @@ class GetBlankCorrectnessInformationAlgorithmTest {
 		primesMappingTable = primesMappingTableGenerator.generate();
 	}
 
-	@DisplayName("with any null input throws a NullPointerException.")
 	@Test
+	@DisplayName("with any null input throws a NullPointerException.")
 	void nullInputThrows() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
@@ -49,10 +51,10 @@ class GetBlankCorrectnessInformationAlgorithmTest {
 		);
 	}
 
-	@DisplayName("with valid inputs behaves as expected.")
 	@Test
+	@DisplayName("with valid inputs behaves as expected.")
 	void happyPath() {
-		final ImmutableList<String> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(
+		final ImmutableList<CorrectnessInformation> blankCorrectnessInformation = getBlankCorrectnessInformationAlgorithm.getBlankCorrectnessInformation(
 				primesMappingTable);
 		assertEquals(7, blankCorrectnessInformation.size());
 	}

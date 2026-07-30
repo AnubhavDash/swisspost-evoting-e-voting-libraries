@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,5 +18,6 @@ package ch.post.it.evoting.evotinglibraries.domain.election;
 public enum VotingOptionType {
 	NON_BLANK,
 	BLANK,
-	WRITE_IN
+	WRITE_IN,
+	ABSTENTION
 }

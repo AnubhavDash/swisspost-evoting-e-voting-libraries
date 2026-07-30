@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2025 Swiss Post Ltd.
+ * (c) Copyright 2026 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.writeins;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Strings.truncate;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -27,7 +28,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants;
 
 /**
  * Implements the DecodeWriteIns algorithm.
@@ -87,7 +87,7 @@ public class DecodeWriteInsAlgorithm {
 			return ImmutableList.from(s_hat);
 		}
 		int k = 0;
-		final int l_w = VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
+		final int l_w = MAXIMUM_WRITE_IN_OPTION_LENGTH;
 		for (int i = 0; i < psi; i++) {
 			final PrimeGqElement p_i_hat = p_hat.get(i);
 			if (isWriteInOptionAlgorithm.isWriteInOption(p_w_tilde, p_i_hat)) {
