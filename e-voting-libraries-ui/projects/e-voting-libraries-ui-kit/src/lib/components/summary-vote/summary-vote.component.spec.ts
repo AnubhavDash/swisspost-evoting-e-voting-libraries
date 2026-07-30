@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,6 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {MockComponent, MockPipe, MockProvider} from 'ng-mocks';
-import {TranslateService} from '@ngx-translate/core';
 import {LabelPipe} from '../../utilities/labels/label.pipe';
 import {LabelService} from '../../utilities/labels/label.service';
 import {mockSummary} from '../../utilities/testing/mock-summary';
@@ -33,8 +32,7 @@ describe('SummaryVoteComponent', () => {
 				SummaryVoteComponent,
 				MockPipe(LabelPipe),
 				MockComponent(SummaryAuthorizationsComponent),
-			],
-			providers: [MockProvider(TranslateService)],
+			]
 		})
 			.overrideProvider(LabelService, MockProvider(LabelService))
 			.compileComponents();

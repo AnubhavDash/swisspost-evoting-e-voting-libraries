@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,8 +27,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
-import ch.post.it.evoting.evotinglibraries.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.FactorizeAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.FactorizeContext;
@@ -46,26 +44,23 @@ public final class ProcessPlaintextsAlgorithm {
 	private final FactorizeAlgorithm factorizeAlgorithm;
 	private final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm;
 	private final PrimesMappingTableAlgorithms primesMappingTableAlgorithms;
-	private final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm;
 
 	public ProcessPlaintextsAlgorithm(
 			final ElGamal elGamal,
 			final FactorizeAlgorithm factorizeAlgorithm,
 			final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm,
-			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms,
-			final ProcessInvalidEncodingAlgorithm processInvalidEncodingAlgorithm) {
+			final PrimesMappingTableAlgorithms primesMappingTableAlgorithms) {
 		this.elGamal = elGamal;
 		this.factorizeAlgorithm = factorizeAlgorithm;
 		this.decodeWriteInsAlgorithm = decodeWriteInsAlgorithm;
 		this.primesMappingTableAlgorithms = primesMappingTableAlgorithms;
-		this.processInvalidEncodingAlgorithm = processInvalidEncodingAlgorithm;
 	}
 
 	/**
 	 * Factorizes each plaintext vote to retrieve the voter's encoded voting options, decodes them to the actual voting options, and decodes the
 	 * write-in fields (if present).
 	 *
-	 * @param context        the context as a {@link ProcessContext}. Must be non-null.
+	 * @param context        the context as a {@link ProcessPlaintextsContext}. Must be non-null.
 	 * @param plaintextVotes m, the list of plaintext votes. Must be non-null.
 	 * @return &#40;L<sub>votes</sub>, L<sub>decodedVotes</sub>, L<sub>writeIns</sub>) - the list of decrypted votes, the list of decoded votes and
 	 * the list of decoded write-ins as a {@link ProcessPlaintextsOutput}.
@@ -79,7 +74,7 @@ public final class ProcessPlaintextsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public ProcessPlaintextsOutput processPlaintexts(final ProcessContext context,
+	public ProcessPlaintextsOutput processPlaintexts(final ProcessPlaintextsContext context,
 			final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes) {
 		checkNotNull(context);
 		checkNotNull(plaintextVotes);
@@ -110,21 +105,21 @@ public final class ProcessPlaintextsAlgorithm {
 		// Operation.
 		// L_votes <- (), L_decodedVotes <- () and L_writeIns <- ()
 		record VoterSelection(GroupVector<PrimeGqElement, GqGroup> listOfDecryptedVotes,
-							  ImmutableList<ActualVotingOption> listOfDecodedVotes,
+							  ImmutableList<String> listOfDecodedVotes,
 							  ImmutableList<String> listOfDecodedWriteIns) {
 		}
 
 		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(p_q_g, delta);
 
-		final ImmutableList<CorrectnessInformation> tau_hat = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
+		final ImmutableList<String> tau_hat = primesMappingTableAlgorithms.getBlankCorrectnessInformation(pTable);
 
 		final ImmutableList<VoterSelection> voterSelections = m.stream().filter(m_i -> !m_i.equals(one_vector)).parallel().map(m_i -> {
 			final GqElement phi_i_0 = m_i.get(0);
 			final GroupVector<PrimeGqElement, GqGroup> p_k_hat = factorizeAlgorithm.factorize(new FactorizeContext(p_q_g, p_tilde, psi), phi_i_0);
 
-			final ImmutableList<ActualVotingOption> v_k_hat = primesMappingTableAlgorithms.getActualVotingOptions(pTable, p_k_hat);
+			final ImmutableList<String> v_k_hat = primesMappingTableAlgorithms.getActualVotingOptions(pTable, p_k_hat);
 
-			final ImmutableList<CorrectnessInformation> tau_prime = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, v_k_hat);
+			final ImmutableList<String> tau_prime = primesMappingTableAlgorithms.getCorrectnessInformation(pTable, v_k_hat);
 
 			checkState(tau_hat.equals(tau_prime), "A decrypted vote contains an invalid combination of voting options. [tau_hat: %s, tau_prime: %s]",
 					tau_hat, tau_prime);
@@ -134,16 +129,14 @@ public final class ProcessPlaintextsAlgorithm {
 			final ImmutableList<String> s_k_hat = decodeWriteInsAlgorithm.decodeWriteIns(new DecodeWriteInsContext(p_w_tilde, psi, delta),
 					new DecodeWriteInsInput(p_k_hat, w_k));
 
-			final ImmutableList<ActualVotingOption> v_k_hat_prime = processInvalidEncodingAlgorithm.processInvalidEncoding(context, v_k_hat);
-
-			return new VoterSelection(p_k_hat, v_k_hat_prime, s_k_hat);
+			return new VoterSelection(p_k_hat, v_k_hat, s_k_hat);
 		}).collect(toImmutableList());
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> L_votes = voterSelections.stream()
 				.map(VoterSelection::listOfDecryptedVotes)
 				.collect(GroupVector.toGroupVector());
 
-		final ImmutableList<ImmutableList<ActualVotingOption>> L_decodedVotes = voterSelections.stream()
+		final ImmutableList<ImmutableList<String>> L_decodedVotes = voterSelections.stream()
 				.map(VoterSelection::listOfDecodedVotes)
 				.collect(toImmutableList());
 

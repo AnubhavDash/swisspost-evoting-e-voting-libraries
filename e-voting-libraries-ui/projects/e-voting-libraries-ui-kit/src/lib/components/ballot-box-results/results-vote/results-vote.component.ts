@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 import {Component, Input} from '@angular/core';
-import {VoteTexts, isStandardBallot, isVariantBallot} from '../../../types/electoral-model';
-import {SortByPipe} from '../../../pipes/sort-by/sort-by.pipe';
-import {ConcatPipe} from '../../../pipes/concat/concat.pipe';
-import {TranslateTextPipe} from '../../../pipes/translate-text/translate-text.pipe';
-import {ResultsVoteQuestionComponent} from '../results-vote-question/results-vote-question.component';
-import {ResultsNumberComponent} from '../results-number/results-number.component';
+import {VoteTexts, isStandardBallot, isVariantBallot} from "../../../types/electoral-model";
+import {SortByPipe} from "../../../pipes/sort-by/sort-by.pipe";
+import {ConcatPipe} from "../../../pipes/concat/concat.pipe";
+import {TranslateTextPipe} from "../../../pipes/translate-text/translate-text.pipe";
+import {ResultsVoteQuestionComponent} from "../results-vote-question/results-vote-question.component";
+import {ResultsNumberComponent} from "../results-number/results-number.component";
 
 
 @Component({

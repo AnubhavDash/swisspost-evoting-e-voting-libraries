@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,22 +17,23 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
 import static ch.post.it.evoting.evotinglibraries.domain.ConversionUtils.bigIntegerToBase64;
 
-import ch.post.it.evoting.cryptoprimitives.math.GroupElement;
+import java.io.IOException;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.core.JsonGenerator;
-import tools.jackson.databind.SerializationContext;
-import tools.jackson.databind.ValueSerializer;
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.SerializerProvider;
+
+import ch.post.it.evoting.cryptoprimitives.math.GroupElement;
 
 /**
  * Serializes a {@link GroupElement} to a standalone string, i.e. by itself it does not return a valid JSON. We consider the GroupElement as a
  * primitive and not an object, hence it cannot be directly serialized to a JSON with this method.
  */
-class GroupElementSerializer extends ValueSerializer<GroupElement<?>> {
+class GroupElementSerializer extends JsonSerializer<GroupElement<?>> {
 
 	@Override
-	public void serialize(final GroupElement<?> element, final JsonGenerator gen, final SerializationContext ctxt)
-			throws JacksonException {
+	public void serialize(final GroupElement element, final JsonGenerator gen, final SerializerProvider serializers) throws IOException {
 		gen.writeString(bigIntegerToBase64(element.getValue()));
 	}
+
 }

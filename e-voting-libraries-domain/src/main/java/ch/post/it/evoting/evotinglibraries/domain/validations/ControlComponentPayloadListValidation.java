@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -53,8 +53,8 @@ public class ControlComponentPayloadListValidation {
 		checkArgument(!payloadList.isEmpty(), "The list of Control Component payloads must not be empty.");
 		final String payloadName = payloadList.get(0).getClass().getSimpleName();
 
-		checkArgument(payloadList.size() == ControlComponentNode.numberOfIds(), "There must be exactly %s %ss.",
-				ControlComponentNode.numberOfIds(), payloadName);
+		checkArgument(payloadList.size() == ControlComponentNode.ids().size(), "There must be exactly %s %ss.",
+				ControlComponentNode.ids().size(), payloadName);
 		checkArgument(allEqual(payloadList.stream(), SignedControlComponentPayload::getEncryptionGroup),
 				"All %ss must have the same group.", payloadName);
 		checkArgument(payloadList.stream()

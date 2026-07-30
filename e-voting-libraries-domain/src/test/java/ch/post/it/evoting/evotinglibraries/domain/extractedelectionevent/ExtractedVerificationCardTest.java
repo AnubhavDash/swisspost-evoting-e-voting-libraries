@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -114,7 +114,7 @@ class ExtractedVerificationCardTest {
 	void constructWithInvalidNumberOfHashedLVCCSharesThrows() {
 		final ImmutableList<String> invalidHashedLongVoteCastReturnCodeShares = Stream.generate(
 						() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds() + 1)
+				.limit(ControlComponentNode.ids().size() + 1)
 				.collect(ImmutableList.toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -122,7 +122,7 @@ class ExtractedVerificationCardTest {
 						invalidHashedLongVoteCastReturnCodeShares));
 
 		final String expected = String.format("There must be exactly %s hashed Long Vote Cast Return Code shares.",
-				ControlComponentNode.numberOfIds());
+				ControlComponentNode.ids().size());
 		assertEquals(expected, Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -131,7 +131,7 @@ class ExtractedVerificationCardTest {
 	void constructWithInvalidLengthOfHashedLVCCSharesThrows() {
 		final ImmutableList<String> invalidLengthHashedLVCCShares = Stream.generate(
 						() -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds())
+				.limit(ControlComponentNode.ids().size())
 				.collect(ImmutableList.toImmutableList());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -147,7 +147,7 @@ class ExtractedVerificationCardTest {
 	void constructWithInvalidBase64EncodedHashedLVCCSharesThrows() {
 		final ImmutableList<String> invalidBase64EncodedHashedLVCCShares = Stream.generate(
 						() -> "%" + random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH - 1, base64Alphabet))
-				.limit(ControlComponentNode.numberOfIds())
+				.limit(ControlComponentNode.ids().size())
 				.collect(ImmutableList.toImmutableList());
 
 		final FailedValidationException exception = assertThrows(FailedValidationException.class,

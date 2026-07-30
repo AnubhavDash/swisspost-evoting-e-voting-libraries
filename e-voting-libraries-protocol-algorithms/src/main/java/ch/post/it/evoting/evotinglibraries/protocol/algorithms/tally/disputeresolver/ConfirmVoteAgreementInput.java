@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -34,7 +34,7 @@ public record ConfirmVoteAgreementInput(ImmutableList<String> ccrHashedLongVoteC
 
 	public ConfirmVoteAgreementInput {
 		checkNotNull(ccrHashedLongVoteCastReturnCodeShares);
-		checkArgument(ccrHashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.numberOfIds(),
+		checkArgument(ccrHashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.ids().size(),
 				"There must be as many CCR's hashed long Vote Cast Return Code shares as node ids.");
 		checkArgument(ccrHashedLongVoteCastReturnCodeShares.stream().allMatch(share -> share.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH),
 				"The length of the CCR's hashed long Vote Cast Return Code shares elements must be equal to l_HB64. [l_HB64: %s]",

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,14 +32,14 @@ import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 @DisplayName(" A StartVotingKeyValidation calling validate with")
 class StartVotingKeyValidationTest {
 
-	@Test
 	@DisplayName("a null input string throws a NullPointerException.")
+	@Test
 	void nullStringThrows() {
 		assertThrows(NullPointerException.class, () -> validate(null));
 	}
 
-	@Test
 	@DisplayName("an input string without the expected length throws a FailedValidationException.")
+	@Test
 	void invalidLengthStringThrows() {
 		final String invalidString = "invalidString";
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class, () -> validate(invalidString));
@@ -48,8 +48,8 @@ class StartVotingKeyValidationTest {
 				Throwables.getRootCause(failedValidationException).getMessage());
 	}
 
-	@Test
 	@DisplayName("an input string not in the SVK alphabet throws a FailedValidationException.")
+	@Test
 	void invalidStringThrows() {
 		final String invalidString = "krugs42jonaueygtmuztekr3";
 		final FailedValidationException failedValidationException = assertThrows(FailedValidationException.class, () -> validate(invalidString));
@@ -58,11 +58,10 @@ class StartVotingKeyValidationTest {
 				Throwables.getRootCause(failedValidationException).getMessage());
 	}
 
-	@Test
 	@DisplayName("a valid input string does not throw.")
+	@Test
 	void validStringDoesNotThrow() {
-		final String validString = RandomFactory.createRandom()
-				.genRandomString(Constants.START_VOTING_KEY_LENGTH, UsabilityBase32Alphabet.getInstance());
+		final String validString = RandomFactory.createRandom().genRandomString(Constants.SVK_LENGTH, UsabilityBase32Alphabet.getInstance());
 		assertDoesNotThrow(() -> validate(validString));
 	}
 

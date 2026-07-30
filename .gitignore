@@ -81,6 +81,3 @@ fabric.properties
 
 # Mise plugin
 .idea/mise.xml
-
-# Node
-**/node_modules

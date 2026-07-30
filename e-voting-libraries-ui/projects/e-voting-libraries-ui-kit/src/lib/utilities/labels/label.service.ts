@@ -29,12 +29,12 @@ export class LabelService {
 	) {
 		this.languageChanges$ = this.translate.onLangChange.pipe(
 			map(languageChange => languageChange.lang),
-			startWith(this.translate.getCurrentLang() || this.translate.getFallbackLang() || this.translate.getLangs()[0]),
+			startWith(this.translate.currentLang || this.translate.defaultLang),
 			takeUntilDestroyed(),
 		);
 	}
 
-	register(labels: Record<string, any>): void {
+	register(labels: Record<string, object>): void {
 		// save the component selector to use it in the label pipe
 		this.componentSelector = this.el.nativeElement.localName;
 
@@ -49,7 +49,7 @@ export class LabelService {
 
 	getLabelFrom<T>(data: Record<string, T>): Observable<T> {
 		return this.languageChanges$.pipe(
-			map(currentLanguage => data[currentLanguage] ?? data[this.translate.getFallbackLang() || this.translate.getLangs()[0]])
+			map(currentLanguage => data[currentLanguage] ?? data[this.translate.defaultLang])
 		);
 	}
 }

@@ -14,7 +14,7 @@
 			"description": "The position of the write-in position in the write-in position list"
 		},
 		"returnCodeWriteInDescription": {
-			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
+			"type": "object",
 			"description": "The text to be displayed for the Choice Return Code of the write-in position"
 		}
 	},

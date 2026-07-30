@@ -1,17 +1,14 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
     "outDir": "../../out-tsc/spec",
     "types": [
-      "vitest/globals"
-    ],
-    "target": "es2022"
+      "jasmine"
+    ]
   },
   "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts"
-  ],
-  "files": [
-    "src/test-setup.ts"
+    "**/*.spec.ts",
+    "**/*.d.ts"
   ]
 }

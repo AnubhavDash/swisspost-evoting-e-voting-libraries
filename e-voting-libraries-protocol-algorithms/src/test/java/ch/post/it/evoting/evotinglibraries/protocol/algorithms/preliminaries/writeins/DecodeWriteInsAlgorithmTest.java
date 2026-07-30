@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -50,9 +51,8 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
-@SuppressWarnings("java:S117")
 class DecodeWriteInsAlgorithmTest {
 
 	private static DecodeWriteInsContext context;
@@ -196,10 +196,11 @@ class DecodeWriteInsAlgorithmTest {
 		assertEquals(writeIns, decodedWriteIns);
 	}
 
-	private static Stream<Arguments> jsonFileArgumentProvider() {
-		final InputStream inputStream = DecodeWriteInsAlgorithmTest.class.getResourceAsStream("/decode-write-ins.json");
+	private static Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+		final InputStream inputStream = DecodeWriteInsAlgorithmTest.class.getResourceAsStream(
+				"/decodeWriteIns/decode-write-ins.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
+				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {

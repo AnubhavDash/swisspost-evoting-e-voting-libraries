@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,18 +28,17 @@ import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMapp
 class GetPsiAlgorithmTest {
 	private static final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate();
 
-	private static final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm(
-			new GetBlankActualVotingOptionsAlgorithm(), new GetCorrectnessInformationAlgorithm());
+	private static final GetBlankCorrectnessInformationAlgorithm getBlankCorrectnessInformationAlgorithm = new GetBlankCorrectnessInformationAlgorithm();
 	private static final GetPsiAlgorithm getPsiAlgorithm = new GetPsiAlgorithm(getBlankCorrectnessInformationAlgorithm);
 
-	@Test
 	@DisplayName("with any null input throws a NullPointerException.")
+	@Test
 	void nullInputThrows() {
 		assertThrows(NullPointerException.class, () -> getPsiAlgorithm.getPsi(null));
 	}
 
-	@Test
 	@DisplayName("with valid inputs behaves as expected.")
+	@Test
 	void happyPath() {
 		final int psi = getPsiAlgorithm.getPsi(primesMappingTable);
 		assertEquals(7, psi);

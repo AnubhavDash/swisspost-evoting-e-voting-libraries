@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -67,7 +67,7 @@ class ConfirmVoteAgreementInputTest {
 	@Test
 	@DisplayName("not enough ccrHashedLongVoteCastReturnCodeShares throws an IllegalArgumentException.")
 	void notEnoughCcrHashedLongVoteCastReturnCodeSharesThrowsIllegalArgumentException() {
-		final ImmutableList<String> notEnoughShares = IntStream.range(0, ControlComponentNode.numberOfIds() - 1)
+		final ImmutableList<String> notEnoughShares = IntStream.range(0, ControlComponentNode.ids().size() - 1)
 				.mapToObj(j -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
 				.collect(ImmutableList.toImmutableList());
 
@@ -81,7 +81,7 @@ class ConfirmVoteAgreementInputTest {
 	@Test
 	@DisplayName("too many ccrHashedLongVoteCastReturnCodeShares throws an IllegalArgumentException.")
 	void tooManyCcrHashedLongVoteCastReturnCodeSharesThrowsIllegalArgumentException() {
-		final ImmutableList<String> tooManyShares = IntStream.range(0, ControlComponentNode.numberOfIds() + 1)
+		final ImmutableList<String> tooManyShares = IntStream.range(0, ControlComponentNode.ids().size() + 1)
 				.mapToObj(j -> random.genRandomString(BASE64_ENCODED_HASH_OUTPUT_LENGTH, base64Alphabet))
 				.collect(ImmutableList.toImmutableList());
 

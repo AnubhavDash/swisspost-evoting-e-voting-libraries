@@ -9,18 +9,12 @@
 			"type": "string",
 			"description": "An election identifier."
 		},
-		"typeOfElection": {
-			"type": "integer",
-			"minimum": 1,
-			"maximum": 2,
-			"description": "The type of election: 1 proportional, 2 majority."
-		},
 		"electionDescription": {
-			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
+			"type": "object",
 			"description": "The description of the election in all national languages"
 		},
 		"electionRulesExplanation": {
-			"$ref": "https://evoting.ch/evotinglibraries/electoralmodel/LanguageMap.schema.json",
+			"type": "object",
 			"description": "The explanation of the election rules in all national languages. This object can be empty."
 		},
 		"electionPosition": {
@@ -64,19 +58,13 @@
 						"maximum": 2,
 						"description": "The type of the referenced election: 1 primary, 2 secondary"
 					}
-				},
-				"required": [
-					"referencedElection",
-					"electionRelation"
-				],
-				"additionalProperties": false
+				}
 			},
 			"description": "Information about referenced elections. Primary elections reference the secondary elections and vice-versa. If the election is neither primary, nor secondary, referencedElectionsInformation remains empty."
 		}
 	},
 	"required": [
 		"electionIdentification",
-		"typeOfElection",
 		"electionPosition",
 		"numberOfMandates",
 		"writeInsAllowed",

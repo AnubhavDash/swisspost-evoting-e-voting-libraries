@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,6 +20,6 @@ export function RandomInt(max = 100, min = 0): number {
     );
 
   const randomInt =
-      globalThis.crypto.getRandomValues(new Uint8Array(1))[0] / Math.pow(2, 8);
+    window.crypto.getRandomValues(new Uint8Array(1))[0] / Math.pow(2, 8);
   return Math.floor(randomInt * (max - min)) + min;
 }

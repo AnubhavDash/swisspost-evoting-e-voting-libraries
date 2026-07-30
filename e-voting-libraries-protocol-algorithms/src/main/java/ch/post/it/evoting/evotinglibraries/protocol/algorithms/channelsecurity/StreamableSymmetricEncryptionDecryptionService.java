@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -75,8 +75,7 @@ public class StreamableSymmetricEncryptionDecryptionService {
 	 * The method leverages Java's built-in objects for stream handling, which introduces slight deviations from the pseudo-code specification.
 	 * Instead of accepting a byte array as input, the method takes an input stream as argument. Rather than returning an explicit result, the method
 	 * writes the algorithm's output directly to a stream. Internally, the method does not explicitly use a while loop with endOfData and
-	 * readNextChunk methods. Moreover, the implementation does not explicitly invoke the InitAuthenticatedEncryption, UpdatedAuthenticatedEncryption
-	 * and FinalizeAuthenticatedEncryption methods, but relies on Java built-in methods instead.
+	 * readNextBlock methods. Instead, it employs an equivalent stream cipher object to process the data.
 	 * <p>
 	 * Be aware that the security of this mechanism depends on ensuring that nonces are never reused. Consequently, operational measures must
 	 * guarantee that the system calling this method has access to a source of high-quality entropy.
@@ -129,14 +128,13 @@ public class StreamableSymmetricEncryptionDecryptionService {
 	 * <p>
 	 * The method leverages Java's built-in objects for stream handling, which introduces slight deviations from the pseudo-code specification.
 	 * Instead of accepting a byte array as input, the method takes an input stream and an output stream as arguments. Internally, the method does not
-	 * explicitly use a while loop with endOfData and readNextChunk methods. Instead, it employs an equivalent stream cipher object to process the
-	 * data. Moreover, the implementation does not explicitly invoke the InitAuthenticatedDecryption, UpdatedAuthenticatedDecryption
-	 * and FinalizeAuthenticatedDecryption methods, but relies on Java built-in methods instead.
+	 * explicitly use a while loop with endOfData and readNextBlock methods. Instead, it employs an equivalent stream cipher object to process the
+	 * data.
 	 *
 	 * @param inputStream    salt || nonce || C, the salt, nonce and authenticated ciphertext to be decrypted.
 	 * @param password       password, the password to be used.
 	 * @param associatedData additional, non-encrypted input that is authenticated during decryption.
-	 * @return an input stream yielding plaintext bytes while the authenticated ciphertext is consumed.
+	 * @return the plaintext P.
 	 */
 	public InputStream getStreamPlaintext(final InputStream inputStream, final char[] password, final ImmutableByteArray associatedData) {
 		checkNotNull(password);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -30,7 +30,7 @@ import javax.xml.datatype.XMLGregorianCalendar;
 
 public class LocalDateTimeUtils {
 
-	public static final String DATE_TIME_PATTERN = "uuuu-MM-dd'T'HH:mm:ss";
+	private static final String DATE_TIME_PATTERN = "uuuu-MM-dd'T'HH:mm:ss";
 	public static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DATE_TIME_PATTERN);
 
 	private static final DatatypeFactory FACTORY;
@@ -81,7 +81,7 @@ public class LocalDateTimeUtils {
 
 		try {
 			return parse(xmlGregorianCalendar.toXMLFormat());
-		} catch (final DateTimeParseException _) {
+		} catch (final DateTimeParseException e) {
 			throw new IllegalArgumentException(String.format("Invalid date time format. [accepted format: %s]", DATE_TIME_PATTERN));
 		}
 	}

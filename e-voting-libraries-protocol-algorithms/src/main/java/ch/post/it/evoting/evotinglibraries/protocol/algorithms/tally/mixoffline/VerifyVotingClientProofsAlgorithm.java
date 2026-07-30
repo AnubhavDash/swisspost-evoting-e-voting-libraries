@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -36,7 +36,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.agreementalgorithms.GetHashContextAlgorithm;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
@@ -90,7 +89,6 @@ public class VerifyVotingClientProofsAlgorithm {
 		final int psi = primesMappingTableAlgorithms.getPsi(pTable);
 		final int delta = primesMappingTableAlgorithms.getDelta(pTable);
 		final int N_E = context.getNumberOfEligibleVoters();
-		final ElectoralModelContext Lambda = context.getElectoralModelContext();
 		final ElGamalMultiRecipientPublicKey EL_pk = context.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.getChoiceReturnCodesEncryptionPublicKey();
 
@@ -137,7 +135,7 @@ public class VerifyVotingClientProofsAlgorithm {
 							GroupVector.of(E2_1_i.getPhis().stream().limit(psi).reduce(identity, GqElement::multiply)));
 
 					final AuxiliaryInformation i_aux = AuxiliaryInformation.from(Streams.concat(
-							Stream.of("CreateVote", vc_1_i, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, Lambda, EL_pk, pk_CCR)),
+							Stream.of("CreateVote", vc_1_i, getHashContextAlgorithm.getHashContext(p_q_g, ee, vcs, pTable, EL_pk, pk_CCR)),
 							Stream.of(integerToString(E1_1_i.getGamma().getValue())),
 							E1_1_i.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
 							Stream.of(integerToString(gamma_2.getValue())),

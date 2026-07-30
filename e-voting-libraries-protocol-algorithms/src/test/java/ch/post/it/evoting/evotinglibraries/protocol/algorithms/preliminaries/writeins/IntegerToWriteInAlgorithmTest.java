@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,9 +17,11 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wr
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigInteger;
 import java.util.stream.Stream;
@@ -34,6 +36,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import com.google.common.base.Throwables;
+
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
@@ -45,24 +49,23 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
+import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainObjectMapper;
 
 /**
  * Tests of IntegerToWriteInAlgorithm.
  */
-@SuppressWarnings("java:S117")
-@DisplayName("integerToWriteIn with")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@DisplayName("integerToWriteIn with")
 class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 
 	private IntegerToWriteInAlgorithm integerToWriteInAlgorithm;
-	private ZqElement x;
+	private BigInteger x;
 
 	@BeforeAll
 	void setUp() {
 		integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
 
-		x = ZqElement.create(BigInteger.TWO, zqGroup);
+		x = BigInteger.TWO;
 	}
 
 	@Test
@@ -74,8 +77,10 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("invalid x throws IllegalArgumentException")
 	void verifyIntegerToWriteInWithInvalidX() {
-		final ZqElement invalidX = ZqElement.create(BigInteger.ZERO, zqGroup);
-		assertThrows(IllegalArgumentException.class, () -> integerToWriteInAlgorithm.integerToWriteIn(invalidX));
+		final BigInteger invalidX = BigInteger.ZERO;
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> integerToWriteInAlgorithm.integerToWriteIn(invalidX));
+		assertEquals("The encoding value x must be strictly greater than zero.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -87,11 +92,24 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 		assertEquals(expected, actual);
 	}
 
+	@Test
+	@DisplayName("all x in [1,q]")
+	void verifyIntegerToWriteInDoesNotThrowForXInZeroQ() {
+		final GqGroup smallGroup = new GqGroup(BigInteger.valueOf(23), BigInteger.valueOf(11), BigInteger.valueOf(2));
+		final BigInteger q = smallGroup.getQ();
+
+		for (BigInteger i = BigInteger.ONE; i.compareTo(q) <= 0; i = i.add(BigInteger.ONE)) {
+			final BigInteger xi = i;
+			assertDoesNotThrow(() -> integerToWriteInAlgorithm.integerToWriteIn(xi),
+					String.format("integerToWriteIn threw for x = %s", xi));
+		}
+	}
+
 	@ParameterizedTest()
 	@MethodSource("cycleArgumentProvider")
 	@DisplayName("cycle gives initial value")
-	void cycle(final GqGroup p_q_g, final String expected) {
-		final ZqElement encoding = writeInToInteger(p_q_g, expected);
+	void cycle(final GqGroup gqGroup, final String expected) {
+		final BigInteger encoding = writeInToInteger(gqGroup, expected).getValue();
 		final String actual = integerToWriteInAlgorithm.integerToWriteIn(encoding);
 
 		assertEquals(expected, actual);
@@ -100,29 +118,25 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 	@ParameterizedTest()
 	@MethodSource("jsonFileArgumentProvider")
 	@DisplayName("real values gives expected result")
-	void verifyIntegerToWriteInWithRealValues(final ZqElement x, final String expected, final String description) {
+	void verifyIntegerToWriteInWithRealValues(final BigInteger x, final String expected, final String description) {
 		final String actual = integerToWriteInAlgorithm.integerToWriteIn(x);
 
 		assertEquals(expected, actual, String.format("assertion failed for: %s", description));
 	}
 
-	private Stream<Arguments> jsonFileArgumentProvider() {
-		final InputStream inputStream = IntegerToWriteInAlgorithmTest.class.getResourceAsStream("/integer-to-write-in.json");
+	private Stream<Arguments> jsonFileArgumentProvider() throws IOException {
+		final InputStream inputStream = IntegerToWriteInAlgorithmTest.class.getResourceAsStream(
+				"/integerToWriteIn/integer-to-write-in.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
+				DomainObjectMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
 		return parametersList.stream().parallel().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
 				mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(testParameters.getSecurityLevel());
 
-				// Context.
-				final JsonData context = testParameters.getContext();
-				final BigInteger q = context.get("q", BigInteger.class);
-				final ZqGroup zqGroup = new ZqGroup(q);
-
 				// Input.
 				final JsonData input = testParameters.getInput();
-				final ZqElement encoding = ZqElement.create(input.get("x", BigInteger.class), zqGroup);
+				final BigInteger encoding = input.get("x", BigInteger.class);
 
 				// Output.
 				final JsonData output = testParameters.getOutput();
@@ -134,17 +148,18 @@ class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 	}
 
 	private static Stream<Arguments> cycleArgumentProvider() {
-		final GqGroup p_q_g = GroupTestData.getLargeGqGroup();
+		final GqGroup group = GroupTestData.getLargeGqGroup();
 		return Stream.of(
-				Arguments.of(p_q_g, "A"),
-				Arguments.of(p_q_g, "094781"),
-				Arguments.of(p_q_g, "273#banana"),
-				Arguments.of(p_q_g, "965#Homer Simpson"),
-				Arguments.of(p_q_g,
+				Arguments.of(group, "A"),
+				Arguments.of(group, "094781"),
+				Arguments.of(group, "273#banana"),
+				Arguments.of(group, "965#Homer Simpson"),
+				Arguments.of(group,
 						"383#Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut ")
 		);
 	}
 
+	@SuppressWarnings("java:S117")
 	protected static ZqElement writeInToInteger(final GqGroup encryptionGroup, final String writeIn) {
 		// Context.
 		final GqGroup p_q_g = checkNotNull(encryptionGroup);
