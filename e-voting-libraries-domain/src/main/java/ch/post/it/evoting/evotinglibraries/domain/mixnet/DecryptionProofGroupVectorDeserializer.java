@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,7 +15,13 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 
+import java.io.IOException;
 import java.util.Arrays;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -23,14 +29,10 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 
-import tools.jackson.core.JsonParser;
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.ValueDeserializer;
-
 /**
  * Deserializes a json into a {@link GroupVector} of {@link DecryptionProof}s.
  */
-class DecryptionProofGroupVectorDeserializer extends ValueDeserializer<GroupVector<DecryptionProof, ZqGroup>> {
+class DecryptionProofGroupVectorDeserializer extends JsonDeserializer<GroupVector<DecryptionProof, ZqGroup>> {
 
 	/**
 	 * The {@code context} must provide the {@link GqGroup} that will be used to reconstruct the underlying {@link ZqElement}s.
@@ -38,8 +40,12 @@ class DecryptionProofGroupVectorDeserializer extends ValueDeserializer<GroupVect
 	 * {@inheritDoc}
 	 */
 	@Override
-	public GroupVector<DecryptionProof, ZqGroup> deserialize(final JsonParser parser, final DeserializationContext context) {
-		final DecryptionProof[] elementsArray = context.readTreeAsValue(parser.readValueAsTree(),  DecryptionProof[].class);
+	public GroupVector<DecryptionProof, ZqGroup> deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
+		final ObjectMapper mapper = new ObjectMapper();
+		final GqGroup gqGroup = (GqGroup) context.getAttribute("group");
+
+		final DecryptionProof[] elementsArray = mapper.addMixIn(DecryptionProof.class, DecryptionProofMixIn.class)
+				.addMixIn(ZqElement.class, ZqElementMixIn.class).reader().withAttribute("group", gqGroup).readValue(parser, DecryptionProof[].class);
 
 		return GroupVector.from(Arrays.asList(elementsArray));
 	}

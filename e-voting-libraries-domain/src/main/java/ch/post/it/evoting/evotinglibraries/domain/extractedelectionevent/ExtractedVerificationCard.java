@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,8 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.extractedelectionevent;
 
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.BASE64_ENCODED_HASH_OUTPUT_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -55,8 +55,8 @@ public record ExtractedVerificationCard(String verificationCardId,
 				delta, MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS + 1);
 
 		if (!hashedLongVoteCastReturnCodeShares.isEmpty()) {
-			checkArgument(hashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.numberOfIds(),
-					"There must be exactly %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.numberOfIds());
+			checkArgument(hashedLongVoteCastReturnCodeShares.size() == ControlComponentNode.ids().size(),
+					"There must be exactly %s hashed Long Vote Cast Return Code shares.", ControlComponentNode.ids().size());
 			hashedLongVoteCastReturnCodeShares.forEach(hlVCC -> {
 				checkArgument(hlVCC.length() == BASE64_ENCODED_HASH_OUTPUT_LENGTH,
 						"The hashed long Vote Cast Return Code shares must be of size l_HB64. [size: %s, l_HB64: %s]", hlVCC.length(),

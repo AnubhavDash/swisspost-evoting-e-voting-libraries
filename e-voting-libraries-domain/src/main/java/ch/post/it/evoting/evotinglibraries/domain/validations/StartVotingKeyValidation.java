@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,7 +29,7 @@ public class StartVotingKeyValidation {
 
 	/**
 	 * Validates that the input string is in {@link UsabilityBase32Alphabet} and has length
-	 * {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#START_VOTING_KEY_LENGTH}.
+	 * {@value ch.post.it.evoting.evotinglibraries.domain.common.Constants#SVK_LENGTH}.
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
 	 * @return the validated input string.
@@ -39,7 +39,7 @@ public class StartVotingKeyValidation {
 	public static String validate(final String toValidate) {
 		checkNotNull(toValidate);
 
-		final boolean hasSVKLength = toValidate.length() == Constants.START_VOTING_KEY_LENGTH;
+		final boolean hasSVKLength = toValidate.length() == Constants.SVK_LENGTH;
 		if (!hasSVKLength) {
 			throw new FailedValidationException(
 					String.format("The given string has not the expected Start Voting Key length. [string: %s].", toValidate));

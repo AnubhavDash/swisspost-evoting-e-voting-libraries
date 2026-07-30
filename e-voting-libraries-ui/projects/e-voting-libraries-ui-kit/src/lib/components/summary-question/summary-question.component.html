@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -20,12 +20,14 @@
 <div class="flex-fill">
 	<ul class="list-unstyled mb-3">
 		@for (language of OFFICIAL_LANGUAGES; track language) {
-			<li [innerHTML]="question.questionInfo[language] | richText: {allowBlocks: true}"></li>
+			@if (questionByLanguage.get(language); as question) {
+				<li [innerHTML]="question | markdown: {allowLinks: false, allowBlock: false}"></li>
+			}
 		}
 	</ul>
 
 	<div class="row">
-		@for (answer of question.answers | sortBy: 'answerPosition'; track answer) {
+		@for (answer of answers; track answer) {
 			<div class="col d-flex gap-2">
 				<p class="m-0">{{ answer.answerPosition }}.</p>
 				<ul class="list-unstyled">

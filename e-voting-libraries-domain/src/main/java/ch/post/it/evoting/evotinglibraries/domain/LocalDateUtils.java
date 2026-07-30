@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -67,7 +67,7 @@ public class LocalDateUtils {
 
 		try {
 			return parse(xmlGregorianCalendar.toXMLFormat());
-		} catch (final DateTimeParseException _) {
+		} catch (final DateTimeParseException e) {
 			throw new IllegalArgumentException(String.format("Invalid date format. [accepted format: %s]", DATE_PATTERN));
 		}
 	}

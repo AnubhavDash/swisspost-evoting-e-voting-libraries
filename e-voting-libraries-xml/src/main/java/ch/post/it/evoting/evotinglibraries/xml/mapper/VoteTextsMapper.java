@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,7 +18,6 @@ package ch.post.it.evoting.evotinglibraries.xml.mapper;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -26,43 +25,31 @@ import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.AbstentionPosition;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Ballot;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Language;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.VoteTexts;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPositionsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescriptionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteDescriptionInformationType.VoteDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 
-@Mapper
+@Mapper(uses = BallotMapper.class)
 public interface VoteTextsMapper {
 
 	VoteTextsMapper INSTANCE = Mappers.getMapper(VoteTextsMapper.class);
 
-	@Mapping(target = "ballots", source = "voteType.ballot")
-	@Mapping(target = "abstentionPositions", source = "abstentionPositionsType")
-	VoteTexts voteTypeToVoteTexts(final VoteType voteType, final AbstentionPositionsType abstentionPositionsType);
+	@Mapping(target = "ballots", source = "ballot")
+	VoteTexts voteTypeToVoteTexts(final VoteType voteType);
 
-	default ImmutableMap<Language, String> mapDescriptions(final VoteDescriptionInformationType voteDescriptionInformationType) {
+	default ImmutableMap<Language, String> map(final VoteDescriptionInformationType voteDescriptionInformationType) {
 		return MapperUtils.getLanguageMap(voteDescriptionInformationType.getVoteDescriptionInfo(), VoteDescriptionInfo::getLanguage,
 				VoteDescriptionInfo::getVoteDescription);
 	}
 
-	default ImmutableList<Ballot> mapBallots(final List<BallotType> values) {
+	default ImmutableList<Ballot> map(final List<BallotType> values) {
 		return values.stream()
 				.map(BallotMapper.INSTANCE::ballotTypeToBallot)
 				.collect(toImmutableList());
-	}
-
-	default ImmutableList<AbstentionPosition> mapAbstentionPositions(final AbstentionPositionsType abstentionPositionsType) {
-		return Optional.ofNullable(abstentionPositionsType)
-				.map(abstentionPositions ->
-						abstentionPositions.getAbstentionPosition().stream()
-								.map(AbstentionPositionMapper.INSTANCE::map)
-								.collect(toImmutableList()))
-				.orElseGet(ImmutableList::emptyList);
 	}
 
 }

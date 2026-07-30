@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -15,12 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.validations;
 
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
-import ch.post.it.evoting.evotinglibraries.domain.common.Constants;
 
 /**
  * Validation of a write-in.
@@ -35,7 +34,7 @@ public class WriteInValidation {
 	 * Validates the provided write-in. <br/> A write-in is valid if:
 	 * <ul>
 	 *     <li>the write-in must not be empty;</li>
-	 *     <li>the size of the write-in is equal to or smaller than {@value Constants#MAXIMUM_WRITE_IN_OPTION_LENGTH};</li>
+	 *     <li>the size of the write-in is equal to or smaller than {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_WRITE_IN_OPTION_LENGTH};</li>
 	 *     <li>the write-in characters must be in the {@link LatinAlphabet};</li>
 	 *     <li>the write-in must comply with the required format;</li>
 	 * </ul>
@@ -46,7 +45,7 @@ public class WriteInValidation {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the write-in is empty.</li>
-	 *                                      <li>the size of the write-in is greater than {@value Constants#MAXIMUM_WRITE_IN_OPTION_LENGTH}.</li>
+	 *                                      <li>the size of the write-in is greater than {@value ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants#MAXIMUM_WRITE_IN_OPTION_LENGTH}.</li>
 	 *                                      <li>a write-in character is not in the latin alphabet.</li>
 	 *                                      <li>the write-in does not comply with the required format.</li>
 	 *                                  </ul>

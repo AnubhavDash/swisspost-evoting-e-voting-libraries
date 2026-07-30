@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,37 +18,30 @@ package ch.post.it.evoting.evotinglibraries.xml.mapper;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.AbstentionPosition;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.Candidate;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionInformation;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.WriteInPosition;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPositionsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListUnionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositionType;
 
-@Mapper(uses = { ElectionMapper.class, EmptyListMapper.class })
+@Mapper(uses = { ElectionMapper.class, CandidateMapper.class, ListMapper.class, EmptyListMapper.class, WriteInPositionMapper.class })
 public interface ElectionInformationMapper {
 
 	ElectionInformationMapper INSTANCE = Mappers.getMapper(ElectionInformationMapper.class);
 
-	@Mapping(target = "candidates", source = "electionInformationType.candidate")
-	@Mapping(target = "lists", source = "electionInformationType.list")
-	@Mapping(target = "listUnions", source = "electionInformationType.listUnion")
-	@Mapping(target = "writeInPositions", source = "electionInformationType.writeInPosition")
-	@Mapping(target = "implicitWriteInCandidates", source = "electionInformationType.implicitWriteInCandidate")
-	@Mapping(target = "abstentionPositions", source = "abstentionPositionsType")
-	ElectionInformation electionInformationTypeToElectionInformation(final ElectionInformationType electionInformationType,
-			final AbstentionPositionsType abstentionPositionsType);
+	@Mapping(target = "candidates", source = "candidate")
+	@Mapping(target = "lists", source = "list")
+	@Mapping(target = "writeInPositions", source = "writeInPosition")
+	@Mapping(target = "implicitWriteInCandidates", source = "implicitWriteInCandidate")
+	ElectionInformation electionInformationTypeToElectionInformation(final ElectionInformationType electionInformationType);
 
 	default ImmutableList<Candidate> mapCandidates(final List<CandidateType> values) {
 		return values.stream()
@@ -62,12 +55,6 @@ public interface ElectionInformationMapper {
 				.collect(toImmutableList());
 	}
 
-	default ImmutableList<ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ListUnion> mapListUnions(final List<ListUnionType> values) {
-		return values.stream()
-				.map(ListUnionMapper.INSTANCE::mapListUnionTypeToListUnion)
-				.collect(toImmutableList());
-	}
-
 	default ImmutableList<WriteInPosition> mapWriteInPositions(final List<WriteInPositionType> values) {
 		return values.stream()
 				.map(WriteInPositionMapper.INSTANCE::map)
@@ -75,16 +62,6 @@ public interface ElectionInformationMapper {
 	}
 
 	default ImmutableList<String> mapImplicitWriteInCandidates(final List<String> values) {
-		return ImmutableList.from(values);
+		return values.stream().collect(toImmutableList());
 	}
-
-	default ImmutableList<AbstentionPosition> mapAbstentionPositions(final AbstentionPositionsType abstentionPositionsType) {
-		return Optional.ofNullable(abstentionPositionsType)
-				.map(abstentionPositions ->
-						abstentionPositions.getAbstentionPosition().stream()
-								.map(AbstentionPositionMapper.INSTANCE::map)
-								.collect(toImmutableList()))
-				.orElseGet(ImmutableList::emptyList);
-	}
-
 }

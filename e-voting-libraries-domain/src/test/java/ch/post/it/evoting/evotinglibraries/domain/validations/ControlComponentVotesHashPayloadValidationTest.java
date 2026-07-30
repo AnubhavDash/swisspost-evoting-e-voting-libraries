@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -84,12 +84,12 @@ class ControlComponentVotesHashPayloadValidationTest {
 
 		final ImmutableList<ControlComponentVotesHashPayload> controlComponentVotesHashPayloadsWrongSize = controlComponentVotesHashPayloads.subList(
 				0,
-				ControlComponentNode.numberOfIds() - 2);
+				ControlComponentNode.ids().size() - 2);
 
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> validate(electionEventId, ballotBoxId, controlComponentVotesHashPayloadsWrongSize));
 
-		assertEquals(String.format("There must be exactly %s Control Component Votes Hash Payloads.", ControlComponentNode.numberOfIds()),
+		assertEquals(String.format("There must be exactly %s Control Component Votes Hash Payloads.", ControlComponentNode.ids().size()),
 				Throwables.getRootCause(illegalArgumentException).getMessage());
 	}
 

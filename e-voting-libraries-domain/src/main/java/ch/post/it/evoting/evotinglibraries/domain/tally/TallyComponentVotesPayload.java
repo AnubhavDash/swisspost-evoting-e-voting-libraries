@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,7 +16,7 @@
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableList.toHashableList;
-import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
+import static ch.post.it.evoting.evotinglibraries.domain.VotingOptionsConstants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -25,19 +25,18 @@ import java.util.Objects;
 import java.util.stream.IntStream;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.evotinglibraries.domain.signature.SignedPayload;
-import ch.post.it.evoting.evotinglibraries.domain.validations.WriteInValidation;
-
-import tools.jackson.databind.annotation.JsonDeserialize;
+import ch.post.it.evoting.evotinglibraries.domain.validations.ActualVotingOptionsValidation;
 
 @JsonPropertyOrder({ "encryptionGroup", "electionEventId", "ballotBoxId", "decryptedVotes", "decodedVotes", "decodedWriteIns",
 		"signature" })
@@ -48,7 +47,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	private final String electionEventId;
 	private final String ballotBoxId;
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes;
-	private final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes;
+	private final ImmutableList<ImmutableList<String>> decodedVotes;
 	private final ImmutableList<ImmutableList<String>> decodedWriteIns;
 	private CryptoPrimitivesSignature signature;
 
@@ -57,7 +56,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			final String electionEventId,
 			final String ballotBoxId,
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes,
-			final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes,
+			final ImmutableList<ImmutableList<String>> decodedVotes,
 			final ImmutableList<ImmutableList<String>> decodedWriteIns,
 			final CryptoPrimitivesSignature signature
 	) {
@@ -70,7 +69,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			final String electionEventId,
 			final String ballotBoxId,
 			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes,
-			final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes,
+			final ImmutableList<ImmutableList<String>> decodedVotes,
 			final ImmutableList<ImmutableList<String>> decodedWriteIns
 	) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
@@ -86,17 +85,17 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		checkArgument(decryptedVotes.isEmpty() || decryptedVotes.getGroup().equals(encryptionGroup),
 				"The encryption group of the votes is different from the encryption group.");
 
-		this.decodedWriteIns = checkNotNull(decodedWriteIns);
-
-		this.decodedWriteIns.stream()
+		this.decodedVotes.stream()
 				.flatMap(ImmutableList::stream)
-				.forEach(WriteInValidation::validate);
+				.forEach(ActualVotingOptionsValidation::validate);
+
+		this.decodedWriteIns = checkNotNull(decodedWriteIns);
 
 		checkArgument(decryptedVotes.size() == this.decodedWriteIns.size(), "There must be as many write-in voting options as votes.");
 
 		checkArgument(this.decodedWriteIns.stream()
 						.allMatch(decodedWriteInVote -> decodedWriteInVote.size() <= MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS),
-				"The number of write-in voting options must not exceed %s.", MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS);
+				"The number of write-in voting options must not exceed %s", MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS);
 	}
 
 	public GqGroup getEncryptionGroup() {
@@ -115,7 +114,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 		return decryptedVotes;
 	}
 
-	public ImmutableList<ImmutableList<ActualVotingOption>> getDecodedVotes() {
+	public ImmutableList<ImmutableList<String>> getDecodedVotes() {
 		return decodedVotes;
 	}
 
@@ -163,10 +162,13 @@ public class TallyComponentVotesPayload implements SignedPayload {
 				HashableString.from(ballotBoxId),
 				decryptedVotes.stream()
 						.map(vote -> vote.stream()
+								.map(PrimeGqElement::getValue)
+								.map(HashableBigInteger::from)
 								.collect(toHashableList()))
 						.collect(toHashableList()),
 				decodedVotes.stream()
 						.map(votingOption -> votingOption.stream()
+								.map(HashableString::from)
 								.collect(toHashableList()))
 						.collect(toHashableList()),
 				decodedWriteIns.stream()

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,35 +17,29 @@ package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 
-import java.util.Map;
+import java.util.List;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionInformation;
 import ch.post.it.evoting.evotinglibraries.domain.electoralmodel.ElectionTexts;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPositionsType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 
-@Mapper
+@Mapper(uses = ElectionInformationMapper.class)
 public interface ElectionTextsMapper {
 
 	ElectionTextsMapper INSTANCE = Mappers.getMapper(ElectionTextsMapper.class);
 
-	default ElectionTexts electionTypeToElectionTexts(final ElectionGroupType electionGroupType,
-			final Map<String, AbstentionPositionsType> abstentionPositionsMap) {
+	@Mapping(target = "electionsInformation", source = "electionInformation")
+	ElectionTexts electionTypeToElectionTexts(final ElectionGroupBallotType electionGroupBallotType);
 
-		final ImmutableList<ElectionInformation> electionsInformation = electionGroupType.getElectionInformation().stream()
-				.map(electionInformation ->
-						ElectionInformationMapper.INSTANCE.electionInformationTypeToElectionInformation(electionInformation,
-								abstentionPositionsMap.get(electionInformation.getElection().getElectionIdentification())))
+	default ImmutableList<ElectionInformation> map(final List<ElectionInformationType> values) {
+		return values.stream()
+				.map(ElectionInformationMapper.INSTANCE::electionInformationTypeToElectionInformation)
 				.collect(toImmutableList());
-
-		return new ElectionTexts(
-				electionGroupType.getElectionGroupIdentification(),
-				electionGroupType.getDomainOfInfluence(),
-				electionGroupType.getElectionGroupPosition(),
-				electionsInformation);
 	}
 }

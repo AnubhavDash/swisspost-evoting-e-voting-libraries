@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,12 +32,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.UUIDGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
-import ch.post.it.evoting.evotinglibraries.domain.mixnet.generators.ElectionEventContextPayloadGenerator;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
-@SuppressWarnings("java:S116")
+
 class VerifyVotingClientProofsContextTest {
 
 	private final GqGroup encryptionGroup = GroupTestData.getLargeGqGroup();
@@ -50,7 +48,6 @@ class VerifyVotingClientProofsContextTest {
 	private String verificationCardSetId;
 	private PrimesMappingTable pTable;
 	private int numberOfEligibleVoters;
-	private ElectoralModelContext electoralModelContext;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
 
@@ -69,8 +66,6 @@ class VerifyVotingClientProofsContextTest {
 
 		numberOfEligibleVoters = 10;
 
-		electoralModelContext = ElectionEventContextPayloadGenerator.generateElectoralModelContext();
-
 		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		electionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(delta_max));
 		choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(psi_max));
@@ -86,7 +81,6 @@ class VerifyVotingClientProofsContextTest {
 				.setVerificationCardSetId(verificationCardSetId)
 				.setPrimesMappingTable(pTable)
 				.setNumberOfEligibleVoters(numberOfEligibleVoters)
-				.setElectoralModelContext(electoralModelContext)
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
 				.build());
@@ -95,7 +89,6 @@ class VerifyVotingClientProofsContextTest {
 		assertEquals(context.getVerificationCardSetId(), verificationCardSetId);
 		assertEquals(context.getPrimesMappingTable(), pTable);
 		assertEquals(context.getNumberOfEligibleVoters(), numberOfEligibleVoters);
-		assertEquals(context.getElectoralModelContext(), electoralModelContext);
 		assertEquals(context.getElectionPublicKey(), electionPublicKey);
 		assertEquals(context.getChoiceReturnCodesEncryptionPublicKey(), choiceReturnCodesEncryptionPublicKey);
 	}
@@ -120,7 +113,6 @@ class VerifyVotingClientProofsContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
@@ -137,7 +129,6 @@ class VerifyVotingClientProofsContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
@@ -154,11 +145,12 @@ class VerifyVotingClientProofsContextTest {
 					.setElectionEventId(electionEventId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
-			assertThrows(NullPointerException.class, builder::build);
+			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+
+			assertNull(ex.getMessage());
 		}
 
 		@Test
@@ -169,7 +161,6 @@ class VerifyVotingClientProofsContextTest {
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
@@ -186,30 +177,12 @@ class VerifyVotingClientProofsContextTest {
 					.setElectionEventId(electionEventId)
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(pTable)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
 			assertEquals("The number of eligible voters must be strictly positive.", ex.getMessage());
-		}
-
-		@Test
-		@DisplayName("Lambda is null")
-		void constructWithoutElectoralModelContext() {
-			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
-					.setEncryptionGroup(encryptionGroup)
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setPrimesMappingTable(pTable)
-					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
-
-			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
-
-			assertNull(ex.getMessage());
 		}
 
 		@Test
@@ -221,7 +194,6 @@ class VerifyVotingClientProofsContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
@@ -238,7 +210,6 @@ class VerifyVotingClientProofsContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
@@ -261,7 +232,6 @@ class VerifyVotingClientProofsContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
@@ -286,7 +256,6 @@ class VerifyVotingClientProofsContextTest {
 					.setVerificationCardSetId(invalidVerificationCardSetId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 
@@ -309,7 +278,6 @@ class VerifyVotingClientProofsContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
@@ -329,7 +297,6 @@ class VerifyVotingClientProofsContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(differentGroupELpk)
 					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
@@ -349,7 +316,6 @@ class VerifyVotingClientProofsContextTest {
 					.setVerificationCardSetId(verificationCardSetId)
 					.setPrimesMappingTable(pTable)
 					.setNumberOfEligibleVoters(numberOfEligibleVoters)
-					.setElectoralModelContext(electoralModelContext)
 					.setElectionPublicKey(electionPublicKey)
 					.setChoiceReturnCodesEncryptionPublicKey(differentGroupPkCCR);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, invalidBuilder::build);

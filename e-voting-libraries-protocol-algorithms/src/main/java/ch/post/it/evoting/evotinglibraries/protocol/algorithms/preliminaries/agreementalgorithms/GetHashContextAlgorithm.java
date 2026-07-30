@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -35,10 +35,6 @@ import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.evotinglibraries.domain.election.AbstentionGroupsVector;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.NumberOfSelectionsVector;
-import ch.post.it.evoting.evotinglibraries.domain.election.PresentationGroupsVector;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 import ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.electoralmodel.PrimesMappingTableAlgorithms;
@@ -65,7 +61,6 @@ public class GetHashContextAlgorithm {
 	 * @param electionEventId                      ee, the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId                vcs, the verification card set id. Must be non-null and a valid UUID.
 	 * @param primesMappingTable                   pTable, the primes mapping table. Must be non-null and defined for the encryption group.
-	 * @param electoralModelContext                &Lambda; = (&psi;, DoI, pg, ag), the electoral model context. Must be non-null.
 	 * @param electionPublicKey                    EL<sub>pk</sub>, the election public key. Must be non-null and defined for the encryption group.
 	 * @param choiceReturnCodesEncryptionPublicKey pk<sub>CCR</sub>, the choice return codes encryption public key. Must be non-null.
 	 * @return {@code d}, the hash context encoded in Base64.
@@ -80,8 +75,8 @@ public class GetHashContextAlgorithm {
 	 */
 	@SuppressWarnings("java:S117")
 	public String getHashContext(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final PrimesMappingTable primesMappingTable, final ElectoralModelContext electoralModelContext,
-			final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
+			final PrimesMappingTable primesMappingTable, final ElGamalMultiRecipientPublicKey electionPublicKey,
+			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey) {
 		checkNotNull(encryptionGroup);
 
 		// Context.
@@ -91,11 +86,6 @@ public class GetHashContextAlgorithm {
 		final String ee = validateUUID(electionEventId);
 		final String vcs = validateUUID(verificationCardSetId);
 		final PrimesMappingTable pTable = checkNotNull(primesMappingTable);
-		final ElectoralModelContext Lambda = checkNotNull(electoralModelContext);
-		final NumberOfSelectionsVector psi = Lambda.numberOfSelectionsVector();
-		final ImmutableList<String> DoI = Lambda.domainsOfInfluence();
-		final PresentationGroupsVector pg = Lambda.presentationGroupsVector();
-		final AbstentionGroupsVector ag = Lambda.abstentionGroupsVector();
 		final ElGamalMultiRecipientPublicKey EL_pk = checkNotNull(electionPublicKey);
 		final ElGamalMultiRecipientPublicKey pk_CCR = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 
@@ -110,17 +100,13 @@ public class GetHashContextAlgorithm {
 				Stream.of(from("EncryptionParameters"), HashableBigInteger.from(p), HashableBigInteger.from(q), g),
 				Stream.of(from("ElectionEventContext"), from(ee), from(vcs)),
 				Stream.of(from("ActualVotingOptions")),
-				primesMappingTableAlgorithms.getActualVotingOptions(pTable, GroupVector.of()).stream(),
+				primesMappingTableAlgorithms.getActualVotingOptions(pTable, GroupVector.of()).stream().map(HashableString::from),
 				Stream.of(from("EncodedVotingOptions")),
 				primesMappingTableAlgorithms.getEncodedVotingOptions(pTable, ImmutableList.emptyList()).toHashableForm().stream(),
 				Stream.of(from("SemanticInformation")),
-				primesMappingTableAlgorithms.getSemanticInformation(pTable).stream(),
+				primesMappingTableAlgorithms.getSemanticInformation(pTable).stream().map(HashableString::from),
 				Stream.of(from("CorrectnessInformation")),
-				primesMappingTableAlgorithms.getCorrectnessInformation(pTable, ImmutableList.emptyList()).stream(),
-				Stream.of(from("NumberOfSelections")), psi.toHashableForm().stream(),
-				Stream.of(from("DomainsOfInfluence")), DoI.stream().map(HashableString::from),
-				Stream.of(from("PresentationGroups")), pg.toHashableForm().stream(),
-				Stream.of(from("AbstentionGroups")), ag.toHashableForm().stream(),
+				primesMappingTableAlgorithms.getCorrectnessInformation(pTable, ImmutableList.emptyList()).stream().map(HashableString::from),
 				Stream.of(from("ELpk")), EL_pk.toHashableForm().stream(),
 				Stream.of(from("pkCCR")), pk_CCR.toHashableForm().stream()
 		).collect(HashableList.toHashableList());

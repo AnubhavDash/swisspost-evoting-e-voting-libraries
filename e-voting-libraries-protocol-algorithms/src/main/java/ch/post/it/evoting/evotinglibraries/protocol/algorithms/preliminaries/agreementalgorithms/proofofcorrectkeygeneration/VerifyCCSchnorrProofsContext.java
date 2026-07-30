@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -37,8 +37,8 @@ public record VerifyCCSchnorrProofsContext(GqGroup encryptionGroup,
 	public VerifyCCSchnorrProofsContext {
 		checkNotNull(encryptionGroup);
 
-		checkArgument(numberOfComponentsToVerify == 1 || numberOfComponentsToVerify == ControlComponentNode.numberOfIds(),
-				"The number of components to verify must be equal to 1 or %s. [numberOfComponentsToVerify: %s]", ControlComponentNode.numberOfIds(),
+		checkArgument(numberOfComponentsToVerify == 1 || numberOfComponentsToVerify == ControlComponentNode.ids().size(),
+				"The number of components to verify must be equal to 1 or %s. [numberOfComponentsToVerify: %s]", ControlComponentNode.ids().size(),
 				numberOfComponentsToVerify);
 		checkArgument(numberOfElementsOfPublicKey > 0,
 				"The number of elements of public keys must be strictly positive. [numberOfElementsOfPublicKey: %s]", numberOfElementsOfPublicKey);

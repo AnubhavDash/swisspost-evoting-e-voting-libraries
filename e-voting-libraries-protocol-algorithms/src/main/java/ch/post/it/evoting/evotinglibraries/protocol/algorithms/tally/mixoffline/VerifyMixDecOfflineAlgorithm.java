@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,7 +42,6 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.evotinglibraries.domain.ControlComponentNode;
 
 /**
  * Implements the VerifyMixDecOffline algorithm.
@@ -71,9 +70,6 @@ public class VerifyMixDecOfflineAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The {@code context} and the {@code input} have different groups.</li>
-	 *                                      <li>The number preceding shuffled votes is not exactly {@link ControlComponentNode#numberOfIds()}.</li>
-	 *                                      <li>The number preceding shuffle proofs is not exactly {@link ControlComponentNode#numberOfIds()}.</li>
-	 *                                      <li>The number preceding verifiable decrypted votes is not exactly {@link ControlComponentNode#numberOfIds()}.</li>
 	 *                                      <li>The initial ciphertexts' element size does not match the number of allowed write-ins + 1.</li>
 	 *                                      <li>There are less than two votes.</li>
 	 *                                  </ul>
@@ -104,19 +100,6 @@ public class VerifyMixDecOfflineAlgorithm {
 				.map(VerifiableShuffle::shuffleArgument)
 				.collect(GroupVector.toGroupVector());
 		final ImmutableList<VerifiableDecryptions> c_dec_pi_dec = input.precedingVerifiableDecryptedVotes();
-
-		// Size checks.
-		checkArgument(c_mix.size() == ControlComponentNode.numberOfIds(),
-				"There must be exactly the expected number of preceding shuffled votes. [expected: %s, actual: %s]",
-				ControlComponentNode.numberOfIds(),
-				c_mix.size());
-		checkArgument(pi_mix.size() == ControlComponentNode.numberOfIds(),
-				"There must be exactly the expected number of preceding shuffle proofs. [expected: %s, actual: %s]",
-				ControlComponentNode.numberOfIds(),
-				pi_mix.size());
-		checkArgument(c_dec_pi_dec.size() == ControlComponentNode.numberOfIds(),
-				"There must be exactly the expected number of preceding verifiable decrypted votes. [expected: %s, actual: %s]",
-				ControlComponentNode.numberOfIds(), c_dec_pi_dec.size());
 
 		// Cross-check.
 		checkArgument(c_init_1.getElementSize() == delta, "The votes must have exactly the number of allowed write-ins + 1 elements.");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,7 +20,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.evotinglibraries.domain.election.ElectionEventContext;
-import ch.post.it.evoting.evotinglibraries.domain.election.ElectoralModelContext;
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 
@@ -60,13 +59,7 @@ public class GetHashElectionEventContextAlgorithm {
 	 *                                     <li>N<sub>E</sub>, the number of eligible voters for this verification card set.</li>
 	 *                                     <li>gracePeriod, the grace period.</li>
 	 *                                     <li>pTable, the {@link PrimesMappingTable}.</li>
-	 *                                     <li>&Lambda;, the {@link ElectoralModelContext}.</li>
-	 *                                     <ul>
-	 *                             				<li>&psi;, the number of selections vector.</li>
-	 *                             				<li>DoI, the domains of influence.</li>
-	 *                             				<li>pg, the presentation groups vector.</li>
-	 *                             				<li>ag, the abstention groups vector.</li>
-	 *                                     </ul>
+     *                                     <li>DoI, the list of domains of influence</li>
 	 *                                  </ul></li>
 	 *                                  <li>t<sub>s,ee</sub>, the election event start time.</li>
 	 *                                  <li>t<sub>f,ee</sub>, the election event finish time.</li>

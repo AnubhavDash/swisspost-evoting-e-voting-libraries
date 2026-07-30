@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,16 +17,18 @@ package ch.post.it.evoting.evotinglibraries.domain.mapper;
 
 import static com.google.common.base.Preconditions.checkState;
 
+import java.io.UncheckedIOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
-import tools.jackson.databind.DeserializationContext;
-import tools.jackson.databind.JsonNode;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 public class EncryptionGroupUtils {
 
@@ -35,17 +37,20 @@ public class EncryptionGroupUtils {
 	private static final Map<String, EncryptionGroup> ENCRYPTION_GROUPS = new ConcurrentHashMap<>();
 
 	private EncryptionGroupUtils() {
-		// Intentionally left blank.
+		//intentionally left blank
 	}
 
-	public static GqGroup getEncryptionGroup(final DeserializationContext context, final JsonNode encryptionGroupNode) {
+	public static GqGroup getEncryptionGroup(final ObjectMapper mapper, final JsonNode encryptionGroupNode) {
 
-		final String key = encryptionGroupNode.get("p").asString();
+		final String key = encryptionGroupNode.get("p").asText();
 
 		final EncryptionGroup encryptionGroup = ENCRYPTION_GROUPS.computeIfAbsent(key, k -> {
-			LOGGER.info("Instantiation of a new GqGroup. [p: {}]", key);
-
-			return new EncryptionGroup(context.readTreeAsValue(encryptionGroupNode, GqGroup.class), encryptionGroupNode);
+			try {
+				LOGGER.info("Instantiation of a new GqGroup. [p: {}]", key);
+				return new EncryptionGroup(mapper.readValue(encryptionGroupNode.toString(), GqGroup.class), encryptionGroupNode);
+			} catch (final JsonProcessingException e) {
+				throw new UncheckedIOException("Failed to deserialize encryption group.", e);
+			}
 		});
 
 		// Sanity check in case q and/or g were manipulated in the payload.

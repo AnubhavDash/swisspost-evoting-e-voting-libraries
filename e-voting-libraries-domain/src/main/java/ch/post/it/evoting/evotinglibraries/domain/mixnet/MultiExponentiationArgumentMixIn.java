@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2026 Swiss Post Ltd.
+ * (c) Copyright 2025 Swiss Post Ltd.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,6 +18,8 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -26,9 +28,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MultiExponentiationArgument;
-
-import tools.jackson.databind.annotation.JsonDeserialize;
-import tools.jackson.databind.annotation.JsonPOJOBuilder;
 
 @SuppressWarnings({ "java:S100", "java:S116", "java:S117", "unused" })
 @JsonPropertyOrder({ "c_A_0", "c_B", "E", "a", "r", "b", "s", "tau" })
@@ -63,10 +62,6 @@ public abstract class MultiExponentiationArgumentMixIn {
 	@JsonPOJOBuilder(withPrefix = "with_")
 	public interface MultiExponentiationArgumentBuilderMixIn {
 
-		@JsonProperty("c_A_0")
-		MultiExponentiationArgument.Builder with_c_A_0(final GqElement c_A_0);
-
-		@JsonProperty("c_B")
 		@JsonDeserialize(using = GqGroupVectorDeserializer.class)
 		MultiExponentiationArgument.Builder with_c_B(final GroupVector<GqElement, GqGroup> c_B);
 
@@ -74,21 +69,8 @@ public abstract class MultiExponentiationArgumentMixIn {
 		@JsonDeserialize(using = CiphertextGroupVectorDeserializer.class)
 		MultiExponentiationArgument.Builder with_E(final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E);
 
-		@JsonProperty("a")
 		@JsonDeserialize(using = ZqGroupVectorDeserializer.class)
 		MultiExponentiationArgument.Builder with_a(final GroupVector<ZqElement, ZqGroup> a);
-
-		@JsonProperty("r")
-		MultiExponentiationArgument.Builder with_r(final ZqElement r);
-
-		@JsonProperty("b")
-		MultiExponentiationArgument.Builder with_b(final ZqElement b);
-
-		@JsonProperty("s")
-		MultiExponentiationArgument.Builder with_s(final ZqElement s);
-
-		@JsonProperty("tau")
-		MultiExponentiationArgument.Builder with_tau(final ZqElement tau);
 
 	}
 

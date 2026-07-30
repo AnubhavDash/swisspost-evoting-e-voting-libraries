@@ -1,5 +1,5 @@
 <!--
-  ~ (c) Copyright 2026 Swiss Post Ltd.
+  ~ (c) Copyright 2025 Swiss Post Ltd.
   ~
   ~ Licensed under the Apache License, Version 2.0 (the "License");
   ~ you may not use this file except in compliance with the License.
@@ -14,7 +14,7 @@
   ~ limitations under the License.
   -->
 <div class="card">
-	<div [attr.aria-level]="headingLevel" class="card-header d-flex gap-2" role="heading">
+	<div class="card-header d-flex gap-2" role="heading" [attr.aria-level]="headingLevel">
 		<span>{{ vote.votePosition }}.</span> {{ 'vote' | label }}
 	</div>
 	<div class="card-body">
@@ -33,7 +33,7 @@
 				{{ 'id' | label }}
 			</dt>
 			<dd class="col-md-8">
-				{{ vote.voteIdentification }}
+				{{ vote.voteId }}
 			</dd>
 
 			<dt class="col-md-4">
@@ -50,12 +50,10 @@
 			</dt>
 			<dd>
 				<ul aria-labelledby="questions" class="list-group list-group-flush">
-					@for (ballot of vote.ballots | sortBy: 'ballotPosition'; track ballot) {
-						@for (question of ballot.questions | sortBy: 'questionPosition'; track question) {
-							<li class="list-group-item py-3 px-0">
-								<ev-summary-question [question]="question" class="d-flex gap-2"/>
-							</li>
-						}
+					@for (question of questions; track question) {
+						<li class="list-group-item py-3 px-0">
+							<ev-summary-question class="d-flex gap-2" [question]="question"/>
+						</li>
 					}
 				</ul>
 			</dd>
