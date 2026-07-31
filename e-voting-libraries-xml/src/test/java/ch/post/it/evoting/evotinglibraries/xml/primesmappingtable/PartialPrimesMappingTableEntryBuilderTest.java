@@ -74,7 +74,16 @@ class PartialPrimesMappingTableEntryBuilderTest {
 		abstentionGroups = configurations.stream()
 				.collect(Collectors.toMap(
 						configuration -> configuration.getContest().getContestIdentification(),
-						PartialPrimesMappingTableEntryBuilder::buildAbstentionGroups));
+						configuration -> PartialPrimesMappingTableEntryBuilder.buildAbstentionGroups(configuration,
+								allDomainsOfInfluence(configuration))));
+	}
+
+	private static ImmutableList<String> allDomainsOfInfluence(final Configuration configuration) {
+		return Stream.concat(
+						configuration.getContest().getElectionGroup().stream().map(ElectionGroupType::getDomainOfInfluence),
+						configuration.getContest().getVoteInformation().stream()
+								.map(voteInformation -> voteInformation.getVote().getDomainOfInfluence()))
+				.collect(toImmutableList());
 	}
 
 	@ParameterizedTest
