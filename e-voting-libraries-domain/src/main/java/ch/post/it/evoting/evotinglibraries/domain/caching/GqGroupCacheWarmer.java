@@ -74,9 +74,7 @@ public class GqGroupCacheWarmer {
 			return;
 		}
 
-		allGqGroups.forEach(gqGroup -> {
-			warmUpCaches(gqGroup, deserializationCacheEnabled, vmgjCacheEnabled);
-		});
+		allGqGroups.forEach(gqGroup -> warmUpCaches(gqGroup, deserializationCacheEnabled, vmgjCacheEnabled));
 
 		LOGGER.info("Created caches for Gq groups. [number of groups: {}]", allGqGroups.size());
 	}
