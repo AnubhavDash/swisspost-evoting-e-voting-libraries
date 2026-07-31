@@ -53,14 +53,12 @@ class GqGroupCacheTest extends TestGroupSetup {
 	private static JsonNode gqGroupNode;
 	private static JsonNode otherGqGroupNode;
 	private static GqGroupCacheKey gqGroupKey;
-	private static GqGroupCacheKey otherGqGroupKey;
 
 	@BeforeAll
 	static void setUpAll() {
 		gqGroupNode = jsonMapper.readTree(jsonMapper.writeValueAsBytes(gqGroup));
 		otherGqGroupNode = jsonMapper.readTree(jsonMapper.writeValueAsBytes(otherGqGroup));
 		gqGroupKey = cache.deriveCacheKey(gqGroupNode);
-		otherGqGroupKey = cache.deriveCacheKey(otherGqGroupNode);
 	}
 
 	@Nested
@@ -208,7 +206,9 @@ class GqGroupCacheTest extends TestGroupSetup {
 		@Test
 		@DisplayName("different groups produce different keys")
 		void differentGroups() {
-			assertNotEquals(gqGroupKey, otherGqGroupKey);
+			final GqGroupCacheKey key1 = cache.deriveCacheKey(gqGroupNode);
+			final GqGroupCacheKey key2 = cache.deriveCacheKey(otherGqGroupNode);
+			assertNotEquals(key1, key2);
 		}
 	}
 
