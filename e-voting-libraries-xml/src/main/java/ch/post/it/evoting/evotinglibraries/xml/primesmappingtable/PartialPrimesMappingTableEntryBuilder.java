@@ -65,7 +65,9 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListDescriptionInformationType.ListDescriptionInfo;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupVoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
@@ -84,7 +86,7 @@ public class PartialPrimesMappingTableEntryBuilder {
 		record VoteElectionGroup(Object voteOrElectionGroup, int position) {
 		}
 
-		final Map<String, AbstentionGroup> abstentionGroups = buildAbstentionGroups(configuration);
+		final Map<String, AbstentionGroup> abstentionGroups = buildAbstentionGroups(configuration, domainsOfInfluence);
 
 		// First sort the votes and election groups together by their positions.
 		return Stream.concat(
@@ -109,13 +111,19 @@ public class PartialPrimesMappingTableEntryBuilder {
 				.collect(toImmutableList());
 	}
 
-	static Map<String, AbstentionGroup> buildAbstentionGroups(final Configuration configuration) {
+	static Map<String, AbstentionGroup> buildAbstentionGroups(final Configuration configuration, final ImmutableList<String> domainsOfInfluence) {
 		final Map<String, AbstentionGroup> abstentionGroups = new HashMap<>();
 		final PresentationGroupsType presentationGroups = configuration.getContest().getPresentationGroups();
+
+		final Map<String, Integer> relativePresentationGroupPositions =
+				buildRelativePresentationGroupPositions(configuration, presentationGroups, domainsOfInfluence);
 
 		final Map<String, AbstentionGroup> voteMaps = presentationGroups.getPresentationGroup().stream()
 				.filter(PresentationGroupType::isAbstentionAllowed)
 				.filter(presentationGroupType -> Objects.nonNull(presentationGroupType.getVotes()))
+				// Keep only presentation groups for which voters have the right to participate in this vote.
+				.filter(presentationGroupType -> relativePresentationGroupPositions.containsKey(
+						presentationGroupType.getPresentationGroupIdentification()))
 				.flatMap(presentationGroupType ->
 						presentationGroupType.getVotes().getVote().stream()
 								.map(vote -> {
@@ -124,7 +132,10 @@ public class PartialPrimesMappingTableEntryBuilder {
 													.sorted(Comparator.comparingInt(AbstentionPositionType::getPosition))
 													.toList();
 									final Deque<AbstentionPositionType> arrayDeque = new ArrayDeque<>(abstentionPositions);
-									final AbstentionGroup abstentionGroup = new AbstentionGroup(presentationGroupType, arrayDeque);
+									final AbstentionGroup abstentionGroup = new AbstentionGroup(
+											presentationGroupType.getPresentationGroupIdentification(),
+											relativePresentationGroupPositions.get(presentationGroupType.getPresentationGroupIdentification()),
+											arrayDeque);
 
 									return Map.entry(vote.getVoteIdentification(), abstentionGroup);
 								}))
@@ -133,6 +144,9 @@ public class PartialPrimesMappingTableEntryBuilder {
 		final Map<String, AbstentionGroup> electionMaps = presentationGroups.getPresentationGroup().stream()
 				.filter(PresentationGroupType::isAbstentionAllowed)
 				.filter(presentationGroupType -> Objects.nonNull(presentationGroupType.getElectionGroups()))
+				// Keep only presentation groups for which voters have the right to participate in this election group.
+				.filter(presentationGroupType -> relativePresentationGroupPositions.containsKey(
+						presentationGroupType.getPresentationGroupIdentification()))
 				.flatMap(presentationGroupType ->
 						presentationGroupType.getElectionGroups().getElectionGroup().stream()
 								.flatMap(electionGroup -> electionGroup.getElections().stream())
@@ -143,7 +157,10 @@ public class PartialPrimesMappingTableEntryBuilder {
 													.sorted(Comparator.comparingInt(AbstentionPositionType::getPosition))
 													.toList();
 									final Deque<AbstentionPositionType> arrayDeque = new ArrayDeque<>(abstentionPositions);
-									final AbstentionGroup abstentionGroup = new AbstentionGroup(presentationGroupType, arrayDeque);
+									final AbstentionGroup abstentionGroup = new AbstentionGroup(
+											presentationGroupType.getPresentationGroupIdentification(),
+											relativePresentationGroupPositions.get(presentationGroupType.getPresentationGroupIdentification()),
+											arrayDeque);
 
 									return Map.entry(election.getElectionIdentification(), abstentionGroup);
 								}))
@@ -153,6 +170,71 @@ public class PartialPrimesMappingTableEntryBuilder {
 		abstentionGroups.putAll(electionMaps);
 
 		return abstentionGroups;
+	}
+
+	/**
+	 * Computes, for each presentation group in scope for the given domains of influence, a position that is relative to that restricted set of
+	 * presentation groups, instead of the global position of the presentation group within the whole configuration.
+	 * <p>
+	 * A presentation group is considered in scope if it contains at least one vote or election group whose domain of influence is amongst
+	 * {@code domainsOfInfluence}. In-scope presentation groups are sorted by their global position and re-numbered starting at 1, so that domains of
+	 * influence the verification card set has no rights for do not introduce gaps in the resulting positions.
+	 *
+	 * @param configuration      the configuration holding the votes and election groups used to resolve domains of influence.
+	 * @param presentationGroups the presentation groups to compute relative positions for.
+	 * @param domainsOfInfluence the domains of influence of the verification card set.
+	 * @return a map from presentation group identification to its position relative to the in-scope presentation groups.
+	 */
+	private static Map<String, Integer> buildRelativePresentationGroupPositions(final Configuration configuration,
+			final PresentationGroupsType presentationGroups, final ImmutableList<String> domainsOfInfluence) {
+
+		final Map<String, String> voteDomainsOfInfluence = configuration.getContest().getVoteInformation().stream()
+				.collect(Collectors.toMap(voteInformation -> voteInformation.getVote().getVoteIdentification(),
+						voteInformation -> voteInformation.getVote().getDomainOfInfluence()));
+
+		final Map<String, String> electionGroupDomainsOfInfluence = configuration.getContest().getElectionGroup().stream()
+				.collect(Collectors.toMap(ElectionGroupType::getElectionGroupIdentification, ElectionGroupType::getDomainOfInfluence));
+
+		final List<PresentationGroupType> inScopePresentationGroups = presentationGroups.getPresentationGroup().stream()
+				.filter(presentationGroupType -> isPresentationGroupInScope(presentationGroupType, domainsOfInfluence,
+						voteDomainsOfInfluence, electionGroupDomainsOfInfluence))
+				.sorted(Comparator.comparingInt(PresentationGroupType::getPosition))
+				.toList();
+
+		return IntStream.range(0, inScopePresentationGroups.size())
+				.boxed()
+				.collect(Collectors.toMap(index -> inScopePresentationGroups.get(index).getPresentationGroupIdentification(), index -> index + 1));
+	}
+
+	/**
+	 * Determines whether a presentation group is in scope for the given domains of influence, i.e. whether it contains at least one vote or election
+	 * group whose domain of influence is amongst {@code domainsOfInfluence}.
+	 *
+	 * @param presentationGroupType           the presentation group to check.
+	 * @param domainsOfInfluence              the domains of influence of the verification card set.
+	 * @param voteDomainsOfInfluence          a map from vote identification to its domain of influence.
+	 * @param electionGroupDomainsOfInfluence a map from election group identification to its domain of influence.
+	 * @return {@code true} if the presentation group contains at least one vote or election group within {@code domainsOfInfluence}, {@code false}
+	 * otherwise.
+	 */
+	private static boolean isPresentationGroupInScope(final PresentationGroupType presentationGroupType,
+			final ImmutableList<String> domainsOfInfluence, final Map<String, String> voteDomainsOfInfluence,
+			final Map<String, String> electionGroupDomainsOfInfluence) {
+
+		final boolean hasVoteInScope =
+				Stream.ofNullable(presentationGroupType.getVotes())
+						.flatMap(vote -> vote.getVote().stream())
+						.map(PresentationGroupVoteType::getVoteIdentification)
+						.anyMatch(voteIdentification -> domainsOfInfluence.contains(voteDomainsOfInfluence.get(voteIdentification)));
+
+		final boolean hasElectionGroupInScope =
+				Stream.ofNullable(presentationGroupType.getElectionGroups())
+						.flatMap(electionGroup -> electionGroup.getElectionGroup().stream())
+						.map(PresentationGroupElectionGroupType::getElectionGroupIdentification)
+						.anyMatch(electionGroupIdentification ->
+								domainsOfInfluence.contains(electionGroupDomainsOfInfluence.get(electionGroupIdentification)));
+
+		return hasVoteInScope || hasElectionGroupInScope;
 	}
 
 	private static Stream<PartialPrimesMappingTableEntry> createVoteEntries(final VoteType voteType,
@@ -277,10 +359,8 @@ public class PartialPrimesMappingTableEntryBuilder {
 
 		return Optional.ofNullable(abstentionGroups.get(identification))
 				.map(abstentionGroup -> {
-					final PresentationGroupType presentationGroupType = abstentionGroup.presentationGroup();
-
-					final String presentationGroupIdentification = presentationGroupType.getPresentationGroupIdentification();
-					final int presentationGroupPosition = presentationGroupType.getPosition();
+					final String presentationGroupIdentification = abstentionGroup.presentationGroupIdentification();
+					final int presentationGroupPosition = abstentionGroup.presentationGroupPosition();
 
 					return IntStream.range(0, numberOfPositions)
 							.mapToObj(_ -> {
@@ -301,7 +381,8 @@ public class PartialPrimesMappingTableEntryBuilder {
 				.orElseGet(Stream::empty);
 	}
 
-	record AbstentionGroup(PresentationGroupType presentationGroup, Deque<AbstentionPositionType> abstentionPositions) {}
+	record AbstentionGroup(String presentationGroupIdentification, int presentationGroupPosition,
+	                       Deque<AbstentionPositionType> abstentionPositions) {}
 
 	private static Stream<PartialPrimesMappingTableEntry> createCandidatesEntries(final ElectionInformationType electionInformation,
 			final boolean sortCandidates) {
