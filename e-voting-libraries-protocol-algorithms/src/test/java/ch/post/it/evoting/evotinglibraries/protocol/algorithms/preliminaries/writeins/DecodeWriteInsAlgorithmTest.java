@@ -18,6 +18,7 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wr
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
+import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -30,7 +31,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -53,14 +55,17 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParamete
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 
 @SuppressWarnings("java:S117")
+@DisplayName("DecodeWriteInsAlgorithm calling decodeWriteIns with")
 class DecodeWriteInsAlgorithmTest {
 
-	private static DecodeWriteInsContext context;
-	private static DecodeWriteInsInput input;
-	private static DecodeWriteInsAlgorithm decodeWriteInsAlgorithm;
+	private static final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(
+			new IsWriteInOptionAlgorithm(), new QuadraticResidueToWriteInAlgorithm(new IntegerToWriteInAlgorithm()));
 
-	@BeforeAll
-	static void setupAll() {
+	private DecodeWriteInsContext context;
+	private DecodeWriteInsInput input;
+
+	@BeforeEach
+	void setUp() {
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = GroupVector.of(PrimeGqElementFactory.fromValue(17, gqGroup));
 		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
@@ -68,21 +73,17 @@ class DecodeWriteInsAlgorithmTest {
 		final GroupVector<GqElement, GqGroup> encodedWriteIns = GroupVector.of(GqElementFactory.fromValue(BigInteger.valueOf(17), gqGroup));
 		context = new DecodeWriteInsContext(writeInVotingOptions, selectedEncodedVotingOptions.size(), encodedWriteIns.size() + 1);
 		input = new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns);
-
-		final IsWriteInOptionAlgorithm isWriteInOptionAlgorithm = new IsWriteInOptionAlgorithm();
-		final IntegerToWriteInAlgorithm integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
-		final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm = new QuadraticResidueToWriteInAlgorithm(
-				integerToWriteInAlgorithm);
-		decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(isWriteInOptionAlgorithm, quadraticResidueToWriteInAlgorithm);
 	}
 
 	@Test
+	@DisplayName("null arguments throw NullPointerException")
 	void decodeWriteInsWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class, () -> decodeWriteInsAlgorithm.decodeWriteIns(null, input));
 		assertThrows(NullPointerException.class, () -> decodeWriteInsAlgorithm.decodeWriteIns(context, null));
 	}
 
 	@Test
+	@DisplayName("selected encoded voting options of incorrect size throws IllegalArgumentException")
 	void decodeWriteInsWithSelectedEncodedVotingOptionsIncorrectSizeThrows() {
 		final GqGroup group = input.selectedEncodedVotingOptions().getGroup();
 		final PrimeGqElement additionalSelectedEncodedVotingOption = PrimeGqElementFactory.fromValue(19, group);
@@ -95,6 +96,7 @@ class DecodeWriteInsAlgorithmTest {
 	}
 
 	@Test
+	@DisplayName("encoded write-ins of incorrect size throws IllegalArgumentException")
 	void decodeWriteInsWithEncodedWriteInsIncorrectSizeThrows() {
 		final GqGroup group = input.selectedEncodedVotingOptions().getGroup();
 		final PrimeGqElement additionalEncodedWriteIn = PrimeGqElementFactory.fromValue(19, group);
@@ -107,6 +109,7 @@ class DecodeWriteInsAlgorithmTest {
 	}
 
 	@Test
+	@DisplayName("context and input with different encryption groups throws IllegalArgumentException")
 	void decodeWriteInsWithDifferentGroupsThrows() {
 		final GqGroup differentGroup = new GqGroup(BigInteger.valueOf(23), BigInteger.valueOf(11), BigInteger.TWO);
 		final GroupVector<PrimeGqElement, GqGroup> differentGroupWriteInVotingOptions = GroupVector.of(
@@ -119,15 +122,71 @@ class DecodeWriteInsAlgorithmTest {
 	}
 
 	@Test
+	@DisplayName("no write-ins allowed returns empty list")
 	void decodeWriteInsWithEmptyWriteInVotingOptions() {
 		final DecodeWriteInsContext emptyWriteInsContext = new DecodeWriteInsContext(GroupVector.empty(), context.numberOfSelections(), 1);
 		final DecodeWriteInsInput emptyWriteInsInput = new DecodeWriteInsInput(input.selectedEncodedVotingOptions(), GroupVector.empty());
-		assertDoesNotThrow(() -> decodeWriteInsAlgorithm.decodeWriteIns(emptyWriteInsContext, emptyWriteInsInput));
+		final ImmutableList<String> decodedWriteIns = assertDoesNotThrow(() -> decodeWriteInsAlgorithm.decodeWriteIns(emptyWriteInsContext, emptyWriteInsInput));
+		assertTrue(decodedWriteIns.isEmpty());
 	}
 
 	@Test
-	void decodeWriteInsWithValidArgumentDoesNotThrow() {
-		assertDoesNotThrow(() -> decodeWriteInsAlgorithm.decodeWriteIns(context, input));
+	@DisplayName("one write-in selection decodes to a single write-in string")
+	void decodeWriteInsWithOneWriteInSelectionDecodesOneWriteIn() {
+		final ImmutableList<String> decodedWriteIns = assertDoesNotThrow(() -> decodeWriteInsAlgorithm.decodeWriteIns(context, input));
+		assertEquals(1, decodedWriteIns.size());
+	}
+
+	@Test
+	@DisplayName("minimum valid no write-ins returns an empty list")
+	void decodeWriteInsWithMinimumNoWriteInsReturnsEmptyList() {
+		final GqGroup gqGroup = GroupTestData.getGroupP59();
+		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = GroupVector.empty();
+		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
+				PrimeGqElementFactory.fromValue(5, gqGroup));
+		final DecodeWriteInsContext minimumContext = new DecodeWriteInsContext(writeInVotingOptions, 1, 1);
+		final DecodeWriteInsInput minimumInput = new DecodeWriteInsInput(selectedEncodedVotingOptions, GroupVector.empty());
+
+		final ImmutableList<String> decodedWriteIns = decodeWriteInsAlgorithm.decodeWriteIns(minimumContext, minimumInput);
+
+		assertTrue(decodedWriteIns.isEmpty());
+	}
+
+	@Test
+	@DisplayName("write-ins longer than the maximum length are truncated")
+	void decodeWriteInsTruncatesLongWriteIns() {
+		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+		final String longWriteIn = "B".repeat(MAXIMUM_WRITE_IN_OPTION_LENGTH + 1);
+		final String expectedWriteIn = longWriteIn.substring(0, MAXIMUM_WRITE_IN_OPTION_LENGTH);
+
+		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = getSmallPrimeGroupMembers(gqGroup, 1);
+		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(writeInVotingOptions.getFirst());
+		final GroupVector<GqElement, GqGroup> encodedWriteIns = encodeWriteIns(gqGroup, 2, ImmutableList.of(longWriteIn));
+		final DecodeWriteInsContext truncationContext = new DecodeWriteInsContext(writeInVotingOptions, 1, 2);
+		final DecodeWriteInsInput truncationInput = new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns);
+
+		final ImmutableList<String> decodedWriteIns = decodeWriteInsAlgorithm.decodeWriteIns(truncationContext, truncationInput);
+
+		assertEquals(1, decodedWriteIns.size());
+		assertEquals(expectedWriteIn, decodedWriteIns.get(0));
+	}
+
+	@Test
+	@DisplayName("write-ins of maximum length are not truncated")
+	void decodeWriteInsDoesNotTruncateMaxLengthWriteIns() {
+		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+		final String longWriteIn = "B".repeat(MAXIMUM_WRITE_IN_OPTION_LENGTH);
+
+		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = getSmallPrimeGroupMembers(gqGroup, 1);
+		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(writeInVotingOptions.getFirst());
+		final GroupVector<GqElement, GqGroup> encodedWriteIns = encodeWriteIns(gqGroup, 2, ImmutableList.of(longWriteIn));
+		final DecodeWriteInsContext decodeWriteInsContext = new DecodeWriteInsContext(writeInVotingOptions, 1, 2);
+		final DecodeWriteInsInput decodeWriteInsInput = new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns);
+
+		final ImmutableList<String> decodedWriteIns = decodeWriteInsAlgorithm.decodeWriteIns(decodeWriteInsContext, decodeWriteInsInput);
+
+		assertEquals(1, decodedWriteIns.size());
+		assertEquals(longWriteIn, decodedWriteIns.get(0));
 	}
 
 	/**
@@ -152,6 +211,7 @@ class DecodeWriteInsAlgorithmTest {
 	 * DecodeWriteIns((5, 7), (41, 53))<br>
 	 */
 	@Test
+	@DisplayName("no write-in option selected ignores encoded write-in fields and returns empty list")
 	void decodeWriteInsIgnoresDummy() {
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 
@@ -177,6 +237,7 @@ class DecodeWriteInsAlgorithmTest {
 	}
 
 	@Test
+	@DisplayName("encoding then decoding returns the initial write-in strings")
 	void encodeWriteInsThenDecodeWriteInsReturnsInitialValues() {
 		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
 		final int numberOfAllowedWriteInsPlusOne = 3;
@@ -196,12 +257,91 @@ class DecodeWriteInsAlgorithmTest {
 		assertEquals(writeIns, decodedWriteIns);
 	}
 
+	@Test
+	@DisplayName("mixed regular and write-in selections decodes only write-ins in selection order")
+	void decodeWriteInsWithMixedSelectionsDecodesOnlyWriteIns() {
+		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+		final int numberOfAllowedWriteInsPlusOne = 3;
+		final ImmutableList<String> writeIns = ImmutableList.of("Alice", "Bob");
+
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeMembers = getSmallPrimeGroupMembers(gqGroup, 4);
+		final GroupVector<PrimeGqElement, GqGroup> regularCandidates = smallPrimeMembers.subVector(0, 2);
+		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = smallPrimeMembers.subVector(2, 4);
+
+		// Mixed selection: regular, write-in, regular, write-in
+		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
+				regularCandidates.get(0),
+				writeInVotingOptions.get(0),
+				regularCandidates.get(1),
+				writeInVotingOptions.get(1)
+		);
+
+		final GroupVector<GqElement, GqGroup> encodedWriteIns = encodeWriteIns(gqGroup, numberOfAllowedWriteInsPlusOne, writeIns);
+		final DecodeWriteInsContext mixedContext = new DecodeWriteInsContext(writeInVotingOptions, selectedEncodedVotingOptions.size(),
+				numberOfAllowedWriteInsPlusOne);
+		final DecodeWriteInsInput mixedInput = new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns);
+
+		final ImmutableList<String> decodedWriteIns = decodeWriteInsAlgorithm.decodeWriteIns(mixedContext, mixedInput);
+
+		assertEquals(writeIns, decodedWriteIns);
+	}
+
+	@Test
+	@DisplayName("all selected options as write-ins decode every write-in in order")
+	void decodeWriteInsWithAllWriteInSelectionsDecodesEveryWriteIn() {
+		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+		final int numberOfAllowedWriteInsPlusOne = 3;
+		final ImmutableList<String> writeIns = ImmutableList.of("Alpha", "Beta");
+
+		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = getSmallPrimeGroupMembers(gqGroup, 2);
+		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
+				writeInVotingOptions.get(0),
+				writeInVotingOptions.get(1)
+		);
+		final GroupVector<GqElement, GqGroup> encodedWriteIns = encodeWriteIns(gqGroup, numberOfAllowedWriteInsPlusOne, writeIns);
+		final DecodeWriteInsContext allWriteInsContext = new DecodeWriteInsContext(writeInVotingOptions, selectedEncodedVotingOptions.size(),
+				numberOfAllowedWriteInsPlusOne);
+		final DecodeWriteInsInput allWriteInsInput = new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns);
+
+		final ImmutableList<String> decodedWriteIns = decodeWriteInsAlgorithm.decodeWriteIns(allWriteInsContext, allWriteInsInput);
+
+		assertEquals(writeIns, decodedWriteIns);
+	}
+
+	@Test
+	@DisplayName("write-ins decode sequentially in the order they appear among selected options")
+	void decodeWriteInsPreservesOrderOfSelectedWriteIns() {
+		final GqGroup gqGroup = GroupTestData.getLargeGqGroup();
+		final int numberOfAllowedWriteInsPlusOne = 3;
+		final ImmutableList<String> writeIns = ImmutableList.of("First", "Second");
+
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeMembers = getSmallPrimeGroupMembers(gqGroup, 3);
+		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = smallPrimeMembers.subVector(1, 3);
+
+		// Selections in reversed write-in declaration order: second option first, then first option.
+		// w[0] should decode to "First" (first encountered write-in in p_hat),
+		// w[1] should decode to "Second" (second encountered write-in in p_hat).
+		final GroupVector<PrimeGqElement, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
+				writeInVotingOptions.get(1),
+				writeInVotingOptions.get(0)
+		);
+
+		final GroupVector<GqElement, GqGroup> encodedWriteIns = encodeWriteIns(gqGroup, numberOfAllowedWriteInsPlusOne, writeIns);
+		final DecodeWriteInsContext orderContext = new DecodeWriteInsContext(writeInVotingOptions, selectedEncodedVotingOptions.size(),
+				numberOfAllowedWriteInsPlusOne);
+		final DecodeWriteInsInput orderInput = new DecodeWriteInsInput(selectedEncodedVotingOptions, encodedWriteIns);
+
+		final ImmutableList<String> decodedWriteIns = decodeWriteInsAlgorithm.decodeWriteIns(orderContext, orderInput);
+
+		assertEquals(writeIns, decodedWriteIns);
+	}
+
 	private static Stream<Arguments> jsonFileArgumentProvider() {
 		final InputStream inputStream = DecodeWriteInsAlgorithmTest.class.getResourceAsStream("/decode-write-ins.json");
 		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
 				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
 
-		return parametersList.stream().parallel().map(testParameters -> {
+		return parametersList.stream().map(testParameters -> {
 			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
 				mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(testParameters.getSecurityLevel());
 
@@ -246,6 +386,7 @@ class DecodeWriteInsAlgorithmTest {
 
 	@ParameterizedTest
 	@MethodSource("jsonFileArgumentProvider")
+	@DisplayName("real values return expected decoded write-ins")
 	void decodeWriteInsWithRealValues(final DecodeWriteInsContext context, final DecodeWriteInsInput input, final ImmutableList<String> expected,
 			final String description) {
 		final ImmutableList<String> decodedWriteIns = assertDoesNotThrow(() -> decodeWriteInsAlgorithm.decodeWriteIns(context, input));

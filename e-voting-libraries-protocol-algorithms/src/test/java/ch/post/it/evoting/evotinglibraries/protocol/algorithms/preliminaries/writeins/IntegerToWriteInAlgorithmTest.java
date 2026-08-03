@@ -17,25 +17,24 @@ package ch.post.it.evoting.evotinglibraries.protocol.algorithms.preliminaries.wr
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.InputStream;
 import java.math.BigInteger;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
 
-import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
-import ch.post.it.evoting.cryptoprimitives.internal.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.math.Alphabet;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.LatinAlphabet;
@@ -43,106 +42,114 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
-import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
-import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
 
-/**
- * Tests of IntegerToWriteInAlgorithm.
- */
 @SuppressWarnings("java:S117")
-@DisplayName("integerToWriteIn with")
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@DisplayName("IntegerToWriteInAlgorithm calling integerToWriteIn with")
 class IntegerToWriteInAlgorithmTest extends TestGroupSetup {
 
-	private IntegerToWriteInAlgorithm integerToWriteInAlgorithm;
-	private ZqElement x;
-
-	@BeforeAll
-	void setUp() {
-		integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
-
-		x = ZqElement.create(BigInteger.TWO, zqGroup);
-	}
+	private static final IntegerToWriteInAlgorithm algorithm = new IntegerToWriteInAlgorithm();
+	private static final Alphabet A_latin = LatinAlphabet.getInstance();
+	private static final BigInteger a = BigInteger.valueOf(A_latin.size());
 
 	@Test
-	@DisplayName("null input throws NullPointerException")
-	void verifyIntegerToWriteInWithNullValues() {
-		assertThrows(NullPointerException.class, () -> integerToWriteInAlgorithm.integerToWriteIn(null));
+	@DisplayName("null encoding throws NullPointerException")
+	void nullParams() {
+		assertThrows(NullPointerException.class, () -> algorithm.integerToWriteIn(null));
 	}
 
-	@Test
-	@DisplayName("invalid x throws IllegalArgumentException")
-	void verifyIntegerToWriteInWithInvalidX() {
-		final ZqElement invalidX = ZqElement.create(BigInteger.ZERO, zqGroup);
-		assertThrows(IllegalArgumentException.class, () -> integerToWriteInAlgorithm.integerToWriteIn(invalidX));
-	}
-
-	@Test
-	@DisplayName("valid values gives expected output")
-	void verifyIntegerToWriteInWithValidValues() {
-		final String expected = "'"; // ' (U+0027) -> 002
-		final String actual = integerToWriteInAlgorithm.integerToWriteIn(x);
-
-		assertEquals(expected, actual);
-	}
-
-	@ParameterizedTest()
-	@MethodSource("cycleArgumentProvider")
-	@DisplayName("cycle gives initial value")
-	void cycle(final GqGroup p_q_g, final String expected) {
-		final ZqElement encoding = writeInToInteger(p_q_g, expected);
-		final String actual = integerToWriteInAlgorithm.integerToWriteIn(encoding);
-
-		assertEquals(expected, actual);
-	}
-
-	@ParameterizedTest()
-	@MethodSource("jsonFileArgumentProvider")
-	@DisplayName("real values gives expected result")
-	void verifyIntegerToWriteInWithRealValues(final ZqElement x, final String expected, final String description) {
-		final String actual = integerToWriteInAlgorithm.integerToWriteIn(x);
-
-		assertEquals(expected, actual, String.format("assertion failed for: %s", description));
-	}
-
-	private Stream<Arguments> jsonFileArgumentProvider() {
-		final InputStream inputStream = IntegerToWriteInAlgorithmTest.class.getResourceAsStream("/integer-to-write-in.json");
-		final ImmutableList<TestParameters> parametersList = ImmutableList.of(
-				DomainJsonMapper.getNewInstance().readValue(inputStream, TestParameters[].class));
-
-		return parametersList.stream().parallel().map(testParameters -> {
-			try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
-				mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(testParameters.getSecurityLevel());
-
-				// Context.
-				final JsonData context = testParameters.getContext();
-				final BigInteger q = context.get("q", BigInteger.class);
-				final ZqGroup zqGroup = new ZqGroup(q);
-
-				// Input.
-				final JsonData input = testParameters.getInput();
-				final ZqElement encoding = ZqElement.create(input.get("x", BigInteger.class), zqGroup);
-
-				// Output.
-				final JsonData output = testParameters.getOutput();
-				final String s = output.get("output", String.class);
-
-				return Arguments.of(encoding, s, testParameters.getDescription());
-			}
-		});
-	}
-
-	private static Stream<Arguments> cycleArgumentProvider() {
-		final GqGroup p_q_g = GroupTestData.getLargeGqGroup();
+	private static Stream<Arguments> invalidEncodingsProvider() {
 		return Stream.of(
-				Arguments.of(p_q_g, "A"),
-				Arguments.of(p_q_g, "094781"),
-				Arguments.of(p_q_g, "273#banana"),
-				Arguments.of(p_q_g, "965#Homer Simpson"),
-				Arguments.of(p_q_g,
-						"383#Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut ")
+				Arguments.of(BigInteger.ZERO),
+				Arguments.of(BigInteger.valueOf(-1))
 		);
+	}
+
+	@ParameterizedTest(name = "x={0}")
+	@MethodSource("invalidEncodingsProvider")
+	@DisplayName("invalid encoding throws IllegalArgumentException with expected message")
+	void invalidEncodingThrows(final BigInteger invalidEncoding) {
+		final String expectedMessage = "The encoding value x must be strictly greater than zero.";
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> algorithm.integerToWriteIn(invalidEncoding));
+		assertEquals(expectedMessage, exception.getMessage());
+	}
+
+	private static Stream<Arguments> deterministicBoundaryProvider() {
+		return Stream.of(
+				Arguments.of(BigInteger.ONE, A_latin.get(1)),
+				Arguments.of(a.subtract(BigInteger.ONE), A_latin.get(a.intValueExact() - 1)),
+				Arguments.of(a, "%s%s".formatted(A_latin.get(1), A_latin.get(0))),
+				Arguments.of(a.add(BigInteger.ONE), "%s%s".formatted(A_latin.get(1), A_latin.get(1))),
+				Arguments.of(a.pow(2).subtract(BigInteger.ONE), "%s%s".formatted(A_latin.get(a.intValueExact() - 1), A_latin.get(a.intValueExact() - 1))),
+				Arguments.of(a.pow(2), "%s%s%s".formatted(A_latin.get(1), A_latin.get(0), A_latin.get(0))),
+				Arguments.of(a.pow(2).add(BigInteger.ONE), "%s%s%s".formatted(A_latin.get(1), A_latin.get(0), A_latin.get(1)))
+		);
+	}
+
+	@ParameterizedTest(name = "x={0} -> write-in={1}")
+	@MethodSource("deterministicBoundaryProvider")
+	@DisplayName("deterministic alphabet boundaries return expected write-ins")
+	void specificEncodingsReturnsExpectedWriteIns(final BigInteger x, final String expectedWriteIn) {
+		final String writeIn = algorithm.integerToWriteIn(x);
+		assertEquals(expectedWriteIn, writeIn);
+	}
+
+	@RepeatedTest(100)
+	@DisplayName("encoding then decoding returns initial write-in")
+	void roundTripReturnsInitialWriteIn() {
+		final GqGroup largeGqGroup = GroupTestData.getLargeGqGroup();
+		final int size = randomService.genRandomInteger(400);
+		final String expected = A_latin.get(randomService.genRandomInteger(A_latin.size() - 1) + 1) + randomService.genRandomString(size, A_latin);
+		final BigInteger encoding = writeInToInteger(largeGqGroup, expected).getValue();
+		final String actual = algorithm.integerToWriteIn(encoding);
+
+		assertEquals(expected, actual);
+	}
+
+	private static Stream<Arguments> exhaustiveAlphabetProvider() {
+		return IntStream.range(1, a.intValueExact())
+				.mapToObj(rank -> Arguments.of(BigInteger.valueOf(rank), A_latin.get(rank)));
+	}
+
+	@ParameterizedTest(name = "rank={0}")
+	@MethodSource("exhaustiveAlphabetProvider")
+	@DisplayName("every rank in [1,a) maps to corresponding Latin alphabet symbol")
+	void exhaustiveAlphabetMapping(final BigInteger rank, final String expectedCharacter) {
+		assertEquals(expectedCharacter, algorithm.integerToWriteIn(rank));
+	}
+
+	@RepeatedTest(100)
+	@DisplayName("random values satisfies invariants")
+	void randomValuesDoNotThrow() {
+		final BigInteger encoding = BigInteger.valueOf(randomService.genRandomInteger(Integer.MAX_VALUE) + 1);
+		final String result = assertDoesNotThrow(() -> algorithm.integerToWriteIn(encoding));
+
+		assertFalse(result.isEmpty());
+		result.codePoints().forEach(c -> assertTrue(A_latin.contains(c)));
+		assertNotEquals(0, A_latin.indexOf(result.substring(0, 1)));
+	}
+
+	@Test
+	@DisplayName("very large 4096-bit integer satisfies invariants and has expected length")
+	void veryLargeIntegerSatisfiesInvariants() {
+		// 2^4096 - 1: a 4096-bit integer with all bits set
+		final BigInteger largeEncoding = BigInteger.TWO.pow(4096).subtract(BigInteger.ONE);
+
+		final String result = assertDoesNotThrow(() -> algorithm.integerToWriteIn(largeEncoding));
+
+		assertFalse(result.isEmpty());
+		result.codePoints().forEach(c -> assertTrue(A_latin.contains(c)));
+		assertNotEquals(0, A_latin.indexOf(result.substring(0, 1)));
+	}
+
+	@RepeatedTest(100)
+	@DisplayName("repeated calls returns the same value")
+	void repeatedCallsReturnsTheSameValue() {
+		final BigInteger encoding = BigInteger.valueOf(randomService.genRandomInteger(Integer.MAX_VALUE) + 1);
+		final String expected = assertDoesNotThrow(() -> algorithm.integerToWriteIn(encoding));
+		final String result = assertDoesNotThrow(() -> algorithm.integerToWriteIn(encoding));
+
+		assertEquals(expected, result);
 	}
 
 	protected static ZqElement writeInToInteger(final GqGroup encryptionGroup, final String writeIn) {
