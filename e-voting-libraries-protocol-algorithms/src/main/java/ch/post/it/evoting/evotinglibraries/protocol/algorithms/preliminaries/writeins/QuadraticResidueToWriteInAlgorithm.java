@@ -21,8 +21,6 @@ import java.math.BigInteger;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 
 /**
  * Implements the QuadraticResidueToWriteIn algorithm.
@@ -46,7 +44,6 @@ public class QuadraticResidueToWriteInAlgorithm {
 		checkNotNull(quadraticResidue);
 
 		final GqGroup gqGroup = quadraticResidue.getGroup();
-		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final BigInteger p = gqGroup.getP();
 		final BigInteger q = gqGroup.getQ();
 
@@ -59,6 +56,6 @@ public class QuadraticResidueToWriteInAlgorithm {
 			x = p.subtract(x);
 		}
 
-		return integerToWriteInAlgorithm.integerToWriteIn(ZqElement.create(x, zqGroup));
+		return integerToWriteInAlgorithm.integerToWriteIn(x);
 	}
 }
