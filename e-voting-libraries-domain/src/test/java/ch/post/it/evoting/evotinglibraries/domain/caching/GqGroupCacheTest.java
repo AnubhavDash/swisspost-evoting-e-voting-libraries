@@ -53,12 +53,40 @@ class GqGroupCacheTest extends TestGroupSetup {
 	private static JsonNode gqGroupNode;
 	private static JsonNode otherGqGroupNode;
 	private static GqGroupCacheKey gqGroupKey;
+	private static GqGroupCacheKey otherGqGroupKey;
 
 	@BeforeAll
 	static void setUpAll() {
 		gqGroupNode = jsonMapper.readTree(jsonMapper.writeValueAsBytes(gqGroup));
 		otherGqGroupNode = jsonMapper.readTree(jsonMapper.writeValueAsBytes(otherGqGroup));
 		gqGroupKey = cache.deriveCacheKey(gqGroupNode);
+		otherGqGroupKey = cache.deriveCacheKey(otherGqGroupNode);
+	}
+
+	@Test
+	@DisplayName("size returns number of cached groups")
+	void sizeReturnsNumberOfCachedGroups() {
+		int sizeBefore = cache.size();
+
+		final boolean present = cache.get(gqGroupKey).isPresent();
+		final boolean otherPresent = cache.get(otherGqGroupKey).isPresent();
+
+		cache.putGqGroup(gqGroup);
+		if (!present) {
+			assertEquals(cache.size(), sizeBefore + 1);
+			sizeBefore = cache.size();
+		} else {
+			assertEquals(cache.size(), sizeBefore);
+		}
+
+		cache.putGqGroup(otherGqGroup);
+		if (!otherPresent) {
+			assertEquals(cache.size(), sizeBefore + 1);
+		} else {
+			assertEquals(cache.size(), sizeBefore);
+		}
+
+		assertEquals(2, cache.size());
 	}
 
 	@Nested

@@ -126,6 +126,15 @@ public class GqGroupCache {
 	}
 
 	/**
+	 * Gets the number of {@link GqGroup} currently in the cache.
+	 *
+	 * @return the number of {@code GqGroup} in the cache.
+	 */
+	public int size() {
+		return GQ_GROUPS.size();
+	}
+
+	/**
 	 * Creates a cache key from a {@link GqGroup} JSON node.
 	 *
 	 * @param gqGroupNode the JSON node containing the {@code GqGroup}. Must be non-null.
