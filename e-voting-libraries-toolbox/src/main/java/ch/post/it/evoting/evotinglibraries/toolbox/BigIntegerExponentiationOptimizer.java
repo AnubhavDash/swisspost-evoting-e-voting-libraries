@@ -19,8 +19,12 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.lang.management.ManagementFactory;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -43,6 +47,7 @@ public class BigIntegerExponentiationOptimizer {
 	private final long minFreeMemoryToKeepForSystem;
 	private final int minPercentFreeMemoryToKeepForSystem;
 	private final BigIntegersOptimizations.BlockWidth gqGroupBlockWidth;
+	private final Map<BigIntegersOptimizationsCacheKey, Integer> optimizationReferenceCounts = new ConcurrentHashMap<>();
 
 	public BigIntegerExponentiationOptimizer(final BigIntegersOptimizations.BlockWidth gqGroupBlockWidth) {
 		this.minFreeMemoryToKeepForSystem = 2_000_000_000L;
@@ -124,13 +129,21 @@ public class BigIntegerExponentiationOptimizer {
 	}
 
 	/**
-	 * Prepares and puts in cache the fixed-base optimizations for the given bases. Bases which are already optimized are skipped. The memory check is
-	 * performed once for the whole batch: either the fixed-base optimizations are prepared for all the not yet optimized bases, or for none of them.
+	 * Adds a reference to the fixed-base optimizations for the given bases, atomically for the whole batch: either every base is retained, or none
+	 * is. The first reference to a base prepares its native table; further references to the same base (including from concurrent callers) reuse it.
+	 * The memory check, the reference count update and the native preparation of each base are performed atomically per cache key, so a native table
+	 * is never prepared without enough free memory.
+	 * <p>
+	 * If a base cannot be prepared because of a memory shortage, every reference already added by this call is released again and the method returns
+	 * {@code false}. When it returns {@code true} the caller holds a reference to every base and must release them with exactly one matching
+	 * {@link #removeOptimization(Collection, GqGroup)} call for the same bases; when it returns {@code false} the caller holds no reference and must
+	 * not release anything.
 	 *
 	 * @param bases      the bases for which the fixed-base optimizations should be prepared. Must be non-null and non-empty.
 	 * @param modulus    the modulus for the given bases. Must be non-null.
 	 * @param blockWidth the block width to use for the fixed-base optimizations. Must be non-null.
-	 * @return {@code true} if the fixed-base optimization was added, {@code false} otherwise.
+	 * @return {@code true} if the references were added for every base; {@code false} if a required optimization could not be prepared because of a
+	 * memory shortage, in which case no reference is left added.
 	 * @throws NullPointerException     if any parameter is {@code null}.
 	 * @throws IllegalArgumentException if {@code bases} is empty.
 	 */
@@ -142,23 +155,19 @@ public class BigIntegerExponentiationOptimizer {
 
 		final List<GqElement> basesToOptimize = bases.stream()
 				.distinct()
-				.filter(base -> !isOptimized(base, modulus))
 				.toList();
 
-		if (basesToOptimize.isEmpty()) {
-			return true;
+		final List<GqElement> retainedBases = new ArrayList<>();
+		for (final GqElement base : basesToOptimize) {
+			if (!retainOptimization(base, modulus, blockWidth)) {
+				// A base could not be prepared. Roll back every reference already added by this call, so that the call leaves nothing behind and its
+				// caller never has to release bases it does not own.
+				retainedBases.forEach(retainedBase -> releaseOptimization(retainedBase, modulus));
+				LOGGER.debug("Cannot add fixed-base optimizations. [basesCount: {}]", basesToOptimize.size());
+				return false;
+			}
+			retainedBases.add(base);
 		}
-
-		if (!hasEnoughMemoryToCache()) {
-			LOGGER.debug("Cannot add fixed-base optimizations due to memory shortage. [basesCount: {}]", basesToOptimize.size());
-			return false;
-		}
-
-		basesToOptimize.forEach(base -> {
-			final BigIntegersOptimizationsCacheKey cacheKey = new BigIntegersOptimizationsCacheKey(base.getValue(), modulus.getP());
-			BigIntegersOptimizations.prepareFixedBaseOptimizations(cacheKey, blockWidth);
-			LOGGER.debug("Fixed-base optimizations added. [cacheKey: {}, blockWidth: {}]", cacheKey, blockWidth);
-		});
 
 		return true;
 	}
@@ -178,7 +187,8 @@ public class BigIntegerExponentiationOptimizer {
 	}
 
 	/**
-	 * Removes from cache the fixed-base optimizations for the given bases.
+	 * Removes a reference to the fixed-base optimizations for the given bases. The native table of a base is released only once its last reference is
+	 * removed. Bases that this optimizer does not track (never added, or prepared externally) are left untouched.
 	 *
 	 * @param bases   the bases for which the fixed-base optimizations should be removed. Must be non-null and non-empty.
 	 * @param modulus the modulus for the given bases. Must be non-null.
@@ -192,11 +202,79 @@ public class BigIntegerExponentiationOptimizer {
 
 		bases.stream()
 				.distinct()
-				.forEach(base -> {
-					final BigIntegersOptimizationsCacheKey cacheKey = new BigIntegersOptimizationsCacheKey(base.getValue(), modulus.getP());
-					BigIntegersOptimizations.releaseFixedBaseOptimizations(cacheKey);
-					LOGGER.debug("Fixed-base optimizations released. [cacheKey: {}]", cacheKey);
-				});
+				.forEach(base -> releaseOptimization(base, modulus));
+	}
+
+	/**
+	 * Increments the reference count for the given base and prepares its fixed-base optimizations if this optimizer holds the first reference to it.
+	 * <p>
+	 * The memory check, the reference count update and the underlying native preparation are performed atomically per cache key, so that concurrent
+	 * callers sharing the same base prepare the native table exactly once, only observe it once it is ready, and never prepare it without enough free
+	 * memory, even if its native table was released by its last holder just before this retention.
+	 *
+	 * @param base       the base to retain. Must be non-null.
+	 * @param modulus    the modulus for the given base. Must be non-null.
+	 * @param blockWidth the block width to use for the fixed-base optimizations. Must be non-null.
+	 * @return {@code true} if the base is optimized for this caller, either because this optimizer prepared or reused its native table, or because
+	 * the table is owned externally; {@code false} if a new native table had to be prepared but could not be because of a memory shortage.
+	 */
+	private boolean retainOptimization(final GqElement base, final GqGroup modulus,
+			final BigIntegersOptimizations.BlockWidth blockWidth) {
+
+		final AtomicBoolean retained = new AtomicBoolean(true);
+
+		optimizationReferenceCounts.compute(cacheKey(base, modulus), (key, referenceCount) -> {
+			if (referenceCount == null) {
+				// Key is not present in map.
+
+				if (BigIntegersOptimizations.existsFixedBaseOptimizations(key)) {
+					// The optimization already exists but was prepared outside of this optimizer. This optimizer must not take ownership of them,
+					// otherwise it would later release optimizations it did not prepare.
+					return null;
+				}
+
+				if (!hasEnoughMemoryToCache()) {
+					retained.set(false);
+					LOGGER.debug("Cannot add fixed-base optimizations due to memory shortage. [cacheKey: {}, blockWidth: {}]", key, blockWidth);
+					return null;
+				}
+
+				BigIntegersOptimizations.prepareFixedBaseOptimizations(key, blockWidth);
+				LOGGER.debug("Fixed-base optimizations added. [cacheKey: {}, blockWidth: {}]", key, blockWidth);
+				return 1;
+
+			} else {
+				// Key is already present in map. Increment the reference counter.
+				return referenceCount + 1;
+			}
+		});
+
+		return retained.get();
+	}
+
+	/**
+	 * Decrements the reference count for the given base and releases its fixed-base optimizations once this optimizer holds no more reference to it.
+	 * <p>
+	 * The reference count update and the underlying native release are performed atomically per cache key, so that the native table is released
+	 * exactly once and only after the last holder is gone. Bases that this optimizer does not track (never added, or owned externally) are left
+	 * untouched.
+	 *
+	 * @param base    the base to release. Must be non-null.
+	 * @param modulus the modulus for the given base. Must be non-null.
+	 */
+	private void releaseOptimization(final GqElement base, final GqGroup modulus) {
+		optimizationReferenceCounts.computeIfPresent(cacheKey(base, modulus), (key, referenceCount) -> {
+			if (referenceCount == 1) {
+				BigIntegersOptimizations.releaseFixedBaseOptimizations(key);
+				LOGGER.debug("Fixed-base optimizations released. [cacheKey: {}]", key);
+				return null;
+			}
+			return referenceCount - 1;
+		});
+	}
+
+	private static BigIntegersOptimizationsCacheKey cacheKey(final GqElement base, final GqGroup modulus) {
+		return new BigIntegersOptimizationsCacheKey(base.getValue(), modulus.getP());
 	}
 
 	/**
@@ -211,9 +289,7 @@ public class BigIntegerExponentiationOptimizer {
 		checkNotNull(base);
 		checkNotNull(modulus);
 
-		final BigIntegersOptimizationsCacheKey cacheKey = new BigIntegersOptimizationsCacheKey(base.getValue(), modulus.getP());
-
-		return BigIntegersOptimizations.existsFixedBaseOptimizations(cacheKey);
+		return BigIntegersOptimizations.existsFixedBaseOptimizations(cacheKey(base, modulus));
 	}
 
 	/**
