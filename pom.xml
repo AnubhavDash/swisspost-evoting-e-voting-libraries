@@ -47,7 +47,7 @@
 		<project.build.outputTimestamp>2026-08-28T10:07:59+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-		<dependency-check-maven.version>12.2.2</dependency-check-maven.version>
+		<dependency-check-maven.version>13.0.0</dependency-check-maven.version>
 		<hash-generator-maven-plugin.version>1.0.0.0-b2</hash-generator-maven-plugin.version>
 		<maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
 		<maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
