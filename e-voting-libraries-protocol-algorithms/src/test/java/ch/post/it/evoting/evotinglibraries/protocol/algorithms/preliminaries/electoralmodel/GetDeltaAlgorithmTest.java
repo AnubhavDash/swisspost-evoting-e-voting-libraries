@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import ch.post.it.evoting.evotinglibraries.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.evotinglibraries.domain.election.generators.PrimesMappingTableGenerator;
@@ -44,5 +46,18 @@ class GetDeltaAlgorithmTest {
 		final int delta = GET_DELTA_ALGORITHM.getDelta(PRIMES_MAPPING_TABLE);
 
 		assertEquals(4, delta);
+	}
+
+	@ParameterizedTest(name = "with {0} allowed write-ins plus one, delta equals {0}")
+	@DisplayName("returns the number of allowed write-ins plus one, including the boundary of zero write-ins.")
+	@ValueSource(ints = { 1, 5 })
+	void returnsNumberOfAllowedWriteInsPlusOne(final int numberOfAllowedWriteInsPlusOne) {
+		final int numberOfSelectableVotingOptions = 4;
+		final PrimesMappingTable primesMappingTable = new PrimesMappingTableGenerator().generate(numberOfSelectableVotingOptions,
+				numberOfAllowedWriteInsPlusOne);
+
+		final int delta = GET_DELTA_ALGORITHM.getDelta(primesMappingTable);
+
+		assertEquals(numberOfAllowedWriteInsPlusOne, delta);
 	}
 }
