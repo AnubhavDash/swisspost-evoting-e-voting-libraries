@@ -14,51 +14,56 @@
   ~ limitations under the License.
   -->
 <div class="card">
-	<div [attr.aria-level]="headingLevel" class="card-header d-flex gap-2" role="heading">
-		<span>{{ vote.votePosition }}.</span> {{ 'vote' | label }}
-	</div>
-	<div class="card-body">
-		<div class="list-group">
-			<ul class="list-group-item list-group-item-light fw-semibold list-unstyled">
-				@for (language of OFFICIAL_LANGUAGES; track language) {
-					<li>
-						{{ vote.voteDescription[language] }}
-					</li>
-				}
-			</ul>
-		</div>
+    <div [attr.aria-level]="headingLevel" class="card-header d-flex gap-2" role="heading">
+        <span>{{ vote.votePosition }}.</span> {{ 'vote' | label }}
+    </div>
+    <div class="card-body">
+        <div class="list-group">
+            <ul class="list-group-item list-group-item-light fw-semibold list-unstyled">
+                @for (language of OFFICIAL_LANGUAGES; track language) {
+                    <li>
+                        {{ vote.voteDescription[language] }}
+                    </li>
+                }
+            </ul>
+        </div>
 
-		<dl class="row mb-2">
-			<dt class="col-md-4">
-				{{ 'id' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ vote.voteIdentification }}
-			</dd>
+        <dl class="row mb-2">
+            <dt class="col-md-4">
+                {{ 'id' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ vote.voteIdentification }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'position' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ vote.votePosition }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'position' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ vote.votePosition }}
+            </dd>
 
-			<ev-summary-authorizations-lite [authorizations]="vote.authorizations"></ev-summary-authorizations-lite>
+            <ev-summary-authorizations-lite
+                [authorizations]="vote.authorizations"
+            ></ev-summary-authorizations-lite>
 
-			<dt>
-				{{ 'questions' | label }}
-			</dt>
-			<dd>
-				<ul aria-labelledby="questions" class="list-group list-group-flush">
-					@for (ballot of vote.ballots | sortBy: 'ballotPosition'; track ballot) {
-						@for (question of ballot.questions | sortBy: 'questionPosition'; track question) {
-							<li class="list-group-item py-3 px-0">
-								<ev-summary-question [question]="question" class="d-flex gap-2"/>
-							</li>
-						}
-					}
-				</ul>
-			</dd>
-		</dl>
-	</div>
+            <dt>
+                {{ 'questions' | label }}
+            </dt>
+            <dd>
+                <ul aria-labelledby="questions" class="list-group list-group-flush">
+                    @for (ballot of vote.ballots | sortBy: 'ballotPosition'; track ballot) {
+                        @for (
+                            question of ballot.questions | sortBy: 'questionPosition';
+                            track question
+                        ) {
+                            <li class="list-group-item py-3 px-0">
+                                <ev-summary-question [question]="question" class="d-flex gap-2" />
+                            </li>
+                        }
+                    }
+                </ul>
+            </dd>
+        </dl>
+    </div>
 </div>

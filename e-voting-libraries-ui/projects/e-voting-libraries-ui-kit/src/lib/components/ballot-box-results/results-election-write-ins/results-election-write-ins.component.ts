@@ -13,23 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input} from '@angular/core';
-import {LabelledComponent} from '../../../utilities/labels/labelled.directive';
-import {LabelPipe} from '../../../utilities/labels/label.pipe';
-import {LabelService} from '../../../utilities/labels/label.service';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { LabelledComponent } from '../../../utilities/labels/labelled.directive';
+import { LabelPipe } from '../../../utilities/labels/label.pipe';
+import { LabelService } from '../../../utilities/labels/label.service';
 
 import labels from './results-election-write-ins.labels.json';
 
 @Component({
-	selector: 'ev-results-election-write-ins',
-	templateUrl: './results-election-write-ins.component.html',
-	imports: [
-		LabelPipe
-	],
-	standalone: true,
-	providers: [LabelService]
+    selector: 'ev-results-election-write-ins',
+    templateUrl: './results-election-write-ins.component.html',
+    imports: [LabelPipe],
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    providers: [LabelService],
 })
 export class ResultsElectionWriteInsComponent extends LabelledComponent {
-	@Input({required: false}) writeInPositionValues: string[] | undefined;
-	override labels = labels;
+    @Input({ required: false }) writeInPositionValues: string[] | undefined;
+    override labels = labels;
 }

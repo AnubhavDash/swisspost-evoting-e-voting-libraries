@@ -28,7 +28,7 @@ Add it to your component's `imports` array:
 The pipe accepts an optional `Partial<RichTextOption>` object. Both options default to `false` and can be set independently.
 
 | Option        | Type      | Default | Description                          |
-|---------------|-----------|---------|--------------------------------------|
+| ------------- | --------- | ------- | ------------------------------------ |
 | `allowLinks`  | `boolean` | `false` | Allow sanitized `<a>` tags           |
 | `allowBlocks` | `boolean` | `false` | Allow block-level bracket constructs |
 
@@ -49,12 +49,12 @@ The pipe accepts an optional `Partial<RichTextOption>` object. Both options defa
 
 Always available (no option required).
 
-| Syntax                | Output            |
-|-----------------------|-------------------|
-| `[b]text[/b]`        | **bold**          |
-| `[i]text[/i]`        | *italic*          |
-| `[sub]text[/sub]`    | subscript         |
-| `[sup]text[/sup]`    | superscript       |
+| Syntax            | Output      |
+| ----------------- | ----------- |
+| `[b]text[/b]`     | **bold**    |
+| `[i]text[/i]`     | _italic_    |
+| `[sub]text[/sub]` | subscript   |
+| `[sup]text[/sup]` | superscript |
 
 Nesting is supported: `[b][i]bold italic[/i][/b]`
 
@@ -62,11 +62,11 @@ Nesting is supported: `[b][i]bold italic[/i][/b]`
 
 Available when `allowBlocks: true`.
 
-| Syntax                                     | Output              |
-|--------------------------------------------|----------------------|
-| `[ul][li]item[/li][/ul]`                   | Unordered list       |
-| `[ol][li]item[/li][/ol]`                   | Ordered list         |
-| `[br]`                                     | Line break           |
+| Syntax                   | Output         |
+| ------------------------ | -------------- |
+| `[ul][li]item[/li][/ul]` | Unordered list |
+| `[ol][li]item[/li][/ol]` | Ordered list   |
+| `[br]`                   | Line break     |
 
 ### Links
 
@@ -135,10 +135,14 @@ The pipe uses `bypassSecurityTrustHtml()` because all sanitization is handled in
 <p [innerHTML]="'Line one[br]Line two' | richText: {allowBlocks: true}"></p>
 
 <!-- Links (requires allowLinks) -->
-<p [innerHTML]="'Visit <a href=&quot;https://example.com&quot;>Example</a>' | richText: {allowLinks: true}"></p>
+<p
+    [innerHTML]="'Visit <a href=&quot;https://example.com&quot;>Example</a>' | richText: {allowLinks: true}"
+></p>
 
 <!-- Mixed: bold text with link -->
-<p [innerHTML]="'[b]Important[/b] <a href=&quot;https://example.com&quot;>link</a>' | richText: {allowLinks: true}"></p>
+<p
+    [innerHTML]="'[b]Important[/b] <a href=&quot;https://example.com&quot;>link</a>' | richText: {allowLinks: true}"
+></p>
 
 <!-- HTML is escaped by default -->
 <p [innerHTML]="'<script>alert(1)</script>' | richText"></p>

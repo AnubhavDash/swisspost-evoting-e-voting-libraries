@@ -13,63 +13,60 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component} from '@angular/core';
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MockProvider} from 'ng-mocks';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
-import {of} from 'rxjs';
-import {LabelPipe} from './label.pipe';
-import {LabelService} from './label.service';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { MockProvider } from 'ng-mocks';
+import { of } from 'rxjs';
+import { LabelPipe } from './label.pipe';
+import { LabelService } from './label.service';
 
 const componentSelector = 'my-component';
 const labelKey = 'label-key';
 const expectedLabel = 'Expected Label';
 
 @Component({
-	template: '{{ labelKey | label }}',
-	imports: [LabelPipe],
+    template: '{{ labelKey | label }}',
+    imports: [LabelPipe],
 })
 class HostComponent {
-	readonly labelKey = labelKey;
+    readonly labelKey = labelKey;
 }
 
 describe('LabelPipe', () => {
-	let label: HTMLElement;
-	let labelService: LabelService;
-	let fixture: ComponentFixture<HostComponent>;
+    let label: HTMLElement;
+    let labelService: LabelService;
+    let fixture: ComponentFixture<HostComponent>;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [HostComponent, LabelPipe, TranslateModule.forRoot()],
-			providers: [
-				MockProvider(LabelService),
-			]
-		})
-			.compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [HostComponent, LabelPipe, TranslateModule.forRoot()],
+            providers: [MockProvider(LabelService)],
+        }).compileComponents();
 
-		const translateService = TestBed.inject(TranslateService);
-		vi.spyOn(translateService, 'get').mockImplementation((key: string) =>
-			of(key === `${componentSelector}.${labelKey}` ? expectedLabel : key)
-		);
+        const translateService = TestBed.inject(TranslateService);
+        vi.spyOn(translateService, 'get').mockImplementation((key: string | string[]) =>
+            of(key === `${componentSelector}.${labelKey}` ? expectedLabel : key),
+        );
 
-		fixture = TestBed.createComponent(HostComponent);
-		label = fixture.debugElement.nativeElement;
-		labelService = TestBed.inject(LabelService);
-	});
+        fixture = TestBed.createComponent(HostComponent);
+        label = fixture.debugElement.nativeElement;
+        labelService = TestBed.inject(LabelService);
+    });
 
-	it('should return an empty string if the component selector is not defined', () => {
-		labelService.componentSelector = null;
+    it('should return an empty string if the component selector is not defined', () => {
+        labelService.componentSelector = null;
 
-		fixture.detectChanges();
+        fixture.detectChanges();
 
-		expect(label.textContent).toBe('');
-	});
+        expect(label.textContent).toBe('');
+    });
 
-	it('should return the expected label if the component selector is defined', () => {
-		labelService.componentSelector = componentSelector;
+    it('should return the expected label if the component selector is defined', () => {
+        labelService.componentSelector = componentSelector;
 
-		fixture.detectChanges();
+        fixture.detectChanges();
 
-		expect(label.textContent).toBe(expectedLabel);
-	});
+        expect(label.textContent).toBe(expectedLabel);
+    });
 });

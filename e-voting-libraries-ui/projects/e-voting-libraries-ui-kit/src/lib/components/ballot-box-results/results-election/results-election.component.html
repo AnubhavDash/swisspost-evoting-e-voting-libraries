@@ -14,44 +14,77 @@
   ~ limitations under the License.
   -->
 <div class="p-1">
-	<div class="container">
-		<div class="row">
-			<div class="col">
-				<table class="table m-0 table-striped">
-					<thead>
-					<tr>
-						<th>{{ 'results.candidateName' | label }}</th>
-						<th>{{ 'results.candidateVotes' | label }}</th>
-					</tr>
-					</thead>
-					<tbody>
-					@for (candidate of electionInformation.candidates | sortBy: 'position'; track candidate) {
-						<tr>
-							<td>{{ getCandidateName(electionInformation, candidate.candidateIdentification) | translateText }}</td>
-							<td>{{ getCandidateResult(electionInformation.election.electionIdentification, candidate.candidateIdentification, electionsResults) }}</td>
-						</tr>
-					}
-					@if (electionInformation.writeInPositions.length > 0) {
-						<tr>
-							<td>{{ 'results.writeInPositions' | label }}</td>
-							<td>
-								{{ aggregatedWriteInResults.result }}
-								@if (aggregatedWriteInResults.result > 0 && !forceExpanded) {
-									<a href="#" (click)="$event.preventDefault(); toggleWriteInsValues()">
-										[{{ (isShownWriteInPositionValues ? 'results.writeInPositions.hide' : 'results.writeInPositions.show') | label }}]
-									</a>
-								}
-							</td>
-						</tr>
-					}
-					</tbody>
-				</table>
-			</div>
-			<div class="col">
-				@if (aggregatedWriteInResults.result > 0 && (isShownWriteInPositionValues || forceExpanded)) {
-					<ev-results-election-write-ins [writeInPositionValues]="aggregatedWriteInResults.values"></ev-results-election-write-ins>
-				}
-			</div>
-		</div>
-	</div>
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <table class="table m-0 table-striped">
+                    <thead>
+                        <tr>
+                            <th>{{ 'results.candidateName' | label }}</th>
+                            <th>{{ 'results.candidateVotes' | label }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (
+                            candidate of electionInformation.candidates | sortBy: 'position';
+                            track candidate
+                        ) {
+                            <tr>
+                                <td>
+                                    {{
+                                        getCandidateName(
+                                            electionInformation,
+                                            candidate.candidateIdentification
+                                        ) | translateText
+                                    }}
+                                </td>
+                                <td>
+                                    {{
+                                        getCandidateResult(
+                                            electionInformation.election.electionIdentification,
+                                            candidate.candidateIdentification,
+                                            electionsResults
+                                        )
+                                    }}
+                                </td>
+                            </tr>
+                        }
+                        @if (electionInformation.writeInPositions.length > 0) {
+                            <tr>
+                                <td>{{ 'results.writeInPositions' | label }}</td>
+                                <td>
+                                    {{ aggregatedWriteInResults.result }}
+                                    @if (aggregatedWriteInResults.result > 0 && !forceExpanded) {
+                                        <a
+                                            href="#"
+                                            (click)="
+                                                $event.preventDefault(); toggleWriteInsValues()
+                                            "
+                                        >
+                                            [{{
+                                                (isShownWriteInPositionValues
+                                                    ? 'results.writeInPositions.hide'
+                                                    : 'results.writeInPositions.show'
+                                                ) | label
+                                            }}]
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="col">
+                @if (
+                    aggregatedWriteInResults.result > 0 &&
+                    (isShownWriteInPositionValues || forceExpanded)
+                ) {
+                    <ev-results-election-write-ins
+                        [writeInPositionValues]="aggregatedWriteInResults.values"
+                    ></ev-results-election-write-ins>
+                }
+            </div>
+        </div>
+    </div>
 </div>
