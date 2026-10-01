@@ -14,120 +14,122 @@
   ~ limitations under the License.
   -->
 <div class="card">
-	<div [attr.aria-level]="headingLevel" class="card-header d-flex gap-2" role="heading">
-    <span>
-      @switch (election.primarySecondaryType) {
-		  @case (PrimarySecondaryType.None) {
-			  {{ electionGroup.electionGroupPosition }}.
-		  }
-		  @default {
-			  {{ electionGroup.electionGroupPosition }}.{{ election.electionPosition }}.
-		  }
-	  }
-    </span>
+    <div [attr.aria-level]="headingLevel" class="card-header d-flex gap-2" role="heading">
+        <span>
+            @switch (election.primarySecondaryType) {
+                @case (PrimarySecondaryType.None) {
+                    {{ electionGroup.electionGroupPosition }}.
+                }
+                @default {
+                    {{ electionGroup.electionGroupPosition }}.{{ election.electionPosition }}.
+                }
+            }
+        </span>
 
-		{{ 'election' | label }}
-	</div>
-	<div class="card-body">
-		<div class="list-group">
-			<ul class="list-group-item list-group-item-light list-unstyled fw-semibold">
-				@for (language of OFFICIAL_LANGUAGES; track language) {
-					<li>
-						{{ election.electionDescription[language] }}
-					</li>
-				}
-			</ul>
-		</div>
+        {{ 'election' | label }}
+    </div>
+    <div class="card-body">
+        <div class="list-group">
+            <ul class="list-group-item list-group-item-light list-unstyled fw-semibold">
+                @for (language of OFFICIAL_LANGUAGES; track language) {
+                    <li>
+                        {{ election.electionDescription[language] }}
+                    </li>
+                }
+            </ul>
+        </div>
 
-		<dl class="row mb-2">
-			<dt class="col-md-4">
-				{{ 'id' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ election.electionIdentification }}
-			</dd>
+        <dl class="row mb-2">
+            <dt class="col-md-4">
+                {{ 'id' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ election.electionIdentification }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'position' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ election.electionPosition }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'position' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ election.electionPosition }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'type' | label }}
-			</dt>
-			<dd class="col-md-8">
-				@switch (election.electionType) {
-					@case (ElectionType.Proportional) {
-						{{ 'proportional-election' | label }}
-					}
-					@case (ElectionType.Majority) {
-						{{ 'majority-election' | label }}
-					}
-				}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'type' | label }}
+            </dt>
+            <dd class="col-md-8">
+                @switch (election.electionType) {
+                    @case (ElectionType.Proportional) {
+                        {{ 'proportional-election' | label }}
+                    }
+                    @case (ElectionType.Majority) {
+                        {{ 'majority-election' | label }}
+                    }
+                }
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'primary-secondary-election' | label }}
-			</dt>
-			<dd class="col-md-8">
-				@switch (election.primarySecondaryType) {
-					@case (PrimarySecondaryType.Primary) {
-						{{ 'primary-election' | label }}
-					}
-					@case (PrimarySecondaryType.Secondary) {
-						{{ 'secondary-election' | label }}
-					}
-					@default {
-						{{ 'no' | label }}
-					}
-				}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'primary-secondary-election' | label }}
+            </dt>
+            <dd class="col-md-8">
+                @switch (election.primarySecondaryType) {
+                    @case (PrimarySecondaryType.Primary) {
+                        {{ 'primary-election' | label }}
+                    }
+                    @case (PrimarySecondaryType.Secondary) {
+                        {{ 'secondary-election' | label }}
+                    }
+                    @default {
+                        {{ 'no' | label }}
+                    }
+                }
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'number-of-mandates' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ election.numberOfMandates }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'number-of-mandates' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ election.numberOfMandates }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'candidate-accumulation' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ election.candidateAccumulation }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'candidate-accumulation' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ election.candidateAccumulation }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'write-ins-allowed' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ (election.writeInsAllowed ? 'yes' : 'no') | label }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'write-ins-allowed' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ (election.writeInsAllowed ? 'yes' : 'no') | label }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'number-of-candidates' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ election.numberOfCandidates }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'number-of-candidates' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ election.numberOfCandidates }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'number-of-non-empty-lists' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ election.numberOfNonEmptyLists }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'number-of-non-empty-lists' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ election.numberOfNonEmptyLists }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'number-of-union-lists' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ election.numberOfUnionLists }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'number-of-union-lists' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ election.numberOfUnionLists }}
+            </dd>
 
-			<ev-summary-authorizations-lite [authorizations]="electionGroup.authorizations"></ev-summary-authorizations-lite>
-		</dl>
-	</div>
+            <ev-summary-authorizations-lite
+                [authorizations]="electionGroup.authorizations"
+            ></ev-summary-authorizations-lite>
+        </dl>
+    </div>
 </div>

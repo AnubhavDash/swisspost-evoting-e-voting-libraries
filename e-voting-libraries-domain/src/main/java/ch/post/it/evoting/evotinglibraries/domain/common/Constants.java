@@ -38,7 +38,7 @@ public final class Constants {
 	// Voting Options.
 	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS = 5000;
 	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS = 150;
-	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS = 30;
+	public static final int MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS = 100;
 	public static final int MAXIMUM_WRITE_IN_OPTION_LENGTH = 400;
 
 	private Constants() {

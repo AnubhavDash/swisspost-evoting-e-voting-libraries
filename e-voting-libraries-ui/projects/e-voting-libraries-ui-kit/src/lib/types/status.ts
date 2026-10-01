@@ -14,8 +14,8 @@
  * limitations under the License.
  */
 export enum Status {
-	Ready = 'READY',
-	InProgress = 'IN_PROGRESS',
-	Complete = 'COMPLETE',
-	Error = 'ERROR',
+    Ready = 'READY',
+    InProgress = 'IN_PROGRESS',
+    Complete = 'COMPLETE',
+    Error = 'ERROR',
 }
