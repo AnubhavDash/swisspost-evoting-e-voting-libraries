@@ -13,15 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import {Component, Input} from '@angular/core';
 
 @Component({
-    selector: 'ev-results-number',
-    templateUrl: './results-number.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: true,
+	selector: 'ev-results-number',
+	templateUrl: './results-number.component.html',
+	standalone: true
 })
 export class ResultsNumberComponent {
-    @Input({ required: true }) resultNumber!: number;
-    @Input({ required: true }) resultInformation!: string;
+	@Input({required: true}) resultNumber!: number;
+	@Input({required: true}) resultInformation!: string;
 }

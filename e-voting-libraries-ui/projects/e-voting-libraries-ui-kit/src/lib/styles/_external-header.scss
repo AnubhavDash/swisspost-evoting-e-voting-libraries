@@ -14,72 +14,72 @@
  * limitations under the License.
  */
 
-@use 'sass:map';
-@use './base';
+@use "sass:map";
+@use "./base";
 
 ev-external-header {
+  .navbar {
+    --bs-navbar-padding-y: 0;
+    --bs-navbar-nav-link-padding-x: #{map.get(base.$spacers, 3)};
+    --bs-navbar-color: #{base.$black};
+    --bs-navbar-hover-color: #{base.$navbar-light-color};
+  }
+
+  .nav-link {
+    text-decoration: none;
+
+    &.active {
+      text-decoration: underline;
+      font-weight: bold;
+    }
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .nav-item {
+    &:hover {
+      z-index: 1;
+    }
+  }
+
+  .header-bar {
+    margin-top: -1px;
+    position: relative;
+  }
+
+  .navbar-toggler {
+    --ev-navbar-toggler-focus-width: 0;
+
+    > vp-icon {
+      transition: transform 0.2s ease-in-out;
+
+      &.collapsed {
+        transform: rotate(180deg);
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
     .navbar {
-        --bs-navbar-padding-y: 0;
-        --bs-navbar-nav-link-padding-x: #{map.get(base.$spacers, 3)};
-        --bs-navbar-color: #{base.$black};
-        --bs-navbar-hover-color: #{base.$navbar-light-color};
+      border: base.$border-width solid ButtonText;
     }
 
     .nav-link {
-        text-decoration: none;
+      &.active {
+        color: Highlight !important;
+      }
+    }
+  }
 
-        &.active {
-            text-decoration: underline;
-            font-weight: bold;
-        }
-
-        &:hover {
-            text-decoration: underline;
-        }
+  @include base.media-breakpoint-down(sm) {
+    .navbar .container {
+      padding: 0;
     }
 
-    .nav-item {
-        &:hover {
-            z-index: 1;
-        }
+    .navbar-collapse {
+      background-color: #ffffff;
     }
-
-    .header-bar {
-        margin-top: -1px;
-        position: relative;
-    }
-
-    .navbar-toggler {
-        --ev-navbar-toggler-focus-width: 0;
-
-        > vp-icon {
-            transition: transform 0.2s ease-in-out;
-
-            &.collapsed {
-                transform: rotate(180deg);
-            }
-        }
-    }
-
-    @media (forced-colors: active) {
-        .navbar {
-            border: base.$border-width solid ButtonText;
-        }
-
-        .nav-link {
-            &.active {
-                color: Highlight !important;
-            }
-        }
-    }
-
-    @include base.media-breakpoint-down(sm) {
-        .navbar .container {
-            padding: 0;
-        }
-
-        .navbar-collapse {
-            background-color: #ffffff;
-        }
-    }
+  }
 }

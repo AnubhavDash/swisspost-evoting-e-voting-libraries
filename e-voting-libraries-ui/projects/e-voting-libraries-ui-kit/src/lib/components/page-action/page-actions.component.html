@@ -13,23 +13,22 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<div
-    class="alert page-actions"
-    [class.alert-info]="isReady"
-    [class.alert-primary]="isInProgress"
-    [class.alert-success]="isComplete"
-    [class.alert-danger]="isError"
->
-    @if (isReady) {
-        <ng-content select="[onReady]"></ng-content>
-    }
-    @if (isInProgress) {
-        <ng-content select="[onProgress]"></ng-content>
-    }
-    @if (isComplete) {
-        <ng-content select="[onComplete]"></ng-content>
-    }
-    @if (isError) {
-        <ng-content select="[onError]"></ng-content>
-    }
+<div class="alert page-actions"
+	 [class.alert-info]="isReady"
+	 [class.alert-primary]="isInProgress"
+	 [class.alert-success]="isComplete"
+	 [class.alert-danger]="isError">
+
+	@if (isReady) {
+		<ng-content select="[onReady]"></ng-content>
+	}
+	@if (isInProgress) {
+		<ng-content select="[onProgress]"></ng-content>
+	}
+	@if (isComplete) {
+		<ng-content select="[onComplete]"></ng-content>
+	}
+	@if (isError) {
+		<ng-content select="[onError]"></ng-content>
+	}
 </div>

@@ -14,12 +14,13 @@
  * limitations under the License.
  */
 
-import { StandardBallot, VariantBallot } from './presentation-groups';
+
+import {StandardBallot, VariantBallot} from './presentation-groups';
 
 export function isStandardBallot(ballot: StandardBallot | VariantBallot): ballot is StandardBallot {
-    return 'ballotQuestion' in ballot;
+	return 'ballotQuestion' in ballot;
 }
 
 export function isVariantBallot(ballot: StandardBallot | VariantBallot): ballot is VariantBallot {
-    return 'standardQuestions' in ballot;
+	return 'standardQuestions' in ballot;
 }

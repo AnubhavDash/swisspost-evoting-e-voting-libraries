@@ -14,89 +14,80 @@
   ~ limitations under the License.
   -->
 <div class="card">
-    <div [attr.aria-level]="headingLevel" class="card-header" role="heading">
-        {{ 'election-event' | label }}
-    </div>
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-md-4">
-                {{ 'alias' | label }}
-            </dt>
-            <dd class="col-md-8">
-                {{ summary.contestIdentification }}
-            </dd>
+	<div [attr.aria-level]="headingLevel" class="card-header" role="heading">
+		{{ 'election-event' | label }}
+	</div>
+	<div class="card-body">
+		<dl class="row mb-0">
+			<dt class="col-md-4">
+				{{ 'alias' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ summary.contestIdentification }}
+			</dd>
 
-            <dt class="col-md-4">
-                {{ 'name' | label }}
-            </dt>
-            <dd class="col-md-8">
-                {{ contestDescription$ | async }}
-            </dd>
+			<dt class="col-md-4">
+				{{ 'name' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ contestDescription$ | async }}
+			</dd>
 
-            <dt class="col-md-4">
-                {{ 'seed-value' | label }}
-            </dt>
-            <dd class="col-md-8">
-                {{ summary.electionEventSeed }}
-            </dd>
+			<dt class="col-md-4">
+				{{ 'seed-value' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ summary.electionEventSeed }}
+			</dd>
 
-            <dt class="col-md-4">
-                {{ 'contest-date' | label }}
-            </dt>
-            <dd class="col-md-8">
-                {{ summary.contestDate | date: 'dd.MM.yyyy HH:mm' }}
-            </dd>
+			<dt class="col-md-4">
+				{{ 'contest-date' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ summary.contestDate | date: 'dd.MM.yyyy HH:mm' }}
+			</dd>
 
-            <dt class="col-md-4">
-                {{ 'contest-period' | label }}
-            </dt>
-            <dd class="col-md-8">
-                {{ 'from' | label }}
-                {{ summary.evotingFromDate | date: 'dd.MM.yyyy HH:mm' }}
+			<dt class="col-md-4">
+				{{ 'contest-period' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ 'from' | label }}
+				{{ summary.evotingFromDate | date: 'dd.MM.yyyy HH:mm' }}
 
-                {{ 'to' | label }}
-                {{ summary.evotingToDate | date: 'dd.MM.yyyy HH:mm' }}
-            </dd>
+				{{ 'to' | label }}
+				{{ summary.evotingToDate | date: 'dd.MM.yyyy HH:mm' }}
+			</dd>
 
-            <dt class="col-md-4">
-                {{ 'grace-period' | label }}
-            </dt>
-            <dd class="col-md-8">
-                {{ summary.gracePeriod }}
-            </dd>
+			<dt class="col-md-4">
+				{{ 'grace-period' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ summary.gracePeriod }}
+			</dd>
 
-            <dt class="col-md-4">
-                {{ 'total-number-of-voters' | label }}
-            </dt>
-            <dd class="col-md-8">
-                {{ summary.voterTotal }}
-            </dd>
+			<dt class="col-md-4">
+				{{ 'total-number-of-voters' | label }}
+			</dt>
+			<dd class="col-md-8">
+				{{ summary.voterTotal }}
+			</dd>
 
-            @if (summary.extendedAuthenticationFactorType) {
-                <dt class="col-md-4">
-                    {{ 'extended-authentication-factor-type' | label }}
-                </dt>
-                <dd class="col-md-8">
-                    @if (
-                        summary.extendedAuthenticationFactorType ===
-                        ExtendedAuthenticationFactorType.BirthDate
-                    ) {
-                        <span>{{ 'date-of-birth' | label }}</span>
-                    }
-                    @if (
-                        summary.extendedAuthenticationFactorType ===
-                        ExtendedAuthenticationFactorType.BirthYear
-                    ) {
-                        <span>{{ 'year-of-birth' | label }}</span>
-                    }
-                    @if (
-                        summary.extendedAuthenticationFactorType ===
-                        ExtendedAuthenticationFactorType.EGovToken
-                    ) {
-                        <span>{{ 'e-gov-token' | label }}</span>
-                    }
-                </dd>
-            }
-        </dl>
-    </div>
+			@if (summary.extendedAuthenticationFactorType) {
+				<dt class="col-md-4">
+					{{ 'extended-authentication-factor-type' | label }}
+				</dt>
+				<dd class="col-md-8">
+					@if (summary.extendedAuthenticationFactorType === ExtendedAuthenticationFactorType.BirthDate) {
+						<span>{{ 'date-of-birth' | label }}</span>
+					}
+					@if (summary.extendedAuthenticationFactorType === ExtendedAuthenticationFactorType.BirthYear) {
+						<span>{{ 'year-of-birth' | label }}</span>
+					}
+					@if (summary.extendedAuthenticationFactorType === ExtendedAuthenticationFactorType.EGovToken) {
+						<span>{{ 'e-gov-token' | label }}</span>
+					}
+				</dd>
+			}
+		</dl>
+	</div>
 </div>

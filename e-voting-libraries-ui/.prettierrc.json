@@ -15,13 +15,5 @@
     "htmlWhitespaceSensitivity": "css",
     "endOfLine": "auto",
     "embeddedLanguageFormatting": "auto",
-    "singleAttributePerLine": false,
-    "overrides": [
-        {
-            "files": "*.html",
-            "options": {
-                "parser": "angular"
-            }
-        }
-    ]
+    "singleAttributePerLine": false
 }

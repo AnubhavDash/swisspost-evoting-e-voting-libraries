@@ -13,17 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Pipe, PipeTransform } from '@angular/core';
+import {Pipe, PipeTransform} from '@angular/core';
 
 @Pipe({
-    name: 'concat',
-    standalone: true,
+	name: 'concat',
+	standalone: true
 })
 export class ConcatPipe implements PipeTransform {
-    transform<T1, T2>(firstArray: T1[] | undefined, secondArray: T2[] | undefined): (T1 | T2)[] {
-        if (firstArray && secondArray) return [...firstArray, ...secondArray];
-        if (firstArray) return firstArray;
-        if (secondArray) return secondArray;
-        return [];
-    }
+	transform<T1, T2>(firstArray: T1[] | undefined, secondArray: T2[] | undefined): (T1 | T2)[] {
+		if (firstArray && secondArray) return [...firstArray, ...secondArray];
+		if (firstArray) return firstArray;
+		if (secondArray) return secondArray;
+		return [];
+	}
 }

@@ -13,29 +13,29 @@
   ~ See the License for the specific language governing permissions and
   ~ limitations under the License.
   -->
-<p class="m-0">{{ question.questionNumber }}.</p>
+<p class="m-0">
+	{{ question.questionNumber }}.
+</p>
 
 <div class="flex-fill">
-    <ul class="list-unstyled mb-3">
-        @for (language of OFFICIAL_LANGUAGES; track language) {
-            <li
-                [innerHTML]="question.questionInfo[language] | richText: { allowBlocks: true }"
-            ></li>
-        }
-    </ul>
+	<ul class="list-unstyled mb-3">
+		@for (language of OFFICIAL_LANGUAGES; track language) {
+			<li [innerHTML]="question.questionInfo[language] | richText: {allowBlocks: true}"></li>
+		}
+	</ul>
 
-    <div class="row">
-        @for (answer of question.answers | sortBy: 'answerPosition'; track answer) {
-            <div class="col d-flex gap-2">
-                <p class="m-0">{{ answer.answerPosition }}.</p>
-                <ul class="list-unstyled">
-                    @for (language of OFFICIAL_LANGUAGES; track language) {
-                        <li>
-                            {{ answer.answerInfo[language] }}
-                        </li>
-                    }
-                </ul>
-            </div>
-        }
-    </div>
+	<div class="row">
+		@for (answer of question.answers | sortBy: 'answerPosition'; track answer) {
+			<div class="col d-flex gap-2">
+				<p class="m-0">{{ answer.answerPosition }}.</p>
+				<ul class="list-unstyled">
+					@for (language of OFFICIAL_LANGUAGES; track language) {
+						<li>
+							{{ answer.answerInfo[language] }}
+						</li>
+					}
+				</ul>
+			</div>
+		}
+	</div>
 </div>

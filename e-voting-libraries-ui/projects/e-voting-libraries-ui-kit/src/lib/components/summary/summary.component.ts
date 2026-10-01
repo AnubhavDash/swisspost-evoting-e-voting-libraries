@@ -14,68 +14,58 @@
  * limitations under the License.
  */
 
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
-import { HeadingLevel } from '../../types/heading-level';
-import { ElectionGroupSummary, Summary, VoteSummary } from '../../types/summary';
-import { SummaryAuthorizationsComponent } from '../summary-authorizations/summary-authorizations.component';
-import { SummaryElectionEventComponent } from '../summary-election-event/summary-election-event.component';
-import { SummaryElectoralBoardComponent } from '../summary-electoral-board/summary-electoral-board.component';
-import { SummaryPresentationGroupComponent } from '../summary-presentation-group/summary-presentation-group.component';
-import { SortByPipe } from '../../pipes/sort-by/sort-by.pipe';
+import {Component, Input, OnChanges, SimpleChanges} from '@angular/core';
+import {HeadingLevel} from '../../types/heading-level';
+import {ElectionGroupSummary, Summary, VoteSummary} from '../../types/summary';
+import {SummaryAuthorizationsComponent} from '../summary-authorizations/summary-authorizations.component';
+import {SummaryElectionEventComponent} from '../summary-election-event/summary-election-event.component';
+import {SummaryElectoralBoardComponent} from '../summary-electoral-board/summary-electoral-board.component';
+import {SummaryPresentationGroupComponent} from "../summary-presentation-group/summary-presentation-group.component";
+import {SortByPipe} from "../../pipes/sort-by/sort-by.pipe";
 
 @Component({
-    selector: 'ev-summary',
-    standalone: true,
-    imports: [
-        SummaryElectionEventComponent,
-        SummaryElectoralBoardComponent,
-        SummaryAuthorizationsComponent,
-        SummaryPresentationGroupComponent,
-        SortByPipe,
-    ],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    templateUrl: './summary.component.html',
+	selector: 'ev-summary',
+	standalone: true,
+	imports: [
+		SummaryElectionEventComponent,
+		SummaryElectoralBoardComponent,
+		SummaryAuthorizationsComponent,
+		SummaryPresentationGroupComponent,
+		SortByPipe
+	],
+	templateUrl: './summary.component.html'
 })
 export class SummaryComponent implements OnChanges {
-    @Input({ required: true }) summary!: Summary;
-    @Input({ required: true }) headingLevel!: Omit<HeadingLevel, 1>;
-    contestMap: Record<string, (VoteSummary | ElectionGroupSummary)[]> = {};
+	@Input({required: true}) summary!: Summary;
+	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
+	contestMap: Record<string, (VoteSummary | ElectionGroupSummary)[]> = {};
 
-    ngOnChanges(changes: SimpleChanges) {
-        if (changes['summary']) {
-            this.updateContestMap();
-        }
-    }
+	ngOnChanges(changes: SimpleChanges) {
+		if (changes['summary']) {
+			this.updateContestMap();
+		}
+	}
 
-    updateContestMap() {
-        const contestsByPresentationGroup: Record<string, (VoteSummary | ElectionGroupSummary)[]> =
-            {};
+	updateContestMap() {
+		const contestsByPresentationGroup: Record<string, (VoteSummary | ElectionGroupSummary)[]> = {};
 
-        this.summary.presentationGroups.forEach(presentationGroup => {
-            const allContests: (VoteSummary | ElectionGroupSummary)[] = [];
-            presentationGroup.voteIdentifications.forEach(voteIdentification => {
-                const vote: VoteSummary | undefined = this.summary.votes.find(
-                    vote => vote.voteIdentification === voteIdentification,
-                );
-                if (vote) {
-                    allContests.push(vote);
-                }
-            });
-            presentationGroup.electionGroupIdentifications.forEach(electionGroupIdentification => {
-                const electionGroup: ElectionGroupSummary | undefined =
-                    this.summary.electionGroups.find(
-                        electionGroup =>
-                            electionGroup.electionGroupIdentification ===
-                            electionGroupIdentification,
-                    );
-                if (electionGroup) {
-                    allContests.push(electionGroup);
-                }
-            });
-            contestsByPresentationGroup[presentationGroup.presentationGroupIdentification] =
-                allContests;
-        });
+		this.summary.presentationGroups.forEach(presentationGroup => {
+			const allContests: (VoteSummary | ElectionGroupSummary)[] = [];
+			presentationGroup.voteIdentifications.forEach(voteIdentification => {
+				const vote: VoteSummary | undefined = this.summary.votes.find(vote => vote.voteIdentification === voteIdentification);
+				if (vote) {
+					allContests.push(vote);
+				}
+			});
+			presentationGroup.electionGroupIdentifications.forEach(electionGroupIdentification => {
+				const electionGroup: ElectionGroupSummary | undefined = this.summary.electionGroups.find(electionGroup => electionGroup.electionGroupIdentification === electionGroupIdentification);
+				if (electionGroup) {
+					allContests.push(electionGroup);
+				}
+			});
+			contestsByPresentationGroup[presentationGroup.presentationGroupIdentification] = allContests;
+		})
 
-        this.contestMap = contestsByPresentationGroup;
-    }
+		this.contestMap = contestsByPresentationGroup;
+	}
 }

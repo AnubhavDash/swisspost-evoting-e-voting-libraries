@@ -15,35 +15,40 @@
  */
 
 @use 'sass:map';
-@use './base';
+
+@import 'bootstrap/scss/functions';
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
 
 ev-scrollbar {
-    height: 100%;
-    display: block;
-    overflow: hidden;
+  height: 100%;
+  display: block;
+  overflow: hidden;
 }
 
 .scrollable-content {
-    height: 100%;
-    overflow-y: auto;
-    padding-inline-end: map.get(base.$spacers, 3);
-    padding-block-end: map.get(base.$spacers, 4);
+  height: 100%;
+  overflow-y: auto;
+  padding-inline-end: map.get($spacers, 3);
+  padding-block-end: map.get($spacers, 4);
 }
 
 .simplebar-scrollbar::before {
-    background-color: black;
+  background-color: black;
 }
 
 .simplebar-track.simplebar-vertical {
-    width: 10px;
-    background-color: #ebebf2;
+  width: 10px;
+  background-color: #ebebf2;
 }
 
 .simplebar-track.simplebar-horizontal .simplebar-scrollbar::before {
-    height: 6px;
+  height: 6px;
 }
 
 .simplebar-track.simplebar-vertical .simplebar-scrollbar::before {
-    width: 6px;
-    background-color: black;
+  width: 6px;
+  background-color: black;
 }

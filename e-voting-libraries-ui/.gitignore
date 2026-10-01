@@ -5,11 +5,13 @@
 /tmp
 /out-tsc
 /bazel-out
+build/
+**/target/
 
 # Node
-/node_modules
 npm-debug.log
 yarn-error.log
+vendor/
 
 # IDEs and editors
 .idea/
@@ -19,6 +21,7 @@ yarn-error.log
 *.launch
 .settings/
 *.sublime-workspace
+*.iml
 
 # Visual Studio Code
 .vscode/*
@@ -26,7 +29,6 @@ yarn-error.log
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
-!.vscode/mcp.json
 .history/*
 
 # Miscellaneous
@@ -37,8 +39,15 @@ yarn-error.log
 /libpeerconnection.log
 testem.log
 /typings
-__screenshots__/
 
 # System files
 .DS_Store
 Thumbs.db
+
+.nx/cache
+.nx/workspace-data
+
+# Logs
+*.log
+
+/projects/e-voting-libraries-ui-kit/coverage/

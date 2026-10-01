@@ -13,38 +13,38 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockPipe, MockProvider } from 'ng-mocks';
-import { TranslateService } from '@ngx-translate/core';
-import { LabelPipe } from '../../utilities/labels/label.pipe';
-import { LabelService } from '../../utilities/labels/label.service';
-import { SummaryAuthorizationsComponent } from './summary-authorizations.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {MockPipe, MockProvider} from 'ng-mocks';
+import {TranslateService} from '@ngx-translate/core';
+import {LabelPipe} from '../../utilities/labels/label.pipe';
+import {LabelService} from '../../utilities/labels/label.service';
+import {SummaryAuthorizationsComponent} from './summary-authorizations.component';
 
 describe('SummaryAuthorizationsComponent', () => {
-    let component: SummaryAuthorizationsComponent;
-    let fixture: ComponentFixture<SummaryAuthorizationsComponent>;
+	let component: SummaryAuthorizationsComponent;
+	let fixture: ComponentFixture<SummaryAuthorizationsComponent>;
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [SummaryAuthorizationsComponent, MockPipe(LabelPipe)],
-            providers: [MockProvider(TranslateService)],
-        })
-            .overrideProvider(LabelService, MockProvider(LabelService))
-            .compileComponents();
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [SummaryAuthorizationsComponent, MockPipe(LabelPipe)],
+			providers: [MockProvider(TranslateService)],
+		})
+			.overrideProvider(LabelService, MockProvider(LabelService))
+			.compileComponents();
 
-        fixture = TestBed.createComponent(SummaryAuthorizationsComponent);
-        component = fixture.componentInstance;
+		fixture = TestBed.createComponent(SummaryAuthorizationsComponent);
+		component = fixture.componentInstance;
 
-        component.authorizations = [];
-        component.headingLevel = 2 as any;
+		component.authorizations = [];
+		component.headingLevel = 2 as any;
 
-        // Prevent hostless base class lifecycle hooks from running in isolation
-        component.ngAfterViewInit = () => {};
-        component.ngAfterViewChecked = () => {};
-        fixture.detectChanges();
-    });
+		// Prevent hostless base class lifecycle hooks from running in isolation
+		component.ngAfterViewInit = () => {};
+		component.ngAfterViewChecked = () => {};
+		fixture.detectChanges();
+	});
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });
