@@ -13,42 +13,39 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MockPipe, MockProvider} from 'ng-mocks';
-import {LabelService} from '../../utilities/labels/label.service';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockPipe, MockProvider } from 'ng-mocks';
+import { LabelService } from '../../utilities/labels/label.service';
 
-import {SummaryQuestionComponent} from './summary-question.component';
-import {RichTextPipe} from '../../pipes/rich-text/rich-text.pipe';
-import {QuestionSummary} from '../../types/summary';
+import { SummaryQuestionComponent } from './summary-question.component';
+import { RichTextPipe } from '../../pipes/rich-text/rich-text.pipe';
+import { QuestionSummary } from '../../types/summary';
 
 describe('SummaryQuestionComponent', () => {
-	let component: SummaryQuestionComponent;
-	let fixture: ComponentFixture<SummaryQuestionComponent>;
+    let component: SummaryQuestionComponent;
+    let fixture: ComponentFixture<SummaryQuestionComponent>;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [
-				SummaryQuestionComponent,
-				MockPipe(RichTextPipe),
-			]
-		})
-			.overrideProvider(LabelService, MockProvider(LabelService))
-			.compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [SummaryQuestionComponent, MockPipe(RichTextPipe)],
+        })
+            .overrideProvider(LabelService, MockProvider(LabelService))
+            .compileComponents();
 
-		fixture = TestBed.createComponent(SummaryQuestionComponent);
-		component = fixture.componentInstance;
+        fixture = TestBed.createComponent(SummaryQuestionComponent);
+        component = fixture.componentInstance;
 
-		component.question = {
-			questionPosition: 1,
-			questionNumber: "1.a",
-			questionInfo: {},
-			answers: [],
-		} as QuestionSummary;
+        component.question = {
+            questionPosition: 1,
+            questionNumber: '1.a',
+            questionInfo: {},
+            answers: [],
+        } as QuestionSummary;
 
-		fixture.detectChanges();
-	});
+        fixture.detectChanges();
+    });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

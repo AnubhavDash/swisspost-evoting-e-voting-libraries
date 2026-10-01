@@ -14,6 +14,8 @@
   ~ limitations under the License.
   -->
 <div class="mb-2">
-	<span class="mb-0"><strong>{{ questionNumber }}. </strong></span>
-	<span [innerHTML]="question | translateText | richText: {allowBlocks: true}"></span>
+    <span class="mb-0"
+        ><strong>{{ questionNumber }}. </strong></span
+    >
+    <span [innerHTML]="question | translateText | richText: { allowBlocks: true }"></span>
 </div>

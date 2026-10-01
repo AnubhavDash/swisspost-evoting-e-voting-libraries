@@ -14,17 +14,18 @@
  * limitations under the License.
  */
 
-import {Component, Input} from '@angular/core';
-import {NgbProgressbar, NgbTooltip} from '@ng-bootstrap/ng-bootstrap';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { NgbProgressbar, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
-	selector: 'ev-progressbar',
-	standalone: true,
-	imports: [NgbProgressbar, NgbTooltip],
-	templateUrl: './progressbar.component.html',
+    selector: 'ev-progressbar',
+    standalone: true,
+    imports: [NgbProgressbar, NgbTooltip],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './progressbar.component.html',
 })
 export class ProgressbarComponent {
-	@Input({required: true}) value!: number;
-	@Input({required: true}) label!: string;
-	@Input() icon?: string;
+    @Input({ required: true }) value!: number;
+    @Input({ required: true }) label!: string;
+    @Input() icon?: string;
 }

@@ -15,39 +15,89 @@
   -->
 
 <div class="list-group list-group-flush">
+    @for (list of electionInformation.lists; track list; let index = $index; let last = $last) {
+        <button
+            (click)="toggleCollapse(index)"
+            type="button"
+            class="list-group-item list-group-item-action list-group-item-light"
+            [ngClass]="{
+                'active': collapsedStates[index],
+                'rounded-bottom': last && !collapsedStates[index],
+                'border-0': last,
+            }"
+        >
+            {{ list.listIndentureNumber }} {{ list.listDescription | translateText }}
+        </button>
+        <div
+            [ngbCollapse]="!collapsedStates[index]"
+            class="list-group-item p-3"
+            [class.rounded-bottom]="last"
+        >
+            <ev-results-number
+                [resultNumber]="
+                    getListPartyVotesResult(
+                        electionInformation.election.electionIdentification,
+                        list,
+                        electionsResults
+                    )
+                "
+                [resultInformation]="'results.partyVotes' | label"
+            />
 
-	@for (list of electionInformation.lists; track list; let index = $index; let last = $last) {
-		<button (click)="toggleCollapse(index)" type="button" class="list-group-item list-group-item-action list-group-item-light"
-				[ngClass]="{'active': collapsedStates[index], 'rounded-bottom': last && !collapsedStates[index], 'border-0': last}">
-			{{ list.listIndentureNumber }} {{ list.listDescription | translateText }}
-		</button>
-		<div [ngbCollapse]="!collapsedStates[index]" class="list-group-item p-3" [class.rounded-bottom]="last">
-			<ev-results-number [resultNumber]="getListPartyVotesResult(electionInformation.election.electionIdentification, list, electionsResults)"
-								[resultInformation]="'results.partyVotes' | label"/>
+            <ev-results-number
+                [resultNumber]="
+                    getListCandidateVotesResult(
+                        electionInformation.election.electionIdentification,
+                        list,
+                        electionsResults
+                    )
+                "
+                [resultInformation]="'results.candidateVotes' | label"
+            />
 
-			<ev-results-number [resultNumber]="getListCandidateVotesResult(electionInformation.election.electionIdentification, list, electionsResults)"
-								[resultInformation]="'results.candidateVotes' | label"/>
+            <ev-results-number
+                [resultNumber]="
+                    getListAdditionalVotesResult(
+                        electionInformation.election.electionIdentification,
+                        list.listIdentification,
+                        electionsResults
+                    )
+                "
+                [resultInformation]="'results.additionalVotes' | label"
+            />
 
-			<ev-results-number [resultNumber]="getListAdditionalVotesResult(electionInformation.election.electionIdentification, list.listIdentification, electionsResults)"
-								[resultInformation]="'results.additionalVotes' | label"/>
-
-			<table class="table w-50 mt-3 mb-0 table-striped">
-				<thead>
-				<tr>
-					<th>{{ 'results.candidateName' | label }}</th>
-					<th>{{ 'results.candidateVotes' | label }}</th>
-				</tr>
-				</thead>
-				<tbody>
-					@for (candidateIdentification of getUniqueCandidateIdentifications(list); track $index) {
-						<tr>
-							<td>{{ getCandidateName(electionInformation, candidateIdentification) | translateText }}</td>
-							<td>{{ getCandidateResult(electionInformation.election.electionIdentification, candidateIdentification, electionsResults) }}</td>
-						</tr>
-					}
-				</tbody>
-			</table>
-		</div>
-	}
+            <table class="table w-50 mt-3 mb-0 table-striped">
+                <thead>
+                    <tr>
+                        <th>{{ 'results.candidateName' | label }}</th>
+                        <th>{{ 'results.candidateVotes' | label }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (
+                        candidateIdentification of getUniqueCandidateIdentifications(list);
+                        track $index
+                    ) {
+                        <tr>
+                            <td>
+                                {{
+                                    getCandidateName(electionInformation, candidateIdentification)
+                                        | translateText
+                                }}
+                            </td>
+                            <td>
+                                {{
+                                    getCandidateResult(
+                                        electionInformation.election.electionIdentification,
+                                        candidateIdentification,
+                                        electionsResults
+                                    )
+                                }}
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
 </div>
-

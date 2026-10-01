@@ -13,14 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component} from '@angular/core';
-import {SimplebarAngularModule} from 'simplebar-angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { SimplebarAngularModule } from 'simplebar-angular';
 
 @Component({
-	selector: 'ev-scrollbar',
-	imports: [SimplebarAngularModule],
-	standalone: true,
-	templateUrl: './scrollbar.component.html',
+    selector: 'ev-scrollbar',
+    imports: [SimplebarAngularModule],
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './scrollbar.component.html',
 })
-export class ScrollbarComponent {
-}
+export class ScrollbarComponent {}

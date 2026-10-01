@@ -13,34 +13,35 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input, OnChanges} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {Observable} from 'rxjs';
-import {HeadingLevel} from '../../types/heading-level';
-import {LabelPipe} from '../../utilities/labels/label.pipe';
-import {LabelService} from '../../utilities/labels/label.service';
-import {ExtendedAuthenticationFactorTypeSummary, Summary} from '../../types/summary';
-import {LabelledComponent} from '../../utilities/labels/labelled.directive';
+import { Component, Input, OnChanges, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Observable } from 'rxjs';
+import { HeadingLevel } from '../../types/heading-level';
+import { LabelPipe } from '../../utilities/labels/label.pipe';
+import { LabelService } from '../../utilities/labels/label.service';
+import { ExtendedAuthenticationFactorTypeSummary, Summary } from '../../types/summary';
+import { LabelledComponent } from '../../utilities/labels/labelled.directive';
 import labels from './summary-election-event.labels.json';
 
 @Component({
-	selector: 'ev-summary-election-event',
-	standalone: true,
-	imports: [
-		CommonModule,
-		LabelPipe,
-	],
-	templateUrl: './summary-election-event.component.html',
-	providers: [LabelService]
+    selector: 'ev-summary-election-event',
+    standalone: true,
+    imports: [CommonModule, LabelPipe],
+    templateUrl: './summary-election-event.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    providers: [LabelService],
 })
 export class SummaryElectionEventComponent extends LabelledComponent implements OnChanges {
-	@Input({required: true}) summary!: Summary;
-	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
-	readonly ExtendedAuthenticationFactorType = ExtendedAuthenticationFactorTypeSummary;
-	override labels = labels;
-	contestDescription$!: Observable<string>;
+    @Input({ required: true }) summary!: Summary;
+    @Input({ required: true }) headingLevel!: Omit<HeadingLevel, 1>;
+    readonly ExtendedAuthenticationFactorType = ExtendedAuthenticationFactorTypeSummary;
+    override labels = labels;
+    contestDescription$!: Observable<string>;
 
-	ngOnChanges() {
-		if (this.summary) this.contestDescription$ = this.labelService.getLabelFrom(this.summary.contestDescription);
-	}
+    ngOnChanges() {
+        if (this.summary)
+            this.contestDescription$ = this.labelService.getLabelFrom(
+                this.summary.contestDescription,
+            );
+    }
 }

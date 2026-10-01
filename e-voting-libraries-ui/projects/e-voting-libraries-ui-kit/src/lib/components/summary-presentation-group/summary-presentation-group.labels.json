@@ -1,42 +1,42 @@
 {
-	"de": {
-		"presentationGroup": "Präsentationsgruppe",
-		"id": "Id",
-		"position": "Position",
-		"abstentionAllowed": "Enthaltung erlaubt",
-		"yes": "Ja",
-		"no": "Nein"
-	},
-	"fr": {
-		"presentationGroup": "Groupe de présentation",
-		"id": "Identifiant",
-		"position": "Position",
-		"abstentionAllowed": "Abstention autorisée",
-		"yes": "Oui",
-		"no": "Non"
-	},
-	"it": {
-		"presentationGroup": "Gruppo di presentazione",
-		"id": "Id",
-		"position": "Posizione",
-		"abstentionAllowed": "Astensione consentita",
-		"yes": "Sì",
-		"no": "No"
-	},
-	"rm": {
-		"presentationGroup": "Gruppa da preschentaziun",
-		"id": "Id",
-		"position": "Posiziun",
-		"abstentionAllowed": "Abstenziun permessa",
-		"yes": "Gea",
-		"no": "Na"
-	},
-	"en": {
-		"presentationGroup": "Presentation group",
-		"id": "Id",
-		"position": "Position",
-		"abstentionAllowed": "Abstention allowed",
-		"yes": "Yes",
-		"no": "No"
-	}
+    "de": {
+        "presentationGroup": "Präsentationsgruppe",
+        "id": "Id",
+        "position": "Position",
+        "abstentionAllowed": "Enthaltung erlaubt",
+        "yes": "Ja",
+        "no": "Nein"
+    },
+    "fr": {
+        "presentationGroup": "Groupe de présentation",
+        "id": "Identifiant",
+        "position": "Position",
+        "abstentionAllowed": "Abstention autorisée",
+        "yes": "Oui",
+        "no": "Non"
+    },
+    "it": {
+        "presentationGroup": "Gruppo di presentazione",
+        "id": "Id",
+        "position": "Posizione",
+        "abstentionAllowed": "Astensione consentita",
+        "yes": "Sì",
+        "no": "No"
+    },
+    "rm": {
+        "presentationGroup": "Gruppa da preschentaziun",
+        "id": "Id",
+        "position": "Posiziun",
+        "abstentionAllowed": "Abstenziun permessa",
+        "yes": "Gea",
+        "no": "Na"
+    },
+    "en": {
+        "presentationGroup": "Presentation group",
+        "id": "Id",
+        "position": "Position",
+        "abstentionAllowed": "Abstention allowed",
+        "yes": "Yes",
+        "no": "No"
+    }
 }

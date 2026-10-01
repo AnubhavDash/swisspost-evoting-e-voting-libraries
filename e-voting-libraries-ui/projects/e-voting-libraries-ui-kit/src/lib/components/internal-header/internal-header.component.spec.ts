@@ -13,34 +13,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MockProvider} from 'ng-mocks';
-import {TranslateService} from '@ngx-translate/core';
-import {InternalHeaderComponent} from './internal-header.component';
-import {LabelService} from '../../utilities/labels/label.service';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockProvider } from 'ng-mocks';
+import { TranslateService } from '@ngx-translate/core';
+import { InternalHeaderComponent } from './internal-header.component';
+import { LabelService } from '../../utilities/labels/label.service';
 
 describe('InternalHeaderComponent', () => {
-  let component: InternalHeaderComponent;
-  let fixture: ComponentFixture<InternalHeaderComponent>;
+    let component: InternalHeaderComponent;
+    let fixture: ComponentFixture<InternalHeaderComponent>;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [InternalHeaderComponent],
-      providers: [MockProvider(TranslateService)],
-    })
-        .overrideProvider(LabelService, MockProvider(LabelService))
-        .compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [InternalHeaderComponent],
+            providers: [MockProvider(TranslateService)],
+        })
+            .overrideProvider(LabelService, MockProvider(LabelService))
+            .compileComponents();
 
-    fixture = TestBed.createComponent(InternalHeaderComponent);
-    component = fixture.componentInstance;
+        fixture = TestBed.createComponent(InternalHeaderComponent);
+        component = fixture.componentInstance;
 
-    // Prevent hostless base class lifecycle hooks from running in isolation
-    component.ngAfterViewInit = () => {};
-    component.ngAfterViewChecked = () => {};
-    fixture.detectChanges();
-  });
+        // Prevent hostless base class lifecycle hooks from running in isolation
+        component.ngAfterViewInit = () => {};
+        component.ngAfterViewChecked = () => {};
+        fixture.detectChanges();
+    });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

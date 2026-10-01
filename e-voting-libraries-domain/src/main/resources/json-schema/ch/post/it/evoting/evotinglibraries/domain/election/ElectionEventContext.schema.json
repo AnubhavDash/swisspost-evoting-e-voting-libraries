@@ -52,7 +52,7 @@
 		"maximumNumberOfWriteInsPlusOne": {
 			"type": "integer",
 			"minimum": 1,
-			"maximum": 31,
+			"maximum": 101,
 			"description": "The maximum number of write-ins plus one that can be selected in this election event"
 		},
 		"presentationGroups": {
