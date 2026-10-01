@@ -13,20 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { OFFICIAL_LANGUAGES } from '../../constants/official-languages';
-import { QuestionSummary } from '../../types/summary';
-import { SortByPipe } from '../../pipes/sort-by/sort-by.pipe';
-import { RichTextPipe } from '../../pipes/rich-text/rich-text.pipe';
+import {Component, Input} from '@angular/core';
+import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
+import {QuestionSummary} from '../../types/summary';
+import {SortByPipe} from "../../pipes/sort-by/sort-by.pipe";
+import {RichTextPipe} from '../../pipes/rich-text/rich-text.pipe';
 
 @Component({
-    selector: 'ev-summary-question',
-    standalone: true,
-    templateUrl: './summary-question.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [RichTextPipe, SortByPipe],
+	selector: 'ev-summary-question',
+	standalone: true,
+	templateUrl: './summary-question.component.html',
+	imports: [
+		RichTextPipe,
+		SortByPipe
+	]
 })
 export class SummaryQuestionComponent {
-    @Input({ required: true }) question!: QuestionSummary;
-    readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
+	@Input({required: true}) question!: QuestionSummary;
+	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
 }

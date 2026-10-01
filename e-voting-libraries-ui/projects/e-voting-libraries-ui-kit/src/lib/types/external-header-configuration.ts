@@ -15,24 +15,24 @@
  */
 
 export interface ExternalHeaderConfiguration {
-    logo: HeaderLogoConfiguration;
-    reverse?: boolean;
-    background?: string;
-    bars?: HeaderBarConfiguration[];
+	logo: HeaderLogoConfiguration;
+	reverse?: boolean;
+	background?: string;
+	bars?: HeaderBarConfiguration[];
 }
 
 interface HeaderLogoConfiguration {
-    src: string;
-    title: Record<string, string>;
-    height: Responsive<number>;
+	src: string;
+	title: Record<string, string>;
+	height: Responsive<number>;
 }
 
 interface HeaderBarConfiguration {
-    color: string;
-    height: Responsive<number>;
+	color: string;
+	height: Responsive<number>;
 }
 
 interface Responsive<T> {
-    mobile: T;
-    desktop: T;
+	mobile: T;
+	desktop: T;
 }

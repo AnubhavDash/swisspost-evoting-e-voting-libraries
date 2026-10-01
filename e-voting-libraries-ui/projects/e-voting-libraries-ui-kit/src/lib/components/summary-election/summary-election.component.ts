@@ -14,35 +14,29 @@
  * limitations under the License.
  */
 
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import {
-    ElectionGroupSummary,
-    ElectionSummary,
-    ElectionTypeSummary,
-    PrimarySecondaryTypeSummary,
-} from '../../types/summary';
-import { HeadingLevel } from '../../types/heading-level';
-import { LabelPipe } from '../../utilities/labels/label.pipe';
-import { LabelService } from '../../utilities/labels/label.service';
-import { SummaryAuthorizationsLiteComponent } from '../summary-authorizations-lite/summary-authorizations-lite.component';
+import {Component, Input} from '@angular/core';
+import {ElectionGroupSummary, ElectionSummary, ElectionTypeSummary, PrimarySecondaryTypeSummary} from '../../types/summary';
+import {HeadingLevel} from '../../types/heading-level';
+import {LabelPipe} from '../../utilities/labels/label.pipe';
+import {LabelService} from '../../utilities/labels/label.service';
+import {SummaryAuthorizationsLiteComponent} from '../summary-authorizations-lite/summary-authorizations-lite.component';
 import labels from './summary-election.labels.json';
-import { OFFICIAL_LANGUAGES } from '../../constants/official-languages';
-import { LabelledComponent } from '../../utilities/labels/labelled.directive';
+import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
+import {LabelledComponent} from "../../utilities/labels/labelled.directive";
 
 @Component({
-    selector: 'ev-summary-election',
-    standalone: true,
-    templateUrl: './summary-election.component.html',
-    imports: [LabelPipe, SummaryAuthorizationsLiteComponent],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    providers: [LabelService],
+	selector: 'ev-summary-election',
+	standalone: true,
+	templateUrl: './summary-election.component.html',
+	imports: [LabelPipe, SummaryAuthorizationsLiteComponent],
+	providers: [LabelService],
 })
 export class SummaryElectionComponent extends LabelledComponent {
-    @Input({ required: true }) electionGroup!: ElectionGroupSummary;
-    @Input({ required: true }) election!: ElectionSummary;
-    @Input({ required: true }) headingLevel!: Omit<HeadingLevel, 1>;
-    readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
-    override labels = labels;
-    readonly ElectionType = ElectionTypeSummary;
-    readonly PrimarySecondaryType = PrimarySecondaryTypeSummary;
+	@Input({required: true}) electionGroup!: ElectionGroupSummary;
+	@Input({required: true}) election!: ElectionSummary;
+	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
+	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
+	override labels = labels;
+	readonly ElectionType = ElectionTypeSummary;
+	readonly PrimarySecondaryType = PrimarySecondaryTypeSummary;
 }

@@ -1,555 +1,561 @@
 {
-    "contestIdentification": "Post_E2E_DEV",
-    "contestDescription": {
-        "de": "Urnengang Template",
-        "it": "Urnengang Template (it)",
-        "rm": "Urnengang Template (rm)",
-        "fr": "Urnengang Template (fr)"
-    },
-    "contestDate": 1827097200000,
-    "electionEventSeed": "NE_20231124_TT05",
-    "evotingFromDate": 1701842400000,
-    "evotingToDate": 1827180000000,
-    "gracePeriod": 900,
-    "voterTotal": 43,
-    "extendedAuthenticationFactorType": "birthDate",
-    "electoralBoard": {
-        "electoralBoardIdentification": "Post_E2E_DEV",
-        "electoralBoardName": "Post_E2E_DEV",
-        "electoralBoardDescription": "Post_E2E_DEV",
-        "constituted": false
-    },
-    "electionGroups": [
-        {
-            "electionGroupIdentification": "nrw_test",
-            "electionGroupPosition": 2,
-            "authorizations": [
-                {
-                    "authorizationId": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
-                    "authorizationName": "CH_Testurne1",
-                    "fromDate": 1701842400000,
-                    "toDate": 1827180000000,
-                    "numberOfVoters": 1,
-                    "authorizationObjects": [
-                        {
-                            "domainOfInfluenceId": "doid-ch1-mu",
-                            "domainOfInfluenceType": "CH",
-                            "domainOfInfluenceName": "doid-ch1-mu",
-                            "countingCircleId": "10001",
-                            "countingCircleName": "CH_Testurne1"
-                        }
-                    ],
-                    "isTest": true
-                },
-                {
-                    "authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
-                    "authorizationName": "CH_Testurne2",
-                    "fromDate": 1701842400000,
-                    "toDate": 1827180000000,
-                    "numberOfVoters": 5,
-                    "authorizationObjects": [
-                        {
-                            "domainOfInfluenceId": "doid-ch1-mu",
-                            "domainOfInfluenceType": "CH",
-                            "domainOfInfluenceName": "doid-ch1-mu",
-                            "countingCircleId": "10002",
-                            "countingCircleName": "CH_Testurne2"
-                        },
-                        {
-                            "domainOfInfluenceId": "doid-ct1-mu",
-                            "domainOfInfluenceType": "CT",
-                            "domainOfInfluenceName": "doid-ct1-mu",
-                            "countingCircleId": "10002",
-                            "countingCircleName": "CH_Testurne2"
-                        }
-                    ],
-                    "isTest": true
-                },
-                {
-                    "authorizationId": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
-                    "authorizationName": "CH_Testurne4",
-                    "fromDate": 1701842400000,
-                    "toDate": 1827180000000,
-                    "numberOfVoters": 32,
-                    "authorizationObjects": [
-                        {
-                            "domainOfInfluenceId": "doid-ch1-mu",
-                            "domainOfInfluenceType": "CH",
-                            "domainOfInfluenceName": "doid-ch1-mu",
-                            "countingCircleId": "10004",
-                            "countingCircleName": "CH_Testurne4"
-                        }
-                    ],
-                    "isTest": true
-                }
-            ],
-            "elections": [
-                {
-                    "electionIdentification": "nrw_test2",
-                    "electionPosition": 2,
-                    "electionDescription": {
-                        "de": "Beispielwahl mit Listen 2",
-                        "fr": "Election d'exemple avec listes 2",
-                        "it": "Elezioni d'esempio con lista 2",
-                        "rm": "Elecziuns d'exempel cun glistas 2"
-                    },
-                    "electionType": 1,
-                    "primarySecondaryType": 2,
-                    "numberOfMandates": 6,
-                    "writeInsAllowed": false,
-                    "candidateAccumulation": 2,
-                    "numberOfCandidates": 20,
-                    "numberOfNonEmptyLists": 4,
-                    "numberOfUnionLists": 0
-                },
-                {
-                    "electionIdentification": "nrw_test1",
-                    "electionPosition": 1,
-                    "electionDescription": {
-                        "de": "Beispielwahl mit Listen 1",
-                        "fr": "Election d'exemple avec listes 1",
-                        "it": "Elezioni d'esempio con lista 1",
-                        "rm": "Elecziuns d'exempel cun glistas 1"
-                    },
-                    "electionType": 1,
-                    "primarySecondaryType": 1,
-                    "numberOfMandates": 6,
-                    "writeInsAllowed": false,
-                    "candidateAccumulation": 1,
-                    "numberOfCandidates": 10,
-                    "numberOfNonEmptyLists": 6,
-                    "numberOfUnionLists": 0
-                }
-            ]
-        },
-        {
-            "electionGroupIdentification": "majorz_test",
-            "electionGroupPosition": 3,
-            "authorizations": [
-                {
-                    "authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
-                    "authorizationName": "CH_Testurne2",
-                    "fromDate": 1701842400000,
-                    "toDate": 1827180000000,
-                    "numberOfVoters": 5,
-                    "authorizationObjects": [
-                        {
-                            "domainOfInfluenceId": "doid-ch1-mu",
-                            "domainOfInfluenceType": "CH",
-                            "domainOfInfluenceName": "doid-ch1-mu",
-                            "countingCircleId": "10002",
-                            "countingCircleName": "CH_Testurne2"
-                        },
-                        {
-                            "domainOfInfluenceId": "doid-ct1-mu",
-                            "domainOfInfluenceType": "CT",
-                            "domainOfInfluenceName": "doid-ct1-mu",
-                            "countingCircleId": "10002",
-                            "countingCircleName": "CH_Testurne2"
-                        }
-                    ],
-                    "isTest": true
-                },
-                {
-                    "authorizationId": "7228df42-9812-3434-a123-7af149a88672",
-                    "authorizationName": "CH_Testurne3",
-                    "fromDate": 1701842400000,
-                    "toDate": 1827180000000,
-                    "numberOfVoters": 5,
-                    "authorizationObjects": [
-                        {
-                            "domainOfInfluenceId": "doid-ct1-mu",
-                            "domainOfInfluenceType": "CT",
-                            "domainOfInfluenceName": "doid-ct1-mu",
-                            "countingCircleId": "10003",
-                            "countingCircleName": "CH_Testurne3"
-                        }
-                    ],
-                    "isTest": true
-                }
-            ],
-            "elections": [
-                {
-                    "electionIdentification": "majorz_test",
-                    "electionPosition": 1,
-                    "electionDescription": {
-                        "it": "Elezioni d'esempio con Write-Ins",
-                        "fr": "Election d'exemple avec Write-Ins",
-                        "rm": "Elecziuns d'exempel cun Write-Ins",
-                        "de": "Beispielwahl mit Write-Ins"
-                    },
-                    "electionType": 2,
-                    "primarySecondaryType": 0,
-                    "numberOfMandates": 1,
-                    "writeInsAllowed": true,
-                    "candidateAccumulation": 1,
-                    "numberOfCandidates": 2,
-                    "numberOfNonEmptyLists": 1,
-                    "numberOfUnionLists": 1
-                }
-            ]
-        }
-    ],
-    "votes": [
-        {
-            "voteIdentification": "ch_test",
-            "votePosition": 1,
-            "voteDescription": {
-                "de": "Beispielabstimmung",
-                "it": "Votazione d'esempio",
-                "rm": "votaziun d'exempel",
-                "fr": "Votation d'exemple"
-            },
-            "domainOfInfluence": "doid-ch1-mu",
-            "authorizations": [
-                {
-                    "authorizationId": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
-                    "authorizationName": "CH_Testurne1",
-                    "fromDate": 1701842400000,
-                    "toDate": 1827180000000,
-                    "numberOfVoters": 1,
-                    "authorizationObjects": [
-                        {
-                            "domainOfInfluenceId": "doid-ch1-mu",
-                            "domainOfInfluenceType": "CH",
-                            "domainOfInfluenceName": "doid-ch1-mu",
-                            "countingCircleId": "10001",
-                            "countingCircleName": "CH_Testurne1"
-                        }
-                    ],
-                    "isTest": true
-                },
-                {
-                    "authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
-                    "authorizationName": "CH_Testurne2",
-                    "fromDate": 1701842400000,
-                    "toDate": 1827180000000,
-                    "numberOfVoters": 5,
-                    "authorizationObjects": [
-                        {
-                            "domainOfInfluenceId": "doid-ch1-mu",
-                            "domainOfInfluenceType": "CH",
-                            "domainOfInfluenceName": "doid-ch1-mu",
-                            "countingCircleId": "10002",
-                            "countingCircleName": "CH_Testurne2"
-                        },
-                        {
-                            "domainOfInfluenceId": "doid-ct1-mu",
-                            "domainOfInfluenceType": "CT",
-                            "domainOfInfluenceName": "doid-ct1-mu",
-                            "countingCircleId": "10002",
-                            "countingCircleName": "CH_Testurne2"
-                        }
-                    ],
-                    "isTest": true
-                },
-                {
-                    "authorizationId": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
-                    "authorizationName": "CH_Testurne4",
-                    "fromDate": 1701842400000,
-                    "toDate": 1827180000000,
-                    "numberOfVoters": 32,
-                    "authorizationObjects": [
-                        {
-                            "domainOfInfluenceId": "doid-ch1-mu",
-                            "domainOfInfluenceType": "CH",
-                            "domainOfInfluenceName": "doid-ch1-mu",
-                            "countingCircleId": "10004",
-                            "countingCircleName": "CH_Testurne4"
-                        }
-                    ],
-                    "isTest": true
-                }
-            ],
-            "ballots": [
-                {
-                    "ballotPosition": 2,
-                    "questions": [
-                        {
-                            "questionPosition": 1,
-                            "questionNumber": "2a",
-                            "questionInfo": {
-                                "de": "Wollen Sie den zweiten Vorschlag annehmen?",
-                                "fr": "Acceptez-vous la deuxième proposition ?",
-                                "it": "Accettare la seconda proposta ?",
-                                "rm": "Acceptar la segunda proposta ?"
-                            },
-                            "answers": [
-                                {
-                                    "answerPosition": 1,
-                                    "answerInfo": {
-                                        "de": "Ja",
-                                        "it": "Si",
-                                        "rm": "Gea",
-                                        "fr": "Oui"
-                                    }
-                                },
-                                {
-                                    "answerPosition": 2,
-                                    "answerInfo": {
-                                        "de": "Nein",
-                                        "it": "No",
-                                        "rm": "Na",
-                                        "fr": "Non"
-                                    }
-                                },
-                                {
-                                    "answerPosition": 3,
-                                    "answerInfo": {
-                                        "de": "Leer",
-                                        "it": "Bianco",
-                                        "rm": "Vid",
-                                        "fr": "Blanc"
-                                    }
-                                }
-                            ]
-                        },
-                        {
-                            "questionPosition": 2,
-                            "questionNumber": "2b",
-                            "questionInfo": {
-                                "de": "Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?",
-                                "fr": "Acceptez-vous la [b]«contre proposition»[/b] ?",
-                                "it": "Accettare la [b]«contra proposta»[/b] ?",
-                                "rm": "Acceptar la [b]«cuntra proposta»[/b] ?"
-                            },
-                            "answers": [
-                                {
-                                    "answerPosition": 1,
-                                    "answerInfo": {
-                                        "de": "Ja",
-                                        "it": "Si",
-                                        "rm": "Gea",
-                                        "fr": "Oui"
-                                    }
-                                },
-                                {
-                                    "answerPosition": 2,
-                                    "answerInfo": {
-                                        "de": "Nein",
-                                        "it": "No",
-                                        "rm": "Na",
-                                        "fr": "Non"
-                                    }
-                                },
-                                {
-                                    "answerPosition": 3,
-                                    "answerInfo": {
-                                        "de": "Leer",
-                                        "it": "Bianco",
-                                        "rm": "Vid",
-                                        "fr": "Blanc"
-                                    }
-                                }
-                            ]
-                        },
-                        {
-                            "questionPosition": 3,
-                            "questionNumber": "2c",
-                            "questionInfo": {
-                                "de": "Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?",
-                                "fr": "En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b] ?",
-                                "it": "In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?",
-                                "rm": "En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?"
-                            },
-                            "answers": [
-                                {
-                                    "answerPosition": 1,
-                                    "answerInfo": {
-                                        "de": "Initiative",
-                                        "it": "Iniziativa",
-                                        "rm": "Iniziativa",
-                                        "fr": "Initiative"
-                                    }
-                                },
-                                {
-                                    "answerPosition": 2,
-                                    "answerInfo": {
-                                        "de": "Gegenentwurf",
-                                        "it": "Controprogetto",
-                                        "rm": "Cuntraproposta",
-                                        "fr": "Contre-projet"
-                                    }
-                                },
-                                {
-                                    "answerPosition": 3,
-                                    "answerInfo": {
-                                        "de": "Leer",
-                                        "it": "Bianco",
-                                        "rm": "Vid",
-                                        "fr": "Blanc"
-                                    }
-                                }
-                            ]
-                        }
-                    ]
-                },
-                {
-                    "ballotId": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
-                    "ballotPosition": 1,
-                    "questions": [
-                        {
-                            "questionPosition": 1,
-                            "questionNumber": "1",
-                            "questionInfo": {
-                                "de": "Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?",
-                                "it": "accettate la prima «[b]proposta[/b]» ?",
-                                "rm": "acceptar l’emprima «[b]proposta[/b]» ?",
-                                "fr": "Acceptez-vous la première «[b]proposition[/b]» ?"
-                            },
-                            "answers": [
-                                {
-                                    "answerPosition": 2,
-                                    "answerInfo": {
-                                        "de": "Nein",
-                                        "it": "No",
-                                        "rm": "Na",
-                                        "fr": "Non"
-                                    }
-                                },
-                                {
-                                    "answerPosition": 3,
-                                    "answerInfo": {
-                                        "de": "Leer",
-                                        "it": "Bianco",
-                                        "rm": "Vid",
-                                        "fr": "Blanc"
-                                    }
-                                },
-                                {
-                                    "answerPosition": 1,
-                                    "answerInfo": {
-                                        "de": "Ja",
-                                        "it": "Si",
-                                        "rm": "Gea",
-                                        "fr": "Oui"
-                                    }
-                                }
-                            ]
-                        }
-                    ]
-                }
-            ]
-        }
-    ],
-    "presentationGroups": [
-        {
-            "presentationGroupIdentification": "pg_1",
-            "presentationGroupDescription": {
-                "de": "Präsentationsgruppe 1",
-                "it": "Gruppo di presentazione 1",
-                "rm": "Gruppa da preschentaziun 1",
-                "fr": "Groupe de présentation 1"
-            },
-            "presentationGroupPosition": 1,
-            "abstentionAllowed": true,
-            "voteIdentifications": ["ch_test"],
-            "electionGroupIdentifications": []
-        },
-        {
-            "presentationGroupIdentification": "pg_2",
-            "presentationGroupDescription": {
-                "de": "Präsentationsgruppe 2",
-                "it": "Gruppo di presentazione 2",
-                "rm": "Gruppa da preschentaziun 2",
-                "fr": "Groupe de présentation 2"
-            },
-            "presentationGroupPosition": 2,
-            "abstentionAllowed": true,
-            "voteIdentifications": [],
-            "electionGroupIdentifications": ["nrw_test"]
-        },
-        {
-            "presentationGroupIdentification": "pg_3",
-            "presentationGroupDescription": {
-                "de": "Präsentationsgruppe 3",
-                "it": "Gruppo di presentazione 3",
-                "rm": "Gruppa da preschentaziun 3",
-                "fr": "Groupe de présentation 3"
-            },
-            "presentationGroupPosition": 3,
-            "abstentionAllowed": true,
-            "voteIdentifications": [],
-            "electionGroupIdentifications": ["majorz_test"]
-        }
-    ],
-    "authorizations": [
-        {
-            "authorizationId": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
-            "authorizationName": "CH_Testurne1",
-            "fromDate": 1701842400000,
-            "toDate": 1827180000000,
-            "numberOfVoters": 1,
-            "authorizationObjects": [
-                {
-                    "domainOfInfluenceId": "doid-ch1-mu",
-                    "domainOfInfluenceType": "CH",
-                    "domainOfInfluenceName": "doid-ch1-mu",
-                    "countingCircleId": "10001",
-                    "countingCircleName": "CH_Testurne1"
-                }
-            ],
-            "isTest": true
-        },
-        {
-            "authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
-            "authorizationName": "CH_Testurne2",
-            "fromDate": 1701842400000,
-            "toDate": 1827180000000,
-            "numberOfVoters": 5,
-            "authorizationObjects": [
-                {
-                    "domainOfInfluenceId": "doid-ch1-mu",
-                    "domainOfInfluenceType": "CH",
-                    "domainOfInfluenceName": "doid-ch1-mu",
-                    "countingCircleId": "10002",
-                    "countingCircleName": "CH_Testurne2"
-                },
-                {
-                    "domainOfInfluenceId": "doid-ct1-mu",
-                    "domainOfInfluenceType": "CT",
-                    "domainOfInfluenceName": "doid-ct1-mu",
-                    "countingCircleId": "10002",
-                    "countingCircleName": "CH_Testurne2"
-                }
-            ],
-            "isTest": true
-        },
-        {
-            "authorizationId": "7228df42-9812-3434-a123-7af149a88672",
-            "authorizationName": "CH_Testurne3",
-            "fromDate": 1701842400000,
-            "toDate": 1827180000000,
-            "numberOfVoters": 5,
-            "authorizationObjects": [
-                {
-                    "domainOfInfluenceId": "doid-ct1-mu",
-                    "domainOfInfluenceType": "CT",
-                    "domainOfInfluenceName": "doid-ct1-mu",
-                    "countingCircleId": "10003",
-                    "countingCircleName": "CH_Testurne3"
-                }
-            ],
-            "isTest": true
-        },
-        {
-            "authorizationId": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
-            "authorizationName": "CH_Testurne4",
-            "fromDate": 1701842400000,
-            "toDate": 1827180000000,
-            "numberOfVoters": 32,
-            "authorizationObjects": [
-                {
-                    "domainOfInfluenceId": "doid-ch1-mu",
-                    "domainOfInfluenceType": "CH",
-                    "domainOfInfluenceName": "doid-ch1-mu",
-                    "countingCircleId": "10004",
-                    "countingCircleName": "CH_Testurne4"
-                }
-            ],
-            "isTest": true
-        }
-    ],
-    "preconfigureSummary": null,
-    "configurationSignature": "KuwH+8yJWyoVU6Uit38rhm6PhtcXF4Fw3wfwED/Ivih2PKFu/7kQSWwZDc0yM5YWHkUyK2fo3rYj/edYaW0qAQtZnZCTBsW7Vg72rdt7Pbqgv9HJs6M9YE8M4zldgtUKF4CQ1KEbV5MK+k5CJn7RBA8woth+R18YsSFeXTHRDHvh/IyUhMnIGQvPzHgxhoy5RP5WKGDvYJw7GobIMtd1q/h8UwcAH/ghsQsHYW3hQx1yD02dlSrdKL3acDKBPIXe4a0o03cGWuVuwjm1MJvsAl2VGbv+WwHfGOrqAhA0WWfwCX9KGLrlMdpr+lAy4sAeS75kGXlUaKu3Q5yTp/4aa1gPV3I0MPxFcFTJToDhYgJJCNh0pojAiOVSBl1msGd2D2WMSSAGb6Z0LVqQXTzL8XsLYr2EuJTjevYcDclrI+7gFS3NubDTElzX7gqxye/Trdsp6MajUgyD8+Pii2eX/MCRLBrwwdkhslDG5A+8gtuMgy4gvYxIeh9YwuZfqHaA"
+	"contestIdentification": "Post_E2E_DEV",
+	"contestDescription": {
+		"de": "Urnengang Template",
+		"it": "Urnengang Template (it)",
+		"rm": "Urnengang Template (rm)",
+		"fr": "Urnengang Template (fr)"
+	},
+	"contestDate": 1827097200000,
+	"electionEventSeed": "NE_20231124_TT05",
+	"evotingFromDate": 1701842400000,
+	"evotingToDate": 1827180000000,
+	"gracePeriod": 900,
+	"voterTotal": 43,
+	"extendedAuthenticationFactorType": "birthDate",
+	"electoralBoard": {
+		"electoralBoardIdentification": "Post_E2E_DEV",
+		"electoralBoardName": "Post_E2E_DEV",
+		"electoralBoardDescription": "Post_E2E_DEV",
+		"constituted": false
+	},
+	"electionGroups": [
+		{
+			"electionGroupIdentification": "nrw_test",
+			"electionGroupPosition": 2,
+			"authorizations": [
+				{
+					"authorizationId": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
+					"authorizationName": "CH_Testurne1",
+					"fromDate": 1701842400000,
+					"toDate": 1827180000000,
+					"numberOfVoters": 1,
+					"authorizationObjects": [
+						{
+							"domainOfInfluenceId": "doid-ch1-mu",
+							"domainOfInfluenceType": "CH",
+							"domainOfInfluenceName": "doid-ch1-mu",
+							"countingCircleId": "10001",
+							"countingCircleName": "CH_Testurne1"
+						}
+					],
+					"isTest": true
+				},
+				{
+					"authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+					"authorizationName": "CH_Testurne2",
+					"fromDate": 1701842400000,
+					"toDate": 1827180000000,
+					"numberOfVoters": 5,
+					"authorizationObjects": [
+						{
+							"domainOfInfluenceId": "doid-ch1-mu",
+							"domainOfInfluenceType": "CH",
+							"domainOfInfluenceName": "doid-ch1-mu",
+							"countingCircleId": "10002",
+							"countingCircleName": "CH_Testurne2"
+						},
+						{
+							"domainOfInfluenceId": "doid-ct1-mu",
+							"domainOfInfluenceType": "CT",
+							"domainOfInfluenceName": "doid-ct1-mu",
+							"countingCircleId": "10002",
+							"countingCircleName": "CH_Testurne2"
+						}
+					],
+					"isTest": true
+				},
+				{
+					"authorizationId": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+					"authorizationName": "CH_Testurne4",
+					"fromDate": 1701842400000,
+					"toDate": 1827180000000,
+					"numberOfVoters": 32,
+					"authorizationObjects": [
+						{
+							"domainOfInfluenceId": "doid-ch1-mu",
+							"domainOfInfluenceType": "CH",
+							"domainOfInfluenceName": "doid-ch1-mu",
+							"countingCircleId": "10004",
+							"countingCircleName": "CH_Testurne4"
+						}
+					],
+					"isTest": true
+				}
+			],
+			"elections": [
+				{
+					"electionIdentification": "nrw_test2",
+					"electionPosition": 2,
+					"electionDescription": {
+						"de": "Beispielwahl mit Listen 2",
+						"fr": "Election d'exemple avec listes 2",
+						"it": "Elezioni d'esempio con lista 2",
+						"rm": "Elecziuns d'exempel cun glistas 2"
+					},
+					"electionType": 1,
+					"primarySecondaryType": 2,
+					"numberOfMandates": 6,
+					"writeInsAllowed": false,
+					"candidateAccumulation": 2,
+					"numberOfCandidates": 20,
+					"numberOfNonEmptyLists": 4,
+					"numberOfUnionLists": 0
+				},
+				{
+					"electionIdentification": "nrw_test1",
+					"electionPosition": 1,
+					"electionDescription": {
+						"de": "Beispielwahl mit Listen 1",
+						"fr": "Election d'exemple avec listes 1",
+						"it": "Elezioni d'esempio con lista 1",
+						"rm": "Elecziuns d'exempel cun glistas 1"
+					},
+					"electionType": 1,
+					"primarySecondaryType": 1,
+					"numberOfMandates": 6,
+					"writeInsAllowed": false,
+					"candidateAccumulation": 1,
+					"numberOfCandidates": 10,
+					"numberOfNonEmptyLists": 6,
+					"numberOfUnionLists": 0
+				}
+			]
+		},
+		{
+			"electionGroupIdentification": "majorz_test",
+			"electionGroupPosition": 3,
+			"authorizations": [
+				{
+					"authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+					"authorizationName": "CH_Testurne2",
+					"fromDate": 1701842400000,
+					"toDate": 1827180000000,
+					"numberOfVoters": 5,
+					"authorizationObjects": [
+						{
+							"domainOfInfluenceId": "doid-ch1-mu",
+							"domainOfInfluenceType": "CH",
+							"domainOfInfluenceName": "doid-ch1-mu",
+							"countingCircleId": "10002",
+							"countingCircleName": "CH_Testurne2"
+						},
+						{
+							"domainOfInfluenceId": "doid-ct1-mu",
+							"domainOfInfluenceType": "CT",
+							"domainOfInfluenceName": "doid-ct1-mu",
+							"countingCircleId": "10002",
+							"countingCircleName": "CH_Testurne2"
+						}
+					],
+					"isTest": true
+				},
+				{
+					"authorizationId": "7228df42-9812-3434-a123-7af149a88672",
+					"authorizationName": "CH_Testurne3",
+					"fromDate": 1701842400000,
+					"toDate": 1827180000000,
+					"numberOfVoters": 5,
+					"authorizationObjects": [
+						{
+							"domainOfInfluenceId": "doid-ct1-mu",
+							"domainOfInfluenceType": "CT",
+							"domainOfInfluenceName": "doid-ct1-mu",
+							"countingCircleId": "10003",
+							"countingCircleName": "CH_Testurne3"
+						}
+					],
+					"isTest": true
+				}
+			],
+			"elections": [
+				{
+					"electionIdentification": "majorz_test",
+					"electionPosition": 1,
+					"electionDescription": {
+						"it": "Elezioni d'esempio con Write-Ins",
+						"fr": "Election d'exemple avec Write-Ins",
+						"rm": "Elecziuns d'exempel cun Write-Ins",
+						"de": "Beispielwahl mit Write-Ins"
+					},
+					"electionType": 2,
+					"primarySecondaryType": 0,
+					"numberOfMandates": 1,
+					"writeInsAllowed": true,
+					"candidateAccumulation": 1,
+					"numberOfCandidates": 2,
+					"numberOfNonEmptyLists": 1,
+					"numberOfUnionLists": 1
+				}
+			]
+		}
+	],
+	"votes": [
+		{
+			"voteIdentification": "ch_test",
+			"votePosition": 1,
+			"voteDescription": {
+				"de": "Beispielabstimmung",
+				"it": "Votazione d'esempio",
+				"rm": "votaziun d'exempel",
+				"fr": "Votation d'exemple"
+			},
+			"domainOfInfluence": "doid-ch1-mu",
+			"authorizations": [
+				{
+					"authorizationId": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
+					"authorizationName": "CH_Testurne1",
+					"fromDate": 1701842400000,
+					"toDate": 1827180000000,
+					"numberOfVoters": 1,
+					"authorizationObjects": [
+						{
+							"domainOfInfluenceId": "doid-ch1-mu",
+							"domainOfInfluenceType": "CH",
+							"domainOfInfluenceName": "doid-ch1-mu",
+							"countingCircleId": "10001",
+							"countingCircleName": "CH_Testurne1"
+						}
+					],
+					"isTest": true
+				},
+				{
+					"authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+					"authorizationName": "CH_Testurne2",
+					"fromDate": 1701842400000,
+					"toDate": 1827180000000,
+					"numberOfVoters": 5,
+					"authorizationObjects": [
+						{
+							"domainOfInfluenceId": "doid-ch1-mu",
+							"domainOfInfluenceType": "CH",
+							"domainOfInfluenceName": "doid-ch1-mu",
+							"countingCircleId": "10002",
+							"countingCircleName": "CH_Testurne2"
+						},
+						{
+							"domainOfInfluenceId": "doid-ct1-mu",
+							"domainOfInfluenceType": "CT",
+							"domainOfInfluenceName": "doid-ct1-mu",
+							"countingCircleId": "10002",
+							"countingCircleName": "CH_Testurne2"
+						}
+					],
+					"isTest": true
+				},
+				{
+					"authorizationId": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+					"authorizationName": "CH_Testurne4",
+					"fromDate": 1701842400000,
+					"toDate": 1827180000000,
+					"numberOfVoters": 32,
+					"authorizationObjects": [
+						{
+							"domainOfInfluenceId": "doid-ch1-mu",
+							"domainOfInfluenceType": "CH",
+							"domainOfInfluenceName": "doid-ch1-mu",
+							"countingCircleId": "10004",
+							"countingCircleName": "CH_Testurne4"
+						}
+					],
+					"isTest": true
+				}
+			],
+			"ballots": [
+				{
+					"ballotPosition": 2,
+					"questions": [
+						{
+							"questionPosition": 1,
+							"questionNumber": "2a",
+							"questionInfo": {
+								"de": "Wollen Sie den zweiten Vorschlag annehmen?",
+								"fr": "Acceptez-vous la deuxième proposition ?",
+								"it": "Accettare la seconda proposta ?",
+								"rm": "Acceptar la segunda proposta ?"
+							},
+							"answers": [
+								{
+									"answerPosition": 1,
+									"answerInfo": {
+										"de": "Ja",
+										"it": "Si",
+										"rm": "Gea",
+										"fr": "Oui"
+									}
+								},
+								{
+									"answerPosition": 2,
+									"answerInfo": {
+										"de": "Nein",
+										"it": "No",
+										"rm": "Na",
+										"fr": "Non"
+									}
+								},
+								{
+									"answerPosition": 3,
+									"answerInfo": {
+										"de": "Leer",
+										"it": "Bianco",
+										"rm": "Vid",
+										"fr": "Blanc"
+									}
+								}
+							]
+						},
+						{
+							"questionPosition": 2,
+							"questionNumber": "2b",
+							"questionInfo": {
+								"de": "Wollen Sie den [b]«Gegenvorschlag»[/b] annehmen?",
+								"fr": "Acceptez-vous la [b]«contre proposition»[/b] ?",
+								"it": "Accettare la [b]«contra proposta»[/b] ?",
+								"rm": "Acceptar la [b]«cuntra proposta»[/b] ?"
+							},
+							"answers": [
+								{
+									"answerPosition": 1,
+									"answerInfo": {
+										"de": "Ja",
+										"it": "Si",
+										"rm": "Gea",
+										"fr": "Oui"
+									}
+								},
+								{
+									"answerPosition": 2,
+									"answerInfo": {
+										"de": "Nein",
+										"it": "No",
+										"rm": "Na",
+										"fr": "Non"
+									}
+								},
+								{
+									"answerPosition": 3,
+									"answerInfo": {
+										"de": "Leer",
+										"it": "Bianco",
+										"rm": "Vid",
+										"fr": "Blanc"
+									}
+								}
+							]
+						},
+						{
+							"questionPosition": 3,
+							"questionNumber": "2c",
+							"questionInfo": {
+								"de": "Bei [i]Gleichstand[/i]: Wollen Sie den «[b]Vorschlag[/b]» oder den [b]«Gegenvorschlag»[/b] annehmen?",
+								"fr": "En cas d'[i]égalité[/i] : voulez-vous accepter «[b]la proposition[/b]» ou la [b]«contre-proposition»[/b] ?",
+								"it": "In caso di [i]parità di voti[/i]: volete accettare la «[b]proposta[/b]» o la [b]«controproposta»[/b]?",
+								"rm": "En connex cun l’[i]egualitad[/i]: vulais Vus acceptar la «[b]proposta[/b]» u la [b]«cuntraproposta»[/b]?"
+							},
+							"answers": [
+								{
+									"answerPosition": 1,
+									"answerInfo": {
+										"de": "Initiative",
+										"it": "Iniziativa",
+										"rm": "Iniziativa",
+										"fr": "Initiative"
+									}
+								},
+								{
+									"answerPosition": 2,
+									"answerInfo": {
+										"de": "Gegenentwurf",
+										"it": "Controprogetto",
+										"rm": "Cuntraproposta",
+										"fr": "Contre-projet"
+									}
+								},
+								{
+									"answerPosition": 3,
+									"answerInfo": {
+										"de": "Leer",
+										"it": "Bianco",
+										"rm": "Vid",
+										"fr": "Blanc"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"ballotId": "9cbcbd59-94ad-4f48-bc7d-4bc38e5c0c51",
+					"ballotPosition": 1,
+					"questions": [
+						{
+							"questionPosition": 1,
+							"questionNumber": "1",
+							"questionInfo": {
+								"de": "Wollen Sie den ersten «[b]Vorschlag[/b]» annehmen?",
+								"it": "accettate la prima «[b]proposta[/b]» ?",
+								"rm": "acceptar l’emprima «[b]proposta[/b]» ?",
+								"fr": "Acceptez-vous la première «[b]proposition[/b]» ?"
+							},
+							"answers": [
+								{
+									"answerPosition": 2,
+									"answerInfo": {
+										"de": "Nein",
+										"it": "No",
+										"rm": "Na",
+										"fr": "Non"
+									}
+								},
+								{
+									"answerPosition": 3,
+									"answerInfo": {
+										"de": "Leer",
+										"it": "Bianco",
+										"rm": "Vid",
+										"fr": "Blanc"
+									}
+								},
+								{
+									"answerPosition": 1,
+									"answerInfo": {
+										"de": "Ja",
+										"it": "Si",
+										"rm": "Gea",
+										"fr": "Oui"
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	],
+	"presentationGroups": [
+		{
+			"presentationGroupIdentification": "pg_1",
+			"presentationGroupDescription": {
+				"de": "Präsentationsgruppe 1",
+				"it": "Gruppo di presentazione 1",
+				"rm": "Gruppa da preschentaziun 1",
+				"fr": "Groupe de présentation 1"
+			},
+			"presentationGroupPosition": 1,
+			"abstentionAllowed": true,
+			"voteIdentifications": [
+				"ch_test"
+			],
+			"electionGroupIdentifications": []
+		},
+		{
+			"presentationGroupIdentification": "pg_2",
+			"presentationGroupDescription": {
+				"de": "Präsentationsgruppe 2",
+				"it": "Gruppo di presentazione 2",
+				"rm": "Gruppa da preschentaziun 2",
+				"fr": "Groupe de présentation 2"
+			},
+			"presentationGroupPosition": 2,
+			"abstentionAllowed": true,
+			"voteIdentifications": [],
+			"electionGroupIdentifications": [
+				"nrw_test"
+			]
+		},
+		{
+			"presentationGroupIdentification": "pg_3",
+			"presentationGroupDescription": {
+				"de": "Präsentationsgruppe 3",
+				"it": "Gruppo di presentazione 3",
+				"rm": "Gruppa da preschentaziun 3",
+				"fr": "Groupe de présentation 3"
+			},
+			"presentationGroupPosition": 3,
+			"abstentionAllowed": true,
+			"voteIdentifications": [],
+			"electionGroupIdentifications": [
+				"majorz_test"
+			]
+		}
+	],
+	"authorizations": [
+		{
+			"authorizationId": "516e2551-ee42-3401-9988-7dfebd0ac0c0",
+			"authorizationName": "CH_Testurne1",
+			"fromDate": 1701842400000,
+			"toDate": 1827180000000,
+			"numberOfVoters": 1,
+			"authorizationObjects": [
+				{
+					"domainOfInfluenceId": "doid-ch1-mu",
+					"domainOfInfluenceType": "CH",
+					"domainOfInfluenceName": "doid-ch1-mu",
+					"countingCircleId": "10001",
+					"countingCircleName": "CH_Testurne1"
+				}
+			],
+			"isTest": true
+		},
+		{
+			"authorizationId": "ec1ce02e-9b9b-3756-8d99-5bfd68678f6b",
+			"authorizationName": "CH_Testurne2",
+			"fromDate": 1701842400000,
+			"toDate": 1827180000000,
+			"numberOfVoters": 5,
+			"authorizationObjects": [
+				{
+					"domainOfInfluenceId": "doid-ch1-mu",
+					"domainOfInfluenceType": "CH",
+					"domainOfInfluenceName": "doid-ch1-mu",
+					"countingCircleId": "10002",
+					"countingCircleName": "CH_Testurne2"
+				},
+				{
+					"domainOfInfluenceId": "doid-ct1-mu",
+					"domainOfInfluenceType": "CT",
+					"domainOfInfluenceName": "doid-ct1-mu",
+					"countingCircleId": "10002",
+					"countingCircleName": "CH_Testurne2"
+				}
+			],
+			"isTest": true
+		},
+		{
+			"authorizationId": "7228df42-9812-3434-a123-7af149a88672",
+			"authorizationName": "CH_Testurne3",
+			"fromDate": 1701842400000,
+			"toDate": 1827180000000,
+			"numberOfVoters": 5,
+			"authorizationObjects": [
+				{
+					"domainOfInfluenceId": "doid-ct1-mu",
+					"domainOfInfluenceType": "CT",
+					"domainOfInfluenceName": "doid-ct1-mu",
+					"countingCircleId": "10003",
+					"countingCircleName": "CH_Testurne3"
+				}
+			],
+			"isTest": true
+		},
+		{
+			"authorizationId": "88ac0932-b73a-3d2b-b04a-44a16176a5e9",
+			"authorizationName": "CH_Testurne4",
+			"fromDate": 1701842400000,
+			"toDate": 1827180000000,
+			"numberOfVoters": 32,
+			"authorizationObjects": [
+				{
+					"domainOfInfluenceId": "doid-ch1-mu",
+					"domainOfInfluenceType": "CH",
+					"domainOfInfluenceName": "doid-ch1-mu",
+					"countingCircleId": "10004",
+					"countingCircleName": "CH_Testurne4"
+				}
+			],
+			"isTest": true
+		}
+	],
+	"preconfigureSummary": null,
+	"configurationSignature": "KuwH+8yJWyoVU6Uit38rhm6PhtcXF4Fw3wfwED/Ivih2PKFu/7kQSWwZDc0yM5YWHkUyK2fo3rYj/edYaW0qAQtZnZCTBsW7Vg72rdt7Pbqgv9HJs6M9YE8M4zldgtUKF4CQ1KEbV5MK+k5CJn7RBA8woth+R18YsSFeXTHRDHvh/IyUhMnIGQvPzHgxhoy5RP5WKGDvYJw7GobIMtd1q/h8UwcAH/ghsQsHYW3hQx1yD02dlSrdKL3acDKBPIXe4a0o03cGWuVuwjm1MJvsAl2VGbv+WwHfGOrqAhA0WWfwCX9KGLrlMdpr+lAy4sAeS75kGXlUaKu3Q5yTp/4aa1gPV3I0MPxFcFTJToDhYgJJCNh0pojAiOVSBl1msGd2D2WMSSAGb6Z0LVqQXTzL8XsLYr2EuJTjevYcDclrI+7gFS3NubDTElzX7gqxye/Trdsp6MajUgyD8+Pii2eX/MCRLBrwwdkhslDG5A+8gtuMgy4gvYxIeh9YwuZfqHaA"
 }

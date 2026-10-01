@@ -15,7 +15,7 @@
  */
 
 export interface SkipLink {
-    label: string;
-    route: string;
-    fragment: string;
+	label: string;
+	route: string;
+	fragment: string
 }

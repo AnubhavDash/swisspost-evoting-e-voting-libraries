@@ -14,34 +14,40 @@
  * limitations under the License.
  */
 
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { OFFICIAL_LANGUAGES } from '../../constants/official-languages';
-import { HeadingLevel } from '../../types/heading-level';
-import { ElectionGroupSummary, PresentationGroupSummary, VoteSummary } from '../../types/summary';
-import { LabelPipe } from '../../utilities/labels/label.pipe';
-import { LabelService } from '../../utilities/labels/label.service';
-import { LabelledComponent } from '../../utilities/labels/labelled.directive';
+import {Component, Input} from '@angular/core';
+import {OFFICIAL_LANGUAGES} from '../../constants/official-languages';
+import {HeadingLevel} from '../../types/heading-level';
+import {ElectionGroupSummary, PresentationGroupSummary, VoteSummary} from '../../types/summary';
+import {LabelPipe} from '../../utilities/labels/label.pipe';
+import {LabelService} from '../../utilities/labels/label.service';
+import {LabelledComponent} from '../../utilities/labels/labelled.directive';
 import labels from './summary-presentation-group.labels.json';
-import { SummaryElectionComponent } from '../summary-election/summary-election.component';
-import { SummaryVoteComponent } from '../summary-vote/summary-vote.component';
-import { SortByPipe } from '../../pipes/sort-by/sort-by.pipe';
+import {SummaryElectionComponent} from "../summary-election/summary-election.component";
+import {SummaryVoteComponent} from "../summary-vote/summary-vote.component";
+import {SortByPipe} from "../../pipes/sort-by/sort-by.pipe";
 
 @Component({
-    selector: 'ev-summary-presentation-group',
-    standalone: true,
-    imports: [LabelPipe, SummaryElectionComponent, SummaryVoteComponent, SortByPipe],
-    templateUrl: './summary-presentation-group.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    providers: [LabelService],
+	selector: 'ev-summary-presentation-group',
+	standalone: true,
+	imports: [
+		LabelPipe,
+		SummaryElectionComponent,
+		SummaryVoteComponent,
+		SortByPipe
+	],
+	templateUrl: './summary-presentation-group.component.html',
+	providers: [
+		LabelService
+	]
 })
 export class SummaryPresentationGroupComponent extends LabelledComponent {
-    @Input({ required: true }) presentationGroupSummary!: PresentationGroupSummary;
-    @Input({ required: true }) contests: (VoteSummary | ElectionGroupSummary)[] = [];
-    @Input({ required: true }) headingLevel!: Omit<HeadingLevel, 1>;
-    readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
-    override labels = labels;
+	@Input({required: true}) presentationGroupSummary!: PresentationGroupSummary;
+	@Input({required: true}) contests: (VoteSummary | ElectionGroupSummary)[] = [];
+	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
+	readonly OFFICIAL_LANGUAGES = OFFICIAL_LANGUAGES;
+	override labels = labels;
 
-    isVote(contest: VoteSummary | ElectionGroupSummary): contest is VoteSummary {
-        return 'votePosition' in contest;
-    }
+	isVote(contest: VoteSummary | ElectionGroupSummary): contest is VoteSummary {
+		return 'votePosition' in contest;
+	}
 }

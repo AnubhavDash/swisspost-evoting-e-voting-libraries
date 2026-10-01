@@ -14,67 +14,67 @@
  * limitations under the License.
  */
 
-import { AbstentionPosition } from './presentation-groups';
+import {AbstentionPosition} from './presentation-groups';
 
 export interface VoterAnswers {
-    presentationGroupAnswers: PresentationGroupAnswers[];
+	presentationGroupAnswers: PresentationGroupAnswers[];
 }
 
 export interface PresentationGroupAnswers {
-    presentationGroupIdentification: string;
-    position: number;
-    abstention: boolean;
-    voteAnswers?: VoteAnswers[];
-    electionAnswers?: ElectionAnswers[];
+	presentationGroupIdentification: string;
+	position: number;
+	abstention: boolean;
+	voteAnswers?: VoteAnswers[];
+	electionAnswers?: ElectionAnswers[];
 }
 
 export interface VoteAnswers {
-    voteIdentification: string;
-    votePosition: number;
-    chosenAnswers: ChosenAnswer[];
-    abstentionPositions?: AbstentionPosition[];
+	voteIdentification: string;
+	votePosition: number;
+	chosenAnswers: ChosenAnswer[];
+	abstentionPositions?: AbstentionPosition[];
 }
 
 export interface ChosenAnswer {
-    ballotIdentification: string;
-    questionIdentification: string;
-    answerIdentification: string;
+	ballotIdentification: string;
+	questionIdentification: string;
+	answerIdentification: string;
 }
 
 export interface ElectionAnswers {
-    electionGroupIdentification: string;
-    electionGroupPosition: number;
-    electionsInformation: ElectionInformationAnswers[];
+	electionGroupIdentification: string;
+	electionGroupPosition: number;
+	electionsInformation: ElectionInformationAnswers[];
 }
 
 export interface ElectionInformationAnswers {
-    electionIdentification: string;
-    chosenCandidates: ChosenCandidate[];
-    chosenList?: ChosenList;
-    emptyListIds: EmptyListIds;
-    chosenWriteIns?: ChosenWriteIn[];
-    abstentionPositions?: AbstentionPosition[];
+	electionIdentification: string;
+	chosenCandidates: ChosenCandidate[];
+	chosenList?: ChosenList;
+	emptyListIds: EmptyListIds;
+	chosenWriteIns?: ChosenWriteIn[];
+	abstentionPositions?: AbstentionPosition[];
 }
 
 export interface ChosenCandidate {
-    candidateIdentification: string | null;
-    candidateListIdentification?: string | null;
+	candidateIdentification: string | null;
+	candidateListIdentification?: string | null;
 }
 
 export interface ChosenList {
-    listIdentification: string;
+	listIdentification: string;
 }
 
 export interface EmptyListIds {
-    listIdentification: string;
-    emptyPositionIds: EmptyPositionId[];
+	listIdentification: string;
+	emptyPositionIds: EmptyPositionId[];
 }
 
 export interface EmptyPositionId {
-    emptyPositionIdentification: string;
+	emptyPositionIdentification: string;
 }
 
 export interface ChosenWriteIn {
-    writeInPositionIdentification: string;
-    writeIn: string | null;
+	writeInPositionIdentification: string;
+	writeIn: string | null;
 }

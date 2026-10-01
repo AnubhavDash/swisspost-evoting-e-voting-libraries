@@ -13,19 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslatableText } from '../../../types/electoral-model';
-import { TranslateTextPipe } from '../../../pipes/translate-text/translate-text.pipe';
-import { RichTextPipe } from '../../../pipes/rich-text/rich-text.pipe';
+import {Component, Input} from '@angular/core';
+import {TranslatableText} from '../../../types/electoral-model';
+import {TranslateTextPipe} from '../../../pipes/translate-text/translate-text.pipe';
+import {RichTextPipe} from '../../../pipes/rich-text/rich-text.pipe';
 
 @Component({
-    selector: 'ev-results-vote-question',
-    templateUrl: './results-vote-question.component.html',
-    imports: [TranslateTextPipe, RichTextPipe],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: true,
+	selector: 'ev-results-vote-question',
+	templateUrl: './results-vote-question.component.html',
+	imports: [
+		TranslateTextPipe,
+		RichTextPipe
+	],
+	standalone: true
 })
 export class ResultsVoteQuestionComponent {
-    @Input({ required: true }) questionNumber!: string;
-    @Input({ required: true }) question!: TranslatableText;
+	@Input({required: true}) questionNumber!: string;
+	@Input({required: true}) question!: TranslatableText;
 }

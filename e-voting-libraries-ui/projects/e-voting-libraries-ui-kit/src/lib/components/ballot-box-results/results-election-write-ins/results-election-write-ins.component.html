@@ -14,18 +14,19 @@
   ~ limitations under the License.
   -->
 <table class="table table-striped">
-    <thead>
-        <tr>
-            <th>#</th>
-            <th>{{ 'results.writeInPositions' | label }}</th>
-        </tr>
-    </thead>
-    <tbody>
-        @for (writeInPositionValue of writeInPositionValues; track $index) {
-            <tr>
-                <td>{{ $index + 1 }}</td>
-                <td>{{ writeInPositionValue }}</td>
-            </tr>
-        }
-    </tbody>
+	<thead>
+	<tr>
+		<th>#</th>
+		<th>{{ 'results.writeInPositions' | label }}</th>
+	</tr>
+	</thead>
+	<tbody>
+	@for (writeInPositionValue of writeInPositionValues; track $index) {
+		<tr>
+			<td>{{ $index + 1 }}</td>
+			<td>{{ writeInPositionValue }}</td>
+		</tr>
+	}
+	</tbody>
 </table>
+

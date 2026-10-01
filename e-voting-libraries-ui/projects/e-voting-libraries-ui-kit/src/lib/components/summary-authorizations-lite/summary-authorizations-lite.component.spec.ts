@@ -13,34 +13,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockPipe, MockProvider } from 'ng-mocks';
-import { TranslateService } from '@ngx-translate/core';
-import { LabelPipe } from '../../utilities/labels/label.pipe';
-import { LabelService } from '../../utilities/labels/label.service';
-import { SummaryAuthorizationsLiteComponent } from './summary-authorizations-lite.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {MockPipe, MockProvider} from 'ng-mocks';
+import {TranslateService} from '@ngx-translate/core';
+import {LabelPipe} from '../../utilities/labels/label.pipe';
+import {LabelService} from '../../utilities/labels/label.service';
+import {SummaryAuthorizationsLiteComponent} from './summary-authorizations-lite.component';
 
 describe('SummaryAuthorizationsLiteComponent', () => {
-    let component: SummaryAuthorizationsLiteComponent;
-    let fixture: ComponentFixture<SummaryAuthorizationsLiteComponent>;
+	let component: SummaryAuthorizationsLiteComponent;
+	let fixture: ComponentFixture<SummaryAuthorizationsLiteComponent>;
 
-    beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [SummaryAuthorizationsLiteComponent, MockPipe(LabelPipe)],
-            providers: [MockProvider(TranslateService)],
-        })
-            .overrideProvider(LabelService, MockProvider(LabelService))
-            .compileComponents();
+	beforeEach(async () => {
+		await TestBed.configureTestingModule({
+			imports: [SummaryAuthorizationsLiteComponent, MockPipe(LabelPipe)],
+			providers: [MockProvider(TranslateService)],
+		})
+			.overrideProvider(LabelService, MockProvider(LabelService))
+			.compileComponents();
 
-        fixture = TestBed.createComponent(SummaryAuthorizationsLiteComponent);
-        component = fixture.componentInstance;
+		fixture = TestBed.createComponent(SummaryAuthorizationsLiteComponent);
+		component = fixture.componentInstance;
 
-        component.authorizations = [];
+		component.authorizations = [];
 
-        fixture.detectChanges();
-    });
+		fixture.detectChanges();
+	});
 
-    it('should create', () => {
-        expect(component).toBeTruthy();
-    });
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
 });

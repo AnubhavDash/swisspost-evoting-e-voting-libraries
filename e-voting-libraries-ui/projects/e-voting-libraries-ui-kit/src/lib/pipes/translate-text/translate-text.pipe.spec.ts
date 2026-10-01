@@ -14,62 +14,63 @@
  * limitations under the License.
  */
 
-import { LangChangeEvent, TranslateService } from '@ngx-translate/core';
-import { EventEmitter } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { MockProvider } from 'ng-mocks';
-import { TranslatableText } from '../../types/electoral-model';
-import { TranslateTextPipe } from './translate-text.pipe';
+import {LangChangeEvent, TranslateService} from '@ngx-translate/core';
+import {EventEmitter} from '@angular/core';
+import {TestBed} from '@angular/core/testing';
+import {MockProvider} from 'ng-mocks';
+import {TranslatableText} from '../../types/electoral-model';
+import {TranslateTextPipe} from './translate-text.pipe';
 
 const translatableText: TranslatableText = {
-    DE: 'DE: text',
-    FR: 'FR: text',
-    IT: 'IT: text',
-    RM: 'RM: text',
-};
+	DE: 'DE: text',
+	FR: 'FR: text',
+	IT: 'IT: text',
+	RM: 'RM: text',
+}
 
 describe('TranslateTextPipe', () => {
-    let pipe: TranslateTextPipe;
-    let langChangeEmitter: EventEmitter<LangChangeEvent>;
+	let pipe: TranslateTextPipe;
+	let langChangeEmitter: EventEmitter<LangChangeEvent>;
 
-    beforeEach(() => {
-        langChangeEmitter = new EventEmitter<LangChangeEvent>();
+	beforeEach(() => {
+		langChangeEmitter = new EventEmitter<LangChangeEvent>();
 
-        TestBed.configureTestingModule({
-            providers: [
-                TranslateTextPipe,
-                MockProvider(TranslateService, {
-                    onLangChange: langChangeEmitter,
-                    getCurrentLang: () => 'fr',
-                }),
-            ],
-        });
+		TestBed.configureTestingModule({
+			providers: [
+				TranslateTextPipe,
+				MockProvider(TranslateService, {
+					onLangChange: langChangeEmitter,
+					getCurrentLang: () => 'fr'
+				})
+			]
+		});
 
-        pipe = TestBed.inject(TranslateTextPipe);
-    });
+		pipe = TestBed.inject(TranslateTextPipe);
+	});
 
-    it('should create an instance', () => {
-        expect(pipe).toBeTruthy();
-    });
+	it('should create an instance', () => {
+		expect(pipe).toBeTruthy();
+	});
 
-    it('should return the translation for the current language', () => {
-        expect(pipe.transform(translatableText)).toBe('FR: text');
-    });
+	it('should return the translation for the current language', () => {
+		expect(pipe.transform(translatableText)).toBe('FR: text');
+	});
 
-    it('should update translation when the language changes', () => {
-        langChangeEmitter.emit({ lang: 'de', translations: {} });
-        expect(pipe.transform(translatableText)).toBe('DE: text');
-    });
+	it('should update translation when the language changes', () => {
+		langChangeEmitter.emit({lang: 'de', translations: {}});
+		expect(pipe.transform(translatableText)).toBe('DE: text');
+	});
 
-    it('should return the translation for the default language if current language is not available', () => {
-        langChangeEmitter.emit({ lang: 'es', translations: {} });
+	it('should return the translation for the default language if current language is not available', () => {
+		langChangeEmitter.emit({lang: 'es', translations: {}});
 
-        expect(pipe.transform(translatableText, 'it')).toBe('IT: text');
-    });
+		expect(pipe.transform(translatableText, 'it')).toBe('IT: text');
+	});
 
-    it('should return an empty string if the translation is not available in any language', () => {
-        langChangeEmitter.emit({ lang: 'nl', translations: {} });
+	it('should return an empty string if the translation is not available in any language', () => {
+		langChangeEmitter.emit({lang: 'nl', translations: {}});
 
-        expect(pipe.transform(translatableText, 'pl')).toBe('');
-    });
+		expect(pipe.transform(translatableText, 'pl')).toBe('');
+	});
 });
+
