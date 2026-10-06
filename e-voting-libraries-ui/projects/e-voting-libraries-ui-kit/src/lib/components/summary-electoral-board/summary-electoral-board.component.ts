@@ -14,25 +14,24 @@
  * limitations under the License.
  */
 
-import {Component, Input} from '@angular/core';
-import {HeadingLevel} from '../../types/heading-level';
-import {Summary} from '../../types/summary';
-import {LabelPipe} from '../../utilities/labels/label.pipe';
-import {LabelService} from '../../utilities/labels/label.service';
-import {LabelledComponent} from '../../utilities/labels/labelled.directive';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { HeadingLevel } from '../../types/heading-level';
+import { Summary } from '../../types/summary';
+import { LabelPipe } from '../../utilities/labels/label.pipe';
+import { LabelService } from '../../utilities/labels/label.service';
+import { LabelledComponent } from '../../utilities/labels/labelled.directive';
 import labels from './summary-electoral-board.labels.json';
 
 @Component({
-	selector: 'ev-summary-electoral-board',
-	standalone: true,
-	imports: [
-		LabelPipe
-	],
-	templateUrl: './summary-electoral-board.component.html',
-	providers: [LabelService]
+    selector: 'ev-summary-electoral-board',
+    standalone: true,
+    imports: [LabelPipe],
+    templateUrl: './summary-electoral-board.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
+    providers: [LabelService],
 })
 export class SummaryElectoralBoardComponent extends LabelledComponent {
-	@Input({required: true}) summary!: Summary;
-	@Input({required: true}) headingLevel!: Omit<HeadingLevel, 1>;
-	override labels = labels;
+    @Input({ required: true }) summary!: Summary;
+    @Input({ required: true }) headingLevel!: Omit<HeadingLevel, 1>;
+    override labels = labels;
 }

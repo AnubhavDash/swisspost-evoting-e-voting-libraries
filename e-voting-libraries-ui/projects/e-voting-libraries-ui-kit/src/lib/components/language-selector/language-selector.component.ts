@@ -18,90 +18,88 @@ import localeDeCH from '@angular/common/locales/de-CH';
 import localeFrCH from '@angular/common/locales/fr-CH';
 import localeItCH from '@angular/common/locales/it-CH';
 import localeEnCH from '@angular/common/locales/en-CH';
-import {Component, Input, OnInit} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {TranslateModule, TranslateService} from '@ngx-translate/core';
-import {NgbDropdownModule} from '@ng-bootstrap/ng-bootstrap';
-import {Locale} from '../../types/locale';
-import {LabelPipe} from '../../utilities/labels/label.pipe';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
+import { Locale } from '../../types/locale';
+import { LabelPipe } from '../../utilities/labels/label.pipe';
 import labels from './language-selector-label.json';
-import {LabelledHostlessComponent} from '../../utilities/labels/labelled.directive';
-import {LabelService} from '../../utilities/labels/label.service';
+import { LabelledHostlessComponent } from '../../utilities/labels/labelled.directive';
+import { LabelService } from '../../utilities/labels/label.service';
 
 const LOCALE_ID = 'ev.language';
 
 @Component({
-  selector: 'ev-language-selector',
-  templateUrl: './language-selector.component.html',
-  standalone: true,
-  imports: [CommonModule, NgbDropdownModule, TranslateModule, LabelPipe],
-  providers: [LabelService]
+    selector: 'ev-language-selector',
+    templateUrl: './language-selector.component.html',
+    standalone: true,
+    imports: [CommonModule, NgbDropdownModule, TranslateModule, LabelPipe],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    providers: [LabelService],
 })
 export class LanguageSelectorComponent extends LabelledHostlessComponent implements OnInit {
+    // Default supported languages: [de, fr, it, en]
+    @Input() appLocales: Locale[] = [
+        {
+            id: 'de',
+            name: 'Deutsch',
+            data: localeDeCH,
+        },
+        {
+            id: 'fr',
+            name: 'Français',
+            data: localeFrCH,
+        },
+        {
+            id: 'it',
+            name: 'Italiano',
+            data: localeItCH,
+        },
+        {
+            id: 'en',
+            name: 'English',
+            data: localeEnCH,
+        },
+    ];
 
-  // Default supported languages: [de, fr, it, en]
-  @Input() appLocales: Locale[] = [
-    {
-      id: 'de',
-      name: 'Deutsch',
-      data: localeDeCH,
-    },
-    {
-      id: 'fr',
-      name: 'Français',
-      data: localeFrCH,
-    },
-    {
-      id: 'it',
-      name: 'Italiano',
-      data: localeItCH,
-    },
-    {
-      id: 'en',
-      name: 'English',
-      data: localeEnCH,
+    override labels = labels;
+
+    currentLocale!: Locale;
+
+    constructor(private readonly translateService: TranslateService) {
+        super();
     }
-  ];
 
-  override labels = labels;
+    private get initialLocale(): Locale {
+        const storedLocaleId = localStorage.getItem(LOCALE_ID);
+        const storedLocale =
+            !!storedLocaleId && this.appLocales.find(locale => locale.id === storedLocaleId);
 
-  currentLocale!: Locale;
+        if (storedLocale) return storedLocale;
 
-  constructor(private readonly translateService: TranslateService) {
-    super();
-  }
+        const navigatorLocale = this.appLocales.find(locale =>
+            navigator.language.startsWith(locale.id),
+        );
 
-  private get initialLocale(): Locale {
-    const storedLocaleId = localStorage.getItem(LOCALE_ID);
-    const storedLocale =
-        !!storedLocaleId &&
-        this.appLocales.find((locale) => locale.id === storedLocaleId);
+        if (navigatorLocale) return navigatorLocale;
 
-    if (storedLocale) return storedLocale;
+        const defaultLocale = this.appLocales.find(
+            locale => locale.id === this.translateService.getFallbackLang(),
+        );
 
-    const navigatorLocale = this.appLocales.find((locale) =>
-        navigator.language.startsWith(locale.id),
-    );
+        return defaultLocale as Locale;
+    }
 
-    if (navigatorLocale) return navigatorLocale;
+    override ngOnInit() {
+        super.ngOnInit();
+        this.setLocale(this.initialLocale);
+    }
 
-    const defaultLocale = this.appLocales.find(
-        (locale) => locale.id === this.translateService.getFallbackLang(),
-    );
-
-    return defaultLocale as Locale;
-  }
-
-  override ngOnInit() {
-    super.ngOnInit();
-    this.setLocale(this.initialLocale);
-  }
-
-  setLocale(locale: Locale) {
-    this.currentLocale = locale;
-    this.translateService.use(locale.id);
-    document.documentElement.lang = locale.id;
-    localStorage.setItem(LOCALE_ID, locale.id);
-  }
-
+    setLocale(locale: Locale) {
+        this.currentLocale = locale;
+        this.translateService.use(locale.id);
+        document.documentElement.lang = locale.id;
+        localStorage.setItem(LOCALE_ID, locale.id);
+    }
 }

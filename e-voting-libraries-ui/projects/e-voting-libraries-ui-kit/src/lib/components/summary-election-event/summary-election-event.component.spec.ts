@@ -13,37 +13,37 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MockProvider} from 'ng-mocks';
-import {TranslateService} from '@ngx-translate/core';
-import {LabelService} from '../../utilities/labels/label.service';
-import {mockSummary} from '../../utilities/testing/mock-summary';
-import {Summary} from '../../types/summary';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockProvider } from 'ng-mocks';
+import { TranslateService } from '@ngx-translate/core';
+import { LabelService } from '../../utilities/labels/label.service';
+import { mockSummary } from '../../utilities/testing/mock-summary';
+import { Summary } from '../../types/summary';
 
-import {SummaryElectionEventComponent} from './summary-election-event.component';
+import { SummaryElectionEventComponent } from './summary-election-event.component';
 
 describe('SummaryElectionEventComponent', () => {
-	let component: SummaryElectionEventComponent;
-	let fixture: ComponentFixture<SummaryElectionEventComponent>;
+    let component: SummaryElectionEventComponent;
+    let fixture: ComponentFixture<SummaryElectionEventComponent>;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [SummaryElectionEventComponent],
-			providers: [MockProvider(TranslateService)],
-		})
-			.overrideProvider(LabelService, MockProvider(LabelService))
-			.compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [SummaryElectionEventComponent],
+            providers: [MockProvider(TranslateService)],
+        })
+            .overrideProvider(LabelService, MockProvider(LabelService))
+            .compileComponents();
 
-		fixture = TestBed.createComponent(SummaryElectionEventComponent);
-		component = fixture.componentInstance;
+        fixture = TestBed.createComponent(SummaryElectionEventComponent);
+        component = fixture.componentInstance;
 
-		component.summary = mockSummary as Summary;
-		component.headingLevel = 2;
+        component.summary = mockSummary as Summary;
+        component.headingLevel = 2;
 
-		fixture.detectChanges();
-	});
+        fixture.detectChanges();
+    });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

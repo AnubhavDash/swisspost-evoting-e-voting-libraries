@@ -14,58 +14,68 @@
   ~ limitations under the License.
   -->
 <div class="card">
-	<div [attr.aria-level]="headingLevel" class="card-header d-flex gap-2" role="heading">
-		<span>{{ presentationGroupSummary.presentationGroupPosition }}.</span> {{ 'presentationGroup' | label }}
-	</div>
-	<div class="card-body">
-		@if (contests.length > 1) {
-			<div class="list-group">
-				<ul class="list-group-item list-group-item-light fw-semibold list-unstyled">
-					@for (language of OFFICIAL_LANGUAGES; track language) {
-						<li>
-							{{ presentationGroupSummary.presentationGroupDescription[language] }}
-						</li>
-					}
-				</ul>
-			</div>
-		}
+    <div [attr.aria-level]="headingLevel" class="card-header d-flex gap-2" role="heading">
+        <span>{{ presentationGroupSummary.presentationGroupPosition }}.</span>
+        {{ 'presentationGroup' | label }}
+    </div>
+    <div class="card-body">
+        @if (contests.length > 1) {
+            <div class="list-group">
+                <ul class="list-group-item list-group-item-light fw-semibold list-unstyled">
+                    @for (language of OFFICIAL_LANGUAGES; track language) {
+                        <li>
+                            {{ presentationGroupSummary.presentationGroupDescription[language] }}
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
 
-		<dl class="row mb-2">
-			<dt class="col-md-4">
-				{{ 'id' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ presentationGroupSummary.presentationGroupIdentification }}
-			</dd>
+        <dl class="row mb-2">
+            <dt class="col-md-4">
+                {{ 'id' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ presentationGroupSummary.presentationGroupIdentification }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'position' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ presentationGroupSummary.presentationGroupPosition }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'position' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ presentationGroupSummary.presentationGroupPosition }}
+            </dd>
 
-			<dt class="col-md-4">
-				{{ 'abstentionAllowed' | label }}
-			</dt>
-			<dd class="col-md-8">
-				{{ (presentationGroupSummary.abstentionAllowed ? 'yes' : 'no') | label }}
-			</dd>
+            <dt class="col-md-4">
+                {{ 'abstentionAllowed' | label }}
+            </dt>
+            <dd class="col-md-8">
+                {{ (presentationGroupSummary.abstentionAllowed ? 'yes' : 'no') | label }}
+            </dd>
 
-
-			@for (contest of contests | sortBy: 'votePosition/electionGroupPosition'; track $index) {
-				@if (isVote(contest)) {
-					<dd>
-						<ev-summary-vote [headingLevel]="headingLevel" [vote]="contest"/>
-					</dd>
-				} @else {
-					@for (election of contest.elections | sortBy: 'electionPosition'; track $index) {
-						<dd>
-							<ev-summary-election [electionGroup]="contest" [election]="election" [headingLevel]="headingLevel"/>
-						</dd>
-					}
-				}
-			}
-		</dl>
-	</div>
+            @for (
+                contest of contests | sortBy: 'votePosition/electionGroupPosition';
+                track $index
+            ) {
+                @if (isVote(contest)) {
+                    <dd>
+                        <ev-summary-vote [headingLevel]="headingLevel" [vote]="contest" />
+                    </dd>
+                } @else {
+                    @for (
+                        election of contest.elections | sortBy: 'electionPosition';
+                        track $index
+                    ) {
+                        <dd>
+                            <ev-summary-election
+                                [electionGroup]="contest"
+                                [election]="election"
+                                [headingLevel]="headingLevel"
+                            />
+                        </dd>
+                    }
+                }
+            }
+        </dl>
+    </div>
 </div>

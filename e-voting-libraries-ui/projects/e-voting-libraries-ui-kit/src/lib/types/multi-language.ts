@@ -13,8 +13,8 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {OFFICIAL_LANGUAGES} from '../constants/official-languages';
+import { OFFICIAL_LANGUAGES } from '../constants/official-languages';
 
 export type MultiLanguage<T> = {
-	[lang in typeof OFFICIAL_LANGUAGES[number] as string]: T;
+    [lang in (typeof OFFICIAL_LANGUAGES)[number] as string]: T;
 };
