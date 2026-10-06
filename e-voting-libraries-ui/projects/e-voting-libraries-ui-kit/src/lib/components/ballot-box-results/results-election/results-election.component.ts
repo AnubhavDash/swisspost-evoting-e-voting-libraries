@@ -13,56 +13,58 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input} from '@angular/core';
-import {ElectionInformation} from '../../../types/electoral-model';
-import {getCandidateResult, getCandidateText} from '../results-helpers';
-import {SortByPipe} from '../../../pipes/sort-by/sort-by.pipe';
-import {TranslateTextPipe} from '../../../pipes/translate-text/translate-text.pipe';
-import {ResultsElectionWriteInsComponent} from '../results-election-write-ins/results-election-write-ins.component';
-import {LabelPipe} from '../../../utilities/labels/label.pipe';
-import {LabelledComponent} from '../../../utilities/labels/labelled.directive';
-import {LabelService} from '../../../utilities/labels/label.service';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { SortByPipe } from '../../../pipes/sort-by/sort-by.pipe';
+import { TranslateTextPipe } from '../../../pipes/translate-text/translate-text.pipe';
+import { ElectionInformation } from '../../../types/electoral-model';
+import { LabelPipe } from '../../../utilities/labels/label.pipe';
+import { LabelService } from '../../../utilities/labels/label.service';
+import { LabelledComponent } from '../../../utilities/labels/labelled.directive';
+import { ResultsElectionWriteInsComponent } from '../results-election-write-ins/results-election-write-ins.component';
+import { getCandidateResult, getCandidateText } from '../results-helpers';
 
 import labels from './results-election.labels.json';
 
 @Component({
-	selector: 'ev-results-election',
-	templateUrl: './results-election.component.html',
-	imports: [
-		SortByPipe,
-		TranslateTextPipe,
-		LabelPipe,
-		ResultsElectionWriteInsComponent
-	],
-	standalone: true,
-	providers: [LabelService]
+    selector: 'ev-results-election',
+    templateUrl: './results-election.component.html',
+    imports: [SortByPipe, TranslateTextPipe, LabelPipe, ResultsElectionWriteInsComponent],
+    standalone: true,
+    changeDetection: ChangeDetectionStrategy.Eager,
+    providers: [LabelService],
 })
 export class ResultsElectionComponent extends LabelledComponent {
-	@Input({required: true}) electionInformation!: ElectionInformation;
-	@Input({required: true}) electionsResults!: Record<string, number>;
-	@Input({required: false}) writeInResults: Record<string, string[]> | undefined;
-	@Input({required: false}) forceExpanded = false;
-	override labels = labels;
-	protected readonly getCandidateName = getCandidateText;
-	protected readonly getCandidateResult = getCandidateResult;
+    @Input({ required: true }) electionInformation!: ElectionInformation;
+    @Input({ required: true }) electionsResults!: Record<string, number>;
+    @Input({ required: false }) writeInResults: Record<string, string[]> | undefined;
+    @Input({ required: false }) forceExpanded = false;
+    override labels = labels;
+    protected readonly getCandidateName = getCandidateText;
+    protected readonly getCandidateResult = getCandidateResult;
 
-	isShownWriteInPositionValues: boolean = false;
+    isShownWriteInPositionValues = false;
 
-	get aggregatedWriteInResults() {
-		let writeInResult = 0;
-		const writeInValues: string[] = [];
-		this.electionInformation.writeInPositions.forEach(writeInPosition => {
-			const writeInIdentification = this.electionInformation.election.electionIdentification + '|' + writeInPosition.writeInPositionIdentification;
-			const writeInData = this.writeInResults?.[writeInIdentification];
-			if (writeInData) {
-				writeInResult += writeInData.length;
-				writeInValues.push(...writeInData);
-			}
-		})
-		return {result: writeInResult, values: writeInValues.toSorted((a, b) => a.localeCompare(b))};
-	}
+    get aggregatedWriteInResults() {
+        let writeInResult = 0;
+        const writeInValues: string[] = [];
+        this.electionInformation.writeInPositions.forEach(writeInPosition => {
+            const writeInIdentification =
+                this.electionInformation.election.electionIdentification +
+                '|' +
+                writeInPosition.writeInPositionIdentification;
+            const writeInData = this.writeInResults?.[writeInIdentification];
+            if (writeInData) {
+                writeInResult += writeInData.length;
+                writeInValues.push(...writeInData);
+            }
+        });
+        return {
+            result: writeInResult,
+            values: [...writeInValues].sort((a, b) => a.localeCompare(b)),
+        };
+    }
 
-	toggleWriteInsValues() {
-		this.isShownWriteInPositionValues = !this.isShownWriteInPositionValues;
-	}
+    toggleWriteInsValues() {
+        this.isShownWriteInPositionValues = !this.isShownWriteInPositionValues;
+    }
 }

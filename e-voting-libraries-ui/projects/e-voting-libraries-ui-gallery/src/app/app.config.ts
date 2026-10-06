@@ -13,22 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {ApplicationConfig} from '@angular/core';
-import {provideRouter} from '@angular/router';
-import {provideTranslateService} from '@ngx-translate/core';
-import {provideTranslateHttpLoader} from '@ngx-translate/http-loader';
-import {routes} from './app.routes';
-import {provideHttpClient} from "@angular/common/http";
+import { ApplicationConfig } from '@angular/core';
+import { provideRouter } from '@angular/router';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
+import { routes } from './app.routes';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 
 export const appConfig: ApplicationConfig = {
-	providers: [
-		provideHttpClient(),
-		provideRouter(routes),
-		provideTranslateService({
-			loader: provideTranslateHttpLoader({
-				prefix: "./assets/i18n/",
-				suffix: ".json"
-			})
-		})
-	]
+    providers: [
+        provideHttpClient(withXhr()),
+        provideRouter(routes),
+        provideTranslateService({
+            loader: provideTranslateHttpLoader({
+                prefix: './assets/i18n/',
+                suffix: '.json',
+            }),
+        }),
+    ],
 };

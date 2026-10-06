@@ -13,41 +13,38 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {ComponentFixture, TestBed} from '@angular/core/testing';
-import {MockPipe, MockProvider} from 'ng-mocks';
-import {TranslateService} from '@ngx-translate/core';
-import {LabelPipe} from '../../utilities/labels/label.pipe';
-import {LabelService} from '../../utilities/labels/label.service';
-import {mockSummary} from '../../utilities/testing/mock-summary';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MockPipe, MockProvider } from 'ng-mocks';
+import { TranslateService } from '@ngx-translate/core';
+import { LabelPipe } from '../../utilities/labels/label.pipe';
+import { LabelService } from '../../utilities/labels/label.service';
+import { mockSummary } from '../../utilities/testing/mock-summary';
 
-import {SummaryPresentationGroupComponent} from './summary-presentation-group.component';
+import { SummaryPresentationGroupComponent } from './summary-presentation-group.component';
 
 describe('SummaryPresentationGroupComponent', () => {
-	let component: SummaryPresentationGroupComponent;
-	let fixture: ComponentFixture<SummaryPresentationGroupComponent>;
+    let component: SummaryPresentationGroupComponent;
+    let fixture: ComponentFixture<SummaryPresentationGroupComponent>;
 
-	beforeEach(async () => {
-		await TestBed.configureTestingModule({
-			imports: [
-				SummaryPresentationGroupComponent,
-				MockPipe(LabelPipe)
-			],
-			providers: [MockProvider(TranslateService)],
-		})
-			.overrideProvider(LabelService, MockProvider(LabelService))
-			.compileComponents();
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [SummaryPresentationGroupComponent, MockPipe(LabelPipe)],
+            providers: [MockProvider(TranslateService)],
+        })
+            .overrideProvider(LabelService, MockProvider(LabelService))
+            .compileComponents();
 
-		fixture = TestBed.createComponent(SummaryPresentationGroupComponent);
-		component = fixture.componentInstance;
+        fixture = TestBed.createComponent(SummaryPresentationGroupComponent);
+        component = fixture.componentInstance;
 
-		component.presentationGroupSummary = mockSummary.presentationGroups[0];
-		component.contests = mockSummary.votes;
-		component.headingLevel = 2;
+        component.presentationGroupSummary = mockSummary.presentationGroups[0];
+        component.contests = mockSummary.votes;
+        component.headingLevel = 2;
 
-		fixture.detectChanges();
-	});
+        fixture.detectChanges();
+    });
 
-	it('should create', () => {
-		expect(component).toBeTruthy();
-	});
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 });

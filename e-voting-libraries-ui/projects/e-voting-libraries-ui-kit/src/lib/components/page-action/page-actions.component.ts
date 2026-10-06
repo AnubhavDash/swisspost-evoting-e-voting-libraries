@@ -13,34 +13,34 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {Component, Input} from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
-import {TranslateModule} from '@ngx-translate/core';
-import {Status} from '../../types/status';
+import { TranslateModule } from '@ngx-translate/core';
+import { Status } from '../../types/status';
 
 @Component({
-  selector: 'ev-page-actions',
-  standalone: true,
-  imports: [TranslateModule],
-  templateUrl: './page-actions.component.html',
+    selector: 'ev-page-actions',
+    standalone: true,
+    imports: [TranslateModule],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    templateUrl: './page-actions.component.html',
 })
 export class PageActionsComponent {
-  @Input() status = '';
+    @Input() status = '';
 
-  get isReady(): boolean {
-    return this.status === Status.Ready;
-  }
+    get isReady(): boolean {
+        return this.status === Status.Ready;
+    }
 
-  get isInProgress(): boolean {
-    return this.status === Status.InProgress;
-  }
+    get isInProgress(): boolean {
+        return this.status === Status.InProgress;
+    }
 
-  get isComplete(): boolean {
-    return this.status === Status.Complete;
-  }
+    get isComplete(): boolean {
+        return this.status === Status.Complete;
+    }
 
-  get isError(): boolean {
-    return this.status === Status.Error;
-  }
-
+    get isError(): boolean {
+        return this.status === Status.Error;
+    }
 }

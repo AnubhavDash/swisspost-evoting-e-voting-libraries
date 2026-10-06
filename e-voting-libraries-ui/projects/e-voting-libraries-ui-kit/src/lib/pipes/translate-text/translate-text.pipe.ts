@@ -13,42 +13,44 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import {inject, Pipe, PipeTransform} from '@angular/core';
-import {TranslateService} from '@ngx-translate/core';
-import {map, startWith} from 'rxjs';
-import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
-import {TranslatableText} from '../../types/electoral-model';
-
+import { ChangeDetectorRef, inject, Pipe, PipeTransform } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { map, startWith } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatableText } from '../../types/electoral-model';
 
 @Pipe({
-	name: 'translateText',
-	pure: false,
-	standalone: true
+    name: 'translateText',
+    pure: false,
+    standalone: true,
 })
 export class TranslateTextPipe implements PipeTransform {
-	private readonly translate = inject(TranslateService);
+    private readonly translate = inject(TranslateService);
+    private readonly changeDetectorRef = inject(ChangeDetectorRef, { optional: true });
 
-	private currentLang!: string;
+    private currentLang!: string;
 
-	constructor() {
-		this.translate.onLangChange
-			.pipe(
-				map(langChange => langChange.lang),
-				startWith(this.translate.getCurrentLang()),
-				takeUntilDestroyed()
-			)
-			.subscribe(currentLang => {
-				this.currentLang = currentLang;
-			});
-	}
+    constructor() {
+        this.translate.onLangChange
+            .pipe(
+                map(langChange => langChange.lang),
+                startWith(this.translate.getCurrentLang()),
+                takeUntilDestroyed(),
+            )
+            .subscribe(currentLang => {
+                this.currentLang = currentLang;
+                this.changeDetectorRef?.markForCheck();
+            });
+    }
 
-	transform(value: TranslatableText, defaultLang?: string): string {
-		const currentLang = this.currentLang.toUpperCase();
-		if (currentLang in value) return <string>value[currentLang as keyof typeof value];
+    transform(value: TranslatableText, defaultLang?: string): string {
+        const currentLang = this.currentLang.toUpperCase();
+        if (currentLang in value) return <string>value[currentLang as keyof typeof value];
 
-		const defaultLangUpperCase = defaultLang ? defaultLang.toUpperCase() : 'DE';
-		if (defaultLangUpperCase in value) return <string>value[defaultLangUpperCase as keyof typeof value];
+        const defaultLangUpperCase = defaultLang ? defaultLang.toUpperCase() : 'DE';
+        if (defaultLangUpperCase in value)
+            return <string>value[defaultLangUpperCase as keyof typeof value];
 
-		return '';
-	}
+        return '';
+    }
 }

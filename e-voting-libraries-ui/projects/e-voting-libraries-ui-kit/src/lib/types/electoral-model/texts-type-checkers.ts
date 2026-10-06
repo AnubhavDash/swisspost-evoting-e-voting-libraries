@@ -14,12 +14,12 @@
  * limitations under the License.
  */
 
-import {ElectionTexts, VoteTexts} from './presentation-groups';
+import { ElectionTexts, VoteTexts } from './presentation-groups';
 
 export function isVoteTexts(texts: VoteTexts | ElectionTexts): texts is VoteTexts {
-	return 'voteIdentification' in texts;
+    return 'voteIdentification' in texts;
 }
 
 export function isElectionTexts(texts: VoteTexts | ElectionTexts): texts is ElectionTexts {
-	return 'electionGroupIdentification' in texts;
+    return 'electionGroupIdentification' in texts;
 }
