@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { inject, Pipe, PipeTransform } from '@angular/core';
+import { ChangeDetectorRef, inject, Pipe, PipeTransform } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { map, startWith } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -26,6 +26,7 @@ import { TranslatableText } from '../../types/electoral-model';
 })
 export class TranslateTextPipe implements PipeTransform {
     private readonly translate = inject(TranslateService);
+    private readonly changeDetectorRef = inject(ChangeDetectorRef, { optional: true });
 
     private currentLang!: string;
 
@@ -38,6 +39,7 @@ export class TranslateTextPipe implements PipeTransform {
             )
             .subscribe(currentLang => {
                 this.currentLang = currentLang;
+                this.changeDetectorRef?.markForCheck();
             });
     }
 
