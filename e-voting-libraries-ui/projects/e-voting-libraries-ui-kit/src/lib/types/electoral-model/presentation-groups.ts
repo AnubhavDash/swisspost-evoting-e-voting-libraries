@@ -184,17 +184,17 @@ export interface TranslatableText {
     EN?: string;
 }
 
-export const enum ElectionRelation {
+export enum ElectionRelation {
     PRIMARY = 1,
     SECONDARY = 2,
 }
 
-export const enum Eligibility {
+export enum Eligibility {
     EXPLICIT = 'EXPLICIT',
     IMPLICIT = 'IMPLICIT',
 }
 
-export const enum AnswerType {
+export enum AnswerType {
     YES = 'YES',
     NO = 'NO',
     EMPTY = 'EMPTY',
