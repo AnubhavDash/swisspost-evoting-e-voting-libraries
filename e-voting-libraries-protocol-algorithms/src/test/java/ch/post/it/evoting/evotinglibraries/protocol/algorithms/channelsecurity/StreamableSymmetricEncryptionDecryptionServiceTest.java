@@ -20,8 +20,10 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -31,15 +33,22 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.util.Arrays;
 import java.util.Iterator;
+import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 
+import javax.crypto.AEADBadTagException;
+
+import org.bouncycastle.crypto.io.InvalidCipherTextIOException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -70,6 +79,12 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 	private final char[] PASSWORD = "password".toCharArray();
 	private final ImmutableByteArray ASSOCIATED_DATA = ImmutableByteArray.of(new byte[] { 0b11111 });
 
+	private static final int SALT_LENGTH = 16;
+	private static final int NONCE_LENGTH = 12;
+	private static final int TAG_LENGTH = 16;
+	private static final int HEADER_LENGTH = SALT_LENGTH + NONCE_LENGTH;
+	private static final int FORMAT_OVERHEAD = HEADER_LENGTH + TAG_LENGTH;
+
 	@Test
 	@DisplayName("valid values gives the expected plaintext.")
 	void genStreamCiphertextAndGetStreamPlaintext() throws IOException {
@@ -97,12 +112,11 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 			streamableSymmetricEncryptionDecryptionService.genStreamCiphertext(encryptedStream, dataStream, PASSWORD, ASSOCIATED_DATA);
 
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(encryptedStream.toByteArray())) {
-				final IOException exception = assertThrows(IOException.class, () -> {
-					final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is,
-							"ANOTHER_PASSWORD".toCharArray(), ASSOCIATED_DATA);
-					decryptedStream.readAllBytes();
-				});
-				assertEquals("javax.crypto.AEADBadTagException: mac check in GCM failed", exception.getMessage());
+				final InvalidCipherTextIOException exception = assertThrowsExactly(InvalidCipherTextIOException.class,
+						() -> streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, "ANOTHER_PASSWORD".toCharArray(),
+								ASSOCIATED_DATA).readAllBytes());
+
+				assertInstanceOf(AEADBadTagException.class, exception.getCause());
 			}
 		}
 	}
@@ -117,12 +131,11 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 			streamableSymmetricEncryptionDecryptionService.genStreamCiphertext(encryptedStream, dataStream, PASSWORD, ASSOCIATED_DATA);
 
 			try (final ByteArrayInputStream is = new ByteArrayInputStream(encryptedStream.toByteArray())) {
-				final IOException exception = assertThrows(IOException.class, () -> {
-					final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD,
-							ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3));
-					decryptedStream.readAllBytes();
-				});
-				assertEquals("javax.crypto.AEADBadTagException: mac check in GCM failed", exception.getMessage());
+				final InvalidCipherTextIOException exception = assertThrowsExactly(InvalidCipherTextIOException.class,
+						() -> streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD,
+								ImmutableByteArray.of((byte) 1, (byte) 2, (byte) 3)).readAllBytes());
+
+				assertInstanceOf(AEADBadTagException.class, exception.getCause());
 			}
 		}
 	}
@@ -176,6 +189,165 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 				assertArrayEquals(BYTES, decryptedStream.readAllBytes());
 			}
 		}
+	}
+
+	@ParameterizedTest(name = "with {0}")
+	@MethodSource("ciphertextCorruptions")
+	@DisplayName("a corrupted ciphertext is rejected with an AEADBadTagException cause when the whole stream is read.")
+	void genStreamCiphertextAndGetStreamPlaintextCorruptedRejectedOnFullRead(final String description, final UnaryOperator<byte[]> corruption)
+			throws IOException {
+		final byte[] ciphertext = encrypt(BYTES, PASSWORD, ASSOCIATED_DATA);
+		final byte[] corrupted = corruption.apply(ciphertext);
+
+		try (final ByteArrayInputStream is = new ByteArrayInputStream(corrupted)) {
+			final InvalidCipherTextIOException exception = assertThrowsExactly(InvalidCipherTextIOException.class,
+					() -> streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA).readAllBytes(),
+					"expected an authentication failure for %s".formatted(description));
+			assertInstanceOf(AEADBadTagException.class, exception.getCause(), "expected an AEADBadTagException cause for %s".formatted(description));
+		}
+	}
+
+	@Test
+	@DisplayName("an authentication failure surfaces as an IOException caused by a GeneralSecurityException.")
+	void genStreamCiphertextAndGetStreamPlaintextAuthenticationFailureExceptionContract() throws IOException {
+		final byte[] ciphertext = encrypt(BYTES, PASSWORD, ASSOCIATED_DATA);
+		final byte[] tampered = flipAt(ciphertext, ciphertext.length - 1);
+
+		try (final ByteArrayInputStream is = new ByteArrayInputStream(tampered)) {
+			final Throwable thrown = assertThrowsExactly(InvalidCipherTextIOException.class,
+					() -> streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA).readAllBytes());
+			assertInstanceOf(IOException.class, thrown);
+			assertInstanceOf(GeneralSecurityException.class, thrown.getCause());
+		}
+	}
+
+	@Test
+	@DisplayName("a partial read of a large payload followed by a close throws.")
+	void genStreamCiphertextAndGetStreamPlaintextCloseAfterPartialReadThrows() throws IOException {
+		final byte[] ciphertext = encrypt(deterministicBytes(64 * 1024), PASSWORD, ASSOCIATED_DATA);
+
+		try (final ByteArrayInputStream is = new ByteArrayInputStream(ciphertext)) {
+			final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA);
+
+			assertDoesNotThrow(() -> decryptedStream.readNBytes(1));
+			assertThrowsExactly(InvalidCipherTextIOException.class, decryptedStream::close);
+		}
+	}
+
+	@Test
+	@DisplayName("a close without reading throws.")
+	void genStreamCiphertextAndGetStreamPlaintextCloseWithoutReadingThrows() throws IOException {
+		final byte[] ciphertext = encrypt(deterministicBytes(64 * 1024), PASSWORD, ASSOCIATED_DATA);
+
+		try (final ByteArrayInputStream is = new ByteArrayInputStream(ciphertext)) {
+			final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA);
+
+			assertThrowsExactly(InvalidCipherTextIOException.class, decryptedStream::close);
+		}
+	}
+
+	@Test
+	@DisplayName("a partial read of a tampered large payload followed by a close throws.")
+	void genStreamCiphertextAndGetStreamPlaintextTamperedCloseAfterPartialReadThrows() throws IOException {
+		final byte[] ciphertext = encrypt(deterministicBytes(64 * 1024), PASSWORD, ASSOCIATED_DATA);
+		final byte[] tampered = flipAt(ciphertext, ciphertext.length - 1);
+
+		try (final ByteArrayInputStream is = new ByteArrayInputStream(tampered)) {
+			final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA);
+
+			assertDoesNotThrow(() -> decryptedStream.readNBytes(1));
+			assertThrowsExactly(InvalidCipherTextIOException.class, decryptedStream::close);
+		}
+	}
+
+	@Test
+	@DisplayName("a close after a full read is idempotent and does not throw.")
+	void genStreamCiphertextAndGetStreamPlaintextDoubleCloseAfterFullReadDoesNotThrow() throws IOException {
+		final byte[] ciphertext = encrypt(BYTES, PASSWORD, ASSOCIATED_DATA);
+
+		try (final ByteArrayInputStream is = new ByteArrayInputStream(ciphertext)) {
+			final InputStream decryptedStream = streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA);
+
+			assertArrayEquals(BYTES, decryptedStream.readAllBytes());
+			assertDoesNotThrow(decryptedStream::close);
+			assertDoesNotThrow(decryptedStream::close);
+		}
+	}
+
+	@ParameterizedTest(name = "a plaintext of {0} bytes")
+	@ValueSource(ints = { 0, 1, 15, 16, 17, 511, 512, 513 })
+	@DisplayName("a block-boundary plaintext round-trips and tampering is detected.")
+	void genStreamCiphertextAndGetStreamPlaintextBlockBoundary(final int length) throws IOException {
+		final byte[] plaintext = deterministicBytes(length);
+		final byte[] ciphertext = encrypt(plaintext, PASSWORD, ASSOCIATED_DATA);
+
+		try (final ByteArrayInputStream is = new ByteArrayInputStream(ciphertext)) {
+			assertArrayEquals(plaintext,
+					streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA).readAllBytes());
+		}
+
+		final byte[] tampered = flipAt(ciphertext, ciphertext.length - 1);
+		try (final ByteArrayInputStream is = new ByteArrayInputStream(tampered)) {
+			final InvalidCipherTextIOException exception = assertThrowsExactly(InvalidCipherTextIOException.class,
+					() -> streamableSymmetricEncryptionDecryptionService.getStreamPlaintext(is, PASSWORD, ASSOCIATED_DATA).readAllBytes());
+			assertInstanceOf(AEADBadTagException.class, exception.getCause());
+		}
+	}
+
+	@ParameterizedTest(name = "a plaintext of {0} bytes")
+	@ValueSource(ints = { 0, 1, 16, 100, 4096 })
+	@DisplayName("the ciphertext length equals the plaintext length plus the format overhead.")
+	void genStreamCiphertextCiphertextLength(final int length) throws IOException {
+		final byte[] ciphertext = encrypt(deterministicBytes(length), PASSWORD, ASSOCIATED_DATA);
+
+		assertEquals(length + FORMAT_OVERHEAD, ciphertext.length);
+	}
+
+	private byte[] encrypt(final byte[] plaintext, final char[] password, final ImmutableByteArray associatedData) throws IOException {
+		try (final ByteArrayInputStream dataStream = new ByteArrayInputStream(plaintext);
+				final ByteArrayOutputStream encryptedStream = new ByteArrayOutputStream()) {
+			streamableSymmetricEncryptionDecryptionService.genStreamCiphertext(encryptedStream, dataStream, password, associatedData);
+			return encryptedStream.toByteArray();
+		}
+	}
+
+	private static Stream<Arguments> ciphertextCorruptions() {
+		return Stream.of(
+				corruption("a bit flipped in the salt", input -> flipAt(input, 0)),
+				corruption("a bit flipped in the nonce", input -> flipAt(input, SALT_LENGTH)),
+				corruption("a bit flipped in the first ciphertext block", input -> flipAt(input, HEADER_LENGTH)),
+				corruption("a bit flipped in a middle ciphertext block",
+						input -> flipAt(input, HEADER_LENGTH + (input.length - FORMAT_OVERHEAD) / 2)),
+				corruption("a bit flipped in the authentication tag", input -> flipAt(input, input.length - 1)),
+				corruption("the whole authentication tag removed", input -> Arrays.copyOf(input, input.length - TAG_LENGTH)),
+				corruption("the last authentication tag byte removed", input -> Arrays.copyOf(input, input.length - 1)),
+				corruption("the ciphertext truncated in the middle",
+						input -> Arrays.copyOf(input, HEADER_LENGTH + (input.length - FORMAT_OVERHEAD) / 2)),
+				corruption("trailing garbage appended after the tag", StreamableSymmetricEncryptionDecryptionServiceTest::appendGarbage));
+	}
+
+	private static Arguments corruption(final String description, final UnaryOperator<byte[]> operator) {
+		return Arguments.of(description, operator);
+	}
+
+	private static byte[] deterministicBytes(final int length) {
+		final byte[] bytes = new byte[length];
+		for (int i = 0; i < length; i++) {
+			bytes[i] = (byte) (i % 256);
+		}
+		return bytes;
+	}
+
+	private static byte[] flipAt(final byte[] input, final int index) {
+		final byte[] copy = input.clone();
+		copy[index] ^= 0x01;
+		return copy;
+	}
+
+	private static byte[] appendGarbage(final byte[] input) {
+		final byte[] copy = Arrays.copyOf(input, input.length + 4);
+		Arrays.fill(copy, input.length, copy.length, (byte) 0x13);
+		return copy;
 	}
 
 	@Nested

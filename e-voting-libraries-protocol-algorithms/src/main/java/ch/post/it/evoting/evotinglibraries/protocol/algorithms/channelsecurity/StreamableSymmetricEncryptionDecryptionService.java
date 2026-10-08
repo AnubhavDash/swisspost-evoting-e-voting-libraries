@@ -33,12 +33,12 @@ import java.security.spec.AlgorithmParameterSpec;
 import java.util.Arrays;
 
 import javax.crypto.Cipher;
-import javax.crypto.CipherInputStream;
 import javax.crypto.CipherOutputStream;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.bouncycastle.jcajce.io.CipherInputStream;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -80,6 +80,12 @@ public class StreamableSymmetricEncryptionDecryptionService {
 	 * <p>
 	 * Be aware that the security of this mechanism depends on ensuring that nonces are never reused. Consequently, operational measures must
 	 * guarantee that the system calling this method has access to a source of high-quality entropy.
+	 * <p>
+	 * The plaintext must not exceed 2<sup>36</sup> − 32 bytes (64 GiB minus 32 bytes, i.e. 68,719,476,704 bytes), the maximum plaintext length
+	 * permitted by NIST SP 800-38D for a single AES-GCM invocation. Exceeding this limit would cause the 32-bit GCM counter to wrap around and reuse
+	 * keystream, compromising both confidentiality and authenticity. The caller is responsible for ensuring that the input stream respects this
+	 * bound; the underlying provider aborts the encryption with an {@link IllegalStateException} once the limit is reached, leaving a partially
+	 * written, invalid output.
 	 *
 	 * @param outputStream   salt || nonce || C, the salt, nonce and authenticated ciphertext resulting from the encryption.
 	 * @param inputStream    P, the plaintext to be encrypted.
@@ -130,13 +136,24 @@ public class StreamableSymmetricEncryptionDecryptionService {
 	 * The method leverages Java's built-in objects for stream handling, which introduces slight deviations from the pseudo-code specification.
 	 * Instead of accepting a byte array as input, the method takes an input stream and an output stream as arguments. Internally, the method does not
 	 * explicitly use a while loop with endOfData and readNextChunk methods. Instead, it employs an equivalent stream cipher object to process the
-	 * data. Moreover, the implementation does not explicitly invoke the InitAuthenticatedDecryption, UpdatedAuthenticatedDecryption
-	 * and FinalizeAuthenticatedDecryption methods, but relies on Java built-in methods instead.
+	 * data. Moreover, the implementation does not explicitly invoke the InitAuthenticatedDecryption, UpdatedAuthenticatedDecryption and
+	 * FinalizeAuthenticatedDecryption methods, but relies on Java built-in methods instead.
+	 * <p>
+	 * The ciphertext C (including the 16-byte authentication tag) must not exceed 2<sup>36</sup> − 16 bytes, so the full input salt || nonce || C
+	 * must not exceed 2<sup>36</sup> + 12 bytes (68,719,476,748 bytes). This corresponds to the maximum plaintext length of 2<sup>36</sup> − 32 bytes
+	 * permitted by NIST SP 800-38D for a single AES-GCM invocation. Larger inputs cannot have been produced by {@link #genStreamCiphertext} and are
+	 * rejected by the underlying provider with an {@link IllegalStateException}, but only after the plaintext preceding the limit has already been
+	 * exposed.
+	 * <p>
+	 * The returned plaintext is unauthenticated until the stream reaches its end without an exception being thrown; callers must not store or act on
+	 * the returned bytes before then. Closing the stream before its end is reached throws an exception since authentication cannot be completed. Any
+	 * bytes already read must be discarded.
 	 *
 	 * @param inputStream    salt || nonce || C, the salt, nonce and authenticated ciphertext to be decrypted.
 	 * @param password       password, the password to be used.
 	 * @param associatedData additional, non-encrypted input that is authenticated during decryption.
-	 * @return an input stream yielding plaintext bytes while the authenticated ciphertext is consumed.
+	 * @return an input stream yielding the decrypted plaintext bytes, authenticated only once the stream has been fully read to its end without an
+	 * exception being thrown.
 	 */
 	public InputStream getStreamPlaintext(final InputStream inputStream, final char[] password, final ImmutableByteArray associatedData) {
 		checkNotNull(password);
