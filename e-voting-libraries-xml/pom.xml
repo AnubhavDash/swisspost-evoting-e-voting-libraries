@@ -20,7 +20,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.evotinglibraries</groupId>
 		<artifactId>e-voting-libraries</artifactId>
-		<version>1.6.1.2-b5</version>
+		<version>1.6.2.0-RC1</version>
 	</parent>
 
 	<artifactId>e-voting-libraries-xml</artifactId>
@@ -35,7 +35,7 @@
 		<jaxb-maven-plugin.version>4.0.16</jaxb-maven-plugin.version>
 		<jaxb-runtime.version>4.0.9</jaxb-runtime.version>
 		<mapstruct.version>1.6.3</mapstruct.version>
-		<slf4j-api.version>2.0.18</slf4j-api.version>
+		<slf4j-api.version>2.0.20</slf4j-api.version>
 		<jaxb-target-package>${project.groupId}.xml.xmlns</jaxb-target-package>
 		<jaxb-target-directory>${basedir}/target/generated-sources/java</jaxb-target-directory>
 		<xsd-postfix>-SNAPSHOT</xsd-postfix>
