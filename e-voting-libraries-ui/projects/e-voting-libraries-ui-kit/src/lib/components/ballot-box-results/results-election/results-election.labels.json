@@ -2,7 +2,7 @@
     "de": {
         "results.candidateVotes": "Kandidatenstimmen",
         "results.candidateName": "Gesamtname",
-        "results.writeInPositions": "Nicht genannte Personen",
+        "results.writeInPositions": "Andere wählbare Personen",
         "results.writeInPositions.hide": "Ausblenden",
         "results.writeInPositions.show": "Anzeigen"
     },
