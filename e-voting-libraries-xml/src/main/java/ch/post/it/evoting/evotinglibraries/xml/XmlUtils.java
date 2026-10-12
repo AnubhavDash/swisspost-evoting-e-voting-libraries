@@ -22,7 +22,7 @@ import static com.google.common.base.Preconditions.checkState;
 public class XmlUtils {
 
 	private XmlUtils() {
-		//Intentionally left blank
+		//Intentionally left blank.
 	}
 
 	/**
