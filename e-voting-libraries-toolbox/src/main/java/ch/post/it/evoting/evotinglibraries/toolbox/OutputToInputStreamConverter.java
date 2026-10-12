@@ -15,6 +15,8 @@
  */
 package ch.post.it.evoting.evotinglibraries.toolbox;
 
+import static com.google.common.base.Preconditions.checkArgument;
+
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
@@ -45,6 +47,8 @@ import java.util.function.Consumer;
  */
 public class OutputToInputStreamConverter implements Closeable {
 
+	private static final int DEFAULT_PIPE_SIZE = 1024 * 1024;
+
 	private final PipedOutputStream pipedOutputStream;
 	private final PipedInputStream pipedInputStream;
 
@@ -55,14 +59,26 @@ public class OutputToInputStreamConverter implements Closeable {
 	private final CountDownLatch outputProcessFinishLatch = new CountDownLatch(1);
 
 	/**
-	 * Creates a new converter. Cannot be reused.
+	 * Creates a new converter with the default pipe buffer size of 1 MB. Cannot be reused.
 	 *
-	 * @throws IOException When the initialization of the streams fails.
+	 * @throws IOException if the initialization of the streams fails.
 	 */
 	public OutputToInputStreamConverter() throws IOException {
+		this(DEFAULT_PIPE_SIZE);
+	}
+
+	/**
+	 * Creates a new converter with the given pipe buffer size. Cannot be reused.
+	 *
+	 * @param pipeSize the size of the pipe's buffer, in bytes. Must be strictly positive.
+	 * @throws IOException              if the initialization of the streams fails.
+	 * @throws IllegalArgumentException if {@code pipeSize <= 0}.
+	 */
+	public OutputToInputStreamConverter(final int pipeSize) throws IOException {
+		checkArgument(pipeSize > 0, "The pipe size must be strictly positive. [pipeSize: %s]", pipeSize);
 
 		// Initialize the piped input stream. Wrap some calls to manage the throw of detected output stream exception
-		pipedInputStream = new PipedInputStream() {
+		pipedInputStream = new PipedInputStream(pipeSize) {
 
 			@Override
 			public synchronized int read() throws IOException {
