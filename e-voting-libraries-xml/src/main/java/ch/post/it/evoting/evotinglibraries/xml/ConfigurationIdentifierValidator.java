@@ -27,6 +27,8 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import javax.xml.datatype.XMLGregorianCalendar;
+
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPositionsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
@@ -37,8 +39,6 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePosi
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CountingCircleType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.DomainOfInfluenceType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
@@ -67,11 +67,11 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.WriteInPositi
 public class ConfigurationIdentifierValidator {
 
 	private ConfigurationIdentifierValidator() {
-		//Intentionally left blank.
+		// Intentionally left blank.
 	}
 
 	/**
-	 * The identifiers of the configuration XML must be globally unique, with exactly 5 exceptions:
+	 * The identifiers of the configuration XML must be globally unique, with exactly 3 exceptions:
 	 * <ol>
 	 *     <li>{@code electionGroupIdentification}/{@code electionIdentification}: an election group that contains exactly one election is allowed to
 	 *     reuse its {@code electionGroupIdentification} as the {@code electionIdentification} of that single election.</li>
@@ -79,23 +79,27 @@ public class ConfigurationIdentifierValidator {
 	 *     primary and the secondary election of an election group.</li>
 	 *     <li>{@code candidateListIdentification}: a candidate accumulated several times on the same list is allowed to share the same
 	 *     {@code candidateListIdentification} across its positions on that list.</li>
-	 *     <li>{@code domainOfInfluenceIdentification}: the same domain of influence is allowed to appear with the same {@code domainOfInfluenceIdentification} in different authorizations.</li>
-	 *     <li>{@code countingCircleIdentification}: the same counting circle is allowed to appear with the same {@code countingCircleIdentification} in all authorizations.</li>
 	 * </ol>
+	 * <p>
+	 * The {@code domainOfInfluenceIdentification} and {@code countingCircleIdentification} reference existing domain of influence and counting circle respectively.
+	 * The same {@code domainOfInfluenceIdentification} is allowed to be referenced multiple times in different authorizations.
+	 * And the same {@code countingCircleIdentification} is allowed to be referenced multiple times in all authorizations.
 	 * <p>
 	 * All other identifiers of the {@link Configuration} must be strictly globally unique. Some of these are already partially enforced by the XSD uniqueness
 	 * constraints ({@value ch.post.it.evoting.evotinglibraries.xml.XsdConstants#CANTON_CONFIG_XSD}).
 	 *
 	 * @param configuration the configuration XML to validate. Must be non-null.
+	 * @return the validated configuration XML.
 	 * @throws IllegalArgumentException if the identifiers are not unique, taking into account the exceptions.
 	 */
-	public static void validateUniqueIdentifiers(final Configuration configuration) {
+	public static Configuration validateUniqueIdentifiers(final Configuration configuration) {
 		checkNotNull(configuration);
 
 		final Set<String> seen = new HashSet<>();
 		final List<String> duplicateIdentifiers = getIdentifiers(configuration)
 				.filter(identifier -> !seen.add(identifier))
 				.distinct()
+				.sorted()
 				.toList();
 		checkArgument(duplicateIdentifiers.isEmpty(), """
 						The Configuration contains invalid duplicate identifiers.
@@ -103,11 +107,11 @@ public class ConfigurationIdentifierValidator {
 						\t1. electionGroupIdentification/electionIdentification: election groups that contain exactly one election.
 						\t2. candidateIdentification: same explicit candidates in primary/secondary elections.
 						\t3. candidateListIdentification: accumulated candidates in a same list.
-						\t4. domainOfInfluenceIdentification: same domain of influence in different authorizations.
-						\t5. countingCircleIdentification: same counting circle in authorizations.
 						The duplicate identifiers are:  %s.
 						""",
 				duplicateIdentifiers);
+
+		return configuration;
 	}
 
 	/**
@@ -169,25 +173,49 @@ public class ConfigurationIdentifierValidator {
 					.map(CandidateType::getCandidateIdentification);
 		}
 
+		return getCandidateIdentifiersPrimarySecondaryElections(electionInformation);
+	}
+
+	private static Stream<String> getCandidateIdentifiersPrimarySecondaryElections(final List<ElectionInformationType> electionInformation) {
+
+		// The CandidateType has no equals method, hence we need to create a record, which has content-based equals by default, to be able to
+		// properly compare the candidates.
+		record Candidate(String candidateIdentification, String familyName, String firstName, String callName, XMLGregorianCalendar dateOfBirth,
+						 XMLGregorianCalendar yearOfBirth) {
+			Candidate(final CandidateType candidateType) {
+				this(candidateType.getCandidateIdentification(), candidateType.getFamilyName(), candidateType.getFirstName(),
+						candidateType.getCallName(), candidateType.getDateOfBirth(), candidateType.getYearOfBirth());
+			}
+		}
+
 		final List<String> candidateIdentifications = electionInformation.getFirst().getCandidate().stream()
 				.map(CandidateType::getCandidateIdentification)
 				.toList();
 
-		final List<String> explicitCandidateIdentifications = electionInformation.getFirst().getCandidate().stream()
+		final List<Candidate> explicitCandidates = electionInformation.getFirst().getCandidate().stream()
 				.filter(candidate -> candidate.getEligibility() == EligibilityType.EXPLICIT)
-				.map(CandidateType::getCandidateIdentification)
+				.map(Candidate::new)
 				.toList();
 
 		final Stream<String> otherElectionsCandidateIdentifications = electionInformation.subList(1, electionInformation.size()).stream()
 				.map(electionInformationType -> {
-					final List<String> modifiedCandidateIdentifications = new ArrayList<>(electionInformationType.getCandidate().stream()
-							.map(CandidateType::getCandidateIdentification)
+					final List<Candidate> modifiedCandidates = new ArrayList<>(electionInformationType.getCandidate().stream()
+							.map(Candidate::new)
 							.toList());
+					final Set<Candidate> otherExplicitCandidates = electionInformationType.getCandidate().stream()
+							.filter(candidate -> candidate.getEligibility() == EligibilityType.EXPLICIT)
+							.map(Candidate::new)
+							.collect(Collectors.toSet());
 
-					explicitCandidateIdentifications.stream().distinct().forEach(modifiedCandidateIdentifications::remove);
+					explicitCandidates.stream()
+							.distinct()
+							.filter(otherExplicitCandidates::contains)
+							.forEach(modifiedCandidates::remove);
 
-					return modifiedCandidateIdentifications;
-				}).flatMap(List::stream);
+					return modifiedCandidates;
+				})
+				.flatMap(List::stream)
+				.map(Candidate::candidateIdentification);
 
 		return Stream.of(candidateIdentifications.stream(), otherElectionsCandidateIdentifications).flatMap(Function.identity());
 	}
@@ -329,20 +357,28 @@ public class ConfigurationIdentifierValidator {
 	}
 
 	/**
-	 * Ignore duplicate identifier {@code domainOfInfluenceIdentification} of authorization objects across different authorizations. The candidate
-	 * authorization objects sharing a {@code domainOfInfluenceIdentification} within the same authorization are not ignored and are still reported as
-	 * a duplicate.
+	 * Ignore duplicate identifier {@code domainOfInfluenceIdentification} of authorization objects across different authorizations. The authorization
+	 * objects sharing a {@code domainOfInfluenceIdentification} within the same authorization are not ignored and are still reported as a duplicate.
 	 */
 	private static Stream<String> getDomainOfInfluenceIdentifiers(final AuthorizationsType authorizationsType) {
-		final Set<String> seenAcrossAuthorizations = new HashSet<>();
+
+		// The DomainOfInfluenceType has no equals method, hence we need to create a record, which has content-based equals by default, to be able to
+		// properly compare the domain of influences.
+		record DomainOfInfluence(String domainOfInfluenceIdentification, String domainOfInfluenceName) {}
+
+		final Set<DomainOfInfluence> seenAcrossAuthorizations = new HashSet<>();
 		return authorizationsType.getAuthorization().stream()
 				.flatMap(authorizationType -> {
-					final Set<String> seenInAuthorization = new HashSet<>();
+					final Set<DomainOfInfluence> seenInAuthorization = new HashSet<>();
 					return authorizationType.getAuthorizationObject().stream()
 							.map(AuthorizationObjectType::getDomainOfInfluence)
-							.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
-							.filter(domainOfInfluenceIdentification -> !seenInAuthorization.add(domainOfInfluenceIdentification)
-									|| seenAcrossAuthorizations.add(domainOfInfluenceIdentification));
+							.map(domainOfInfluenceType -> new DomainOfInfluence(
+									domainOfInfluenceType.getDomainOfInfluenceIdentification(),
+									domainOfInfluenceType.getDomainOfInfluenceName())
+							)
+							.filter(domainOfInfluence -> !seenInAuthorization.add(domainOfInfluence)
+									|| seenAcrossAuthorizations.add(domainOfInfluence))
+							.map(DomainOfInfluence::domainOfInfluenceIdentification);
 				});
 	}
 
@@ -350,12 +386,21 @@ public class ConfigurationIdentifierValidator {
 	 * Ignore duplicate identifier {@code countingCircleIdentification} of authorization objects on all authorizations.
 	 */
 	private static Stream<String> getCountingCircleIdentifiers(final AuthorizationsType authorizationsType) {
+
+		// The CountingCircleType has no equals method, hence we need to create a record, which has content-based equals by default, to be able to
+		// properly compare the counting circles.
+		record CountingCircle(String countingCircleIdentification, String countingCircleName) {}
+
 		return authorizationsType.getAuthorization().stream()
 				.map(AuthorizationType::getAuthorizationObject)
 				.flatMap(List::stream)
 				.map(AuthorizationObjectType::getCountingCircle)
-				.map(CountingCircleType::getCountingCircleIdentification)
-				.distinct();
+				.map(countingCircleType -> new CountingCircle(
+						countingCircleType.getCountingCircleIdentification(),
+						countingCircleType.getCountingCircleName())
+				)
+				.distinct()
+				.map(CountingCircle::countingCircleIdentification);
 	}
 
 	private static Stream<String> getRegisterIdentifiers(final RegisterType registerType) {

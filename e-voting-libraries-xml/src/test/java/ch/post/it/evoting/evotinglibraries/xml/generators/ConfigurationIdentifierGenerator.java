@@ -15,7 +15,11 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.generators;
 
+import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.now;
+import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.toXMLGregorianCalendar;
+
 import java.math.BigInteger;
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.stream.IntStream;
 
@@ -50,6 +54,10 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationG
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TiebreakAnswerType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoterType;
@@ -124,13 +132,30 @@ public final class ConfigurationIdentifierGenerator {
 	}
 
 	public static CandidateType explicitCandidate(final String candidateId) {
-		return candidate(candidateId).withEligibility(EligibilityType.EXPLICIT);
+		final LocalDateTime date = now();
+		return explicitCandidate(candidateId, "familyName %s".formatted(candidateId), "firstName %s".formatted(candidateId),
+				"callName %s".formatted(candidateId), date, date);
+	}
+
+	public static CandidateType explicitCandidate(final String candidateId, final String familyName, final String firstName, final String callName,
+			final LocalDateTime dateOfBirth, final LocalDateTime yearOfBirth) {
+		return candidate(candidateId)
+				.withEligibility(EligibilityType.EXPLICIT)
+				.withFamilyName(familyName)
+				.withFirstName(firstName)
+				.withCallName(callName)
+				.withDateOfBirth(toXMLGregorianCalendar(dateOfBirth))
+				.withYearOfBirth(toXMLGregorianCalendar(yearOfBirth));
 	}
 
 	public static ListType list(final String listId, final CandidatePositionType... candidatePositions) {
 		return new ListType()
 				.withListIdentification(listId)
 				.withCandidatePosition(candidatePositions);
+	}
+
+	public static ListUnionType listUnion(final String listUnionId) {
+		return new ListUnionType().withListUnionIdentification(listUnionId);
 	}
 
 	public static CandidatePositionType candidatePosition(final String candidateListId, final String candidateId) {
@@ -155,11 +180,39 @@ public final class ConfigurationIdentifierGenerator {
 				.withStandardBallot(standardBallot);
 	}
 
+	public static BallotType ballot(final String ballotId, final VariantBallotType variantBallotType) {
+		return new BallotType()
+				.withBallotIdentification(ballotId)
+				.withVariantBallot(variantBallotType);
+	}
+
 	public static StandardBallotType standardBallot(final String questionId, final String... answerIds) {
 		return new StandardBallotType()
 				.withQuestionIdentification(questionId)
 				.withAnswer(Arrays.stream(answerIds)
 						.map(answerId -> new StandardAnswerType().withAnswerIdentification(answerId))
+						.toList());
+	}
+
+	public static VariantBallotType variantBallot(final StandardQuestionType standardQuestionType, final TieBreakQuestionType tieBreakQuestionType) {
+		return new VariantBallotType()
+				.withStandardQuestion(standardQuestionType)
+				.withTieBreakQuestion(tieBreakQuestionType);
+	}
+
+	public static StandardQuestionType standardQuestionType(final String questionId, final String... answerIds) {
+		return new StandardQuestionType()
+				.withQuestionIdentification(questionId)
+				.withAnswer(Arrays.stream(answerIds)
+						.map(answerId -> new StandardAnswerType().withAnswerIdentification(answerId))
+						.toList());
+	}
+
+	public static TieBreakQuestionType tieBreakQuestionType(final String questionId, final String... answerIds) {
+		return new TieBreakQuestionType()
+				.withQuestionIdentification(questionId)
+				.withAnswer(Arrays.stream(answerIds)
+						.map(answerId -> new TiebreakAnswerType().withAnswerIdentification(answerId))
 						.toList());
 	}
 
@@ -190,11 +243,21 @@ public final class ConfigurationIdentifierGenerator {
 	}
 
 	public static AuthorizationType authorization(final String authorizationId, final String domainOfInfluenceId, final String countingCircleId) {
+		return authorization(authorizationId, domainOfInfluenceId, "domain of influence name %s".formatted(domainOfInfluenceId), countingCircleId,
+				"counting circle name %s".formatted(countingCircleId));
+	}
+
+	public static AuthorizationType authorization(final String authorizationId, final String domainOfInfluenceId, final String domainOfInfluenceName,
+			final String countingCircleId, final String countingCircleName) {
 		return new AuthorizationType()
 				.withAuthorizationIdentification(authorizationId)
 				.withAuthorizationObject(new AuthorizationObjectType()
-						.withDomainOfInfluence(new DomainOfInfluenceType().withDomainOfInfluenceIdentification(domainOfInfluenceId))
-						.withCountingCircle(new CountingCircleType().withCountingCircleIdentification(countingCircleId)));
+						.withDomainOfInfluence(new DomainOfInfluenceType()
+								.withDomainOfInfluenceIdentification(domainOfInfluenceId)
+								.withDomainOfInfluenceName(domainOfInfluenceName))
+						.withCountingCircle(new CountingCircleType()
+								.withCountingCircleIdentification(countingCircleId)
+								.withCountingCircleName(countingCircleName)));
 	}
 
 	public static AuthorizationType authorization(final String authorizationId, final AuthorizationObjectType... authorizationObjects) {
@@ -204,9 +267,27 @@ public final class ConfigurationIdentifierGenerator {
 	}
 
 	public static AuthorizationObjectType authorizationObject(final String domainOfInfluenceId, final String countingCircleId) {
+		return authorizationObject(domainOfInfluenceId, "domain of influence name %s".formatted(domainOfInfluenceId), countingCircleId,
+				"counting circle name %s".formatted(countingCircleId));
+	}
+
+	public static AuthorizationObjectType authorizationObject(final String domainOfInfluenceId, final String doimainOfInfluenceName,
+			final String countingCircleId, final String countingCircleName) {
 		return new AuthorizationObjectType()
-				.withDomainOfInfluence(new DomainOfInfluenceType().withDomainOfInfluenceIdentification(domainOfInfluenceId))
-				.withCountingCircle(new CountingCircleType().withCountingCircleIdentification(countingCircleId));
+				.withDomainOfInfluence(new DomainOfInfluenceType()
+						.withDomainOfInfluenceIdentification(domainOfInfluenceId)
+						.withDomainOfInfluenceName(doimainOfInfluenceName)
+				)
+				.withCountingCircle(new CountingCircleType()
+						.withCountingCircleIdentification(countingCircleId)
+						.withCountingCircleName(countingCircleName)
+				);
+	}
+
+	public static RegisterType register(final String... voterIds) {
+		return new RegisterType().withVoter(Arrays.stream(voterIds)
+				.map(voterId -> new VoterType().withVoterIdentification(voterId))
+				.toList());
 	}
 
 	private static ElectionType election(final String electionId, final BigInteger candidateAccumulation) {
@@ -223,10 +304,6 @@ public final class ConfigurationIdentifierGenerator {
 		return new PresentationGroupElectionGroupsType().withElectionGroup(new PresentationGroupElectionGroupType()
 				.withElections(new PresentationGroupElectionsType()
 						.withElection(new PresentationGroupElectionType().withAbstentionPositions(abstentionPositions))));
-	}
-
-	private static ListUnionType listUnion(final String listUnionId) {
-		return new ListUnionType().withListUnionIdentification(listUnionId);
 	}
 
 	private static ElectoralBoardType electoralBoard(final String electoralBoardId) {
