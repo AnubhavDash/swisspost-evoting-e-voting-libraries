@@ -18,14 +18,18 @@ package ch.post.it.evoting.evotinglibraries.domain.tally;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
@@ -100,10 +104,7 @@ public class ElectionEventResultUtils {
 				domainsOfInfluence, tallyComponentVotesPayload.getDecodedVotes());
 
 		// The election results are the combination of the election candidates results and the election supplementary votes.
-		// We can safely merge the two maps because the keys are unique.
-		final Map<String, Integer> electionsResults = new HashMap<>();
-		electionsResults.putAll(electionCandidatesResults);
-		electionsResults.putAll(electionSupplementaryVotesResults);
+		final Map<String, Integer> electionsResults = mergeElectionsResults(electionCandidatesResults, electionSupplementaryVotesResults);
 
 		// Write-ins results.
 		final Map<String, ImmutableList<String>> writeInsResults = computeWriteInsResults(electionEventContext,
@@ -113,6 +114,29 @@ public class ElectionEventResultUtils {
 		return new BallotBoxResult(ballotBoxId, verificationCardSetContext.getVerificationCardSetDescription(),
 				verificationCardSetContext.getNumberOfEligibleVoters(), tallyComponentVotesPayload.getDecodedVotes().size(), relatedVoteTextsList,
 				ImmutableMap.from(votesResults), relatedElectionTextsList, ImmutableMap.from(electionsResults), ImmutableMap.from(writeInsResults));
+	}
+
+	/**
+	 * Merges the election candidates results and the election supplementary votes results into a single map.
+	 * <p>
+	 * Both maps are keyed by {@code electionIdentification|identifier} which have to be distinct.
+	 *
+	 * @throws IllegalStateException if the two maps share one or more keys.
+	 */
+	@VisibleForTesting
+	static Map<String, Integer> mergeElectionsResults(final Map<String, Integer> electionCandidatesResults,
+			final Map<String, Integer> electionSupplementaryVotesResults) {
+		final Set<String> overlappingKeys = electionCandidatesResults.keySet().stream()
+				.filter(electionSupplementaryVotesResults::containsKey)
+				.collect(Collectors.toCollection(TreeSet::new));
+		checkState(overlappingKeys.isEmpty(),
+				"The election candidates results and the election supplementary votes results must not share keys. [overlappingKeys: %s]",
+				overlappingKeys);
+
+		final Map<String, Integer> electionsResults = new HashMap<>();
+		electionsResults.putAll(electionCandidatesResults);
+		electionsResults.putAll(electionSupplementaryVotesResults);
+		return electionsResults;
 	}
 
 	/**
@@ -137,7 +161,8 @@ public class ElectionEventResultUtils {
 	 * The result is a map with the vote identification as key and the number of occurrences of this vote as value. The key is built using the
 	 * question identification and the answer identification.
 	 */
-	private static Map<String, Integer> computeVotesResults(final ImmutableList<VoteTexts> relatedVoteTextsList,
+	@VisibleForTesting
+	static Map<String, Integer> computeVotesResults(final ImmutableList<VoteTexts> relatedVoteTextsList,
 			final Map<String, Integer> votingOptionOccurrence) {
 
 		return relatedVoteTextsList.stream()
@@ -174,7 +199,8 @@ public class ElectionEventResultUtils {
 	 * The result is a map with the candidate identification as key and the number of occurrences of this candidate as value. The key is built using
 	 * the election identification and the candidate identification.
 	 */
-	private static Map<String, Integer> computeElectionCandidatesResults(final ImmutableList<ElectionTexts> relatedElectionTextsList,
+	@VisibleForTesting
+	static Map<String, Integer> computeElectionCandidatesResults(final ImmutableList<ElectionTexts> relatedElectionTextsList,
 			final Map<String, Integer> votingOptionOccurrence) {
 		return relatedElectionTextsList.stream()
 				.flatMap(electionTexts -> electionTexts.electionsInformation().stream()) // Election information
