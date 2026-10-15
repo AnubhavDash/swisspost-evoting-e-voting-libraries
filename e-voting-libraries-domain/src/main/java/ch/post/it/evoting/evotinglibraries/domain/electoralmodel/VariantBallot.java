@@ -42,11 +42,10 @@ public final class VariantBallot extends Ballot {
 			final ImmutableList<StandardQuestion> standardQuestions,
 			@JsonProperty(value = "tieBreakQuestions", required = true)
 			final ImmutableList<TieBreakQuestion> tieBreakQuestions) {
+		checkArgument(checkNotNull(standardQuestions).size() >= 2, "There must be at least two standard questions.");
 		super(ballotIdentification, ballotPosition);
-		this.standardQuestions = checkNotNull(standardQuestions);
+		this.standardQuestions = standardQuestions;
 		this.tieBreakQuestions = checkNotNull(tieBreakQuestions);
-
-		checkArgument(standardQuestions.size() >= 2, "There must be at least two standard questions.");
 	}
 
 	public ImmutableList<StandardQuestion> getStandardQuestions() {
