@@ -28,11 +28,9 @@
                 <ng-content></ng-content>
             </div>
 
-            <ul class="navbar-nav ms-auto gap-3" role="menubar">
-                <li class="nav-item" display="dynamic">
-                    <ev-language-selector></ev-language-selector>
-                </li>
-            </ul>
+            <div class="navbar-nav ms-auto gap-3">
+                <ev-language-selector></ev-language-selector>
+            </div>
             <span class="navbar-brand fw-light ms-3 text-uppercase version">{{ version }}</span>
         </div>
     </nav>

@@ -50,13 +50,12 @@ public final class StandardBallot extends Ballot {
 			final BallotQuestion ballotQuestion,
 			@JsonProperty(value = "answers", required = true)
 			final ImmutableList<StandardAnswer> answers) {
+		checkArgument(!checkNotNull(answers).isEmpty(), "There must be at least one answer.");
 		super(ballotIdentification, ballotPosition);
 		this.questionIdentification = validateXsToken(questionIdentification);
 		this.questionNumber = validateNonBlankUCS(questionNumber);
 		this.ballotQuestion = checkNotNull(ballotQuestion);
-		this.answers = checkNotNull(answers);
-
-		checkArgument(!answers.isEmpty(), "There must be at least one answer.");
+		this.answers = answers;
 	}
 
 	public String getQuestionIdentification() {
