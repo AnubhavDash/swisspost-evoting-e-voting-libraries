@@ -15,8 +15,10 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.tally;
 
+import static ch.post.it.evoting.evotinglibraries.domain.JsonSchemaConstants.TALLY_COMPONENT_VOTES_PAYLOAD_SCHEMA;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.JsonSchemaValidation.validate;
 
 import java.util.Arrays;
 
@@ -37,7 +39,8 @@ public class TallyComponentVotesPayloadDeserializer extends ValueDeserializer<Ta
 
 	@Override
 	public TallyComponentVotesPayload deserialize(final JsonParser parser, final DeserializationContext context) {
-		final JsonNode node = parser.readValueAsTree();
+
+		final JsonNode node = validate(parser.readValueAsTree(), TALLY_COMPONENT_VOTES_PAYLOAD_SCHEMA);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = GqGroupCache.getInstance().getGqGroupFromContext(context, encryptionGroupNode);
 
@@ -57,7 +60,7 @@ public class TallyComponentVotesPayloadDeserializer extends ValueDeserializer<Ta
 				.collect(toImmutableList());
 
 		final ImmutableList<ImmutableList<String>> decodedWriteInVotes = Arrays.stream(context
-						.readTreeAsValue(node.get("decodedWriteIns"),  String[][].class))
+						.readTreeAsValue(node.get("decodedWriteIns"), String[][].class))
 				.map(Arrays::stream)
 				.map(stream -> stream.collect(toImmutableList()))
 				.collect(toImmutableList());
