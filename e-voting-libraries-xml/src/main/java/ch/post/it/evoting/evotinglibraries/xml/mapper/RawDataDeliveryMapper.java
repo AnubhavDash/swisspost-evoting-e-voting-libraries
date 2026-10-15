@@ -15,17 +15,18 @@
  */
 package ch.post.it.evoting.evotinglibraries.xml.mapper;
 
-import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap.Entry.comparingByKey;
 import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.toXMLGregorianCalendar;
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
-import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -59,14 +60,12 @@ import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
 import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPayload;
 import ch.post.it.evoting.evotinglibraries.xml.XmlNormalizer;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ContestType;
-import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.CountingCircleType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInformationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
@@ -90,19 +89,21 @@ public class RawDataDeliveryMapper {
 	}
 
 	/**
-	 * @param configuration                                    the configuration of the event.
-	 * @param authorizationNameToTallyComponentVotesPayloadMap a map with the authorization name as key, and the related tally component votes payload
-	 *                                                         as value.
+	 * @param configuration                                the configuration of the event.
+	 * @param authorizationToTallyComponentVotesPayloadMap a map with the authorization as key, and the related tally component votes payload as
+	 *                                                     value.
 	 * @return the normalized eCH-0222.
 	 */
 	public static Delivery createECH0222(final Configuration configuration,
-			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap) {
 		checkNotNull(configuration);
-		checkNotNull(authorizationNameToTallyComponentVotesPayloadMap);
+		checkNotNull(authorizationToTallyComponentVotesPayloadMap);
+
+		validateAuthorizationDoiAssignments(configuration);
 
 		final Delivery deliveryResult = new Delivery();
 		deliveryResult.setDeliveryHeader(createDeliveryHeader());
-		deliveryResult.setRawDataDelivery(createRawDataDelivery(configuration, authorizationNameToTallyComponentVotesPayloadMap));
+		deliveryResult.setRawDataDelivery(createRawDataDelivery(configuration, authorizationToTallyComponentVotesPayloadMap));
 
 		final XmlNormalizer xmlNormalizer = new XmlNormalizer();
 
@@ -121,11 +122,11 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static EventRawDataDelivery createRawDataDelivery(final Configuration configuration,
-			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap) {
 		final EventRawDataDelivery eventRawDataDelivery = new EventRawDataDelivery();
 
 		eventRawDataDelivery.setReportingBody(createReportingBody());
-		eventRawDataDelivery.setRawData(createRawData(configuration, authorizationNameToTallyComponentVotesPayloadMap));
+		eventRawDataDelivery.setRawData(createRawData(configuration, authorizationToTallyComponentVotesPayloadMap));
 
 		return eventRawDataDelivery;
 	}
@@ -147,70 +148,68 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static RawDataType createRawData(final Configuration configuration,
-			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
+			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap) {
 		final RawDataType rawDataType = new RawDataType();
 
 		rawDataType.setContestIdentification(configuration.getContest().getContestIdentification());
-		rawDataType.setCountingCircleRawData(createCountingCircleRawData(configuration, authorizationNameToTallyComponentVotesPayloadMap));
+		rawDataType.setCountingCircleRawData(createCountingCircleRawData(configuration, authorizationToTallyComponentVotesPayloadMap));
 
 		return rawDataType;
 	}
 
 	private static List<RawDataType.CountingCircleRawData> createCountingCircleRawData(final Configuration configuration,
-			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationNameToTallyComponentVotesPayloadMap) {
-		final Map<String, List<String>> ccIdsToDoiIds = configuration.getAuthorizations().getAuthorization().stream()
-				.flatMap(authorizationType -> authorizationType.getAuthorizationObject().stream())
-				.map(authorizationObjectType -> new AbstractMap.SimpleEntry<>(
-						authorizationObjectType.getCountingCircle().getCountingCircleIdentification(),
-						authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification()
-				))
-				.collect(Collectors.groupingBy(
-						AbstractMap.SimpleEntry::getKey,
-						Collectors.mapping(AbstractMap.SimpleEntry::getValue, Collectors.toList())
-				));
+			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap) {
+		final Map<String, List<PayloadAndDois>> ccIdToPayloadAndDois = new HashMap<>();
+		authorizationToTallyComponentVotesPayloadMap.entrySet().forEach(entry -> {
+			final Map<String, List<String>> ccIdToDoiIds = entry.key().getAuthorizationObject().stream()
+					.collect(Collectors.groupingBy(
+							authorizationObjectType -> authorizationObjectType.getCountingCircle().getCountingCircleIdentification(),
+							Collectors.mapping(
+									authorizationObjectType -> authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification(),
+									Collectors.toList()
+							)
+					));
 
-		final ImmutableMap<String, List<TallyComponentVotesPayload>> ccIdToTallyComponentVotesPayloads = ImmutableMap.from(
-				ccIdsToDoiIds.keySet().stream()
-						.flatMap(countingCircleId ->
-								authorizationNameToTallyComponentVotesPayloadMap.entrySet().stream()
-										.filter(entry -> entry.key().getAuthorizationObject().stream()
-												.map(AuthorizationObjectType::getCountingCircle)
-												.map(CountingCircleType::getCountingCircleIdentification)
-												.anyMatch(countingCircleId::equals))
-										.map(entry -> new AbstractMap.SimpleEntry<>(countingCircleId, entry.value()))
-						)
-						.collect(Collectors.groupingBy(AbstractMap.SimpleEntry::getKey,
-								Collectors.mapping(AbstractMap.SimpleEntry::getValue, Collectors.toList()))));
+			ccIdToDoiIds.forEach((countingCircleId, doiIds) -> ccIdToPayloadAndDois
+					.computeIfAbsent(countingCircleId, ignored -> new ArrayList<>())
+					.add(new PayloadAndDois(entry.value(), doiIds)));
+		});
 
-		return ccIdToTallyComponentVotesPayloads.entrySet().stream()
-				.sorted(comparingByKey())
+		return ccIdToPayloadAndDois.entrySet().stream()
+				.sorted(Map.Entry.comparingByKey())
 				.map(entry -> {
-					final String ccId = entry.key();
-					final List<TallyComponentVotesPayload> tallyComponentVotesPayloads = entry.value().stream()
-							.sorted(Comparator.comparing(TallyComponentVotesPayload::getBallotBoxId))
+					final String ccId = entry.getKey();
+					final List<PayloadAndDois> payloadAndDois = entry.getValue().stream()
+							.sorted(Comparator.comparing(payloadAndDoi -> payloadAndDoi.payload().getBallotBoxId()))
 							.toList();
-
-					final List<String> doiIds = ccIdsToDoiIds.get(ccId);
-
 					final ContestType contest = configuration.getContest();
 
 					final List<VoteType> voteTypes = contest.getVoteInformation().stream()
 							.map(VoteInformationType::getVote)
-							.filter(voteType -> doiIds.contains(voteType.getDomainOfInfluence()))
+							.filter(voteType -> payloadAndDois.stream()
+									.anyMatch(payloadAndDoi -> payloadAndDoi.doiIds().contains(voteType.getDomainOfInfluence())))
 							.toList();
-					final List<VoteRawDataType> voteRawData = createVoteRawData(voteTypes, tallyComponentVotesPayloads);
+					final List<VoteRawDataType> voteRawData = combineVoteRawData(voteTypes, payloadAndDois);
 
 					final List<ElectionGroupType> electionGroupTypes = contest.getElectionGroup().stream()
-							.filter(electionGroupType -> doiIds.contains(
-									electionGroupType.getDomainOfInfluence()))
+							.filter(electionGroupType -> payloadAndDois.stream()
+									.anyMatch(payloadAndDoi -> payloadAndDoi.doiIds().contains(electionGroupType.getDomainOfInfluence())))
 							.toList();
-					final ElectionGroupBallotRawDataAndInvalidVotes electionGroupBallotRawDataAndInvalidVotes = createElectionGroupBallotRawData(
-							electionGroupTypes, tallyComponentVotesPayloads);
+					final List<ElectionGroupBallotRawDataAndInvalidVotes> electionGroupBallotRawDataAndInvalidVotes = payloadAndDois.stream()
+							.map(payloadAndDoi ->
+									createElectionGroupBallotRawData(contest.getElectionGroup(), payloadAndDoi.doiIds(),
+											List.of(payloadAndDoi.payload())))
+							.toList();
+					final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = combineElectionGroupBallotRawData(
+							electionGroupTypes, electionGroupBallotRawDataAndInvalidVotes);
 
-					final int numberOfVotes = (int) tallyComponentVotesPayloads.stream()
+					final int numberOfVotes = (int) payloadAndDois.stream()
+							.map(PayloadAndDois::payload)
 							.mapToLong(payload -> payload.getDecryptedVotes().size()).sum();
 					// The eCH-0222 standard filters out votes for party lists without candidates when the minimalCandidateSelection parameter is set to 1 and reports them as invalid votes.
-					final long numberOfInvalidVotes = electionGroupBallotRawDataAndInvalidVotes.numberOfInvalidVotes();
+					final long numberOfInvalidVotes = electionGroupBallotRawDataAndInvalidVotes.stream()
+							.mapToLong(ElectionGroupBallotRawDataAndInvalidVotes::numberOfInvalidVotes)
+							.sum();
 
 					final VotingCardsInformationType votingCardsInformation = new VotingCardsInformationType()
 							.withCountOfReceivedValidVotingCardsTotal(BigInteger.valueOf(numberOfVotes - numberOfInvalidVotes))
@@ -227,12 +226,43 @@ public class RawDataDeliveryMapper {
 					if (!voteRawData.isEmpty()) {
 						countingCircleRawData.setVoteRawData(voteRawData);
 					}
-					if (!electionGroupBallotRawDataAndInvalidVotes.electionGroupBallotRawData.isEmpty()) {
-						countingCircleRawData.setElectionGroupBallotRawData(
-								electionGroupBallotRawDataAndInvalidVotes.electionGroupBallotRawData);
+					if (!electionGroupBallotRawData.isEmpty()) {
+						countingCircleRawData.setElectionGroupBallotRawData(electionGroupBallotRawData);
 					}
 					return countingCircleRawData;
 				})
+				.toList();
+	}
+
+	private static void validateAuthorizationDoiAssignments(final Configuration configuration) {
+		configuration.getAuthorizations().getAuthorization().forEach(authorization ->
+				checkArgument(hasNoDuplicates(authorization.getAuthorizationObject().stream()
+								.map(authorizationObjectType -> authorizationObjectType.getDomainOfInfluence().getDomainOfInfluenceIdentification())
+								.collect(ImmutableList.toImmutableList())), "An authorization must not assign the same domain of influence more than once. "
+								+ "[authorizationIdentification: %s, authorizationName: %s]",
+						authorization.getAuthorizationIdentification(), authorization.getAuthorizationName()));
+	}
+
+	private static List<VoteRawDataType> combineVoteRawData(final List<VoteType> voteTypes, final List<PayloadAndDois> payloadAndDois) {
+		return voteTypes.stream()
+				.flatMap(voteType -> {
+					final List<TallyComponentVotesPayload> payloads = payloadAndDois.stream()
+							.filter(payloadAndDoi -> payloadAndDoi.doiIds().contains(voteType.getDomainOfInfluence()))
+							.map(PayloadAndDois::payload)
+							.toList();
+					return createVoteRawData(List.of(voteType), payloads).stream();
+				})
+				.toList();
+	}
+
+	private static List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> combineElectionGroupBallotRawData(
+			final List<ElectionGroupType> electionGroupTypes,
+			final List<ElectionGroupBallotRawDataAndInvalidVotes> electionGroupBallotRawDataAndInvalidVotes) {
+		return electionGroupTypes.stream()
+				.flatMap(electionGroupType -> electionGroupBallotRawDataAndInvalidVotes.stream()
+						.flatMap(result -> result.electionGroupBallotRawData().stream())
+						.filter(electionGroupBallotRawData -> electionGroupBallotRawData.getElectionGroupIdentification()
+								.equals(electionGroupType.getElectionGroupIdentification())))
 				.toList();
 	}
 
@@ -390,7 +420,8 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static ElectionGroupBallotRawDataAndInvalidVotes createElectionGroupBallotRawData(
-			final List<ElectionGroupType> electionGroupTypes, final List<TallyComponentVotesPayload> tallyComponentVotesPayloads) {
+			final List<ElectionGroupType> electionGroupTypes, final List<String> doiIds,
+			final List<TallyComponentVotesPayload> tallyComponentVotesPayloads) {
 		final int numberOfVotes = (int) tallyComponentVotesPayloads.stream()
 				.mapToLong(payload -> payload.getDecryptedVotes().size()).sum();
 		final ImmutableList<ImmutableList<ActualVotingOption>> actualSelectedVotingOptions = tallyComponentVotesPayloads.stream()
@@ -407,6 +438,7 @@ public class RawDataDeliveryMapper {
 			isInvalidVote[i] = new AtomicBoolean(false);
 		}
 
+		// Write-in indices span the whole contest, including elections assigned to other counting circles.
 		final List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData = electionGroupTypes.stream()
 				.flatMap(electionGroupType -> IntStream.range(0, numberOfVotes)
 						.mapToObj(i -> {
@@ -415,14 +447,16 @@ public class RawDataDeliveryMapper {
 
 							final List<ElectionRawDataType> electionRawData = electionGroupType.getElectionInformation().stream()
 									.filter(electionInformationType -> actualSelectedVotingOptionsPerVoter.stream()
-											.anyMatch(actualVotingOption -> actualVotingOption.getFirstIdentifier().equals(electionInformationType.getElection().getElectionIdentification())))
+											.anyMatch(actualVotingOption -> actualVotingOption.getFirstIdentifier()
+													.equals(electionInformationType.getElection().getElectionIdentification())))
 									.map(electionInformationType -> {
 										final ElectionRawDataOrInvalid electionRawDataOrInvalid = createElectionRawData(electionInformationType,
 												actualSelectedVotingOptionsPerVoter,
 												decodedWriteInVotesPerVoter, writeInIndex[i]);
 										writeInIndex[i].set(electionRawDataOrInvalid.lastWriteInIndex);
 
-										if (electionRawDataOrInvalid.isInvalidBallot) {
+										if (electionRawDataOrInvalid.isInvalidBallot
+												&& doiIds.contains(electionGroupType.getDomainOfInfluence())) {
 											isInvalidVote[i].set(true);
 											log.warn("The raw data (eCH-0222) filtered out an invalid vote. [election: {}, election group: {}].",
 													electionInformationType.getElection().getElectionIdentification(),
@@ -438,7 +472,8 @@ public class RawDataDeliveryMapper {
 							return new RawDataType.CountingCircleRawData.ElectionGroupBallotRawData()
 									.withElectionGroupIdentification(electionGroupType.getElectionGroupIdentification())
 									.withElectionRawData(electionRawData);
-						}))
+						})
+						.filter(ignored -> doiIds.contains(electionGroupType.getDomainOfInfluence())))
 				.filter(electionGroupBallot -> !electionGroupBallot.getElectionRawData().isEmpty())
 				.toList();
 
@@ -579,6 +614,9 @@ public class RawDataDeliveryMapper {
 	private record ElectionGroupBallotRawDataAndInvalidVotes(
 			List<RawDataType.CountingCircleRawData.ElectionGroupBallotRawData> electionGroupBallotRawData,
 			long numberOfInvalidVotes) {
+	}
+
+	private record PayloadAndDois(TallyComponentVotesPayload payload, List<String> doiIds) {
 	}
 
 	private record ElectionRawDataOrInvalid(ElectionRawDataType electionRawDataType, int lastWriteInIndex, boolean isInvalidBallot) {
