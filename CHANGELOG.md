@@ -1,5 +1,22 @@
 # Changelog
 
+## Release 1.6.2
+
+Release 1.6.2 is a minor maintenance release containing the following changes:
+
+* Increased the maximum supported number of write-ins from 30 to 100.
+* Enforced streamable GCM authentication by switching to the Bouncy Castle CipherInputStream in the GetStreamPlaintext algorithm and improved the documentation of the GenStreamCiphertext and GetStreamPlaintext algorithms (feedback from Aleksander Essex and Thomas Haines).
+* Hardened the GenXMLSignature algorithm.
+* Added key info to the signature field (feedback from Kommando Cyber).
+* Improved the fixed-base exponentiation optimizer with reference counting and added a size method for the GqGroup cache (addresses YWH-PGM2323-1597, reported in GitLab Issue [81](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/work_items/81)).
+* Added a validator for the identifiers in the evoting-config XML file.
+* Hardened election event result generation.
+* Increased pipe buffer size for performance reasons.
+* Added missing JSON schema in TallyComponentVotesPayload.
+* Hardened RawDataDeliveryMapper and fixed edge case authorization configurations.
+* Minor code and text improvements.
+* Updated dependencies and third-party libraries.
+
 ## Release 1.6.1
 
 Release 1.6.1 is a minor maintenance patch containing the following changes:

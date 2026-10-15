@@ -45,6 +45,8 @@ public final class JsonSchemaConstants {
 			SchemaLocation.of("https://evoting.ch/evotinglibraries/returncodes/SetupComponentVerificationDataPayload.schema.json"));
 	public static final Schema TALLY_COMPONENT_SHUFFLE_PAYLOAD_SCHEMA = registry.getSchema(
 			SchemaLocation.of("https://evoting.ch/evotinglibraries/mixnet/TallyComponentShufflePayload.schema.json"));
+	public static final Schema TALLY_COMPONENT_VOTES_PAYLOAD_SCHEMA = registry.getSchema(
+			SchemaLocation.of("https://evoting.ch/evotinglibraries/tally/TallyComponentVotesPayload.schema.json"));
 
 	private JsonSchemaConstants() {
 		// Intentionally left blank.
