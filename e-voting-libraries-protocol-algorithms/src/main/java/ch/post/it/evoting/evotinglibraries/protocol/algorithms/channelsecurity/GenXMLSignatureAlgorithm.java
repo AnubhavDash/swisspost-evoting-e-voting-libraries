@@ -20,17 +20,28 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.security.InvalidAlgorithmParameterException;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
+import java.security.cert.X509Certificate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
+import javax.naming.InvalidNameException;
+import javax.naming.ldap.LdapName;
+import javax.naming.ldap.Rdn;
+import javax.security.auth.x500.X500Principal;
 import javax.xml.crypto.MarshalException;
 import javax.xml.crypto.dsig.CanonicalizationMethod;
 import javax.xml.crypto.dsig.DigestMethod;
 import javax.xml.crypto.dsig.SignatureMethod;
 import javax.xml.crypto.dsig.SignedInfo;
 import javax.xml.crypto.dsig.Transform;
+import javax.xml.crypto.dsig.XMLSignature;
 import javax.xml.crypto.dsig.XMLSignatureException;
 import javax.xml.crypto.dsig.XMLSignatureFactory;
 import javax.xml.crypto.dsig.dom.DOMSignContext;
+import javax.xml.crypto.dsig.keyinfo.KeyInfo;
+import javax.xml.crypto.dsig.keyinfo.KeyInfoFactory;
+import javax.xml.crypto.dsig.keyinfo.X509IssuerSerial;
 import javax.xml.crypto.dsig.spec.C14NMethodParameterSpec;
 import javax.xml.crypto.dsig.spec.TransformParameterSpec;
 
@@ -41,6 +52,9 @@ import org.w3c.dom.NodeList;
 
 @SuppressWarnings("java:S117")
 class GenXMLSignatureAlgorithm {
+
+	private static final String XML_SIGNATURE_NAMESPACE_URI = XMLSignature.XMLNS;
+	private static final String XML_SIGNATURE_LOCAL_NAME = "Signature";
 
 	private final String defaultNamespacePrefix;
 	private final XMLSignatureFactory xmlSignatureFactory;
@@ -61,21 +75,25 @@ class GenXMLSignatureAlgorithm {
 	 *     <li>Transform algorithm: <a href="http://www.w3.org/2000/09/xmldsig#enveloped-signature">enveloped signature</a></li>
 	 *     <li>Digest method algorithm: <a href="http://www.w3.org/2001/04/xmlenc#sha256">sha256</a></li>
 	 * </ul>
+	 * <p>
+	 * When {@code signingCertificate} is non-null, a {@code KeyInfo} element is
+	 * added to the generated signature, exposing only the signing certificate's subject Common Name and serial number (via {@code X509SubjectName} and
+	 * {@code X509IssuerSerial}). Neither the certificate nor the public key itself is embedded. The {@code KeyInfo} is identifying metadata only; it is
+	 * not used for signature verification.
 	 *
-	 * @param document          the xml document to be signed. Must be non-null.
-	 * @param privateKey        the keypair to be used for signing the xml document. Must be non-null.
-	 * @param signatureLocation the parent element of the signature. If null, the signature will be added to the end of the xml document.
+	 * @param document           the xml document to be signed. Must be non-null.
+	 * @param privateKey         the keypair to be used for signing the xml document. Must be non-null.
+	 * @param signingCertificate the certificate whose subject Common Name and serial number identify the signer, or null to omit the {@code KeyInfo}.
+	 * @param signatureLocation  the parent element of the signature. If null, the signature will be added to the end of the xml document.
 	 * @return the signed xml document.
 	 */
-	@SuppressWarnings("java:S1488")
-	public Document genXMLSignature(final Document document, final PrivateKey privateKey, final String... signatureLocation) {
-
+	public Document genXMLSignature(final Document document, final PrivateKey privateKey, final X509Certificate signingCertificate,
+			final String... signatureLocation) {
 		// Input.
 		final Document D = checkNotNull(document);
 		final PrivateKey sk = checkNotNull(privateKey);
 
 		// Operation.
-
 		final SignedInfo SI = createSignedInfo(); // D is not used here because, it is not needed by the signing lib
 
 		/*
@@ -89,9 +107,7 @@ class GenXMLSignatureAlgorithm {
 
 		  The steps are performed and defined in the library {@link javax.xml.crypto.dsig}.
 		 */
-		final Document D_signed = sign(SI, sk, D, signatureLocation);
-
-		return D_signed;
+		return sign(SI, sk, D, signingCertificate, signatureLocation); // D_signed
 	}
 
 	private SignedInfo createSignedInfo() {
@@ -119,11 +135,14 @@ class GenXMLSignatureAlgorithm {
 		}
 	}
 
-	private Document sign(final SignedInfo SI, final PrivateKey sk, final Document D, final String... signatureLocation) {
-		// Specify the location where the signature element will be inserted in the document
-		removeSignatureIfPresent(D);
-		final DOMSignContext domSignContext = new DOMSignContext(sk, getParentNode(signatureLocation, D));
+	private Document sign(final SignedInfo SI, final PrivateKey sk, final Document D, final X509Certificate signingCertificate,
+			final String... signatureLocation) {
+		// Specify the location where the signature element will be inserted in the document.
+		final Node parentNode = getParentNode(signatureLocation, D);
+		removeSignatureIfPresent(parentNode);
+		final DOMSignContext domSignContext = new DOMSignContext(sk, parentNode);
 		domSignContext.setDefaultNamespacePrefix(defaultNamespacePrefix);
+		final KeyInfo keyInfo = createKeyInfo(signingCertificate);
 
 		try {
 			/*
@@ -131,7 +150,7 @@ class GenXMLSignatureAlgorithm {
 			 The document is inferred from the parent node provided in the context.
 			 Only the referenced parts (as defined in the SignedInfo references) will be signed.
 			 */
-			xmlSignatureFactory.newXMLSignature(SI, null).sign(domSignContext);
+			xmlSignatureFactory.newXMLSignature(SI, keyInfo).sign(domSignContext);
 		} catch (final MarshalException e) {
 			throw new IllegalStateException("Exception occurred while marshalling", e);
 		} catch (final XMLSignatureException e) {
@@ -140,37 +159,105 @@ class GenXMLSignatureAlgorithm {
 		return D;
 	}
 
-	private static Node getParentNode(final String[] signatureParentElementNames, final Document D) {
-		Node parentNode = D.getDocumentElement();
-		if (signatureParentElementNames != null) {
-			for (final String childNodeName : signatureParentElementNames) {
-				final NodeList childNodes = parentNode.getChildNodes();
-				boolean found = false;
-				for (int j = 0; j < childNodes.getLength(); j++) {
-					final Node childNode = childNodes.item(j);
-					if (childNode.getNodeType() == Node.ELEMENT_NODE && childNode.getNodeName().equals(childNodeName)) {
-						parentNode = childNode;
-						found = true;
-						break;
-					}
-				}
-				if (!found) {
-					final Element childElement = D.createElement(childNodeName);
-					parentNode.appendChild(childElement);
-					parentNode = childElement;
+	private KeyInfo createKeyInfo(final X509Certificate signingCertificate) {
+		if (signingCertificate == null) {
+			return null;
+		}
+
+		final KeyInfoFactory keyInfoFactory = xmlSignatureFactory.getKeyInfoFactory();
+		final String subjectCommonName = getSubjectCommonName(signingCertificate);
+		final X509IssuerSerial x509IssuerSerial = keyInfoFactory.newX509IssuerSerial(
+				signingCertificate.getIssuerX500Principal().getName(X500Principal.RFC2253),
+				signingCertificate.getSerialNumber());
+		return keyInfoFactory.newKeyInfo(List.of(keyInfoFactory.newX509Data(List.of(subjectCommonName, x509IssuerSerial))));
+	}
+
+	// Returns the subject Common Name as a minimal RFC 2253 distinguished name (e.g. "CN=canton"), so the KeyInfo exposes only the signer's Common
+	// Name and not the remaining subject attributes.
+	private static String getSubjectCommonName(final X509Certificate signingCertificate) {
+		final String subjectName = signingCertificate.getSubjectX500Principal().getName(X500Principal.RFC2253);
+		try {
+			for (final Rdn rdn : new LdapName(subjectName).getRdns()) {
+				if ("CN".equalsIgnoreCase(rdn.getType())) {
+					return rdn.toString();
 				}
 			}
+		} catch (final InvalidNameException e) {
+			throw new IllegalArgumentException("The signing certificate subject is not a valid distinguished name.", e);
+		}
+		throw new IllegalArgumentException("The signing certificate subject does not contain a Common Name (CN).");
+	}
+
+	private static Node getParentNode(final String[] signatureParentElementNames, final Document D) {
+		Node parentNode = D.getDocumentElement();
+		if (signatureParentElementNames == null) {
+			return parentNode;
+		}
+		for (final String qualifiedChildName : signatureParentElementNames) {
+			parentNode = findOrCreateChild(D, parentNode, qualifiedChildName);
 		}
 		return parentNode;
 	}
 
-	private void removeSignatureIfPresent(final Document document) {
-		final NodeList signatureNodes = document.getElementsByTagName("ds:Signature");
-		if (signatureNodes.getLength() > 0) {
-			final Node signatureNode = signatureNodes.item(0);
-			if (signatureNode.getParentNode() != null) {
-				signatureNode.getParentNode().removeChild(signatureNode);
+	private static Node findOrCreateChild(final Document D, final Node parentNode, final String qualifiedChildName) {
+		final int colonIndex = qualifiedChildName.indexOf(':');
+		final String prefix = colonIndex < 0 ? null : qualifiedChildName.substring(0, colonIndex);
+		final String localName = colonIndex < 0 ? qualifiedChildName : qualifiedChildName.substring(colonIndex + 1);
+		final String expectedNamespaceUri = parentNode.lookupNamespaceURI(prefix);
+
+		final List<Node> matchingChildren = findMatchingChildren(parentNode, localName, expectedNamespaceUri);
+		if (matchingChildren.size() > 1) {
+			throw new IllegalArgumentException(String.format(
+					"Expected at most one matching child element at the expected location [childName: %s, namespaceURI: %s, matchCount: %d].",
+					qualifiedChildName,
+					expectedNamespaceUri,
+					matchingChildren.size()));
+		}
+		if (matchingChildren.size() == 1) {
+			return matchingChildren.get(0);
+		}
+		return appendChildElement(D, parentNode, qualifiedChildName, expectedNamespaceUri);
+	}
+
+	private static List<Node> findMatchingChildren(final Node parentNode, final String localName, final String expectedNamespaceUri) {
+		final NodeList childNodes = parentNode.getChildNodes();
+		final List<Node> matchingChildren = new ArrayList<>();
+		for (int i = 0; i < childNodes.getLength(); i++) {
+			final Node childNode = childNodes.item(i);
+			if (childNode.getNodeType() == Node.ELEMENT_NODE
+					&& localName.equals(getLocalName(childNode))
+					&& Objects.equals(expectedNamespaceUri, childNode.getNamespaceURI())) {
+				matchingChildren.add(childNode);
 			}
+		}
+		return matchingChildren;
+	}
+
+	private static String getLocalName(final Node node) {
+		return node.getLocalName() != null ? node.getLocalName() : node.getNodeName();
+	}
+
+	private static Element appendChildElement(final Document document, final Node parentNode, final String qualifiedChildName,
+			final String expectedNamespaceUri) {
+		final Element childElement = expectedNamespaceUri == null ? document.createElement(qualifiedChildName)
+				: document.createElementNS(expectedNamespaceUri, qualifiedChildName);
+		parentNode.appendChild(childElement);
+		return childElement;
+	}
+
+	// Removes an existing enveloped signature located directly under the expected parent node, so that re-signing replaces it instead of appending a
+	// second signature. The lookup is scoped to the expected location to avoid matching unrelated signature elements elsewhere in the document.
+	private void removeSignatureIfPresent(final Node parentNode) {
+		final List<Node> signatureNodes = findMatchingChildren(parentNode, XML_SIGNATURE_LOCAL_NAME, XML_SIGNATURE_NAMESPACE_URI);
+		if (signatureNodes.size() > 1) {
+			throw new IllegalArgumentException(String.format(
+					"Expected at most one XML signature element at the expected location [namespaceURI: %s, localName: %s, matchCount: %d].",
+					XML_SIGNATURE_NAMESPACE_URI,
+					XML_SIGNATURE_LOCAL_NAME,
+					signatureNodes.size()));
+		}
+		for (final Node signatureNode : signatureNodes) {
+			parentNode.removeChild(signatureNode);
 		}
 	}
 }

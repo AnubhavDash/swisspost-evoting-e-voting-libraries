@@ -22,6 +22,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.security.cert.X509Certificate;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -73,18 +74,19 @@ public class XMLSignatureService {
 	 * @param xmlDocumentStream           the stream containing the xml document to be signed. Must be non-null.
 	 * @param signedXmlDocumentStream     the stream in which to write the signed xml document. Must be non-null.
 	 * @param signingKey                  the keypair to be used for signing the xml document. Must be non-null.
+	 * @param signingCertificate          the certificate whose subject Common Name and serial number identify the signer, or null to omit the
 	 * @param signatureParentElementNames the parent element of the signature. If null, the signature will be added to the end of the xml document.
 	 */
 	@SuppressWarnings("java:S117")
 	public void genXMLSignature(final InputStream xmlDocumentStream, final OutputStream signedXmlDocumentStream, final PrivateKey signingKey,
-			final String... signatureParentElementNames) {
+			final X509Certificate signingCertificate, final String... signatureParentElementNames) {
 		checkNotNull(xmlDocumentStream);
 		checkNotNull(signedXmlDocumentStream);
 		checkNotNull(signingKey);
 
 		final Document D = readXmlDocument(xmlDocumentStream);
 
-		final Document signedDocument = genXMLSignatureAlgorithm.genXMLSignature(D, signingKey,
+		final Document signedDocument = genXMLSignatureAlgorithm.genXMLSignature(D, signingKey, signingCertificate,
 				signatureParentElementNames);
 
 		writeXmlDocument(signedDocument, signedXmlDocumentStream);
