@@ -19,7 +19,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_SELECTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_WRITE_INS;
-import static ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext.VERIFICATION_CARD_SET_PREFIX;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -79,7 +78,7 @@ class ElectionEventContextTest {
 		final VerificationCardSetContext verificationCardSetContextOne = verificationCardSetContexts.get(0);
 		verificationCardSetContextBuilder = new VerificationCardSetContext.Builder()
 				.setVerificationCardSetId(uuidGenerator.generate())
-				.setVerificationCardSetAlias(VERIFICATION_CARD_SET_PREFIX + uuidGenerator.generate())
+				.setVerificationCardSetAlias(uuidGenerator.generate() + "_alias")
 				.setVerificationCardSetDescription(uuidGenerator.generate() + "_description")
 				.setBallotBoxId(uuidGenerator.generate())
 				.setBallotBoxStartTime(verificationCardSetContextOne.getBallotBoxStartTime())
@@ -422,7 +421,7 @@ class ElectionEventContextTest {
 			final PrimesMappingTable primesMappingTable2 = new PrimesMappingTableGenerator(gqGroup2).generate(2);
 			final VerificationCardSetContext verificationCardSetContext2 = verificationCardSetContextBuilder
 					.setVerificationCardSetId(uuidGenerator.generate())
-					.setVerificationCardSetAlias(VERIFICATION_CARD_SET_PREFIX + uuidGenerator.generate())
+					.setVerificationCardSetAlias(uuidGenerator.generate() + "_alias")
 					.setBallotBoxId(uuidGenerator.generate())
 					.setPrimesMappingTable(primesMappingTable2)
 					.build();

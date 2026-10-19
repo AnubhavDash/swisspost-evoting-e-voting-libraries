@@ -55,6 +55,7 @@ class SetupComponentTallyDataPayloadTest {
 		// Create payload.
 		final String electionEventId = uuidGenerator.generate();
 		final String verificationCardSetId = uuidGenerator.generate();
+		final String ballotBoxDefaultTitle = uuidGenerator.generate();
 		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
 		final ImmutableList<String> verificationCardIds = ImmutableList.of(
 				uuidGenerator.generate(),
@@ -67,7 +68,8 @@ class SetupComponentTallyDataPayloadTest {
 				SerializationUtils.getPublicKey());
 
 		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(encryptionGroup, electionEventId, verificationCardSetId,
-				verificationCardIds, verificationCardPublicKeys);
+				verificationCardIds, ballotBoxDefaultTitle,
+				verificationCardPublicKeys);
 
 		final ImmutableByteArray payloadHash = hash.recursiveHash(setupComponentTallyDataPayload);
 
@@ -80,6 +82,7 @@ class SetupComponentTallyDataPayloadTest {
 		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(electionEventId)));
 		rootNode.set("verificationCardSetId", mapper.readTree(mapper.writeValueAsString(verificationCardSetId)));
 		rootNode.set("verificationCardIds", mapper.readTree(mapper.writeValueAsString(verificationCardIds)));
+		rootNode.set("ballotBoxDefaultTitle", mapper.readTree(mapper.writeValueAsString(ballotBoxDefaultTitle)));
 		rootNode.set("verificationCardPublicKeys", mapper.readTree(mapper.writeValueAsString(verificationCardPublicKeys)));
 		rootNode.set("signature", mapper.readTree(mapper.writeValueAsString(signature)));
 

@@ -28,6 +28,10 @@
 			"minItems": 1,
 			"description": "Random 32 characters hexadecimal strings identifying the verification cards contained in the verification card set. Corresponds to vc in the specification. Each verification card set has 1 to N verification cards."
 		},
+		"ballotBoxDefaultTitle": {
+			"type": "string",
+			"description": "The default title used for the ballot box. Each verification card set has exactly one ballotBoxDefaultTitle."
+		},
 		"verificationCardPublicKeys": {
 			"type": "array",
 			"items": {
@@ -53,6 +57,7 @@
 		"electionEventId",
 		"verificationCardSetId",
 		"verificationCardIds",
+		"ballotBoxDefaultTitle",
 		"verificationCardPublicKeys",
 		"signature"
 	],

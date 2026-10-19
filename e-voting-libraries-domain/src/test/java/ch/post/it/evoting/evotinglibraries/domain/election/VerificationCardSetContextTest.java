@@ -15,7 +15,6 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
-import static ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext.VERIFICATION_CARD_SET_PREFIX;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.MAXIMUM_GRACE_PERIOD;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.GracePeriodValidation.MINIMUM_GRACE_PERIOD;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -65,7 +64,7 @@ class VerificationCardSetContextTest {
 	static void setupAll() {
 		final UUIDGenerator uuidGenerator = UUIDGenerator.getInstance();
 		verificationCardSetId = uuidGenerator.generate();
-		verificationCardSetAlias = VERIFICATION_CARD_SET_PREFIX + uuidGenerator.generate();
+		verificationCardSetAlias = uuidGenerator.generate();
 		verificationCardSetDescription = uuidGenerator.generate();
 		ballotBoxId = uuidGenerator.generate();
 		ballotBoxStartTime = LocalDateTimeUtils.now();
@@ -191,9 +190,9 @@ class VerificationCardSetContextTest {
 
 	@ParameterizedTest
 	@MethodSource("getBlankArguments")
-	@DisplayName("blank verification card set alias throws an IllegalArgumentException")
+	@DisplayName("blank verification card set alias throws a FailedValidationException")
 	void blankVerificationCardSetAliasThrows(final String verificationCardSetAlias) {
-		assertThrows(IllegalArgumentException.class,
+		assertThrows(FailedValidationException.class,
 				new VerificationCardSetContext.Builder()
 						.setVerificationCardSetId(verificationCardSetId)
 						.setVerificationCardSetAlias(verificationCardSetAlias)
@@ -237,7 +236,7 @@ class VerificationCardSetContextTest {
 
 	private static Stream<Arguments> getNonUTF8Arguments() {
 		return Stream.of(
-				Arguments.of(VERIFICATION_CARD_SET_PREFIX + "\uDFFF", verificationCardSetDescription),
+				Arguments.of("\uDFFF", verificationCardSetDescription),
 				Arguments.of(verificationCardSetAlias, "\uDFFF")
 		);
 	}
