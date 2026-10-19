@@ -19,7 +19,6 @@ import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImm
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers;
 import static ch.post.it.evoting.evotinglibraries.domain.common.Constants.MAXIMUM_SUPPORTED_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext.VERIFICATION_CARD_SET_PREFIX;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
@@ -185,7 +184,7 @@ public class ElectionEventContextPayloadGenerator {
 	private VerificationCardSetContext generateVerificationCardSetContext(final PrimesMappingTable primesMappingTable,
 			final int numberOfEligibleVoters) {
 		final String verificationCardSetId = uuidGenerator.generate();
-		final String verificationCardSetAlias = VERIFICATION_CARD_SET_PREFIX + verificationCardSetId;
+		final String verificationCardSetAlias = verificationCardSetId + "_alias";
 		final String verificationCardSetDescription = verificationCardSetId + "_description";
 		final String ballotBoxId = uuidGenerator.generate();
 		final LocalDateTime startTime = LocalDateTimeUtils.now();

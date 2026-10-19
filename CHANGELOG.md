@@ -13,7 +13,6 @@ Release 1.6.2 is a minor maintenance release containing the following changes:
 * Hardened election event result generation.
 * Increased pipe buffer size for performance reasons.
 * Added missing JSON schema in TallyComponentVotesPayload.
-* Removed redundant field from SetupComponentTallyDataPayload.
 * Hardened RawDataDeliveryMapper and fixed edge case authorization configurations.
 * Minor code and text improvements.
 * Updated dependencies and third-party libraries.
