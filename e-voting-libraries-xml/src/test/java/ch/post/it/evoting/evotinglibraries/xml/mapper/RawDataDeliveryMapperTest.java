@@ -97,7 +97,7 @@ class RawDataDeliveryMapperTest {
 	private static final String TESTDATA_EVENT = "/testdata/election-events/Post_E2E_DEV";
 	private static final String TALLY_RESOURCE = TESTDATA_EVENT + "/D3/secure-data-manager-tally/tally";
 	private static final String PAYLOAD_RESOURCE =
-			TALLY_RESOURCE + "/ballotBoxes/26EA607AC4EC54D8C1C6A46FBC323F8A/tallyComponentVotesPayload.json";
+			TALLY_RESOURCE + "/ballotBoxes/0714BDBDEB2BDC8B04D5E163BCB7350A/tallyComponentVotesPayload.json";
 	private static final String ANONYMIZED_CONFIGURATION_RESOURCE =
 			TESTDATA_EVENT + "/D1/data-integration-service/configuration-anonymized.xml";
 	private static final String ELECTION_EVENT_CONTEXT_RESOURCE =
@@ -632,7 +632,9 @@ class RawDataDeliveryMapperTest {
 
 		@Test
 		@DisplayName("ordinary configuration maps to the expected eCH-0222 raw data delivery")
-		void ordinaryConfigurationMapsToExpectedDelivery(@TempDir final Path temporaryDirectory) throws IOException {
+		void ordinaryConfigurationMapsToExpectedDelivery(
+				@TempDir
+				final Path temporaryDirectory) throws IOException {
 			final Configuration ordinaryConfiguration = readConfiguration();
 			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads = readTallyComponentVotesPayloads(ordinaryConfiguration);
 
@@ -665,8 +667,15 @@ class RawDataDeliveryMapperTest {
 	}
 
 	private enum ConservationMutation {
-		MISSING_VOTE, DUPLICATED_VOTE, MISASSIGNED_VOTE, SUBSTITUTED_ANSWER,
-		MISSING_ELECTION, SUBSTITUTED_CANDIDATE, REGROUPED_CANDIDATES, WRONG_CARD_COUNT, DUPLICATED_CIRCLE
+		MISSING_VOTE,
+		DUPLICATED_VOTE,
+		MISASSIGNED_VOTE,
+		SUBSTITUTED_ANSWER,
+		MISSING_ELECTION,
+		SUBSTITUTED_CANDIDATE,
+		REGROUPED_CANDIDATES,
+		WRONG_CARD_COUNT,
+		DUPLICATED_CIRCLE
 	}
 
 	private static void assertElectionWriteIns(final RawDataType.CountingCircleRawData countingCircle,
@@ -689,7 +698,8 @@ class RawDataDeliveryMapperTest {
 		}
 	}
 
-	private static TallyComponentVotesPayload createTallyComponentVotesPayload(final String ballotBoxId, final int voterCount, final String... selectedOptions) {
+	private static TallyComponentVotesPayload createTallyComponentVotesPayload(final String ballotBoxId, final int voterCount,
+			final String... selectedOptions) {
 		checkArgument(voterCount >= 0, "voter count must not be negative");
 		final ImmutableList<ActualVotingOption> decodedVote = Arrays.stream(selectedOptions)
 				.map(ActualVotingOption::new)
@@ -908,8 +918,10 @@ class RawDataDeliveryMapperTest {
 		final ConservationCounts expected = expectedConservationCounts(configuration.getContest(), payloads);
 		final ConservationCounts actual = actualConservationCounts(delivery);
 
-		assertEquals(expected.totalCardsByCountingCircle(), actual.totalCardsByCountingCircle(), "Every payload voter must be counted once in each assigned circle.");
-		assertEquals(expected.invalidCardsByCountingCircle(), actual.invalidCardsByCountingCircle(), "Invalid voters must be counted only in their assigned circles.");
+		assertEquals(expected.totalCardsByCountingCircle(), actual.totalCardsByCountingCircle(),
+				"Every payload voter must be counted once in each assigned circle.");
+		assertEquals(expected.invalidCardsByCountingCircle(), actual.invalidCardsByCountingCircle(),
+				"Invalid voters must be counted only in their assigned circles.");
 		assertEquals(expected.entryCounts(), actual.entryCounts(), "Every eligible key must occur exactly once in its assigned circle.");
 		assertEquals(expected.contentCounts(), actual.contentCounts(), "Ballot contents must be conserved without substitution or regrouping.");
 		for (final BallotKind kind : BallotKind.values()) {
@@ -1128,11 +1140,17 @@ class RawDataDeliveryMapperTest {
 	}
 
 	private enum BallotKind {
-		VOTE, ELECTION_GROUP, ELECTION
+		VOTE,
+		ELECTION_GROUP,
+		ELECTION
 	}
 
 	private enum SelectionKind {
-		ANSWER, LIST, CANDIDATE, EMPTY, WRITE_IN
+		ANSWER,
+		LIST,
+		CANDIDATE,
+		EMPTY,
+		WRITE_IN
 	}
 
 	private record EntryKey(String countingCircleId, BallotKind kind, String parentId, String childId) {
