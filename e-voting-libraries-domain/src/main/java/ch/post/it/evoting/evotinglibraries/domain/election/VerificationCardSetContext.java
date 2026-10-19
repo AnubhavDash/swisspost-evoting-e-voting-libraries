@@ -45,6 +45,8 @@ import tools.jackson.databind.annotation.JsonPOJOBuilder;
 @JsonDeserialize(builder = VerificationCardSetContext.Builder.class)
 public final class VerificationCardSetContext implements HashableList {
 
+	public static final String VERIFICATION_CARD_SET_PREFIX = "vcs_";
+
 	private final String verificationCardSetId;
 	private final String verificationCardSetAlias;
 	private final String verificationCardSetDescription;
@@ -72,7 +74,10 @@ public final class VerificationCardSetContext implements HashableList {
 			final ElectoralModelContext electoralModelContext
 	) {
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.verificationCardSetAlias = validateXsToken(verificationCardSetAlias);
+		checkArgument(checkNotNull(verificationCardSetAlias).startsWith(VERIFICATION_CARD_SET_PREFIX),
+				"The verification card set alias must start with the prefix '%s'.".formatted(VERIFICATION_CARD_SET_PREFIX));
+		validateXsToken(verificationCardSetAlias.substring(VERIFICATION_CARD_SET_PREFIX.length()));
+		this.verificationCardSetAlias = verificationCardSetAlias;
 		this.verificationCardSetDescription = validateNonBlankUCS(verificationCardSetDescription);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.electoralModelContext = checkNotNull(electoralModelContext);
@@ -134,6 +139,11 @@ public final class VerificationCardSetContext implements HashableList {
 	@JsonIgnore
 	public int getNumberOfVotingOptions() {
 		return primesMappingTable.getNumberOfVotingOptions();
+	}
+
+	@JsonIgnore
+	public String getAuthorizationIdentification() {
+		return verificationCardSetAlias.substring(VERIFICATION_CARD_SET_PREFIX.length());
 	}
 
 	@Override
