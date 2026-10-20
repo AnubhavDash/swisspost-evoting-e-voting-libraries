@@ -41,7 +41,7 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
 import tools.jackson.databind.annotation.JsonDeserialize;
 
 @JsonDeserialize(using = SetupComponentTallyDataPayloadDeserializer.class)
-@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "verificationCardSetId", "verificationCardIds", "ballotBoxDefaultTitle",
+@JsonPropertyOrder({ "encryptionGroup", "electionEventId", "verificationCardSetId", "verificationCardIds",
 		"verificationCardPublicKeys", "signature" })
 public class SetupComponentTallyDataPayload implements SignedPayload {
 
@@ -56,9 +56,6 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 
 	@JsonProperty
 	private final ImmutableList<String> verificationCardIds;
-
-	@JsonProperty
-	private final String ballotBoxDefaultTitle;
 
 	@JsonProperty
 	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys;
@@ -80,16 +77,13 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 			@JsonProperty("verificationCardIds")
 			final ImmutableList<String> verificationCardIds,
 
-			@JsonProperty("ballotBoxDefaultTitle")
-			final String ballotBoxDefaultTitle,
-
 			@JsonProperty("verificationCardPublicKeys")
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys,
 
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, ballotBoxDefaultTitle, verificationCardPublicKeys);
+		this(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, verificationCardPublicKeys);
 		this.signature = checkNotNull(signature);
 	}
 
@@ -98,7 +92,6 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 			final String electionEventId,
 			final String verificationCardSetId,
 			final ImmutableList<String> verificationCardIds,
-			final String ballotBoxDefaultTitle,
 			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys) {
 
 		this.encryptionGroup = checkNotNull(encryptionGroup);
@@ -109,9 +102,6 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 		checkArgument(!this.verificationCardIds.isEmpty(), "The verification card ids list must be non-empty.");
 		this.verificationCardIds.forEach(Validations::validateUUID);
 		checkArgument(hasNoDuplicates(this.verificationCardIds), "The verification card ids list must not contain any duplicated id.");
-
-		this.ballotBoxDefaultTitle = checkNotNull(ballotBoxDefaultTitle);
-		checkArgument(!this.ballotBoxDefaultTitle.isBlank(), "The ballot box default title must not be blank.");
 
 		this.verificationCardPublicKeys = checkNotNull(verificationCardPublicKeys);
 		checkArgument(!this.verificationCardPublicKeys.isEmpty(), "The verification card public keys list must be non-empty.");
@@ -142,10 +132,6 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 		return verificationCardIds;
 	}
 
-	public String getBallotBoxDefaultTitle() {
-		return ballotBoxDefaultTitle;
-	}
-
 	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys() {
 		return verificationCardPublicKeys;
 	}
@@ -173,15 +159,13 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 				Objects.equals(electionEventId, that.electionEventId) &&
 				Objects.equals(verificationCardSetId, that.verificationCardSetId) &&
 				Objects.equals(verificationCardIds, that.verificationCardIds) &&
-				Objects.equals(ballotBoxDefaultTitle, that.ballotBoxDefaultTitle) &&
 				Objects.equals(verificationCardPublicKeys, that.verificationCardPublicKeys) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, ballotBoxDefaultTitle,
-				verificationCardPublicKeys, signature);
+		return Objects.hash(encryptionGroup, electionEventId, verificationCardSetId, verificationCardIds, verificationCardPublicKeys, signature);
 	}
 
 	@Override
@@ -191,7 +175,6 @@ public class SetupComponentTallyDataPayload implements SignedPayload {
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				verificationCardIds.stream().map(HashableString::from).collect(toHashableList()),
-				HashableString.from(ballotBoxDefaultTitle),
 				verificationCardPublicKeys
 		);
 	}

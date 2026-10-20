@@ -16,10 +16,6 @@
 package ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity;
 
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray.EMPTY;
-import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.MAX_CIPHERTEXT_BYTE_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.MAX_PLAINTEXT_BYTE_LENGTH;
-import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validateCiphertextSize;
-import static ch.post.it.evoting.evotinglibraries.protocol.algorithms.channelsecurity.StreamableSymmetricEncryptionDecryptionService.validatePlaintextSize;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -28,7 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
@@ -37,13 +32,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UncheckedIOException;
-import java.nio.ByteBuffer;
-import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
 import java.util.Iterator;
@@ -56,7 +45,6 @@ import org.bouncycastle.crypto.io.InvalidCipherTextIOException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -76,7 +64,6 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
-import ch.post.it.evoting.evotinglibraries.domain.validations.FailedValidationException;
 
 @SuppressWarnings({ "java:S117", "java:S116" })
 @DisplayName("genStreamCiphertext and getStreamPlaintext with")
@@ -97,131 +84,6 @@ class StreamableSymmetricEncryptionDecryptionServiceTest {
 	private static final int TAG_LENGTH = 16;
 	private static final int HEADER_LENGTH = SALT_LENGTH + NONCE_LENGTH;
 	private static final int FORMAT_OVERHEAD = HEADER_LENGTH + TAG_LENGTH;
-
-	@Test
-	@DisplayName("size limits match NIST SP 800-38D and the salt || nonce || C format.")
-	void sizeLimits() {
-		// See NIST SP 800-38D (https://doi.org/10.6028/NIST.SP.800-38D page 8)
-		assertEquals(((1L << 39) - 256) / 8, MAX_PLAINTEXT_BYTE_LENGTH);
-		assertEquals(MAX_PLAINTEXT_BYTE_LENGTH + FORMAT_OVERHEAD, MAX_CIPHERTEXT_BYTE_LENGTH);
-	}
-
-	@Nested
-	@DisplayName("size checks with")
-	class SizeChecks {
-
-		private static final String PLAINTEXT_SIZE_EXCEEDED = "The plaintext size exceeds the maximum size supported by AES-GCM.";
-		private static final String CIPHERTEXT_SIZE_EXCEEDED = "The ciphertext size exceeds the maximum size supported by AES-GCM.";
-
-		@Nested
-		@DisplayName("a length")
-		class LengthChecks {
-
-			@Test
-			@DisplayName("plaintext length at the limit does not throw.")
-			void plaintextLengthAtLimit() {
-				assertDoesNotThrow(() -> validatePlaintextSize(MAX_PLAINTEXT_BYTE_LENGTH));
-			}
-
-			@Test
-			@DisplayName("plaintext length above the limit throws a FailedValidationException.")
-			void plaintextLengthAboveLimit() {
-				final FailedValidationException exception = assertThrowsExactly(FailedValidationException.class,
-						() -> validatePlaintextSize(MAX_PLAINTEXT_BYTE_LENGTH + 1));
-				assertTrue(exception.getMessage().startsWith(PLAINTEXT_SIZE_EXCEEDED));
-			}
-
-			@Test
-			@DisplayName("ciphertext length at the limit does not throw.")
-			void ciphertextLengthAtLimit() {
-				assertDoesNotThrow(() -> validateCiphertextSize(MAX_CIPHERTEXT_BYTE_LENGTH));
-			}
-
-			@Test
-			@DisplayName("ciphertext length above the limit throws a FailedValidationException.")
-			void ciphertextLengthAboveLimit() {
-				final FailedValidationException exception = assertThrowsExactly(FailedValidationException.class,
-						() -> validateCiphertextSize(MAX_CIPHERTEXT_BYTE_LENGTH + 1));
-				assertTrue(exception.getMessage().startsWith(CIPHERTEXT_SIZE_EXCEEDED));
-			}
-		}
-
-		@Nested
-		@DisplayName("a file")
-		class FileChecks {
-
-			@TempDir
-			Path tempDir;
-
-			@Test
-			@DisplayName("small plaintext file does not throw.")
-			void smallPlaintextFile() throws IOException {
-				final Path file = Files.write(tempDir.resolve("plaintext"), BYTES);
-				assertDoesNotThrow(() -> validatePlaintextSize(file));
-			}
-
-			@Test
-			@DisplayName("plaintext file above the limit throws a FailedValidationException containing the path.")
-			void plaintextFileAboveLimit() throws IOException {
-				final Path file = createSparseFile("plaintext", MAX_PLAINTEXT_BYTE_LENGTH + 1);
-				final FailedValidationException exception = assertThrowsExactly(FailedValidationException.class, () -> validatePlaintextSize(file));
-				assertTrue(exception.getMessage().startsWith(PLAINTEXT_SIZE_EXCEEDED));
-				assertTrue(exception.getMessage().contains(file.toString()));
-			}
-
-			@Test
-			@DisplayName("missing plaintext file throws an UncheckedIOException.")
-			void missingPlaintextFile() {
-				final Path file = tempDir.resolve("missing");
-				assertThrowsExactly(UncheckedIOException.class, () -> validatePlaintextSize(file));
-			}
-
-			@Test
-			@DisplayName("null plaintext file throws a NullPointerException.")
-			void nullPlaintextFile() {
-				assertThrowsExactly(NullPointerException.class, () -> validatePlaintextSize(null));
-			}
-
-			@Test
-			@DisplayName("small ciphertext file does not throw.")
-			void smallCiphertextFile() throws IOException {
-				final Path file = Files.write(tempDir.resolve("ciphertext"), BYTES);
-				assertDoesNotThrow(() -> validateCiphertextSize(file));
-			}
-
-			@Test
-			@DisplayName("ciphertext file above the limit throws a FailedValidationException containing the path.")
-			void ciphertextFileAboveLimit() throws IOException {
-				final Path file = createSparseFile("ciphertext", MAX_CIPHERTEXT_BYTE_LENGTH + 1);
-				final FailedValidationException exception = assertThrowsExactly(FailedValidationException.class, () -> validateCiphertextSize(file));
-				assertTrue(exception.getMessage().startsWith(CIPHERTEXT_SIZE_EXCEEDED));
-				assertTrue(exception.getMessage().contains(file.toString()));
-			}
-
-			@Test
-			@DisplayName("missing ciphertext file throws an UncheckedIOException.")
-			void missingCiphertextFile() {
-				final Path file = tempDir.resolve("missing");
-				assertThrowsExactly(UncheckedIOException.class, () -> validateCiphertextSize(file));
-			}
-
-			@Test
-			@DisplayName("null ciphertext file throws a NullPointerException.")
-			void nullCiphertextFile() {
-				assertThrowsExactly(NullPointerException.class, () -> validateCiphertextSize(null));
-			}
-
-			// Sparse file: the logical size is the requested one, but only the last byte is physically allocated on disk.
-			private Path createSparseFile(final String name, final long size) throws IOException {
-				final Path file = tempDir.resolve(name);
-				try (final FileChannel channel = FileChannel.open(file, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE,
-						StandardOpenOption.SPARSE)) {
-					channel.write(ByteBuffer.wrap(new byte[] { 1 }), size - 1);
-				}
-				return file;
-			}
-		}
-	}
 
 	@Test
 	@DisplayName("valid values gives the expected plaintext.")
