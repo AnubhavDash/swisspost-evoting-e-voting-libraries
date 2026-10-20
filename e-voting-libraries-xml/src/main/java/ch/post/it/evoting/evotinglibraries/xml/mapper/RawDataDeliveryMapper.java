@@ -19,6 +19,7 @@ import static ch.post.it.evoting.evotinglibraries.domain.LocalDateTimeUtils.toXM
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
@@ -31,8 +32,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -71,6 +75,7 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInfor
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardQuestionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.TieBreakQuestionType;
@@ -83,6 +88,8 @@ public class RawDataDeliveryMapper {
 
 	private static final XMLGregorianCalendar fixedDate = toXMLGregorianCalendar(LocalDateTime.of(2020, 1, 1, 0, 0, 0));
 	private static final Logger log = LoggerFactory.getLogger(RawDataDeliveryMapper.class);
+
+	private static Map<ActualVotingOption, Long> actualVotingOptionsCounts;
 
 	private RawDataDeliveryMapper() {
 		// Intentionally left blank.
@@ -175,7 +182,20 @@ public class RawDataDeliveryMapper {
 					.add(new PayloadAndDois(entry.value(), doiIds)));
 		});
 
-		return ccIdToPayloadAndDois.entrySet().stream()
+		final List<String> presentationGroupIdentifications = configuration.getContest().getPresentationGroups().getPresentationGroup().stream()
+				.filter(PresentationGroupType::isAbstentionAllowed)
+				.map(PresentationGroupType::getPresentationGroupIdentification)
+				.toList();
+
+		actualVotingOptionsCounts = authorizationToTallyComponentVotesPayloadMap.values().stream()
+				.flatMap(payload -> payload.getDecodedVotes().stream())
+				.flatMap(ImmutableList::stream)
+				// The actual voting options for abstentions are not mapped by the eCH-0222
+				// (if an actual voting option represents an abstention, its first identifier is the presentation group identifier)
+				.filter(actualVotingOption -> !presentationGroupIdentifications.contains(actualVotingOption.getFirstIdentifier()))
+				.collect(Collectors.groupingBy(Function.identity(), ConcurrentHashMap::new, Collectors.counting()));
+
+		final List<RawDataType.CountingCircleRawData> countingCirclesRawData = ccIdToPayloadAndDois.entrySet().stream()
 				.sorted(Map.Entry.comparingByKey())
 				.map(entry -> {
 					final String ccId = entry.getKey();
@@ -232,6 +252,16 @@ public class RawDataDeliveryMapper {
 					return countingCircleRawData;
 				})
 				.toList();
+
+		final Set<ActualVotingOption> remainingActualVotingOptions = actualVotingOptionsCounts.entrySet().stream()
+				.filter(entry -> entry.getValue() == null || entry.getValue() != 0)
+				.map(Map.Entry::getKey)
+				.collect(Collectors.toSet());
+
+		checkState(remainingActualVotingOptions.isEmpty(), "Some actual voting options were not completely processed. [actual voting options: %s]",
+				remainingActualVotingOptions);
+
+		return countingCirclesRawData;
 	}
 
 	private static void validateAuthorizationDoiAssignments(final Configuration configuration) {
@@ -247,7 +277,8 @@ public class RawDataDeliveryMapper {
 		return voteTypes.stream()
 				.flatMap(voteType -> {
 					final List<TallyComponentVotesPayload> payloads = payloadAndDois.stream()
-							.filter(payloadAndDoi -> payloadAndDoi.doiIds().contains(voteType.getDomainOfInfluence()))
+							.filter(payloadAndDoi -> payloadAndDoi.doiIds()
+									.contains(voteType.getDomainOfInfluence()))
 							.map(PayloadAndDois::payload)
 							.toList();
 					return createVoteRawData(List.of(voteType), payloads).stream();
@@ -299,20 +330,24 @@ public class RawDataDeliveryMapper {
 		final boolean isStandardBallot = ballotType.getStandardBallot() != null;
 		return actualSelectedVotingOptions.stream()
 				.filter(actualSelectedVotingOption -> {
-					final String questionId = actualSelectedVotingOption.getFirstIdentifier();
-					if (isStandardBallot && ballotType.getStandardBallot().getQuestionIdentification().equals(questionId)) {
+					final String firstIdentifier = actualSelectedVotingOption.getFirstIdentifier();
+					if (isStandardBallot && ballotType.getStandardBallot().getQuestionIdentification().equals(firstIdentifier)) {
 						return true;
 					} else if (!isStandardBallot) {
 						if (ballotType.getVariantBallot().getStandardQuestion().stream()
-								.map(StandardQuestionType::getQuestionIdentification).toList().contains(questionId)) {
+								.map(StandardQuestionType::getQuestionIdentification).toList().contains(firstIdentifier)) {
 							return true;
 						}
 						return ballotType.getVariantBallot().getTieBreakQuestion().stream()
-								.map(TieBreakQuestionType::getQuestionIdentification).toList().contains(questionId);
+								.map(TieBreakQuestionType::getQuestionIdentification).toList().contains(firstIdentifier);
 					}
 					return false;
 				})
 				.map(actualSelectedVotingOption -> {
+					// Unlike the election path, no guard is needed here: a vote answer is only reached for payloads already scoped to the
+					// relevant domain of influence, so each option is visited (and decremented) exactly once.
+					updateRemainingActualVotingOptions(actualSelectedVotingOption, "answer", true);
+
 					final String questionId = actualSelectedVotingOption.getFirstIdentifier();
 					final String answerId = actualSelectedVotingOption.getSecondIdentifier();
 
@@ -450,9 +485,12 @@ public class RawDataDeliveryMapper {
 											.anyMatch(actualVotingOption -> actualVotingOption.getFirstIdentifier()
 													.equals(electionInformationType.getElection().getElectionIdentification())))
 									.map(electionInformationType -> {
+										// This path also runs for election groups outside the current domain of influence, solely to advance the
+										// contest-wide write-in index; the last argument gates the decrement so those out-of-scope passes do not
+										// consume an actual voting option that no counting circle emits.
 										final ElectionRawDataOrInvalid electionRawDataOrInvalid = createElectionRawData(electionInformationType,
-												actualSelectedVotingOptionsPerVoter,
-												decodedWriteInVotesPerVoter, writeInIndex[i]);
+												actualSelectedVotingOptionsPerVoter, decodedWriteInVotesPerVoter, writeInIndex[i],
+												doiIds.contains(electionGroupType.getDomainOfInfluence()));
 										writeInIndex[i].set(electionRawDataOrInvalid.lastWriteInIndex);
 
 										if (electionRawDataOrInvalid.isInvalidBallot
@@ -483,15 +521,15 @@ public class RawDataDeliveryMapper {
 
 	private static ElectionRawDataOrInvalid createElectionRawData(final ElectionInformationType electionInformationType,
 			final ImmutableList<ActualVotingOption> actualSelectedVotingOptionsPerVoter, final ImmutableList<String> decodedWriteInVotesPerVoter,
-			final AtomicInteger writeInIndex) {
+			final AtomicInteger writeInIndex, final boolean mustUpdateRemainingActualVotingOptions) {
 
 		final ElectionRawDataType.ListRawData listRawData = new ElectionRawDataType.ListRawData();
 		final List<ElectionRawDataType.BallotPosition> ballotPositions = new ArrayList<>();
 
 		actualSelectedVotingOptionsPerVoter.stream()
 				.filter(actualSelectedVotingOption -> {
-					final String electionId = actualSelectedVotingOption.getFirstIdentifier();
-					return electionInformationType.getElection().getElectionIdentification().equals(electionId);
+					final String firstIdentifier = actualSelectedVotingOption.getFirstIdentifier();
+					return electionInformationType.getElection().getElectionIdentification().equals(firstIdentifier);
 				})
 				.forEach(actualSelectedVotingOption -> {
 					final String answerId = actualSelectedVotingOption.getSecondIdentifier();
@@ -499,12 +537,18 @@ public class RawDataDeliveryMapper {
 					final EmptyListType emptyList = electionInformationType.getEmptyList();
 					if (emptyList.getListIdentification().equals(answerId)) {
 						listRawData.setListIdentification(emptyList.getListIdentification());
+
+						updateRemainingActualVotingOptions(actualSelectedVotingOption, "empty list", mustUpdateRemainingActualVotingOptions);
 					} else {
 						final Optional<ListType> list = electionInformationType.getList().stream()
 								.filter(listType -> listType.getListIdentification().equals(answerId))
 								.collect(MoreCollectors.toOptional());
 
-						list.ifPresent(listType -> listRawData.setListIdentification(listType.getListIdentification()));
+						list.ifPresent(listType -> {
+							listRawData.setListIdentification(listType.getListIdentification());
+
+							updateRemainingActualVotingOptions(actualSelectedVotingOption, "list", mustUpdateRemainingActualVotingOptions);
+						});
 					}
 
 					final Optional<CandidateType> candidate = electionInformationType.getCandidate().stream()
@@ -519,29 +563,35 @@ public class RawDataDeliveryMapper {
 						final ElectionRawDataType.BallotPosition ballotPosition = new ElectionRawDataType.BallotPosition()
 								.withCandidate(ballotCandidate);
 						ballotPositions.add(ballotPosition);
+
+						updateRemainingActualVotingOptions(actualSelectedVotingOption, "candidate", mustUpdateRemainingActualVotingOptions);
 					});
 
 					final Optional<EmptyPositionType> emptyPosition = emptyList.getEmptyPosition().stream()
 							.filter(emptyPositionType -> emptyPositionType.getEmptyPositionIdentification().equals(answerId))
 							.collect(MoreCollectors.toOptional());
 
-					emptyPosition.ifPresent(emptyPositionType -> {
+					emptyPosition.ifPresent(_ -> {
 						final ElectionRawDataType.BallotPosition ballotPosition = new ElectionRawDataType.BallotPosition()
 								.withIsEmpty(true);
 						ballotPositions.add(ballotPosition);
+
+						updateRemainingActualVotingOptions(actualSelectedVotingOption, "empty position", mustUpdateRemainingActualVotingOptions);
 					});
 
 					final Optional<WriteInPositionType> writeInPosition = electionInformationType.getWriteInPosition().stream()
 							.filter(writeInPositionType -> writeInPositionType.getWriteInPositionIdentification().equals(answerId))
 							.collect(MoreCollectors.toOptional());
 
-					writeInPosition.ifPresent(writeInPositionType -> {
+					writeInPosition.ifPresent(_ -> {
 						final ElectionRawDataType.BallotPosition.Candidate ballotCandidate = new ElectionRawDataType.BallotPosition.Candidate()
 								.withWriteIn(decodedWriteInVotesPerVoter.get(writeInIndex.getAndIncrement()));
 
 						final ElectionRawDataType.BallotPosition ballotPosition = new ElectionRawDataType.BallotPosition()
 								.withCandidate(ballotCandidate);
 						ballotPositions.add(ballotPosition);
+
+						updateRemainingActualVotingOptions(actualSelectedVotingOption, "write-in position", mustUpdateRemainingActualVotingOptions);
 					});
 				});
 
@@ -609,6 +659,19 @@ public class RawDataDeliveryMapper {
 		}
 
 		return candidateIds.isEmpty();
+	}
+
+	private static void updateRemainingActualVotingOptions(final ActualVotingOption actualVotingOption, final String optionType,
+			final boolean mustUpdate) {
+		if (mustUpdate) {
+			checkState(actualVotingOptionsCounts.containsKey(actualVotingOption), "Unknown actual voting option for %s. [actual voting option: %s]",
+					optionType, actualVotingOption);
+			actualVotingOptionsCounts.compute(actualVotingOption, (_, v) -> {
+				checkState(v != null && v > 0, "No more remaining actual voting options for %s. [actual voting option: %s]", optionType,
+						actualVotingOption);
+				return --v;
+			});
+		}
 	}
 
 	private record ElectionGroupBallotRawDataAndInvalidVotes(

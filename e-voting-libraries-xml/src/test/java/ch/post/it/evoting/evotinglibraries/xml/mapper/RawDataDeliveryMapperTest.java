@@ -36,6 +36,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -50,13 +51,20 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.opentest4j.AssertionFailedError;
 
+import com.google.common.collect.Streams;
+
 import ch.ech.xmlns.ech_0222._3.Delivery;
 import ch.ech.xmlns.ech_0222._3.ElectionRawDataType;
 import ch.ech.xmlns.ech_0222._3.RawDataType;
 import ch.ech.xmlns.ech_0222._3.VoteRawDataType;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableMap;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.evotinglibraries.domain.election.ActualVotingOption;
 import ch.post.it.evoting.evotinglibraries.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.evotinglibraries.domain.mapper.DomainJsonMapper;
@@ -65,6 +73,8 @@ import ch.post.it.evoting.evotinglibraries.domain.tally.TallyComponentVotesPaylo
 import ch.post.it.evoting.evotinglibraries.xml.XmlFileRepository;
 import ch.post.it.evoting.evotinglibraries.xml.XmlUtils;
 import ch.post.it.evoting.evotinglibraries.xml.XsdConstants;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPositionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AbstentionPositionsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.AuthorizationsType;
@@ -80,7 +90,18 @@ import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionInfor
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ElectionType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyListType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.EmptyPositionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.LanguageType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.ListType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupDescriptionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupDescriptionsType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupElectionGroupType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupElectionGroupsType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupElectionType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupElectionsType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupVoteType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupVotesType;
+import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.PresentationGroupsType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.evotinglibraries.xml.xmlns.evotingconfig.VoteInformationType;
@@ -127,11 +148,11 @@ class RawDataDeliveryMapperTest {
 		@BeforeEach
 		void setUp() {
 			payloadA = createTallyComponentVotesPayload("00000000000000000000000000000001", 3,
-					"QUESTION-CH|YES", "QUESTION-CT|YES",
-					"ELECTION-CH|EMPTY", "ELECTION-CH|C-A|0",
-					"ELECTION-CT|EMPTY", "ELECTION-CT|C-A|0");
+					"Q-CH|Q-CH-A-YES", "Q-CT|Q-CT-A-YES",
+					"E-CH|E-CH-EMPTY", "E-CH|E-CH-C-A|0",
+					"E-CT|E-CT-EMPTY", "E-CT|E-CT-C-A|0");
 			payloadB = createTallyComponentVotesPayload("00000000000000000000000000000002", 4,
-					"QUESTION-CT|NO", "ELECTION-CT|EMPTY", "ELECTION-CT|C-B|0");
+					"Q-CT|Q-CT-A-NO", "E-CT|E-CT-EMPTY", "E-CT|E-CT-C-B|0");
 			authorizationA = authorization("AUTH-A",
 					authorizationObject(DOI_CH, COUNTING_CIRCLE_3),
 					authorizationObject(DOI_CT, COUNTING_CIRCLE_2));
@@ -139,11 +160,11 @@ class RawDataDeliveryMapperTest {
 					authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
 			configuration = configuration(
 					List.of(
-							vote("VOTE-CH", DOI_CH, ballot("BALLOT-CH", "QUESTION-CH", "YES", "NO", "BLANK")),
-							vote("VOTE-CT", DOI_CT, ballot("BALLOT-CT", "QUESTION-CT", "YES", "NO", "BLANK"))),
+							vote("VOTE-CH", DOI_CH, ballot("BALLOT-CH", "Q-CH", "Q-CH-A-YES", "Q-CH-A-NO", "Q-CH-A-BLANK")),
+							vote("VOTE-CT", DOI_CT, ballot("BALLOT-CT", "Q-CT", "Q-CT-A-YES", "Q-CT-A-NO", "Q-CT-A-BLANK"))),
 					List.of(
-							electionGroup("EG-CH", DOI_CH, election("ELECTION-CH", 0, "C-A", "C-B")),
-							electionGroup("EG-CT", DOI_CT, election("ELECTION-CT", 0, "C-A", "C-B"))),
+							electionGroup("EG-CH", DOI_CH, election("E-CH", 0, "E-CH-C-A", "E-CH-C-B")),
+							electionGroup("EG-CT", DOI_CT, election("E-CT", 0, "E-CT-C-A", "E-CT-C-B"))),
 					authorizationA, authorizationB);
 		}
 
@@ -157,7 +178,7 @@ class RawDataDeliveryMapperTest {
 		}
 
 		@Test
-		@DisplayName("split-circle authorizations emit only their own vote and election ballots")
+		@DisplayName("split-counting circle authorizations emit only their own popular vote and election confirmed votes")
 		void payloadBallotsRespectAuthorizationMappings() {
 			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads =
 					ImmutableMap.of(authorizationA, payloadA, authorizationB, payloadB);
@@ -168,43 +189,43 @@ class RawDataDeliveryMapperTest {
 					.getCountingCircleRawData();
 			assertEquals(List.of(COUNTING_CIRCLE_2, COUNTING_CIRCLE_3),
 					countingCircles.stream().map(RawDataType.CountingCircleRawData::getCountingCircleId).toList());
-			final RawDataType.CountingCircleRawData cc10002 = countingCircle(countingCircles, COUNTING_CIRCLE_2);
-			final RawDataType.CountingCircleRawData cc10003 = countingCircle(countingCircles, COUNTING_CIRCLE_3);
-			assertEquals(List.of("VOTE-CT"), cc10002.getVoteRawData().stream().map(VoteRawDataType::getVoteIdentification).toList());
-			assertEquals(List.of("VOTE-CH", "VOTE-CT"), cc10003.getVoteRawData().stream().map(VoteRawDataType::getVoteIdentification).toList());
-			assertVoteBallots(cc10002, "VOTE-CT", "BALLOT-CT", List.of("YES", "YES", "YES"));
-			assertVoteBallots(cc10003, "VOTE-CH", "BALLOT-CH", List.of("YES", "YES", "YES"));
-			assertVoteBallots(cc10003, "VOTE-CT", "BALLOT-CT", List.of("NO", "NO", "NO", "NO"));
+			final RawDataType.CountingCircleRawData cc10002RawData = countingCircleRawData(countingCircles, COUNTING_CIRCLE_2);
+			final RawDataType.CountingCircleRawData cc10003RawData = countingCircleRawData(countingCircles, COUNTING_CIRCLE_3);
 
-			assertEquals(List.of("EG-CT"), cc10002.getElectionGroupBallotRawData().stream()
-					.map(RawDataType.CountingCircleRawData.ElectionGroupBallotRawData::getElectionGroupIdentification).distinct().toList());
-			assertEquals(List.of("EG-CH", "EG-CT"), cc10003.getElectionGroupBallotRawData().stream()
-					.map(RawDataType.CountingCircleRawData.ElectionGroupBallotRawData::getElectionGroupIdentification).distinct().toList());
-			assertElectionBallots(cc10002, "EG-CT", "ELECTION-CT", List.of("C-A", "C-A", "C-A"));
-			assertElectionBallots(cc10003, "EG-CH", "ELECTION-CH", List.of("C-A", "C-A", "C-A"));
-			assertElectionBallots(cc10003, "EG-CT", "ELECTION-CT", List.of("C-B", "C-B", "C-B", "C-B"));
-			assertEquals(3,
-					cc10002.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValue());
-			assertEquals(7,
-					cc10003.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValue());
-			assertEquals(0, cc10002.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
-			assertEquals(0, cc10003.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
+			assertEquals(List.of("VOTE-CT"), cc10002RawData.getVoteRawData().stream().map(VoteRawDataType::getVoteIdentification).toList(),
+					"CC10002 must contain the cantonal popular vote of authorizationA");
+			assertEquals(List.of("VOTE-CH", "VOTE-CT"), cc10003RawData.getVoteRawData().stream().map(VoteRawDataType::getVoteIdentification).toList(),
+					"CC10003 must contain the federal popular vote of authorizationA and the cantonal popular vote of authorizationB");
+			assertVoteBallots(cc10002RawData, "VOTE-CT", "BALLOT-CT", List.of("Q-CT-A-YES", "Q-CT-A-YES", "Q-CT-A-YES"));
+			assertVoteBallots(cc10003RawData, "VOTE-CH", "BALLOT-CH", List.of("Q-CH-A-YES", "Q-CH-A-YES", "Q-CH-A-YES"));
+			assertVoteBallots(cc10003RawData, "VOTE-CT", "BALLOT-CT", List.of("Q-CT-A-NO", "Q-CT-A-NO", "Q-CT-A-NO", "Q-CT-A-NO"));
+
+			assertEquals(List.of("EG-CT"), cc10002RawData.getElectionGroupBallotRawData().stream()
+							.map(RawDataType.CountingCircleRawData.ElectionGroupBallotRawData::getElectionGroupIdentification).distinct().toList(),
+					"CC10002 must contain the cantonal election of authorizationA");
+			assertEquals(List.of("EG-CH", "EG-CT"), cc10003RawData.getElectionGroupBallotRawData().stream()
+							.map(RawDataType.CountingCircleRawData.ElectionGroupBallotRawData::getElectionGroupIdentification).distinct().toList(),
+					"CC10003 must contain the federal election of authorizationA and the cantonal election of authorizationB");
+			assertElectionBallots(cc10002RawData, "EG-CT", "E-CT", List.of("E-CT-C-A", "E-CT-C-A", "E-CT-C-A"));
+			assertElectionBallots(cc10003RawData, "EG-CH", "E-CH", List.of("E-CH-C-A", "E-CH-C-A", "E-CH-C-A"));
+			assertElectionBallots(cc10003RawData, "EG-CT", "E-CT", List.of("E-CT-C-B", "E-CT-C-B", "E-CT-C-B", "E-CT-C-B"));
+			assertEquals(3, cc10002RawData.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValue());
+			assertEquals(7, cc10003RawData.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValue());
+			assertEquals(0, cc10002RawData.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
+			assertEquals(0, cc10003RawData.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
 			assertBallotConservation(configuration, payloads, delivery);
 		}
 
 		@Test
-		@DisplayName("authorizations sharing both DOIs in one counting circle emit each payload's ballots exactly once")
+		@DisplayName("authorizations sharing one DOI in one counting circle emit each payload's ballots exactly once")
 		void sharedCountingCircleCombinesAuthorizationBallots() {
 			final AuthorizationType sharedAuthorizationA = authorization("AUTH-A",
 					authorizationObject(DOI_CH, COUNTING_CIRCLE_3),
 					authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
 			final AuthorizationType sharedAuthorizationB = authorization("AUTH-B",
-					authorizationObject(DOI_CH, COUNTING_CIRCLE_3),
-					authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
+					authorizationObject(DOI_CH, COUNTING_CIRCLE_3));
 			final TallyComponentVotesPayload sharedPayloadB = createTallyComponentVotesPayload("00000000000000000000000000000002", 4,
-					"QUESTION-CH|NO", "QUESTION-CT|NO",
-					"ELECTION-CH|EMPTY", "ELECTION-CH|C-B|0",
-					"ELECTION-CT|EMPTY", "ELECTION-CT|C-B|0");
+					"Q-CH|Q-CH-A-NO", "E-CH|E-CH-EMPTY", "E-CH|E-CH-C-B|0");
 			final Configuration sharedConfiguration = new Configuration()
 					.withContest(configuration.getContest())
 					.withAuthorizations(new AuthorizationsType().withAuthorization(sharedAuthorizationA, sharedAuthorizationB));
@@ -213,23 +234,30 @@ class RawDataDeliveryMapperTest {
 
 			final Delivery delivery = RawDataDeliveryMapper.createECH0222(sharedConfiguration, payloads);
 
-			final List<RawDataType.CountingCircleRawData> countingCircles = delivery.getRawDataDelivery().getRawData()
+			final List<RawDataType.CountingCircleRawData> countingCirclesRawData = delivery.getRawDataDelivery().getRawData()
 					.getCountingCircleRawData();
 			assertEquals(List.of(COUNTING_CIRCLE_3),
-					countingCircles.stream().map(RawDataType.CountingCircleRawData::getCountingCircleId).toList());
-			final RawDataType.CountingCircleRawData countingCircle = countingCircles.getFirst();
+					countingCirclesRawData.stream().map(RawDataType.CountingCircleRawData::getCountingCircleId).toList());
+			final RawDataType.CountingCircleRawData countingCircleRawData = countingCirclesRawData.getFirst();
 			assertEquals(List.of("VOTE-CH", "VOTE-CT"),
-					countingCircle.getVoteRawData().stream().map(VoteRawDataType::getVoteIdentification).toList());
-			assertEquals(List.of("EG-CH", "EG-CT"), countingCircle.getElectionGroupBallotRawData().stream()
+					countingCircleRawData.getVoteRawData().stream().map(VoteRawDataType::getVoteIdentification).toList());
+			assertEquals(List.of("EG-CH", "EG-CT"), countingCircleRawData.getElectionGroupBallotRawData().stream()
 					.map(RawDataType.CountingCircleRawData.ElectionGroupBallotRawData::getElectionGroupIdentification).distinct().toList());
-			final List<String> expectedAnswers = List.of("YES", "YES", "YES", "NO", "NO", "NO", "NO");
-			final List<String> expectedCandidates = List.of("C-A", "C-A", "C-A", "C-B", "C-B", "C-B", "C-B");
-			assertVoteBallots(countingCircle, "VOTE-CH", "BALLOT-CH", expectedAnswers);
-			assertVoteBallots(countingCircle, "VOTE-CT", "BALLOT-CT", expectedAnswers);
-			assertElectionBallots(countingCircle, "EG-CH", "ELECTION-CH", expectedCandidates);
-			assertElectionBallots(countingCircle, "EG-CT", "ELECTION-CT", expectedCandidates);
-			assertEquals(7, countingCircle.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValueExact());
-			assertEquals(0, countingCircle.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
+			// Federal
+			final List<String> expectedCHAnswers = List.of("Q-CH-A-YES", "Q-CH-A-YES", "Q-CH-A-YES", "Q-CH-A-NO", "Q-CH-A-NO", "Q-CH-A-NO",
+					"Q-CH-A-NO");
+			final List<String> expectedCHCandidates = List.of("E-CH-C-A", "E-CH-C-A", "E-CH-C-A", "E-CH-C-B", "E-CH-C-B", "E-CH-C-B", "E-CH-C-B");
+			assertVoteBallots(countingCircleRawData, "VOTE-CH", "BALLOT-CH", expectedCHAnswers);
+			assertElectionBallots(countingCircleRawData, "EG-CH", "E-CH", expectedCHCandidates);
+
+			// Cantonal
+			final List<String> expectedCTAnswers = List.of("Q-CT-A-YES", "Q-CT-A-YES", "Q-CT-A-YES");
+			final List<String> expectedCTCandidates = List.of("E-CT-C-A", "E-CT-C-A", "E-CT-C-A");
+			assertVoteBallots(countingCircleRawData, "VOTE-CT", "BALLOT-CT", expectedCTAnswers);
+			assertElectionBallots(countingCircleRawData, "EG-CT", "E-CT", expectedCTCandidates);
+
+			assertEquals(7, countingCircleRawData.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValueExact());
+			assertEquals(0, countingCircleRawData.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
 			assertBallotConservation(sharedConfiguration, payloads, delivery);
 		}
 
@@ -238,17 +266,17 @@ class RawDataDeliveryMapperTest {
 		void voteBallotsPreserveBallotThenPayloadThenVoterOrder() {
 			final TallyComponentVotesPayload firstPayload = createTallyComponentVotesPayload("00000000000000000000000000000001",
 					ImmutableList.of(
-							ImmutableList.of(new ActualVotingOption("QUESTION-1|YES"), new ActualVotingOption("QUESTION-2|NO")),
-							ImmutableList.of(new ActualVotingOption("QUESTION-1|BLANK"), new ActualVotingOption("QUESTION-2|YES"))),
+							ImmutableList.of(new ActualVotingOption("Q-1|Q-1-A-YES"), new ActualVotingOption("Q-2|Q-2-A-NO")),
+							ImmutableList.of(new ActualVotingOption("Q-1|Q-1-A-BLANK"), new ActualVotingOption("Q-2|Q-2-A-YES"))),
 					ImmutableList.of(ImmutableList.of(), ImmutableList.of()));
 			final TallyComponentVotesPayload secondPayload = createTallyComponentVotesPayload("00000000000000000000000000000002", 1,
-					"QUESTION-1|NO", "QUESTION-2|BLANK");
+					"Q-1|Q-1-A-NO", "Q-2|Q-2-A-BLANK");
 			final AuthorizationType firstAuthorization = authorization("AUTH-A", authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
 			final AuthorizationType secondAuthorization = authorization("AUTH-B", authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
 			final Configuration orderingConfiguration = configuration(
 					List.of(vote("VOTE-CT", DOI_CT,
-							ballot("b1", "QUESTION-1", "YES", "NO", "BLANK"),
-							ballot("b2", "QUESTION-2", "YES", "NO", "BLANK"))),
+							ballot("b1", "Q-1", "Q-1-A-YES", "Q-1-A-NO", "Q-1-A-BLANK"),
+							ballot("b2", "Q-2", "Q-2-A-YES", "Q-2-A-NO", "Q-2-A-BLANK"))),
 					List.of(), firstAuthorization, secondAuthorization);
 			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads =
 					ImmutableMap.of(secondAuthorization, secondPayload, firstAuthorization, firstPayload);
@@ -265,8 +293,9 @@ class RawDataDeliveryMapperTest {
 			final List<VoteRawDataType.BallotRawData> ballots = countingCircle.getVoteRawData().getFirst().getBallotRawData();
 			assertEquals(List.of("b1", "b1", "b1", "b2", "b2", "b2"),
 					ballots.stream().map(VoteRawDataType.BallotRawData::getElectronicBallotIdentification).toList());
-			assertEquals(List.of("YES", "BLANK", "NO", "NO", "YES", "BLANK"), voteAnswerIds(countingCircle, "VOTE-CT"));
-			assertEquals(List.of("QUESTION-1", "QUESTION-1", "QUESTION-1", "QUESTION-2", "QUESTION-2", "QUESTION-2"),
+			assertEquals(List.of("Q-1-A-YES", "Q-1-A-BLANK", "Q-1-A-NO", "Q-2-A-NO", "Q-2-A-YES", "Q-2-A-BLANK"),
+					voteAnswerIds(countingCircle, "VOTE-CT"));
+			assertEquals(List.of("Q-1", "Q-1", "Q-1", "Q-2", "Q-2", "Q-2"),
 					ballots.stream().flatMap(ballot -> ballot.getBallotCasted().getQuestionRawData().stream())
 							.map(VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData::getQuestionIdentification).toList());
 			assertEquals(0, countingCircle.getElectionGroupBallotRawData().size());
@@ -281,22 +310,22 @@ class RawDataDeliveryMapperTest {
 			final TallyComponentVotesPayload firstPayload = createTallyComponentVotesPayload("00000000000000000000000000000001",
 					ImmutableList.of(
 							ImmutableList.of(
-									new ActualVotingOption("ELECTION-1|EMPTY"), new ActualVotingOption("ELECTION-1|C-A1|0"),
-									new ActualVotingOption("ELECTION-2|EMPTY"), new ActualVotingOption("ELECTION-2|C-A2|0")),
+									new ActualVotingOption("E-1|E-1-EMPTY"), new ActualVotingOption("E-1|E-1-C-A1|0"),
+									new ActualVotingOption("E-2|E-2-EMPTY"), new ActualVotingOption("E-2|E-2-C-A2|0")),
 							ImmutableList.of(
-									new ActualVotingOption("ELECTION-1|EMPTY"), new ActualVotingOption("ELECTION-1|C-A2|0"),
-									new ActualVotingOption("ELECTION-2|EMPTY"), new ActualVotingOption("ELECTION-2|C-A1|0"))),
+									new ActualVotingOption("E-1|E-1-EMPTY"), new ActualVotingOption("E-1|E-1-C-A2|0"),
+									new ActualVotingOption("E-2|E-2-EMPTY"), new ActualVotingOption("E-2|E-2-C-A1|0"))),
 					ImmutableList.of(ImmutableList.of(), ImmutableList.of()));
 			final TallyComponentVotesPayload secondPayload = createTallyComponentVotesPayload("00000000000000000000000000000002", 1,
-					"ELECTION-1|EMPTY", "ELECTION-1|C-B|0", "ELECTION-2|EMPTY", "ELECTION-2|C-B|0");
+					"E-1|E-1-EMPTY", "E-1|E-1-C-B|0", "E-2|E-2-EMPTY", "E-2|E-2-C-B|0");
 			final AuthorizationType firstAuthorization = authorization("AUTH-A",
 					authorizationObject(DOI_CH, COUNTING_CIRCLE_3), authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
 			final AuthorizationType secondAuthorization = authorization("AUTH-B",
 					authorizationObject(DOI_CH, COUNTING_CIRCLE_3), authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
 			final Configuration orderingConfiguration = configuration(List.of(),
 					List.of(
-							electionGroup("EG-1", DOI_CH, election("ELECTION-1", 0, "C-A1", "C-A2", "C-B")),
-							electionGroup("EG-2", DOI_CT, election("ELECTION-2", 0, "C-A1", "C-A2", "C-B"))),
+							electionGroup("EG-1", DOI_CH, election("E-1", 0, "E-1-C-A1", "E-1-C-A2", "E-1-C-B")),
+							electionGroup("EG-2", DOI_CT, election("E-2", 0, "E-2-C-A1", "E-2-C-A2", "E-2-C-B"))),
 					firstAuthorization, secondAuthorization);
 			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads =
 					ImmutableMap.of(secondAuthorization, secondPayload, firstAuthorization, firstPayload);
@@ -311,8 +340,8 @@ class RawDataDeliveryMapperTest {
 			assertEquals(List.of("EG-1", "EG-1", "EG-1", "EG-2", "EG-2", "EG-2"),
 					countingCircle.getElectionGroupBallotRawData().stream().map(
 							RawDataType.CountingCircleRawData.ElectionGroupBallotRawData::getElectionGroupIdentification).toList());
-			assertElectionBallots(countingCircle, "EG-1", "ELECTION-1", List.of("C-A1", "C-A2", "C-B"));
-			assertElectionBallots(countingCircle, "EG-2", "ELECTION-2", List.of("C-A2", "C-A1", "C-B"));
+			assertElectionBallots(countingCircle, "EG-1", "E-1", List.of("E-1-C-A1", "E-1-C-A2", "E-1-C-B"));
+			assertElectionBallots(countingCircle, "EG-2", "E-2", List.of("E-2-C-A2", "E-2-C-A1", "E-2-C-B"));
 			assertEquals(0, countingCircle.getVoteRawData().size());
 			assertEquals(3, countingCircle.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValueExact());
 			assertEquals(0, countingCircle.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
@@ -326,8 +355,8 @@ class RawDataDeliveryMapperTest {
 			final List<String> electionDois = ctFirst ? List.of(DOI_CT, DOI_CH) : List.of(DOI_CH, DOI_CT);
 			final ImmutableList<ActualVotingOption> decodedVote = electionDois.stream()
 					.flatMap(doi -> Stream.of(
-							new ActualVotingOption("ELECTION-%s|EMPTY".formatted(doi)),
-							new ActualVotingOption("ELECTION-%s|WRITE-IN-%s".formatted(doi, doi))))
+							new ActualVotingOption("E-%s|E-%s-EMPTY".formatted(doi, doi)),
+							new ActualVotingOption("E-%s|E-%s-WRITE-IN".formatted(doi, doi))))
 					.collect(ImmutableList.toImmutableList());
 			final TallyComponentVotesPayload payload = createTallyComponentVotesPayload("00000000000000000000000000000001",
 					ImmutableList.of(decodedVote),
@@ -335,7 +364,7 @@ class RawDataDeliveryMapperTest {
 							.collect(ImmutableList.toImmutableList())));
 			final Configuration writeInConfiguration = configuration(List.of(),
 					electionDois.stream().map(doi -> electionGroup("EG-%s".formatted(doi), doi,
-							writeInElection("ELECTION-%s".formatted(doi), "WRITE-IN-%s".formatted(doi)))).toList(),
+							writeInElection("E-%s".formatted(doi), "E-%s-WRITE-IN".formatted(doi)))).toList(),
 					authorizationA);
 			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads = ImmutableMap.of(authorizationA, payload);
 
@@ -350,10 +379,10 @@ class RawDataDeliveryMapperTest {
 				assertEquals(0, circle.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
 				assertEquals(1, circle.getElectionGroupBallotRawData().size());
 			});
-			assertElectionWriteIns(countingCircle(countingCircles, COUNTING_CIRCLE_3),
-					"EG-CH", "ELECTION-CH", List.of(List.of("CH-write-in")));
-			assertElectionWriteIns(countingCircle(countingCircles, COUNTING_CIRCLE_2),
-					"EG-CT", "ELECTION-CT", List.of(List.of("CT-write-in")));
+			assertElectionWriteIns(countingCircleRawData(countingCircles, COUNTING_CIRCLE_3),
+					"EG-CH", "E-CH", List.of(List.of("CH-write-in")));
+			assertElectionWriteIns(countingCircleRawData(countingCircles, COUNTING_CIRCLE_2),
+					"EG-CT", "E-CT", List.of(List.of("CT-write-in")));
 			assertBallotConservation(writeInConfiguration, payloads, delivery);
 		}
 
@@ -361,11 +390,11 @@ class RawDataDeliveryMapperTest {
 		@DisplayName("multiple write-ins retain their election order and voter association within a single counting circle")
 		void singleCountingCirclePreservesWriteInsForEachVoter() {
 			final ImmutableList<ActualVotingOption> decodedVote = ImmutableList.of(
-					new ActualVotingOption("ELECTION-CH|EMPTY"),
-					new ActualVotingOption("ELECTION-CH|WRITE-IN-CH-1"),
-					new ActualVotingOption("ELECTION-CH|WRITE-IN-CH-2"),
-					new ActualVotingOption("ELECTION-CT|EMPTY"),
-					new ActualVotingOption("ELECTION-CT|WRITE-IN-CT"));
+					new ActualVotingOption("E-CH|E-CH-EMPTY"),
+					new ActualVotingOption("E-CH|E-CH-WRITE-IN-1"),
+					new ActualVotingOption("E-CH|E-CH-WRITE-IN-2"),
+					new ActualVotingOption("E-CT|E-CT-EMPTY"),
+					new ActualVotingOption("E-CT|E-CT-WRITE-IN"));
 			final TallyComponentVotesPayload payload = createTallyComponentVotesPayload("00000000000000000000000000000001",
 					ImmutableList.of(decodedVote, decodedVote),
 					ImmutableList.of(
@@ -376,8 +405,8 @@ class RawDataDeliveryMapperTest {
 					authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
 			final Configuration writeInConfiguration = configuration(List.of(),
 					List.of(
-							electionGroup("EG-CH", DOI_CH, writeInElection("ELECTION-CH", "WRITE-IN-CH-1", "WRITE-IN-CH-2")),
-							electionGroup("EG-CT", DOI_CT, writeInElection("ELECTION-CT", "WRITE-IN-CT"))),
+							electionGroup("EG-CH", DOI_CH, writeInElection("E-CH", "E-CH-WRITE-IN-1", "E-CH-WRITE-IN-2")),
+							electionGroup("EG-CT", DOI_CT, writeInElection("E-CT", "E-CT-WRITE-IN"))),
 					sharedAuthorization);
 			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads = ImmutableMap.of(sharedAuthorization, payload);
 
@@ -391,9 +420,9 @@ class RawDataDeliveryMapperTest {
 			assertEquals(2, countingCircle.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValueExact());
 			assertEquals(0, countingCircle.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
 			assertEquals(4, countingCircle.getElectionGroupBallotRawData().size());
-			assertElectionWriteIns(countingCircle, "EG-CH", "ELECTION-CH",
+			assertElectionWriteIns(countingCircle, "EG-CH", "E-CH",
 					List.of(List.of("CH-voter-1-first", "CH-voter-1-second"), List.of("CH-voter-2-first", "CH-voter-2-second")));
-			assertElectionWriteIns(countingCircle, "EG-CT", "ELECTION-CT",
+			assertElectionWriteIns(countingCircle, "EG-CT", "E-CT",
 					List.of(List.of("CT-voter-1"), List.of("CT-voter-2")));
 			assertBallotConservation(writeInConfiguration, payloads, delivery);
 		}
@@ -407,13 +436,13 @@ class RawDataDeliveryMapperTest {
 			final Delivery delivery = RawDataDeliveryMapper.createECH0222(configuration, payloads);
 			assertBallotConservation(configuration, payloads, delivery);
 			final List<RawDataType.CountingCircleRawData> circles = delivery.getRawDataDelivery().getRawData().getCountingCircleRawData();
-			final RawDataType.CountingCircleRawData cc10002 = countingCircle(circles, COUNTING_CIRCLE_2);
+			final RawDataType.CountingCircleRawData cc10002 = countingCircleRawData(circles, COUNTING_CIRCLE_2);
 			final List<VoteRawDataType.BallotRawData> ballots = cc10002.getVoteRawData().getFirst().getBallotRawData();
 			final List<ElectionRawDataType> elections = cc10002.getElectionGroupBallotRawData().getFirst().getElectionRawData();
 			switch (mutation) {
 			case MISSING_VOTE -> ballots.removeFirst();
 			case DUPLICATED_VOTE -> ballots.add(ballots.getFirst());
-			case MISASSIGNED_VOTE -> countingCircle(circles, COUNTING_CIRCLE_3).getVoteRawData().stream()
+			case MISASSIGNED_VOTE -> countingCircleRawData(circles, COUNTING_CIRCLE_3).getVoteRawData().stream()
 					.filter(vote -> "VOTE-CT".equals(vote.getVoteIdentification())).findFirst().orElseThrow()
 					.getBallotRawData().add(ballots.removeFirst());
 			case SUBSTITUTED_ANSWER -> ballots.getFirst().getBallotCasted().getQuestionRawData().getFirst().getCasted()
@@ -435,27 +464,27 @@ class RawDataDeliveryMapperTest {
 		@DisplayName("conservation accounts for filtered elections and counts invalid voters once only in their assigned circle")
 		void conservationAccountsForInvalidElections() {
 			final TallyComponentVotesPayload payload = createTallyComponentVotesPayload("00000000000000000000000000000001", 1,
-					"ELECTION-CH|EMPTY", "ELECTION-CH|C-A|0",
-					"ELECTION-CT|LIST", "ELECTION-CT|EMPTY-POSITION",
-					"ELECTION-CT-SECOND|LIST", "ELECTION-CT-SECOND|EMPTY-POSITION");
+					"E-CH|E-CH-EMPTY", "E-CH|E-CH-C-A|0",
+					"E-CT|E-CT-LIST", "E-CT|E-CT-EMPTY-POSITION",
+					"E-CT-2|E-CT-2-LIST", "E-CT-2|E-CT-2-EMPTY-POSITION");
 			final Configuration invalidElectionConfiguration = configuration(List.of(),
 					List.of(
-							electionGroup("EG-CH", DOI_CH, election("ELECTION-CH", 1, "C-A")),
+							electionGroup("EG-CH", DOI_CH, election("E-CH", 1, "E-CH-C-A")),
 							electionGroup("EG-CT", DOI_CT,
-									election("ELECTION-CT", 1, "C-A"),
-									election("ELECTION-CT-SECOND", 1, "C-A"))),
+									election("E-CT", 1, "E-CT-C-A"),
+									election("E-CT-2", 1, "E-CT-2-C-A"))),
 					authorizationA);
 			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads = ImmutableMap.of(authorizationA, payload);
 			final Delivery delivery = RawDataDeliveryMapper.createECH0222(invalidElectionConfiguration, payloads);
 			final List<RawDataType.CountingCircleRawData> circles = delivery.getRawDataDelivery().getRawData().getCountingCircleRawData();
-			final RawDataType.CountingCircleRawData cc10002 = countingCircle(circles, COUNTING_CIRCLE_2);
-			final RawDataType.CountingCircleRawData cc10003 = countingCircle(circles, COUNTING_CIRCLE_3);
+			final RawDataType.CountingCircleRawData cc10002 = countingCircleRawData(circles, COUNTING_CIRCLE_2);
+			final RawDataType.CountingCircleRawData cc10003 = countingCircleRawData(circles, COUNTING_CIRCLE_3);
 			assertEquals(0, cc10002.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValueExact());
 			assertEquals(1, cc10002.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
 			assertEquals(0, cc10002.getElectionGroupBallotRawData().size());
 			assertEquals(1, cc10003.getVotingCardsInformation().getCountOfReceivedValidVotingCardsTotal().intValueExact());
 			assertEquals(0, cc10003.getVotingCardsInformation().getCountOfReceivedInvalidVotingCardsTotal().intValueExact());
-			assertEquals(List.of("C-A"), electionCandidateIds(cc10003, "EG-CH"));
+			assertEquals(List.of("E-CH-C-A"), electionCandidateIds(cc10003, "EG-CH"));
 			assertBallotConservation(invalidElectionConfiguration, payloads, delivery);
 
 			cc10002.getVotingCardsInformation().setCountOfReceivedValidVotingCardsTotal(BigInteger.ONE);
@@ -470,30 +499,30 @@ class RawDataDeliveryMapperTest {
 			final TallyComponentVotesPayload firstPayload = createTallyComponentVotesPayload("00000000000000000000000000000001",
 					ImmutableList.of(
 							ImmutableList.of(
-									new ActualVotingOption("ELECTION-CH|EMPTY"), new ActualVotingOption("ELECTION-CH|C-A|0"),
-									new ActualVotingOption("ELECTION-CT|LIST"), new ActualVotingOption("ELECTION-CT|EMPTY-POSITION")),
+									new ActualVotingOption("E-CH|E-CH-EMPTY"), new ActualVotingOption("E-CH|E-CH-C-A|0"),
+									new ActualVotingOption("E-CT|E-CT-LIST"), new ActualVotingOption("E-CT|E-CT-EMPTY-POSITION")),
 							ImmutableList.of(
-									new ActualVotingOption("ELECTION-CH|LIST"), new ActualVotingOption("ELECTION-CH|EMPTY-POSITION"),
-									new ActualVotingOption("ELECTION-CT|EMPTY"), new ActualVotingOption("ELECTION-CT|C-A|0"))),
+									new ActualVotingOption("E-CH|E-CH-LIST"), new ActualVotingOption("E-CH|E-CH-EMPTY-POSITION"),
+									new ActualVotingOption("E-CT|E-CT-EMPTY"), new ActualVotingOption("E-CT|E-CT-C-A|0"))),
 					ImmutableList.of(ImmutableList.of(), ImmutableList.of()));
 			final TallyComponentVotesPayload secondPayload = createTallyComponentVotesPayload("00000000000000000000000000000002",
 					ImmutableList.of(
 							ImmutableList.of(
-									new ActualVotingOption("ELECTION-CH|LIST"), new ActualVotingOption("ELECTION-CH|EMPTY-POSITION"),
-									new ActualVotingOption("ELECTION-CT|EMPTY"), new ActualVotingOption("ELECTION-CT|C-B1|0")),
+									new ActualVotingOption("E-CH|E-CH-LIST"), new ActualVotingOption("E-CH|E-CH-EMPTY-POSITION"),
+									new ActualVotingOption("E-CT|E-CT-EMPTY"), new ActualVotingOption("E-CT|E-CT-C-B1|0")),
 							ImmutableList.of(
-									new ActualVotingOption("ELECTION-CH|EMPTY"), new ActualVotingOption("ELECTION-CH|C-B1|0"),
-									new ActualVotingOption("ELECTION-CT|LIST"), new ActualVotingOption("ELECTION-CT|EMPTY-POSITION")),
+									new ActualVotingOption("E-CH|E-CH-EMPTY"), new ActualVotingOption("E-CH|E-CH-C-B1|0"),
+									new ActualVotingOption("E-CT|E-CT-LIST"), new ActualVotingOption("E-CT|E-CT-EMPTY-POSITION")),
 							ImmutableList.of(
-									new ActualVotingOption("ELECTION-CH|EMPTY"), new ActualVotingOption("ELECTION-CH|C-B2|0"),
-									new ActualVotingOption("ELECTION-CT|LIST"), new ActualVotingOption("ELECTION-CT|EMPTY-POSITION"))),
+									new ActualVotingOption("E-CH|E-CH-EMPTY"), new ActualVotingOption("E-CH|E-CH-C-B2|0"),
+									new ActualVotingOption("E-CT|E-CT-LIST"), new ActualVotingOption("E-CT|E-CT-EMPTY-POSITION"))),
 					ImmutableList.of(ImmutableList.of(), ImmutableList.of(), ImmutableList.of()));
 			final AuthorizationType secondAuthorization = authorization("AUTH-B",
 					authorizationObject(DOI_CH, COUNTING_CIRCLE_2), authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
 			final Configuration invalidElectionConfiguration = configuration(List.of(),
 					List.of(
-							electionGroup("EG-CH", DOI_CH, election("ELECTION-CH", 1, "C-A", "C-B1", "C-B2")),
-							electionGroup("EG-CT", DOI_CT, election("ELECTION-CT", 1, "C-A", "C-B1", "C-B2"))),
+							electionGroup("EG-CH", DOI_CH, election("E-CH", 1, "E-CH-C-A", "E-CH-C-B1", "E-CH-C-B2")),
+							electionGroup("EG-CT", DOI_CT, election("E-CT", 1, "E-CT-C-A", "E-CT-C-B1", "E-CT-C-B2"))),
 					authorizationA, secondAuthorization);
 			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads =
 					ImmutableMap.of(secondAuthorization, secondPayload, authorizationA, firstPayload);
@@ -503,14 +532,14 @@ class RawDataDeliveryMapperTest {
 			final List<RawDataType.CountingCircleRawData> circles = delivery.getRawDataDelivery().getRawData().getCountingCircleRawData();
 			assertEquals(List.of(COUNTING_CIRCLE_2, COUNTING_CIRCLE_3),
 					circles.stream().map(RawDataType.CountingCircleRawData::getCountingCircleId).toList());
-			final RawDataType.CountingCircleRawData cc10002 = countingCircle(circles, COUNTING_CIRCLE_2);
-			final RawDataType.CountingCircleRawData cc10003 = countingCircle(circles, COUNTING_CIRCLE_3);
+			final RawDataType.CountingCircleRawData cc10002 = countingCircleRawData(circles, COUNTING_CIRCLE_2);
+			final RawDataType.CountingCircleRawData cc10003 = countingCircleRawData(circles, COUNTING_CIRCLE_3);
 			assertVotingCardCounts(cc10002, 3, 2);
 			assertVotingCardCounts(cc10003, 2, 3);
-			assertElectionBallots(cc10002, "EG-CH", "ELECTION-CH", List.of("C-B1", "C-B2"));
-			assertElectionBallots(cc10002, "EG-CT", "ELECTION-CT", List.of("C-A"));
-			assertElectionBallots(cc10003, "EG-CH", "ELECTION-CH", List.of("C-A"));
-			assertElectionBallots(cc10003, "EG-CT", "ELECTION-CT", List.of("C-B1"));
+			assertElectionBallots(cc10002, "EG-CH", "E-CH", List.of("E-CH-C-B1", "E-CH-C-B2"));
+			assertElectionBallots(cc10002, "EG-CT", "E-CT", List.of("E-CT-C-A"));
+			assertElectionBallots(cc10003, "EG-CH", "E-CH", List.of("E-CH-C-A"));
+			assertElectionBallots(cc10003, "EG-CT", "E-CT", List.of("E-CT-C-B1"));
 			assertBallotConservation(invalidElectionConfiguration, payloads, delivery);
 		}
 
@@ -519,9 +548,9 @@ class RawDataDeliveryMapperTest {
 		void listWithWriteInSatisfiesMinimumCandidateSelection() {
 			final TallyComponentVotesPayload payload = createTallyComponentVotesPayload("00000000000000000000000000000001",
 					ImmutableList.of(ImmutableList.of(
-							new ActualVotingOption("ELECTION-CT|LIST"), new ActualVotingOption("ELECTION-CT|WRITE-IN-CT"))),
+							new ActualVotingOption("E-CT|E-CT-LIST"), new ActualVotingOption("E-CT|E-CT-WRITE-IN"))),
 					ImmutableList.of(ImmutableList.of("CT-write-in")));
-			final ElectionInformationType election = writeInElection("ELECTION-CT", "WRITE-IN-CT");
+			final ElectionInformationType election = writeInElection("E-CT", "E-CT-WRITE-IN");
 			election.getElection().setMinimalCandidateSelectionInList(1);
 			final AuthorizationType authorization = authorization("AUTH-WRITE-IN", authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
 			final Configuration writeInConfiguration = configuration(List.of(),
@@ -535,8 +564,8 @@ class RawDataDeliveryMapperTest {
 			final RawDataType.CountingCircleRawData circle = circles.getFirst();
 			assertVotingCardCounts(circle, 1, 0);
 			assertEquals(1, circle.getElectionGroupBallotRawData().size());
-			assertElectionWriteIns(circle, "EG-CT", "ELECTION-CT", List.of(List.of("CT-write-in")));
-			assertEquals("LIST", circle.getElectionGroupBallotRawData().getFirst().getElectionRawData().getFirst()
+			assertElectionWriteIns(circle, "EG-CT", "E-CT", List.of(List.of("CT-write-in")));
+			assertEquals("E-CT-LIST", circle.getElectionGroupBallotRawData().getFirst().getElectionRawData().getFirst()
 					.getListRawData().getListIdentification());
 			assertBallotConservation(writeInConfiguration, payloads, delivery);
 		}
@@ -571,16 +600,16 @@ class RawDataDeliveryMapperTest {
 			final List<RawDataType.CountingCircleRawData> circles = delivery.getRawDataDelivery().getRawData().getCountingCircleRawData();
 			assertEquals(List.of(COUNTING_CIRCLE_2, COUNTING_CIRCLE_3),
 					circles.stream().map(RawDataType.CountingCircleRawData::getCountingCircleId).toList());
-			final RawDataType.CountingCircleRawData emptyCircle = countingCircle(circles, COUNTING_CIRCLE_2);
+			final RawDataType.CountingCircleRawData emptyCircle = countingCircleRawData(circles, COUNTING_CIRCLE_2);
 			assertVotingCardCounts(emptyCircle, 0, 0);
 			assertNoBallots(emptyCircle);
-			final RawDataType.CountingCircleRawData populatedCircle = countingCircle(circles, COUNTING_CIRCLE_3);
+			final RawDataType.CountingCircleRawData populatedCircle = countingCircleRawData(circles, COUNTING_CIRCLE_3);
 			assertVotingCardCounts(populatedCircle, 4, 0);
 			assertEquals(List.of("VOTE-CT"), populatedCircle.getVoteRawData().stream().map(VoteRawDataType::getVoteIdentification).toList());
 			assertEquals(List.of("EG-CT"), populatedCircle.getElectionGroupBallotRawData().stream()
 					.map(RawDataType.CountingCircleRawData.ElectionGroupBallotRawData::getElectionGroupIdentification).distinct().toList());
-			assertVoteBallots(populatedCircle, "VOTE-CT", "BALLOT-CT", List.of("NO", "NO", "NO", "NO"));
-			assertElectionBallots(populatedCircle, "EG-CT", "ELECTION-CT", List.of("C-B", "C-B", "C-B", "C-B"));
+			assertVoteBallots(populatedCircle, "VOTE-CT", "BALLOT-CT", List.of("Q-CT-A-NO", "Q-CT-A-NO", "Q-CT-A-NO", "Q-CT-A-NO"));
+			assertElectionBallots(populatedCircle, "EG-CT", "E-CT", List.of("E-CT-C-B", "E-CT-C-B", "E-CT-C-B", "E-CT-C-B"));
 			assertBallotConservation(configuration, payloads, delivery);
 		}
 
@@ -596,37 +625,55 @@ class RawDataDeliveryMapperTest {
 			assertBallotConservation(configuration, payloads, delivery);
 		}
 
-		@ParameterizedTest(name = "content-free DOI maps to {0}")
-		@ValueSource(strings = { COUNTING_CIRCLE_2, COUNTING_CIRCLE_3 })
+		@Test
 		@DisplayName("a DOI without voting content preserves card counts without duplicating ballots")
-		void contentFreeDoiPreservesCardCounts(final String contentFreeCircleId) {
-			final AuthorizationType authorization = authorization("AUTH-CONTENT",
-					authorizationObject(DOI_CH, COUNTING_CIRCLE_3), authorizationObject("UNUSED", contentFreeCircleId));
-			final TallyComponentVotesPayload payload = createTallyComponentVotesPayload("00000000000000000000000000000001", 2,
-					"QUESTION-CH|YES", "ELECTION-CH|EMPTY", "ELECTION-CH|C-A|0");
+		void emptyDoiPreservesCardCounts() {
+			final Base64 base64 = BaseEncodingFactory.createBase64();
+			final GqGroup encryptionGroup = new GqGroup(
+					Conversions.byteArrayToInteger(base64.base64Decode(
+							"jA4DatkpgfS1r6X1Q5iYA0sS2KakO3pabCF5uww/NyUxmZLOWP1E70Wq1jYs7FMgqAXPvfWn2cCdVGrU5ZcoHWim7FjtyhZPFw15XXewjoOsBUDoqf1Pg5mNakQpQAVEhqMRQ4s5FY1nCB5FvsAUnd8gCONEyIo75r6nj0BmZSoKYCGICT0nBnD0tpW3DwLInQZc5L+x1j39j+CGQI9wCk4+FhAyrK4nNMSsHv3vRUuxdsJber7KZ8d0eqRcyuRZdTbbBDmwz0GlxEmSrP4KRt6gohGN25y7myXQkza1alJpsNOGmBR7GSipM6/gagxRroVzAHBCVNp20g9d7UUZ32DA11pbBrjvEIWMNtZBKGr5Px4d+BJPljxBsbANBqu3d4gfrc5j0Me03yRbPwWq39r5sNFFrIMURmqaOa9l6kVkBBvgDiBt1ult+X787mO6orBoyLXMMCU8qy3zIdzCi5Kfq4Wn8i1C5af7SowhOfV33XNoRnMfPp3CSZaWi1wv")),
+					Conversions.byteArrayToInteger(base64.base64Decode(
+							"RgcBtWyUwPpa19L6ocxMAaWJbFNSHb0tNhC83YYfm5KYzMlnLH6id6LVaxsWdimQVALn3vrT7OBOqjVqcsuUDrRTdix25Qsni4a8rrvYR0HWAqB0VP6nwczGtSIUoAKiQ1GIocWcisazhA8i32AKTu+QBHGiZEUd819Tx6AzMpUFMBDEBJ6Tgzh6W0rbh4FkToMucl/Y6x7+x/BDIEe4BScfCwgZVlcTmmJWD373oqXYu2EtvV9lM+O6PVIuZXIsupttghzYZ6DS4iTJVn8FI29QUQjG7c5dzZLoSZtatSk02GnDTAo9jJRUmdfwNQYo10K5gDghKm07aQeu9qKM77Bga60tg1x3iELGG2sglDV8n48O/Aknyx4g2NgGg1Xbu8QP1ucx6GPab5Itn4LVb+182Gii1kGKIzVNHNey9SKyAg3wBxA263S2/L9+dzHdUVg0ZFrmGBKeVZb5kO5hRclP1cLT+RahctP9pUYQnPq77rm0IzmPn07hJMtLRa4X")),
+					Conversions.byteArrayToInteger(base64.base64Decode("Ag=="))
+			);
+			final GroupVector<PrimeGqElement, GqGroup> decryptedVotes = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+					encryptionGroup, 3);
+			final ImmutableList<ActualVotingOption> decodedVotes = ImmutableList.of(
+					new ActualVotingOption("Q-CH|Q-CH-A-YES"),
+					new ActualVotingOption("E-CH|E-CH-EMPTY"),
+					new ActualVotingOption("E-CH|E-CH-C-A|0")
+			);
+			final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(
+					encryptionGroup,
+					"E0000000000000000000000000000001",
+					"BB000000000000000000000000000001",
+					GroupVector.of(decryptedVotes, decryptedVotes),
+					ImmutableList.of(decodedVotes, decodedVotes),
+					ImmutableList.of(ImmutableList.emptyList(), ImmutableList.emptyList()));
 			final Configuration contentConfiguration = new Configuration()
 					.withContest(configuration.getContest())
-					.withAuthorizations(new AuthorizationsType().withAuthorization(authorization));
-			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads = ImmutableMap.of(authorization, payload);
+					.withAuthorizations(new AuthorizationsType().withAuthorization(authorizationA));
+			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads = ImmutableMap.of(authorizationA, payload);
 
 			final Delivery delivery = RawDataDeliveryMapper.createECH0222(contentConfiguration, payloads);
 
-			final List<RawDataType.CountingCircleRawData> circles = delivery.getRawDataDelivery().getRawData().getCountingCircleRawData();
-			final List<String> expectedCircles = COUNTING_CIRCLE_3.equals(contentFreeCircleId)
-					? List.of(COUNTING_CIRCLE_3) : List.of(COUNTING_CIRCLE_2, COUNTING_CIRCLE_3);
-			assertEquals(expectedCircles, circles.stream().map(RawDataType.CountingCircleRawData::getCountingCircleId).toList());
-			final RawDataType.CountingCircleRawData populatedCircle = countingCircle(circles, COUNTING_CIRCLE_3);
+			final List<RawDataType.CountingCircleRawData> countingCircles = delivery.getRawDataDelivery().getRawData().getCountingCircleRawData();
+			final List<String> expectedCountingCircles = List.of(COUNTING_CIRCLE_2, COUNTING_CIRCLE_3);
+			assertEquals(expectedCountingCircles, countingCircles.stream().map(RawDataType.CountingCircleRawData::getCountingCircleId).toList());
+
+			final RawDataType.CountingCircleRawData populatedCircle = countingCircleRawData(countingCircles, COUNTING_CIRCLE_3);
 			assertVotingCardCounts(populatedCircle, 2, 0);
+
+			final RawDataType.CountingCircleRawData emptyCircle = countingCircleRawData(countingCircles, COUNTING_CIRCLE_2);
+			assertVotingCardCounts(emptyCircle, 2, 0);
+			assertNoBallots(emptyCircle);
+
 			assertEquals(List.of("VOTE-CH"), populatedCircle.getVoteRawData().stream().map(VoteRawDataType::getVoteIdentification).toList());
 			assertEquals(List.of("EG-CH"), populatedCircle.getElectionGroupBallotRawData().stream()
 					.map(RawDataType.CountingCircleRawData.ElectionGroupBallotRawData::getElectionGroupIdentification).distinct().toList());
-			assertVoteBallots(populatedCircle, "VOTE-CH", "BALLOT-CH", List.of("YES", "YES"));
-			assertElectionBallots(populatedCircle, "EG-CH", "ELECTION-CH", List.of("C-A", "C-A"));
-			if (COUNTING_CIRCLE_2.equals(contentFreeCircleId)) {
-				final RawDataType.CountingCircleRawData contentFreeCircle = countingCircle(circles, COUNTING_CIRCLE_2);
-				assertVotingCardCounts(contentFreeCircle, 2, 0);
-				assertNoBallots(contentFreeCircle);
-			}
+			assertVoteBallots(populatedCircle, "VOTE-CH", "BALLOT-CH", List.of("Q-CH-A-YES", "Q-CH-A-YES"));
+			assertElectionBallots(populatedCircle, "EG-CH", "E-CH", List.of("E-CH-C-A", "E-CH-C-A"));
+
 			assertBallotConservation(contentConfiguration, payloads, delivery);
 		}
 
@@ -663,6 +710,66 @@ class RawDataDeliveryMapperTest {
 			assertEquals(("An authorization must not assign the same domain of influence more than once. "
 							+ "[authorizationIdentification: AUTH-DUPLICATE, authorizationName: AUTH-DUPLICATE]"),
 					exception.getMessage());
+		}
+
+		@Test
+		@DisplayName("an actual voting option that is never mapped is rejected")
+		void unmappedActualVotingOptionIsRejected() {
+			final AuthorizationType authorization = authorization("AUTH-INCOMPLETE", authorizationObject(DOI_CH, COUNTING_CIRCLE_3));
+			final Configuration incompleteConfiguration = configuration(
+					List.of(vote("VOTE-CH", DOI_CH, ballot("BALLOT-CH", "Q-CH", "Q-CH-A-YES"))),
+					List.of(),
+					authorization);
+			final TallyComponentVotesPayload payload = createTallyComponentVotesPayload("00000000000000000000000000000001", 1,
+					"Q-CH|Q-CH-A-YES", "PHANTOM|UNUSED");
+			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads = ImmutableMap.of(authorization, payload);
+
+			final IllegalStateException exception = assertThrowsExactly(IllegalStateException.class,
+					() -> RawDataDeliveryMapper.createECH0222(incompleteConfiguration, payloads));
+
+			assertEquals("Some actual voting options were not completely processed. "
+					+ "[actual voting options: [ActualVotingOption[value=PHANTOM|UNUSED]]]", exception.getMessage());
+		}
+
+		@Test
+		@DisplayName("an actual voting option that is mapped but was not counted is rejected")
+		void uncountedMappedActualVotingOptionIsRejected() {
+			// The question identifier deliberately collides with the generated presentation group identifier ("PRESENTATION-" + vote id), so the
+			// selected option is treated as an abstention and excluded from the completeness count, yet still maps to a question.
+			final AuthorizationType authorization = authorization("AUTH-UNCOUNTED", authorizationObject(DOI_CT, COUNTING_CIRCLE_3));
+			final Configuration collidingConfiguration = configuration(
+					List.of(vote("VOTE-X", DOI_CT, ballot("BALLOT-X", "PRESENTATION-VOTE-X", "A-YES"))),
+					List.of(),
+					authorization);
+			final TallyComponentVotesPayload payload = createTallyComponentVotesPayload("00000000000000000000000000000001", 1,
+					"PRESENTATION-VOTE-X|A-YES");
+			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads = ImmutableMap.of(authorization, payload);
+
+			final IllegalStateException exception = assertThrowsExactly(IllegalStateException.class,
+					() -> RawDataDeliveryMapper.createECH0222(collidingConfiguration, payloads));
+
+			assertEquals("Unknown actual voting option for answer. "
+					+ "[actual voting option: ActualVotingOption[value=PRESENTATION-VOTE-X|A-YES]]", exception.getMessage());
+		}
+
+		@Test
+		@DisplayName("an actual voting option mapped more often than counted is rejected")
+		void overMappedActualVotingOptionIsRejected() {
+			// The election identifier deliberately collides with the ballot question identifier, so the single selected option is decremented
+			// twice: once by the vote mapping and once by the election mapping.
+			final AuthorizationType authorization = authorization("AUTH-OVER", authorizationObject(DOI_CH, COUNTING_CIRCLE_3));
+			final Configuration collidingConfiguration = configuration(
+					List.of(vote("VOTE-S", DOI_CH, ballot("BALLOT-S", "SHARED", "A-YES", "A-NO"))),
+					List.of(electionGroup("EG-S", DOI_CH, election("SHARED", 0, "A-YES"))),
+					authorization);
+			final TallyComponentVotesPayload payload = createTallyComponentVotesPayload("00000000000000000000000000000001", 1, "SHARED|A-YES");
+			final ImmutableMap<AuthorizationType, TallyComponentVotesPayload> payloads = ImmutableMap.of(authorization, payload);
+
+			final IllegalStateException exception = assertThrowsExactly(IllegalStateException.class,
+					() -> RawDataDeliveryMapper.createECH0222(collidingConfiguration, payloads));
+
+			assertEquals("No more remaining actual voting options for candidate. "
+					+ "[actual voting option: ActualVotingOption[value=SHARED|A-YES]]", exception.getMessage());
 		}
 	}
 
@@ -773,11 +880,77 @@ class RawDataDeliveryMapperTest {
 
 	private static Configuration configuration(final List<VoteType> votes, final List<ElectionGroupType> electionGroups,
 			final AuthorizationType... authorizations) {
+		final AtomicInteger counter = new AtomicInteger(1);
+		final List<PresentationGroupType> presentationGroups = Streams.concat(votes.stream()
+								.map(vote -> new PresentationGroupType()
+										.withPresentationGroupIdentification("PRESENTATION-" + vote.getVoteIdentification())
+										.withPresentationGroupDescriptions(new PresentationGroupDescriptionsType()
+												.withPresentationGroupDescription(
+														new PresentationGroupDescriptionType()
+																.withLanguage(LanguageType.DE)
+																.withDescription("PresentationGroupDescription-DE"),
+														new PresentationGroupDescriptionType()
+																.withLanguage(LanguageType.FR)
+																.withDescription("PresentationGroupDescription-FR"),
+														new PresentationGroupDescriptionType()
+																.withLanguage(LanguageType.IT)
+																.withDescription("PresentationGroupDescription-IT"),
+														new PresentationGroupDescriptionType()
+																.withLanguage(LanguageType.RM)
+																.withDescription("PresentationGroupDescription-RM")))
+										.withAbstentionAllowed(vote.getDomainOfInfluence().equals(DOI_CT))
+										.withPosition(counter.getAndIncrement())
+										.withVotes(new PresentationGroupVotesType()
+												.withVote(new PresentationGroupVoteType()
+														.withVoteIdentification(vote.getVoteIdentification())
+														.withAbstentionPositions(new AbstentionPositionsType()
+																.withAbstentionPosition(new AbstentionPositionType()
+																		.withAbstentionPositionIdentification("ABSTENTION" + vote.getVoteIdentification())
+																		.withPosition(vote.getVotePosition())))))),
+						electionGroups.stream()
+								.map(electionGroup -> new PresentationGroupType()
+										.withPresentationGroupIdentification("PRESENTATION" + electionGroup.getElectionGroupIdentification())
+										.withPresentationGroupDescriptions(new PresentationGroupDescriptionsType()
+												.withPresentationGroupDescription(
+														new PresentationGroupDescriptionType()
+																.withLanguage(LanguageType.DE)
+																.withDescription("PresentationGroupDescription-DE"),
+														new PresentationGroupDescriptionType()
+																.withLanguage(LanguageType.FR)
+																.withDescription("PresentationGroupDescription-FR"),
+														new PresentationGroupDescriptionType()
+																.withLanguage(LanguageType.IT)
+																.withDescription("PresentationGroupDescription-IT"),
+														new PresentationGroupDescriptionType()
+																.withLanguage(LanguageType.RM)
+																.withDescription("PresentationGroupDescription-RM")))
+										.withAbstentionAllowed(electionGroup.getDomainOfInfluence().equals(DOI_CT))
+										.withPosition(counter.getAndIncrement())
+										.withElectionGroups(new PresentationGroupElectionGroupsType()
+												.withElectionGroup(new PresentationGroupElectionGroupType()
+														.withElectionGroupIdentification(electionGroup.getElectionGroupIdentification())
+														.withElections(new PresentationGroupElectionsType()
+																.withElection(electionGroup.getElectionInformation().stream()
+																		.map(electionInformation -> new PresentationGroupElectionType()
+																				.withElectionIdentification(
+																						electionInformation.getElection().getElectionIdentification())
+																				.withAbstentionPositions(new AbstentionPositionsType()
+																						.withAbstentionPosition(new AbstentionPositionType()
+																								.withAbstentionPositionIdentification(
+																										"ABSTENTION" + electionInformation.getElection()
+																												.getElectionIdentification())
+																								.withPosition(electionInformation.getElection()
+																										.getElectionPosition()))))
+																		.toList()))))))
+				.toList();
+
 		return new Configuration()
 				.withContest(new ContestType()
 						.withContestIdentification("CONTEST")
 						.withVoteInformation(votes.stream().map(vote -> new VoteInformationType().withVote(vote)).toList())
-						.withElectionGroup(electionGroups))
+						.withElectionGroup(electionGroups)
+						.withPresentationGroups(new PresentationGroupsType()
+								.withPresentationGroup(presentationGroups)))
 				.withAuthorizations(new AuthorizationsType().withAuthorization(authorizations));
 	}
 
@@ -803,17 +976,18 @@ class RawDataDeliveryMapperTest {
 		return new ElectionInformationType()
 				.withElection(new ElectionType().withElectionIdentification(electionId)
 						.withMinimalCandidateSelectionInList(minimalCandidateSelection))
-				.withEmptyList(new EmptyListType().withListIdentification("EMPTY")
-						.withEmptyPosition(new EmptyPositionType().withEmptyPositionIdentification("EMPTY-POSITION").withPositionOnList(1)))
+				.withEmptyList(new EmptyListType().withListIdentification(electionId + "-EMPTY")
+						.withEmptyPosition(
+								new EmptyPositionType().withEmptyPositionIdentification(electionId + "-EMPTY-POSITION").withPositionOnList(1)))
 				.withCandidate(Arrays.stream(candidateIds)
 						.map(candidateId -> new CandidateType()
 								.withCandidateIdentification(candidateId)
 								.withReferenceOnPosition("1"))
 						.toList())
-				.withList(new ListType().withListIdentification("LIST")
+				.withList(new ListType().withListIdentification(electionId + "-LIST")
 						.withCandidatePosition(IntStream.range(0, candidateIds.length)
 								.mapToObj(index -> new CandidatePositionType()
-										.withCandidateListIdentification("LIST")
+										.withCandidateListIdentification(candidateIds[index] + "-LIST")
 										.withPositionOnList(index + 1)
 										.withCandidateReferenceOnPosition("1")
 										.withCandidateIdentification(candidateIds[index]))
@@ -848,7 +1022,7 @@ class RawDataDeliveryMapperTest {
 				.withCountingCircle(new CountingCircleType().withCountingCircleIdentification(countingCircleId));
 	}
 
-	private static RawDataType.CountingCircleRawData countingCircle(
+	private static RawDataType.CountingCircleRawData countingCircleRawData(
 			final List<RawDataType.CountingCircleRawData> countingCircles, final String countingCircleId) {
 		return countingCircles.stream()
 				.filter(circle -> countingCircleId.equals(circle.getCountingCircleId()))
