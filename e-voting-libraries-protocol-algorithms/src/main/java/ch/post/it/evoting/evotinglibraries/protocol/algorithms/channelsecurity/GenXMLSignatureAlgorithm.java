@@ -67,8 +67,10 @@ class GenXMLSignatureAlgorithm {
 	/**
 	 * Generates a signature for a xml document.
 	 * <p>
-	 * The generated signature is generated as an enveloped signature and will be added to the end of the xml (or at the position specified in
-	 * signatureLocation) with the following info:
+	 * Before the digest is computed, the signature location is prepared: the missing elements of the signature location path are created and an
+	 * existing signature directly under the parent element is removed. Hence, the digest covers the document as it is embedded. The generated
+	 * signature is generated as an enveloped signature and will be added to the end of the xml (or at the position specified in signatureLocation)
+	 * with the following info:
 	 * <ul>
 	 *     <li>Canonicalization method algorithm: <a href="http://www.w3.org/2001/10/xml-exc-c14n#">Exclusive C14N</a></li>
 	 *     <li>Signature method: <a href="http://www.w3.org/2007/05/xmldsig-more#rsa-pss">RSA-PSS</a></li>
@@ -94,18 +96,20 @@ class GenXMLSignatureAlgorithm {
 		final PrivateKey sk = checkNotNull(privateKey);
 
 		// Operation.
-		final SignedInfo SI = createSignedInfo(); // D is not used here because, it is not needed by the signing lib
+		final SignedInfo SI = createSignedInfo();
 
 		/*
 		 Equivalent to:
-		   - SI_can ← Canonicalize(SI)
+		   - D ← PrepareSignatureLocation(D, loc)
 		   - T ← ApplyTransforms(D)
 		   - d ← Digest(T, digestAlg)
 		   - SI ← Update(SI, d)
+		   - SI_can ← Canonicalize(SI)
 		   - SV ← Sign(SI_can, sk, sigAlg)
-		   - D_signed ← EmbedSignature(D, SI, SV)
+		   - D_signed ← EmbedSignature(D, SI, SV, cert, loc)
 
-		  The steps are performed and defined in the library {@link javax.xml.crypto.dsig}.
+		  PrepareSignatureLocation is performed in the sign method before signing. The other steps are performed and defined in the library
+		  {@link javax.xml.crypto.dsig}.
 		 */
 		return sign(SI, sk, D, signingCertificate, signatureLocation); // D_signed
 	}
@@ -137,7 +141,8 @@ class GenXMLSignatureAlgorithm {
 
 	private Document sign(final SignedInfo SI, final PrivateKey sk, final Document D, final X509Certificate signingCertificate,
 			final String... signatureLocation) {
-		// Specify the location where the signature element will be inserted in the document.
+		// PrepareSignatureLocation: create the missing elements of the signature location and remove an existing signature before signing, so that
+		// the digest covers the document as it is embedded.
 		final Node parentNode = getParentNode(signatureLocation, D);
 		removeSignatureIfPresent(parentNode);
 		final DOMSignContext domSignContext = new DOMSignContext(sk, parentNode);
