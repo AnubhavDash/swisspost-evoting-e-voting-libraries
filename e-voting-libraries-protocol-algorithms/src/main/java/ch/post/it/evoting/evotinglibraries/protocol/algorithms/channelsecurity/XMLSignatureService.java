@@ -76,6 +76,8 @@ public class XMLSignatureService {
 	 * @param signingKey                  the keypair to be used for signing the xml document. Must be non-null.
 	 * @param signingCertificate          the certificate whose subject Common Name and serial number identify the signer, or null to omit the
 	 * @param signatureParentElementNames the parent element of the signature. If null, the signature will be added to the end of the xml document.
+	 *                                    Missing elements of the path are created and an existing signature under the parent element is removed
+	 *                                    before the digest is computed.
 	 */
 	@SuppressWarnings("java:S117")
 	public void genXMLSignature(final InputStream xmlDocumentStream, final OutputStream signedXmlDocumentStream, final PrivateKey signingKey,

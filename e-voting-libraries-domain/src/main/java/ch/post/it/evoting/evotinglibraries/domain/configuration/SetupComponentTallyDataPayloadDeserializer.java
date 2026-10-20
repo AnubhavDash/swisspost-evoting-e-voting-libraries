@@ -41,13 +41,12 @@ public class SetupComponentTallyDataPayloadDeserializer extends ValueDeserialize
 		final String electionEventId = context.readTreeAsValue(node.get("electionEventId"), String.class);
 		final String verificationCardSetId = context.readTreeAsValue(node.get("verificationCardSetId"), String.class);
 		final String[] verificationCardIds = context.readTreeAsValue(node.get("verificationCardIds"), String[].class);
-		final String ballotBoxDefaultTitle = context.readTreeAsValue(node.get("ballotBoxDefaultTitle"), String.class);
 		final ElGamalMultiRecipientPublicKey[] verificationCardPublicKeys = context
 				.setAttribute("group", encryptionGroup)
 				.readTreeAsValue(node.get("verificationCardPublicKeys"), ElGamalMultiRecipientPublicKey[].class);
 		final CryptoPrimitivesSignature signature = context.readTreeAsValue(node.get("signature"), CryptoPrimitivesSignature.class);
 
 		return new SetupComponentTallyDataPayload(encryptionGroup, electionEventId, verificationCardSetId, ImmutableList.of(verificationCardIds),
-				ballotBoxDefaultTitle, GroupVector.of(verificationCardPublicKeys), signature);
+				GroupVector.of(verificationCardPublicKeys), signature);
 	}
 }
