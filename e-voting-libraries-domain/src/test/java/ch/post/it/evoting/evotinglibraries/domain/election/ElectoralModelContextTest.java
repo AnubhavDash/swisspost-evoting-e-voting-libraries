@@ -127,6 +127,19 @@ class ElectoralModelContextTest {
 		}
 
 		@Test
+		@DisplayName("duplicated domains of influence throws IllegalArgumentException")
+		void duplicatedDomainsOfInfluence() {
+			final ImmutableList<String> duplicatedDomainsOfInfluence =
+					domainsOfInfluence.subList(0, domainsOfInfluence.size() - 1).append(domainsOfInfluence.getFirst());
+
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new ElectoralModelContext(numberOfSelectionsVector, duplicatedDomainsOfInfluence, presentationGroupsVector,
+							abstentionGroupsVector));
+			assertEquals("The domains of influence must not contain duplicates. [domainsOfInfluence: %s]".formatted(duplicatedDomainsOfInfluence),
+					exception.getMessage());
+		}
+
+		@Test
 		@DisplayName("invalid domain of influence throws FailedValidationException")
 		void invalidDomainsOfInfluence() {
 			final String invalidDoi = "domain with space";

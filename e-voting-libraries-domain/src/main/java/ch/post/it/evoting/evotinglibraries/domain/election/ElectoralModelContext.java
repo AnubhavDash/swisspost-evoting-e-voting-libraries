@@ -15,6 +15,7 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.election;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.hasNoDuplicates;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -31,16 +32,16 @@ import ch.post.it.evoting.evotinglibraries.domain.validations.Validations;
  * Represents the electoral model context &Lambda; = (&psi;, DoI, pg, ag).
  *
  * @param numberOfSelectionsVector &psi; = (&psi;<sub>0</sub>, ..., &psi;<sub>t-1</sub>), the number of selections vector. Must be non-null.
- * @param domainsOfInfluence       DoI = (DoI<sub>0</sub>, ..., DoI<sub>k-1</sub>), the domains of influence. Must be non-null and contain valid
- *                                 xs:tokens.
+ * @param domainsOfInfluence       DoI = (DoI<sub>0</sub>, ..., DoI<sub>k-1</sub>), the domains of influence. Must be non-null, non-empty, contain
+ *                                 valid xs:tokens and have no duplicates.
  * @param presentationGroupsVector pg = (pg<sub>0</sub>, ..., pg<sub>t-1</sub>), the presentation groups vector. Must be non-null.
  * @param abstentionGroupsVector   ag = (ag<sub>0</sub>, ..., ag<sub>&eta;-1</sub>), the abstention groups vector. Must be non-null.
  */
 @JsonPropertyOrder({ "numberOfSelectionsVector", "domainsOfInfluence", "presentationGroupsVector", "abstentionGroupsVector" })
 public record ElectoralModelContext(NumberOfSelectionsVector numberOfSelectionsVector,
-                                    ImmutableList<String> domainsOfInfluence,
-                                    PresentationGroupsVector presentationGroupsVector,
-                                    AbstentionGroupsVector abstentionGroupsVector) implements HashableList {
+									ImmutableList<String> domainsOfInfluence,
+									PresentationGroupsVector presentationGroupsVector,
+									AbstentionGroupsVector abstentionGroupsVector) implements HashableList {
 
 	/**
 	 * @throws NullPointerException      if any parameter is {@code null}.
@@ -49,6 +50,8 @@ public record ElectoralModelContext(NumberOfSelectionsVector numberOfSelectionsV
 	 *                                   <ul>
 	 *                                       <li>the size of the number of selections vector and the size of the presentation groups vector are not equal.</li>
 	 *                                       <li>the size of the domains of influence vector should be smaller or equal to the size of the number of selections vector.</li>
+	 *                                       <li>the domains of influence vector is empty.</li>
+	 *                                       <li>the domains of influence vector contains duplicates.</li>
 	 *                                       <li>the last element of the presentation groups vector is not equal to the size of the abstention groups vector.</li>
 	 *                                   </ul>
 	 */
@@ -68,6 +71,8 @@ public record ElectoralModelContext(NumberOfSelectionsVector numberOfSelectionsV
 				"The size of the domains of influence must be smaller or equal to t. [domainsOfInfluenceSize: %s, t: %s].",
 				domainsOfInfluence.size(), t);
 		checkArgument(!domainsOfInfluence.isEmpty(), "The domains of influence must not be empty.");
+		checkArgument(hasNoDuplicates(domainsOfInfluence), "The domains of influence must not contain duplicates. [domainsOfInfluence: %s]",
+				domainsOfInfluence);
 
 		final int eta = abstentionGroupsVector.size();
 		checkArgument(eta - 1 == presentationGroupsVector.values().getLast(),
