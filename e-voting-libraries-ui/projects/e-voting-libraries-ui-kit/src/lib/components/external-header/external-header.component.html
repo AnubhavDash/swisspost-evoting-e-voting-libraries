@@ -69,7 +69,7 @@
                 />
                 <ng-template #img let-height="height" let-ngClass="ngClass">
                     <img
-                        [alt]="logo.title[currentLocaleId]"
+                        [alt]="logo.title | translateText"
                         [height]="height"
                         src="data:image/*;base64,{{ logo.src }}"
                         [ngClass]="ngClass"

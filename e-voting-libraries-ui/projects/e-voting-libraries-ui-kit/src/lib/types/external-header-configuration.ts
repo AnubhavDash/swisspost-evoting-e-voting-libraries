@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import { TranslatableText } from './translatable-text';
+
 export interface ExternalHeaderConfiguration {
     logo: HeaderLogoConfiguration;
     reverse?: boolean;
@@ -23,7 +25,7 @@ export interface ExternalHeaderConfiguration {
 
 interface HeaderLogoConfiguration {
     src: string;
-    title: Record<string, string>;
+    title: TranslatableText;
     height: Responsive<number>;
 }
 

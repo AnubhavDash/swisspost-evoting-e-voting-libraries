@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 
+import { TranslatableText } from '../translatable-text';
+
 export interface PresentationGroup {
     presentationGroupIdentification: string;
     presentationGroupDescriptions: TranslatableText;
@@ -174,14 +176,6 @@ export interface WriteInPosition {
     writeInPositionIdentification: string;
     position: number;
     returnCodeWriteInDescription: TranslatableText;
-}
-
-export interface TranslatableText {
-    DE: string;
-    FR: string;
-    IT: string;
-    RM: string;
-    EN?: string;
 }
 
 export enum ElectionRelation {
