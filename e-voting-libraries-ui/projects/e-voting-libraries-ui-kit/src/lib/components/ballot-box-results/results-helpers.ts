@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 
-import { ElectionInformation, List, TranslatableText } from '../../types/electoral-model';
+import { ElectionInformation, List } from '../../types/electoral-model';
+import { TranslatableText } from '../../types/translatable-text';
 
 export function getCandidateText(
     electionInformation: ElectionInformation,

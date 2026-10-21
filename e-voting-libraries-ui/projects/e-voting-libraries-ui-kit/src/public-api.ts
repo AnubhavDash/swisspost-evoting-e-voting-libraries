@@ -40,3 +40,4 @@ export * from './lib/types/locale';
 export * from './lib/types/skip-link';
 export * from './lib/types/status';
 export * from './lib/types/summary';
+export * from './lib/types/translatable-text';

@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
-import { TranslatableText } from '../../../types/electoral-model';
+import { TranslatableText } from '../../../types/translatable-text';
 import { TranslateTextPipe } from '../../../pipes/translate-text/translate-text.pipe';
 import { RichTextPipe } from '../../../pipes/rich-text/rich-text.pipe';
 

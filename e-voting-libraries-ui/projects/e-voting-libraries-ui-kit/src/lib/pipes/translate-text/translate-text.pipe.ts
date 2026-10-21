@@ -14,10 +14,10 @@
  * limitations under the License.
  */
 import { ChangeDetectorRef, inject, Pipe, PipeTransform } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 import { map, startWith } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslatableText } from '../../types/electoral-model';
+import { TranslatableText } from '../../types/translatable-text';
 
 @Pipe({
     name: 'translateText',
@@ -45,11 +45,11 @@ export class TranslateTextPipe implements PipeTransform {
 
     transform(value: TranslatableText, defaultLang?: string): string {
         const currentLang = this.currentLang.toUpperCase();
-        if (currentLang in value) return <string>value[currentLang as keyof typeof value];
+        if (currentLang in value) return value[currentLang as keyof typeof value] as string;
 
         const defaultLangUpperCase = defaultLang ? defaultLang.toUpperCase() : 'DE';
         if (defaultLangUpperCase in value)
-            return <string>value[defaultLangUpperCase as keyof typeof value];
+            return value[defaultLangUpperCase as keyof typeof value] as string;
 
         return '';
     }
