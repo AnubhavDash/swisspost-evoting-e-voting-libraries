@@ -118,7 +118,7 @@ class RawDataDeliveryMapperTest {
 	private static final String TESTDATA_EVENT = "/testdata/election-events/Post_E2E_DEV";
 	private static final String TALLY_RESOURCE = TESTDATA_EVENT + "/D3/secure-data-manager-tally/tally";
 	private static final String PAYLOAD_RESOURCE =
-			TALLY_RESOURCE + "/ballotBoxes/0714BDBDEB2BDC8B04D5E163BCB7350A/tallyComponentVotesPayload.json";
+			TALLY_RESOURCE + "/ballotBoxes/EE728BFB19DCC585B752BF444C59F989/tallyComponentVotesPayload.json";
 	private static final String ANONYMIZED_CONFIGURATION_RESOURCE =
 			TESTDATA_EVENT + "/D1/data-integration-service/configuration-anonymized.xml";
 	private static final String ELECTION_EVENT_CONTEXT_RESOURCE =
