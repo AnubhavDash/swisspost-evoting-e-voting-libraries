@@ -41,6 +41,9 @@ public final class Validations {
 	private static final String BASE16_ALPHABET = "0-9A-F";
 	private static final String UUID_REGEX = String.format("^[%s]{%d}$", BASE16_ALPHABET, ID_LENGTH);
 	private static final Pattern UUID_PATTERN = Pattern.compile(UUID_REGEX);
+	private static final String BLANK_ALPHABET =
+			"\\u0009-\\u000D\\u001C-\\u0020\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF";
+	private static final Pattern BLANK_PATTERN = Pattern.compile(String.format("[%s]*", BLANK_ALPHABET));
 
 	private Validations() {
 		// Intentionally left blank.
@@ -121,6 +124,11 @@ public final class Validations {
 
 	/**
 	 * Validates that the input string is a valid non-blank UTF8 string.
+	 * <p>
+	 * A string is blank if it is empty or if it contains only characters of the blank alphabet ({@value BLANK_ALPHABET}). This alphabet is the union of
+	 * the characters considered as whitespace by Java and by ECMAScript, so that this validation gives the same result as the one of the voting
+	 * client.
+	 * </p>
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
 	 * @return the validated input string.
@@ -130,7 +138,7 @@ public final class Validations {
 	 */
 	public static String validateNonBlankUCS(final String toValidate) {
 		checkNotNull(toValidate);
-		checkArgument(!toValidate.isBlank(), "String to validate must not be blank.");
+		checkArgument(!BLANK_PATTERN.matcher(toValidate).matches(), "String to validate must not be blank.");
 
 		final CharsetEncoder encoder = StandardCharsets.UTF_8.newEncoder();
 
