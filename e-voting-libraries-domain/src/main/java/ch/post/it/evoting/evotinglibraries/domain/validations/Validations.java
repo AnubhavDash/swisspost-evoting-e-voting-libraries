@@ -133,13 +133,12 @@ public final class Validations {
 	 * @param toValidate the string to validate. Must be non-null.
 	 * @return the validated input string.
 	 * @throws NullPointerException      if the string is null.
-	 * @throws FailedValidationException if the string is blank or is not a valid UTF-8 string.
+	 * @throws IllegalArgumentException  if the string is blank.
+	 * @throws FailedValidationException if the string validation fails.
 	 */
 	public static String validateNonBlankUCS(final String toValidate) {
 		checkNotNull(toValidate);
-		if (BLANK_PATTERN.matcher(toValidate).matches()) {
-			throw new FailedValidationException("String to validate must not be blank.");
-		}
+		checkArgument(!BLANK_PATTERN.matcher(toValidate).matches(), "String to validate must not be blank.");
 
 		final CharsetEncoder encoder = StandardCharsets.UTF_8.newEncoder();
 
@@ -163,15 +162,14 @@ public final class Validations {
 	 * @param prefix     the prefix the string must start with. Must be non-null
 	 * @return the validated input string.
 	 * @throws NullPointerException      if the string or the prefix is null.
-	 * @throws FailedValidationException if the string is blank, is not a valid UTF-8 string or does not start with the prefix.
+	 * @throws IllegalArgumentException  if the string is blank or does not start with the prefix.
+	 * @throws FailedValidationException if the string validation fails.
 	 */
 	public static String validateNonBlankUCSWithPrefix(final String toValidate, final String prefix) {
 		validateNonBlankUCS(toValidate);
 		checkNotNull(prefix);
-		if (!toValidate.startsWith(prefix)) {
-			throw new FailedValidationException(
-					String.format("The default title has the wrong prefix. [toValidate: %s, expectedPrefix: %s]", toValidate, prefix));
-		}
+		checkArgument(toValidate.startsWith(prefix),
+				"The default title has the wrong prefix. [toValidate: %s, expectedPrefix: %s]", toValidate, prefix);
 		return toValidate;
 	}
 
@@ -232,30 +230,22 @@ public final class Validations {
 	 *
 	 * @param dateFrom the start date. Must be non-null.
 	 * @param dateTo   the end date. Must be non-null.
-	 * @throws NullPointerException      if any of the dates is null.
-	 * @throws FailedValidationException if the start date is not before the end date.
 	 */
 	public static void validateDateFromDateTo(final LocalDateTime dateFrom, final LocalDateTime dateTo) {
 		checkNotNull(dateFrom);
 		checkNotNull(dateTo);
-		if (!dateFrom.isBefore(dateTo)) {
-			throw new FailedValidationException(
-					String.format("The start date must be before the end date. [dateFrom: %s, dateTo:%s]", dateFrom, dateTo));
-		}
+		checkArgument(dateFrom.isBefore(dateTo),
+				"The start date must be before the end date. [dateFrom: %s, dateTo:%s]", dateFrom, dateTo);
 	}
 
 	/**
 	 * Validates that the language map contains the expected number of languages and that the values are valid non blank UTF8 string.
 	 *
 	 * @param toValidate the language map to validate. Must be non-null.
-	 * @throws NullPointerException      if the language map is null.
-	 * @throws FailedValidationException if the language map does not contain all languages or if a value validation fails.
 	 */
 	public static void validateLanguageMap(final ImmutableMap<Language, String> toValidate) {
 		checkNotNull(toValidate);
-		if (Language.values().length != toValidate.size()) {
-			throw new FailedValidationException("The language map must contain all languages.");
-		}
+		checkArgument(Language.values().length == toValidate.size(), "The language map must contain all languages.");
 
 		toValidate.forEach((language, text) -> validateNonBlankUCS(text));
 	}
@@ -264,24 +254,18 @@ public final class Validations {
 	 * Validates that the type of election is 1 proportional or 2 majoritarian.
 	 *
 	 * @param toValidate the type of election to validate.
-	 * @throws FailedValidationException if the type of election is neither 1 nor 2.
 	 */
 	public static void validateTypeOfElection(final int toValidate) {
-		if (toValidate != 1 && toValidate != 2) {
-			throw new FailedValidationException("The type of election must be either 1 or 2.");
-		}
+		checkArgument(toValidate == 1 || toValidate == 2, "The type of election must be either 1 or 2.");
 	}
 
 	/**
 	 * Validates that the type of list union is 1 or 2.
 	 *
 	 * @param toValidate the type of list union to validate.
-	 * @throws FailedValidationException if the type of list union is neither 1 nor 2.
 	 */
 	public static void validateTypeOfListUnion(final int toValidate) {
-		if (toValidate != 1 && toValidate != 2) {
-			throw new FailedValidationException("The type of list union must be either 1 or 2.");
-		}
+		checkArgument(toValidate == 1 || toValidate == 2, "The type of list union must be either 1 or 2.");
 	}
 
 	/**

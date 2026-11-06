@@ -139,10 +139,10 @@ class ElectionEventContextTest {
 	}
 
 	@Test
-	@DisplayName("blank election event description throws a FailedValidationException")
+	@DisplayName("blank election event description throws an IllegalArgumentException")
 	void constructWithBlankDescriptionThrows() {
 		final String blank = " \t";
-		assertThrows(FailedValidationException.class,
+		assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, electionEventAlias, blank, verificationCardSetContexts, startTime,
 						finishTime, maximumNumberOfVotingOptions, maximumNumberOfSelections, maximumNumberOfWriteInsPlusOne, presentationGroups
 				));

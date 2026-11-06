@@ -68,24 +68,24 @@ class SemanticInformationTest {
 		}
 
 		@Test
-		@DisplayName("empty argument throws a FailedValidationException")
+		@DisplayName("empty argument throws an IllegalArgumentException")
 		void semanticInformationWithEmptyArgumentThrows() {
-			final FailedValidationException exception = assertThrows(FailedValidationException.class, () -> new SemanticInformation(""));
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new SemanticInformation(""));
 			assertEquals("String to validate must not be blank.", exception.getMessage());
 		}
 
 		@Test
-		@DisplayName("blank argument throws a FailedValidationException")
+		@DisplayName("blank argument throws an IllegalArgumentException")
 		void semanticInformationWithBlankArgumentThrows() {
-			final FailedValidationException exception = assertThrows(FailedValidationException.class, () -> new SemanticInformation(" "));
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new SemanticInformation(" "));
 			assertEquals("String to validate must not be blank.", exception.getMessage());
 		}
 
 		@Test
-		@DisplayName("trailing spaces argument throws")
+		@DisplayName("trailing spaces argument throws an IllegalArgumentException")
 		void semanticInformationWithTrailingSpacesArgumentThrows() {
-			assertThrows(FailedValidationException.class, () -> new SemanticInformation("BLANK|b|"));
-			assertThrows(FailedValidationException.class, () -> new SemanticInformation("BLANK|b||"));
+			assertThrows(IllegalArgumentException.class, () -> new SemanticInformation("BLANK|b|"));
+			assertThrows(IllegalArgumentException.class, () -> new SemanticInformation("BLANK|b||"));
 			assertThrows(IllegalArgumentException.class, () -> new SemanticInformation("|BLANK|b"));
 		}
 
