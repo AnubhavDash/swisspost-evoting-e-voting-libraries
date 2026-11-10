@@ -202,9 +202,9 @@ class ValidationsTest {
 		}
 
 		@Test
-		@DisplayName("an empty string throws an IllegalArgumentException.")
+		@DisplayName("an empty string throws a FailedValidationException.")
 		void emptyStringThrows() {
-			final IllegalArgumentException exception = assertThrowsExactly(IllegalArgumentException.class, () -> validateNonBlankUCS(""));
+			final FailedValidationException exception = assertThrowsExactly(FailedValidationException.class, () -> validateNonBlankUCS(""));
 			assertEquals("String to validate must not be blank.", exception.getMessage());
 		}
 
@@ -216,13 +216,13 @@ class ValidationsTest {
 
 		@ParameterizedTest
 		@MethodSource("blankCharacters")
-		@DisplayName("a string made only of blank characters throws an IllegalArgumentException.")
+		@DisplayName("a string made only of blank characters throws a FailedValidationException.")
 		void blankStringThrows(final String blankCharacter) {
-			final IllegalArgumentException singleCharacterException = assertThrowsExactly(IllegalArgumentException.class,
+			final FailedValidationException singleCharacterException = assertThrowsExactly(FailedValidationException.class,
 					() -> validateNonBlankUCS(blankCharacter));
 			assertEquals("String to validate must not be blank.", singleCharacterException.getMessage());
 
-			final IllegalArgumentException repeatedCharacterException = assertThrowsExactly(IllegalArgumentException.class,
+			final FailedValidationException repeatedCharacterException = assertThrowsExactly(FailedValidationException.class,
 					() -> validateNonBlankUCS(blankCharacter.repeat(3)));
 			assertEquals("String to validate must not be blank.", repeatedCharacterException.getMessage());
 		}
@@ -297,7 +297,7 @@ class ValidationsTest {
 		@Test
 		@DisplayName("string not starting with prefix throws successfully")
 		void notStartingWithPrefixThrows() {
-			assertThrows(IllegalArgumentException.class, () -> validateNonBlankUCSWithPrefix(validString, "wrong_"));
+			assertThrows(FailedValidationException.class, () -> validateNonBlankUCSWithPrefix(validString, "wrong_"));
 
 		}
 
@@ -398,9 +398,9 @@ class ValidationsTest {
 		}
 
 		@Test
-		@DisplayName("from after to throws IllegalArgumentException")
+		@DisplayName("from after to throws FailedValidationException")
 		void fromAfterToThrows() {
-			assertThrows(IllegalArgumentException.class, () -> validateDateFromDateTo(to, from));
+			assertThrows(FailedValidationException.class, () -> validateDateFromDateTo(to, from));
 		}
 
 		@Test
@@ -425,12 +425,12 @@ class ValidationsTest {
 		}
 
 		@Test
-		@DisplayName("not all languages throws IllegalArgumentException")
+		@DisplayName("not all languages throws FailedValidationException")
 		void notAllLanguagesThrows() {
 			final ImmutableMap<Language, String> notAllLanguages = languageMap.entrySet().stream()
 					.limit(languageMap.size() - 1)
 					.collect(toImmutableMap());
-			assertThrows(IllegalArgumentException.class, () -> validateLanguageMap(notAllLanguages));
+			assertThrows(FailedValidationException.class, () -> validateLanguageMap(notAllLanguages));
 		}
 
 		@Test
@@ -443,12 +443,12 @@ class ValidationsTest {
 		}
 
 		@Test
-		@DisplayName("blank string throws an IllegalArgumentException.")
+		@DisplayName("blank string throws a FailedValidationException.")
 		void blankStringThrows() {
 			final ImmutableMap<Language, String> blank = Arrays.stream(Language.values())
 					.map(language -> ImmutableMap.entry(language, ""))
 					.collect(toImmutableMap());
-			assertThrows(IllegalArgumentException.class, () -> validateLanguageMap(blank));
+			assertThrows(FailedValidationException.class, () -> validateLanguageMap(blank));
 		}
 
 		@Test
