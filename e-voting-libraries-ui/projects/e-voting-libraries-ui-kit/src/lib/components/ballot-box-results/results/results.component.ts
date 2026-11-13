@@ -19,6 +19,7 @@ import { BallotBoxResults } from '../../../types/ballot-box-results';
 import { ConcatPipe } from '../../../pipes/concat/concat.pipe';
 import { SortByPipe } from '../../../pipes/sort-by/sort-by.pipe';
 import { isElectionTexts, isVoteTexts } from '../../../types/electoral-model';
+import { ElectionTypeSummary } from '../../../types/summary';
 import { TranslateTextPipe } from '../../../pipes/translate-text/translate-text.pipe';
 import { NgbAccordionModule } from '@ng-bootstrap/ng-bootstrap';
 import { ResultsVoteComponent } from '../results-vote/results-vote.component';
@@ -53,4 +54,5 @@ export class ResultsComponent extends LabelledComponent {
     override labels = labels;
     protected readonly isVoteTexts = isVoteTexts;
     protected readonly isElectionTexts = isElectionTexts;
+    readonly ElectionType = ElectionTypeSummary;
 }

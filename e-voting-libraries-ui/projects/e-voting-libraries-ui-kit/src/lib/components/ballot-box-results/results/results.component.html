@@ -63,7 +63,11 @@
                     <div ngbAccordionCollapse>
                         <div ngbAccordionBody class="p-0">
                             <ng-template>
-                                @if (electionInformation.lists.length > 0) {
+                                @if (
+                                    electionInformation.lists.length > 0 &&
+                                    electionInformation.election.typeOfElection ===
+                                        ElectionType.Proportional
+                                ) {
                                     <ev-results-election-list
                                         [electionInformation]="electionInformation"
                                         [electionsResults]="ballotBoxResults.electionsResults"
