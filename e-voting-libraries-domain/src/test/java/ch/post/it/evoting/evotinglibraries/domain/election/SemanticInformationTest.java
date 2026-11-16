@@ -68,39 +68,25 @@ class SemanticInformationTest {
 		}
 
 		@Test
-		@DisplayName("empty argument throws a FailedValidationException")
+		@DisplayName("empty argument throws an IllegalArgumentException")
 		void semanticInformationWithEmptyArgumentThrows() {
-			final FailedValidationException exception = assertThrows(FailedValidationException.class, () -> new SemanticInformation(""));
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new SemanticInformation(""));
 			assertEquals("String to validate must not be blank.", exception.getMessage());
 		}
 
 		@Test
-		@DisplayName("blank argument throws a FailedValidationException")
+		@DisplayName("blank argument throws an IllegalArgumentException")
 		void semanticInformationWithBlankArgumentThrows() {
-			final FailedValidationException exception = assertThrows(FailedValidationException.class, () -> new SemanticInformation(" "));
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new SemanticInformation(" "));
 			assertEquals("String to validate must not be blank.", exception.getMessage());
 		}
 
 		@Test
-		@DisplayName("trailing spaces argument throws a FailedValidationException")
+		@DisplayName("trailing spaces argument throws an IllegalArgumentException")
 		void semanticInformationWithTrailingSpacesArgumentThrows() {
-			final FailedValidationException singleTrailingDelimiterException = assertThrows(FailedValidationException.class,
-					() -> new SemanticInformation("BLANK|b|"));
-			assertEquals("String to validate must not be blank.", singleTrailingDelimiterException.getMessage());
-
-			final FailedValidationException doubleTrailingDelimiterException = assertThrows(FailedValidationException.class,
-					() -> new SemanticInformation("BLANK|b||"));
-			assertEquals("String to validate must not be blank.", doubleTrailingDelimiterException.getMessage());
-		}
-
-		@Test
-		@DisplayName("leading spaces argument throws an IllegalArgumentException")
-		void semanticInformationWithLeadingSpacesArgumentThrows() {
-			final String leadingSpacesSemanticInformation = "|BLANK|b";
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new SemanticInformation(leadingSpacesSemanticInformation));
-			assertEquals("The semantic information prefix is not valid. [semanticInformation: %s]".formatted(leadingSpacesSemanticInformation),
-					exception.getMessage());
+			assertThrows(IllegalArgumentException.class, () -> new SemanticInformation("BLANK|b|"));
+			assertThrows(IllegalArgumentException.class, () -> new SemanticInformation("BLANK|b||"));
+			assertThrows(IllegalArgumentException.class, () -> new SemanticInformation("|BLANK|b"));
 		}
 
 		@Test

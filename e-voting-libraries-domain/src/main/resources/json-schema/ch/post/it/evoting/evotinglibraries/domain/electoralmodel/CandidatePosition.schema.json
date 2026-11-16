@@ -1,0 +1,32 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://evoting.ch/evotinglibraries/electoralmodel/CandidatePosition.schema.json",
+	"title": "Candidate Position",
+	"description": "A position of a candidate in a list.",
+	"type": "object",
+	"properties": {
+		"candidateListIdentification": {
+			"type": "string",
+			"description": "The candidate identification relative to the list"
+		},
+		"positionOnList": {
+			"type": "integer",
+			"minimum": 0,
+			"description": "The position of the candidate position in the list."
+		},
+		"candidateReferenceOnPosition": {
+			"type": "string",
+			"description": "The reference of the candidate on the position."
+		},
+		"candidateIdentification": {
+			"type": "string",
+			"description": "The identifier of the candidate in this candidate position. If candidateAccumluation is larger than 1, the same candidate can have at most candidateAccumulation candidate positions in a list."
+		}
+	},
+	"required": [
+		"candidateListIdentification",
+		"positionOnList",
+		"candidateIdentification"
+	],
+	"additionalProperties": false
+}

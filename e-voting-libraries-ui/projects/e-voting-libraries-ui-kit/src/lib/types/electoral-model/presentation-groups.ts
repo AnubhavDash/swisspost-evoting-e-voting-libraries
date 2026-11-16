@@ -150,6 +150,7 @@ export interface List {
 export interface CandidatePosition {
     candidateListIdentification: string;
     positionOnList: number;
+    candidateReferenceOnPosition?: string;
     candidateIdentification: string;
 }
 

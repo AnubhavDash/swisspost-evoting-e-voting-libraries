@@ -18,8 +18,6 @@ package ch.post.it.evoting.evotinglibraries.domain.mixnet.generators;
 import static ch.post.it.evoting.cryptoprimitives.collection.ImmutableList.toImmutableList;
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashFactory.createHash;
 
-import java.util.stream.IntStream;
-
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableByteArray;
 import ch.post.it.evoting.cryptoprimitives.collection.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -76,33 +74,6 @@ public class TallyComponentVotesPayloadGenerator {
 
 		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(encryptionGroup, electionEventId, ballotBoxId, decryptedVotes,
 				actualSelectedVotingOptions, decodedWriteIns);
-		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
-		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
-		payload.setSignature(signature);
-
-		return payload;
-	}
-
-	public TallyComponentVotesPayload generate(final String ballotBoxId,
-			final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes,
-			final ImmutableList<ImmutableList<String>> decodedWriteIns) {
-		return generate(uuidGenerator.generate(), ballotBoxId, decodedVotes, decodedWriteIns);
-	}
-
-	public TallyComponentVotesPayload generate(final String electionEventId, final String ballotBoxId,
-			final ImmutableList<ImmutableList<ActualVotingOption>> decodedVotes,
-			final ImmutableList<ImmutableList<String>> decodedWriteIns) {
-
-		final int voterCount = decodedVotes.size();
-		final int selectedOptionCount = decodedVotes.isEmpty() ? 0 : decodedVotes.get(0).size();
-
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> decryptedVotes = IntStream.range(0, voterCount)
-				.mapToObj(voter -> GroupVector.from(
-						PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, selectedOptionCount)))
-				.collect(GroupVector.toGroupVector());
-
-		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(encryptionGroup, electionEventId, ballotBoxId, decryptedVotes,
-				decodedVotes, decodedWriteIns);
 		final ImmutableByteArray payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);

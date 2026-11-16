@@ -15,14 +15,22 @@
  */
 package ch.post.it.evoting.evotinglibraries.domain.electoralmodel;
 
+import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateNonBlankUCS;
 import static ch.post.it.evoting.evotinglibraries.domain.validations.Validations.validateXsToken;
 import static com.google.common.base.Preconditions.checkArgument;
 
-public record CandidatePosition(String candidateListIdentification, int positionOnList, String candidateIdentification) {
+public record CandidatePosition(String candidateListIdentification, int positionOnList, String candidateReferenceOnPosition, String candidateIdentification) {
 
 	public CandidatePosition {
 		validateXsToken(candidateListIdentification);
 		checkArgument(positionOnList >= 0, "The position on list must be positive.");
+		if (candidateReferenceOnPosition != null) {
+			validateNonBlankUCS(candidateReferenceOnPosition);
+		}
 		validateXsToken(candidateIdentification);
+	}
+
+	public CandidatePosition(final String candidateListIdentification, final int positionOnList, final String candidateIdentification) {
+		this(candidateListIdentification, positionOnList, null, candidateIdentification);
 	}
 }
