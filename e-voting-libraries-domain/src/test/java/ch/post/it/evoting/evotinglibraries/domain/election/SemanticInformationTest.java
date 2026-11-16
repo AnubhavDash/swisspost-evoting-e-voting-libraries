@@ -68,25 +68,39 @@ class SemanticInformationTest {
 		}
 
 		@Test
-		@DisplayName("empty argument throws an IllegalArgumentException")
+		@DisplayName("empty argument throws a FailedValidationException")
 		void semanticInformationWithEmptyArgumentThrows() {
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new SemanticInformation(""));
+			final FailedValidationException exception = assertThrows(FailedValidationException.class, () -> new SemanticInformation(""));
 			assertEquals("String to validate must not be blank.", exception.getMessage());
 		}
 
 		@Test
-		@DisplayName("blank argument throws an IllegalArgumentException")
+		@DisplayName("blank argument throws a FailedValidationException")
 		void semanticInformationWithBlankArgumentThrows() {
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new SemanticInformation(" "));
+			final FailedValidationException exception = assertThrows(FailedValidationException.class, () -> new SemanticInformation(" "));
 			assertEquals("String to validate must not be blank.", exception.getMessage());
 		}
 
 		@Test
-		@DisplayName("trailing spaces argument throws an IllegalArgumentException")
+		@DisplayName("trailing spaces argument throws a FailedValidationException")
 		void semanticInformationWithTrailingSpacesArgumentThrows() {
-			assertThrows(IllegalArgumentException.class, () -> new SemanticInformation("BLANK|b|"));
-			assertThrows(IllegalArgumentException.class, () -> new SemanticInformation("BLANK|b||"));
-			assertThrows(IllegalArgumentException.class, () -> new SemanticInformation("|BLANK|b"));
+			final FailedValidationException singleTrailingDelimiterException = assertThrows(FailedValidationException.class,
+					() -> new SemanticInformation("BLANK|b|"));
+			assertEquals("String to validate must not be blank.", singleTrailingDelimiterException.getMessage());
+
+			final FailedValidationException doubleTrailingDelimiterException = assertThrows(FailedValidationException.class,
+					() -> new SemanticInformation("BLANK|b||"));
+			assertEquals("String to validate must not be blank.", doubleTrailingDelimiterException.getMessage());
+		}
+
+		@Test
+		@DisplayName("leading spaces argument throws an IllegalArgumentException")
+		void semanticInformationWithLeadingSpacesArgumentThrows() {
+			final String leadingSpacesSemanticInformation = "|BLANK|b";
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> new SemanticInformation(leadingSpacesSemanticInformation));
+			assertEquals("The semantic information prefix is not valid. [semanticInformation: %s]".formatted(leadingSpacesSemanticInformation),
+					exception.getMessage());
 		}
 
 		@Test

@@ -71,6 +71,7 @@ class XmlNormalizerTest {
 
 	private static Stream<Arguments> provideStringsForNormalizeOnEch0222DeliveryWithWriteIn() {
 		return Stream.of(
+				Arguments.of("", "-"),
 				Arguments.of(" ", "-"),
 				Arguments.of("test  two spaces", "test two spaces"),
 				Arguments.of("test two spaces", "test two spaces")

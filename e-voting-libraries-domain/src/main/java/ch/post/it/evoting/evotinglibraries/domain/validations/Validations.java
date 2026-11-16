@@ -41,6 +41,9 @@ public final class Validations {
 	private static final String BASE16_ALPHABET = "0-9A-F";
 	private static final String UUID_REGEX = String.format("^[%s]{%d}$", BASE16_ALPHABET, ID_LENGTH);
 	private static final Pattern UUID_PATTERN = Pattern.compile(UUID_REGEX);
+	private static final String BLANK_ALPHABET =
+			"\\u0009-\\u000D\\u001C-\\u0020\\u00A0\\u1680\\u2000-\\u200A\\u2028\\u2029\\u202F\\u205F\\u3000\\uFEFF";
+	private static final Pattern BLANK_PATTERN = Pattern.compile(String.format("[%s]*", BLANK_ALPHABET));
 
 	private Validations() {
 		// Intentionally left blank.
@@ -121,16 +124,22 @@ public final class Validations {
 
 	/**
 	 * Validates that the input string is a valid non-blank UTF8 string.
+	 * <p>
+	 * A string is blank if it is empty or if it contains only characters of the blank alphabet ({@value BLANK_ALPHABET}). This alphabet is the union of
+	 * the characters considered as whitespace by Java and by ECMAScript, so that this validation gives the same result as the one of the voting
+	 * client.
+	 * </p>
 	 *
 	 * @param toValidate the string to validate. Must be non-null.
 	 * @return the validated input string.
 	 * @throws NullPointerException      if the string is null.
-	 * @throws IllegalArgumentException  if the string is blank.
-	 * @throws FailedValidationException if the string validation fails.
+	 * @throws FailedValidationException if the string is blank or is not a valid UTF-8 string.
 	 */
 	public static String validateNonBlankUCS(final String toValidate) {
 		checkNotNull(toValidate);
-		checkArgument(!toValidate.isBlank(), "String to validate must not be blank.");
+		if (BLANK_PATTERN.matcher(toValidate).matches()) {
+			throw new FailedValidationException("String to validate must not be blank.");
+		}
 
 		final CharsetEncoder encoder = StandardCharsets.UTF_8.newEncoder();
 
@@ -154,14 +163,15 @@ public final class Validations {
 	 * @param prefix     the prefix the string must start with. Must be non-null
 	 * @return the validated input string.
 	 * @throws NullPointerException      if the string or the prefix is null.
-	 * @throws IllegalArgumentException  if the string is blank or does not start with the prefix.
-	 * @throws FailedValidationException if the string validation fails.
+	 * @throws FailedValidationException if the string is blank, is not a valid UTF-8 string or does not start with the prefix.
 	 */
 	public static String validateNonBlankUCSWithPrefix(final String toValidate, final String prefix) {
 		validateNonBlankUCS(toValidate);
 		checkNotNull(prefix);
-		checkArgument(toValidate.startsWith(prefix),
-				"The default title has the wrong prefix. [toValidate: %s, expectedPrefix: %s]", toValidate, prefix);
+		if (!toValidate.startsWith(prefix)) {
+			throw new FailedValidationException(
+					String.format("The default title has the wrong prefix. [toValidate: %s, expectedPrefix: %s]", toValidate, prefix));
+		}
 		return toValidate;
 	}
 
@@ -222,22 +232,30 @@ public final class Validations {
 	 *
 	 * @param dateFrom the start date. Must be non-null.
 	 * @param dateTo   the end date. Must be non-null.
+	 * @throws NullPointerException      if any of the dates is null.
+	 * @throws FailedValidationException if the start date is not before the end date.
 	 */
 	public static void validateDateFromDateTo(final LocalDateTime dateFrom, final LocalDateTime dateTo) {
 		checkNotNull(dateFrom);
 		checkNotNull(dateTo);
-		checkArgument(dateFrom.isBefore(dateTo),
-				"The start date must be before the end date. [dateFrom: %s, dateTo:%s]", dateFrom, dateTo);
+		if (!dateFrom.isBefore(dateTo)) {
+			throw new FailedValidationException(
+					String.format("The start date must be before the end date. [dateFrom: %s, dateTo:%s]", dateFrom, dateTo));
+		}
 	}
 
 	/**
 	 * Validates that the language map contains the expected number of languages and that the values are valid non blank UTF8 string.
 	 *
 	 * @param toValidate the language map to validate. Must be non-null.
+	 * @throws NullPointerException      if the language map is null.
+	 * @throws FailedValidationException if the language map does not contain all languages or if a value validation fails.
 	 */
 	public static void validateLanguageMap(final ImmutableMap<Language, String> toValidate) {
 		checkNotNull(toValidate);
-		checkArgument(Language.values().length == toValidate.size(), "The language map must contain all languages.");
+		if (Language.values().length != toValidate.size()) {
+			throw new FailedValidationException("The language map must contain all languages.");
+		}
 
 		toValidate.forEach((language, text) -> validateNonBlankUCS(text));
 	}
@@ -246,18 +264,24 @@ public final class Validations {
 	 * Validates that the type of election is 1 proportional or 2 majoritarian.
 	 *
 	 * @param toValidate the type of election to validate.
+	 * @throws FailedValidationException if the type of election is neither 1 nor 2.
 	 */
 	public static void validateTypeOfElection(final int toValidate) {
-		checkArgument(toValidate == 1 || toValidate == 2, "The type of election must be either 1 or 2.");
+		if (toValidate != 1 && toValidate != 2) {
+			throw new FailedValidationException("The type of election must be either 1 or 2.");
+		}
 	}
 
 	/**
 	 * Validates that the type of list union is 1 or 2.
 	 *
 	 * @param toValidate the type of list union to validate.
+	 * @throws FailedValidationException if the type of list union is neither 1 nor 2.
 	 */
 	public static void validateTypeOfListUnion(final int toValidate) {
-		checkArgument(toValidate == 1 || toValidate == 2, "The type of list union must be either 1 or 2.");
+		if (toValidate != 1 && toValidate != 2) {
+			throw new FailedValidationException("The type of list union must be either 1 or 2.");
+		}
 	}
 
 	/**
