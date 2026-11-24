@@ -96,8 +96,10 @@ public class RawDataDeliveryMapper {
 	}
 
 	/**
-	 * @param configuration                                the configuration of the event.
-	 * @param authorizationToTallyComponentVotesPayloadMap a map with the authorization as key, and the related tally component votes payload as
+	 * Creates the eCH-0222 XML containing the election event result raw data of the election event.
+	 *
+	 * @param configuration                                the configuration of the election event.
+	 * @param authorizationToTallyComponentVotesPayloadMap a map with the authorization (a configuration object that defines a voter’s voting rights and specifies where the corresponding votes are counted) as key, and the related tally component votes payload as
 	 *                                                     value.
 	 * @return the normalized eCH-0222.
 	 */
@@ -111,6 +113,8 @@ public class RawDataDeliveryMapper {
 		final Delivery deliveryResult = new Delivery();
 		deliveryResult.setDeliveryHeader(createDeliveryHeader());
 		deliveryResult.setRawDataDelivery(createRawDataDelivery(configuration, authorizationToTallyComponentVotesPayloadMap));
+
+		RawDataDeliveryPostProcessor.postProcess(configuration, deliveryResult);
 
 		final XmlNormalizer xmlNormalizer = new XmlNormalizer();
 

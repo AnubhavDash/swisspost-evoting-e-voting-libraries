@@ -1,5 +1,13 @@
 # Changelog
 
+## Release 1.6.2.1
+
+Release 1.6.2.1 is a hotfix and incorporates the following improvements:
+
+* Improved the display of majoritarian election results.
+* Added the optional candidateReferenceOnPosition property to the candidate position.
+* Added post-processing for eCH-0222 raw data delivery file in majoritarian elections with lists and shared candidates.
+
 ## Release 1.6.2
 
 Release 1.6.2 is a minor maintenance release containing the following changes:

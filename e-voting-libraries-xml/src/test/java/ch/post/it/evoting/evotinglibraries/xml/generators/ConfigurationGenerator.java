@@ -132,6 +132,7 @@ public final class ConfigurationGenerator {
 		return election(electionId, minimalCandidateSelection, numberOfMandates, writeInsAllowed, Arrays.stream(lists)
 				.flatMap(list -> list.getCandidatePosition().stream())
 				.map(CandidatePositionType::getCandidateIdentification)
+				.distinct()
 				.toArray(String[]::new))
 				.withList(lists);
 	}
@@ -194,6 +195,22 @@ public final class ConfigurationGenerator {
 								.withCandidateReferenceOnPosition("1")
 								.withCandidateIdentification(candidateIds[index]))
 						.toList());
+	}
+
+	public static ListType partyList(final String listId, final int listOrderOfPrecedence, final CandidatePositionType... candidatePositions) {
+		return new ListType()
+				.withListIdentification(listId)
+				.withListOrderOfPrecedence(listOrderOfPrecedence)
+				.withCandidatePosition(candidatePositions);
+	}
+
+	public static CandidatePositionType candidatePosition(final String listId, final int positionOnList, final String candidateId,
+			final String candidateReferenceOnPosition) {
+		return new CandidatePositionType()
+				.withCandidateListIdentification(listId)
+				.withPositionOnList(positionOnList)
+				.withCandidateReferenceOnPosition(candidateReferenceOnPosition)
+				.withCandidateIdentification(candidateId);
 	}
 
 	public static WriteInPositionType writeInPosition(final String writeInId, final int position) {

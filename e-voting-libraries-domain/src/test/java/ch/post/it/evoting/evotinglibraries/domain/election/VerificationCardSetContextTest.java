@@ -172,9 +172,9 @@ class VerificationCardSetContextTest {
 
 	@ParameterizedTest
 	@MethodSource("getBlankArguments")
-	@DisplayName("blank verification card set description throws a FailedValidationException")
+	@DisplayName("blank verification card set description throws an IllegalArgumentException")
 	void blankVerificationCardSetDescriptionThrows(final String verificationCardSetDescription) {
-		assertThrows(FailedValidationException.class,
+		assertThrows(IllegalArgumentException.class,
 				new VerificationCardSetContext.Builder()
 						.setVerificationCardSetId(verificationCardSetId)
 						.setVerificationCardSetAlias(verificationCardSetAlias)
